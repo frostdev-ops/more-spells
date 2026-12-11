@@ -1,0 +1,126 @@
+{
+  // Abjuration: wards on yourself and your friends. First-pass numbers, tuned after play.
+  // Code: src/Impacts/SupportSpells.cs (Greater Invisibility's hold on enemy aim); the blocks name its natives with "run".
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // Ten minutes of armour. Gear of level 3 has 10 of each on its chest; +15 of each is a new piece's worth.
+    "mage-armor-ward": {
+      "name": "Mage Armor", "description": "A faint shimmer of force turns blows aside: more physical and magical armour.",
+      "kind": "buff", "seconds": 600,
+      "modifies": { "physical-armor": 15, "magical-armor": 15 }
+    },
+
+    // Absorb Elements: half damage from fire, ice, lightning and poison for 6 s.
+    "elemental-ward-resist": {
+      "name": "Elemental Ward", "description": "The elements break on you: half the damage from fire, ice, lightning and poison.",
+      "kind": "buff", "seconds": 6,
+      "modifies": { "resist-fire": 0.5, "resist-ice": 0.5, "resist-lightning": 0.5, "resist-poison": 0.5 }
+    },
+
+    // Enemies cannot target the caster while this lasts. The hold is Combat.Shelter, taken by the native when the status starts and let go
+    // by the other when it ends (a status that is taken off early ends it too). The native is in src/Impacts/SupportSpells.cs.
+    "greater-invisibility-veil": {
+      "name": "Greater Invisibility", "description": "Enemies lose sight of you: they cannot aim at you, and let go of you.",
+      "kind": "buff", "seconds": 10,
+      "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
+      "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
+    },
+
+    // Spirit Guardians: for 30 s the caster is the centre of an aura. Every second it hits each enemy within 5 m for 15 shroud and slows it.
+    "spirit-guardians-aura": {
+      "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 5 m.",
+      "kind": "buff", "seconds": 30, "tickEvery": 1,
+      "onTick": [
+        { "area": { "radius": 5, "affects": "enemies", "vfx": "game:VFX_Skill_Aura_SunFire_Impact",
+            "effects": [ { "damage": { "shroud": 15, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow" } ] } }
+      ]
+    },
+    // A third slower for 2 s: the aura renews it every second.
+    "spirit-guardians-slow": {
+      "name": "Hindered", "description": "The spirits drag at it: it moves a third slower.",
+      "kind": "debuff", "seconds": 2, "look": "frost",
+      "modifies": { "move-speed": -0.33 }
+    }
+  },
+
+  "spells": {
+    // T1, 10 minutes.
+    "mage-armor": {
+      "name": "Mage Armor",
+      "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armour.",
+      "cast": { "manaCost": 20 },
+      "delivery": { "type": "self", "vfx": "game:Zone_Spell_MagicShield_1",
+        "effects": [ { "applies": "mage-armor-ward" } ] },
+      "level": 8,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } }
+    },
+
+    // T2, Absorb Elements.
+    "elemental-ward": {
+      "name": "Elemental Ward",
+      "description": "For six seconds you take half damage from fire, ice, lightning and poison.",
+      "cast": { "manaCost": 30 },
+      "delivery": { "type": "self", "vfx": "game:VFX_Mage_Shield_Block",
+        "effects": [ { "applies": "elemental-ward-resist" } ] },
+      "level": 13,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } }
+    },
+
+    // T3: everyone on the caster's side within 8 m, the caster included.
+    // The game's debuffs by their ids: the catalog holds many buffs of one name, so these are every Poisoned, Burning and Frost Slow that
+    // lasts three seconds or more (a player can have), plus Bleeding. The ones that last a moment are the effects' own ticks. A buff
+    // that is not on the target is passed over.
+    "lesser-restoration": {
+      "name": "Lesser Restoration",
+      "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost slow and bleeding.",
+      "cast": { "manaCost": 35 },
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+        "effects": [ {
+          "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" },
+          "removes": [
+            // Poisoned
+            "0x369c3618", "0xc1c49a48", "0xd72dea6d", "0xed79c3ac", "0x5f425faf", "0xa65a8f3d", "0x88db193f", "0xbeffd41c", "0x4ef4442c",
+            "0x7485bf43", "0xcf162955", "0x35ea268f", "0xadaa6a89",
+            // Burning
+            "0x25e2886a", "0x48de0511", "0x9c35db23", "0x9cde3363", "0x17b01647", "0xb3524509",
+            // Frost Slow
+            "0x5f5d2f5c", "0xc7eb08cc", "0xa738df45", "0x5cc7475e",
+            // Bleeding
+            "0x741a5d15",
+            // and the ones this mod makes
+            "spirit-guardians-slow", "searing-strike-burn"
+          ] } ] },
+      "level": 16,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } }
+    },
+
+    // T6: ten seconds, no enemy can aim at you. The visual fade is a gap (Kiln has no way to hide a player's model).
+    "greater-invisibility": {
+      "name": "Greater Invisibility",
+      "description": "For ten seconds no enemy can target you, and those that had you let go.",
+      "cast": { "manaCost": 90 },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "game:VFX_Skill_Be_Gone_Trail", "slot": "chest" }, "applies": "greater-invisibility-veil" } ] },
+      "level": 37,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } }
+    },
+
+    // T5: 15 shroud a second and a slow, to every enemy within 5 m of you, for 30 s.
+    "spirit-guardians": {
+      "name": "Spirit Guardians",
+      "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m.",
+      "cast": { "manaCost": 80 },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
+      "level": 29,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } }
+    }
+  }
+}
