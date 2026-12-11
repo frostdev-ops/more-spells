@@ -17,21 +17,21 @@
     "web-sticky-hide": {
       "name": "Sticky Hide",
       "description": "While Eternal Web is your selected spell, whoever hits you is caught in sticky strands: 70% slower for 2 seconds.",
-      "value": "2s", "icon": "Perk_Skill_Level_Mage_SharedMisery_1",
+      "value": "2s", "icon": "Perk_Max_Adder_Stamina_T1",
       "onHitTaken": [ { "applies": { "status": "web-stuck", "seconds": 2 } } ]
     },
     // Eternal Spike Growth: thorns for whoever hits you.
     "spike-growth-thornmail": {
       "name": "Thornmail",
       "description": "While Eternal Spike Growth is your selected spell, whoever hits you takes 20 pierce damage and is snagged on thorns: 40% slower for 1.5 seconds.",
-      "value": "20", "icon": "Perk_Skill_Level_Mage_CounterStrike_1",
+      "value": "20", "icon": "Perk_Skill_Level_Mage_BloodLetting_1",
       "onHitTaken": [ { "damage": { "pierce": 20, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ]
     },
     // Eternal Stinking Cloud: whoever hits you is sickened.
     "stinking-cloud-foul-breath": {
       "name": "Foul Breath",
       "description": "While Eternal Stinking Cloud is your selected spell, whoever hits you is sickened for 4 seconds: 6 poison damage a second and 20% slower.",
-      "value": "4s", "icon": "Perk_Resistance_Poison_T2",
+      "value": "4s", "icon": "Perk_DamageMod_Fog_All_Magical_5",
       "onHitTaken": [ { "applies": { "status": "stinking-cloud-sickened", "seconds": 4 } } ]
     },
     // Eternal Spiritual Weapon: the spirit mends you.

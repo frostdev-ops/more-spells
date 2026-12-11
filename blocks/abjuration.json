@@ -17,31 +17,31 @@
     // Code 1.
     "mage-armor-bulwark": {
       "name": "Bulwark", "description": "Mage Armor also puts a shield on you that soaks the first 50 damage you take.",
-      "value": "50", "icon": "Perk_Armor_Cut",
+      "value": "50", "icon": "Perk_Skill_Level_Mage_ArcaneDeflection_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 1 }
     },
     // Code 2.
     "elemental-ward-siphon": {
       "name": "Siphon", "description": "Elemental Ward also puts a shield on you that soaks the first 60 fire, ice, lightning and poison damage you take, and heals you a little for each hit it soaks.",
-      "value": "60", "icon": "Perk_Armor_Fire",
+      "value": "60", "icon": "Perk_Resistance_Ice_T1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 2 }
     },
     // Code 3.
     "lesser-restoration-purity": {
       "name": "Purity", "description": "Everyone Lesser Restoration reaches resists fire, ice and poison for 5 seconds: 90% less damage from them.",
-      "value": "5s", "icon": "Perk_Resistance_Poison_T2",
+      "value": "5s", "icon": "Perk_Skill_Level_Mage_Healer_2",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 3 }
     },
     // Code 4.
     "greater-invisibility-ambush": {
       "name": "Ambush", "description": "Greater Invisibility also makes your first hit in the next 6 seconds a critical hit.",
-      "value": "6s", "icon": "Perk_Increase_Crit_Damage_T6",
+      "value": "6s", "icon": "Perk_Increase_Crit_Chance_Magic_5",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 4 }
     },
     // Code 5.
     "spirit-guardians-grace": {
       "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 5 m, 8 health a second.",
-      "value": "8", "icon": "Perk_Recharge_Health_T5",
+      "value": "8", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
     }
   },
