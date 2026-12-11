@@ -26,8 +26,9 @@
       "onTick": [ { "heal": 1 } ]
     },
     // Word of Recall: the cast time. Nothing happens for 5 s, then the jump (src/Impacts/ControlSpells.cs). The buff bar is the countdown.
+    // onExpire also runs when a death ends it early: the native checks for that and does not jump.
     "word-of-recall-channel": {
-      "name": "Recalling", "description": "The word is being spoken. In a few seconds you will be called back to where you last woke.",
+      "name": "Recalling", "description": "In a few seconds you will be carried back to where you last respawned.",
       "kind": "buff", "seconds": 5,
       "vfx": { "name": "game:170b902c-e4bf-4820-896c-78683a612efe", "slot": "chest" },
       "onExpire": [ { "run": "more-spells.RecallJump" } ]
@@ -61,7 +62,7 @@
     // The berry Goodberry makes: ten of them land in the caster's bags.
     "goodberry-berry": {
       "name": "Goodberries",
-      "description": "Berries that hold a spark of the spell that made them. Eaten, one heals at once and keeps healing a little.",
+      "description": "Magic berries. Each one heals a little at once and a little more over the next minute.",
       "kind": "food", "feeds": "goodberry-berry-fed", "stack": 100,
       "onEat": [ { "heal": 12 } ],
       "visual": { "like": "Food_T1_raw_fruit_Red_Berries" }
@@ -72,7 +73,7 @@
     // T3, a zone 4 m in radius, 7 m ahead, for 12 s: whatever stands in it moves 70% slower. 22 mana.
     "web": {
       "name": "Web", "level": 16,
-      "description": "Sticky strands fill a patch of ground ahead. Anything caught in them moves 70% slower for as long as it stays in the web.",
+      "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
       "cast": { "manaCost": 22 },
       "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 0.5, "vfx": "web-strands",
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
@@ -83,7 +84,7 @@
     // T3, a zone 4 m in radius, 7 m ahead, for 12 s: 12 pierce a second and 40% slower while in it. 24 mana.
     "spike-growth": {
       "name": "Spike Growth", "level": 17,
-      "description": "Thorns burst up from the ground ahead. Anything in them takes 12 pierce damage a second and moves 40% slower.",
+      "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower.",
       "cast": { "manaCost": 24 },
       "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 1, "vfx": "game:Zone_Arrow_Rooting_1",
         "effects": [ { "damage": { "pierce": 12, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
@@ -94,7 +95,7 @@
     // T4, a zone 6 m in radius, 8 m ahead, for 10 s: 14 poison a second and a light flinch each time. 34 mana.
     "stinking-cloud": {
       "name": "Stinking Cloud", "level": 22,
-      "description": "A foul cloud hangs ahead. Anything in it takes 14 poison damage a second and staggers on the breath.",
+      "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger.",
       "cast": { "manaCost": 34 },
       "delivery": { "type": "zone", "radius": 6, "ahead": 8, "seconds": 10, "tickEvery": 1, "vfx": "game:Zone_Enemy_Mushroom_Sporecloud",
         "effects": [ { "damage": { "poison": 14, "flat": true }, "flinch": "veryLight" } ] },
@@ -106,7 +107,7 @@
     // game's, none of it ours) set down ahead for 30 s as the caster's child. A true restyle (a spectral weapon) is not possible in 32.36.
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
-      "description": "A spirit stands up ahead and strikes at your enemies with lightning for 30 seconds, then fades.",
+      "description": "A spirit totem rises ahead and shoots lightning at your enemies for 30 seconds.",
       "cast": { "manaCost": 36 },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30 },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -123,10 +124,11 @@
         "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } }
     },
 
-    // T4, the caster. A 5 s countdown (the status), then a jump to where the caster last woke. 40 mana.
+    // T4, the caster. A 5 s countdown (the status), then a jump to where the caster last respawned this session. 40 mana.
+    // The game has no "your spawn point" Kiln can read in 32.36: until the caster has respawned once, the charge comes back.
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
-      "description": "Speak the word and, five seconds later, you are carried back to the place you last woke. A hit does not stop it, but death does.",
+      "description": "Five seconds after you cast it, you are carried back to where you last respawned. Dying stops it. If you haven't respawned since the server started, you get the spell back.",
       "cast": { "manaCost": 40 },
       "delivery": { "type": "self", "effects": [ { "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,

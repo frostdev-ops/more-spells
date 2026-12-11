@@ -93,7 +93,7 @@ public sealed class ControlTests
     {
         foreach (var spell in Spells)
         {
-            var recipe = Assert.NotNull(Content.Recipes.Get(G(spell.Name) + ".recipe") ?? Content.Recipes.Get(G(spell.Name)), $"{spell.Name}: the registered recipe");
+            var recipe = Assert.NotNull(Content.Recipes.Get(G(spell.Name) + ".recipe"), $"{spell.Name}: the registered recipe");
             Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{spell.Name}: crafted at the Alchemist");
             Assert.Equal(spell.Needs.Length, recipe.Inputs.Count, $"{spell.Name}: number of ingredients");
             foreach (var (item, count) in spell.Needs)
@@ -119,12 +119,28 @@ public sealed class ControlTests
             Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
     }
 
+    [KilnTest]
+    public void The_natives_the_blocks_run_are_live()
+    {
+        foreach (var native in new[] { Natives.GoodberryGive, Natives.RecallJump, Natives.HasteOn, Natives.HasteOff, Natives.FlyOn, Natives.FlyOff })
+            Assert.Equal(NativeState.Live, Abilities.Natives.StateOf(native.HashFor(Mod)), $"{native.Name}: in the server's native registry");
+    }
+
+    /// <summary>The natives only post a ControlActionEvent: without MoreSpellsMod.OnLoad calling ControlSpells.Register nothing handles it,
+    /// and Feather Fall and Word of Recall's memory of respawns are off too.</summary>
+    [KilnTest]
+    public void The_handlers_are_subscribed()
+    {
+        foreach (var type in new[] { typeof(ControlActionEvent), typeof(EntityFallEvent), typeof(PlayerRespawnEvent) })
+            Assert.True(Events.Subscriptions.Any(s => s.Owner == Mod && s.Type == type && s.Active), $"a {type.Name} handler of {Mod}");
+    }
+
     /// <summary>The one live check: with a player in the game, Feather Fall's ward goes on as a buff and is listed on them (what the
     /// fall handler reads). Skipped with nobody in the game.</summary>
     [KilnTest(TimeoutSeconds = 20)]
     public async Task Feather_fall_ward_goes_on_a_player_as_a_buff(TestContext t)
     {
-        var player = Players.All.FirstOrDefault();
+        var player = Players.All.FirstOrDefault(p => p.InGame && !p.Entity.IsNone);
         if (player == null) { Assert.Skip("no player in the game"); return; }
         var ward = Assert.NotNull(Blocks.Find("feather-fall-ward", Mod), "the ward's block");
         await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);

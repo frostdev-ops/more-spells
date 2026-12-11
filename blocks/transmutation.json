@@ -1,7 +1,7 @@
 {
   // Transmutation: Thorn Lash, Gust of Wind, Hold Person, Slow, Longstrider, Feather Fall, Haste, Fly, Light.
   // Numbers are first-pass guesses from the game's spells of the same tier, not yet tried in game.
-  // Code: src/Impacts/ControlSpells.cs (the fall rule behind Feather Fall, Haste's swing speed, Fly's flight); the blocks name its natives with "run".
+  // Code: src/Impacts/ControlSpells.cs (the fall rule behind Feather Fall and Fly, Haste's swing speed, Fly's flight); the blocks name its natives with "run".
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
@@ -18,7 +18,7 @@
       "kind": "buff", "seconds": 600,
       "modifies": { "move-speed": 0.15 }
     },
-    // Feather Fall: no damage from a fall, while it lasts. The rule is in src/Impacts/ControlSpells.cs: it reads this buff.
+    // Feather Fall: no damage from a fall, while it lasts. The rule is in src/Impacts/ControlSpells.cs: it reads this buff (and fly-flight, fly-landing).
     "feather-fall-ward": {
       "name": "Feather Fall", "description": "You land softly from any height.",
       "kind": "buff", "seconds": 60
@@ -36,9 +36,9 @@
       "kind": "debuff", "seconds": 5,
       "modifies": { "move-speed": -0.3 }
     },
-    // Fly: the character flies (the native applies the flight rule, src/Impacts/ControlSpells.cs); then a soft landing for a few seconds.
+    // Fly: the character flies while it lasts (the native applies the flight rule, src/Impacts/ControlSpells.cs), and no fall hurts; then a soft landing.
     "fly-flight": {
-      "name": "Fly", "description": "You fly: jump to climb, sneak to sink.",
+      "name": "Fly", "description": "You fly: jump to climb, sneak to sink. Falls don't hurt you.",
       "kind": "buff", "seconds": 30,
       "onApply": [ { "run": "more-spells.FlyOn" } ],
       "onExpire": [ { "run": "more-spells.FlyOff", "applies": "fly-landing" } ]
@@ -66,7 +66,7 @@
           "intensity": 1.3, "emissive": 0.4, "blend": "additive" }
       ]
     },
-    // Light: a warm white glow, no particles needed. Until the status ends (lifetime 0), cheap to draw.
+    // Light: a warm light with a few slow sparks, on until the status ends. Small and cheap to draw.
     "light-orb-glow": {
       "particles": [
         { "rate": 4, "maxCount": 16, "lifetime": [0.8, 1.4], "speed": [0, 0.05], "spread": "sphere",
@@ -83,7 +83,7 @@
     // T1, a projectile: 34 pierce and a pull towards the caster, a light flinch. 8 mana. (Ice Bolt T1 tooltip is 47, Fireball 53.)
     "thorn-lash": {
       "name": "Thorn Lash", "level": 8,
-      "description": "A whip of thorns lashes out for 34 pierce damage and drags the target towards you.",
+      "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
       "cast": { "manaCost": 8 },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
         "onHit": [ { "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light" } ] },
@@ -94,7 +94,7 @@
     // T3, a cone 12 m long and 70 degrees wide: a heavy push and a heavy flinch, no damage. 20 mana.
     "gust-of-wind": {
       "name": "Gust of Wind", "level": 15,
-      "description": "A roaring gust blows through a cone twelve metres long and shoves everything in it back. It does no damage.",
+      "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
       "cast": { "manaCost": 20 },
       "delivery": { "type": "cone", "range": 12, "angle": 70, "vfx": "gust-of-wind-streaks",
         "effects": [ { "knockback": "veryBig", "flinch": "heavy" } ] },
@@ -102,12 +102,12 @@
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } }
     },
 
-    // T4, a projectile: the game's stunned buff (stars over the head) for 4 s. 32 mana.
+    // T4, a projectile with the game's stun-arrow look: the game's stunned buff (stars over the head) for 4 s. 32 mana.
     "hold-person": {
       "name": "Hold Person", "level": 25,
       "description": "A bolt that stuns whatever it strikes for 4 seconds.",
       "cast": { "manaCost": 32 },
-      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30,
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
         "onHit": [ { "applies": { "status": "buff_a031530b", "seconds": 4 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } }
@@ -117,7 +117,7 @@
     // 32.36 has no stat for attack or cast speed on a creature (ActionSpeed is for players only): the slow is movement only.
     "slow": {
       "name": "Slow", "level": 21,
-      "description": "Time drags in a patch of ground ahead. Everything caught in it moves 50% slower for 15 seconds.",
+      "description": "Time drags in a patch of ground ahead. Enemies caught in it move 50% slower for 15 seconds.",
       "cast": { "manaCost": 28 },
       "delivery": { "type": "zone", "radius": 5, "ahead": 7, "seconds": 3, "tickEvery": 1, "vfx": "game:Zone_Spell_Rooting_1",
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
@@ -156,10 +156,11 @@
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } }
     },
 
-    // T6, the caster: 30 s of flight, then 10 s of soft landing. 60 mana. The server's rules.json must have allowCharacterFlight on.
+    // T6, the caster: 30 s of flight, then 10 s of soft landing. 60 mana. The server's rules.json must have allowCharacterFlight on;
+    // where it is off the native gives the charge back.
     "fly": {
       "name": "Fly", "level": 37,
-      "description": "You take to the air for 30 seconds: jump to climb, sneak to sink. When it ends you fall gently for 10 more seconds.",
+      "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying.",
       "cast": { "manaCost": 60 },
       "delivery": { "type": "self", "effects": [ { "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
