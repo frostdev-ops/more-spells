@@ -17,6 +17,35 @@
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
+  "vfx": {
+    // Blade Barrier's ring of whirling blades. Played on the caster from code (GreaterConjuration: Vfx.PlayOn at the root, 1 m up, for
+    // the spell's 15 s), so it goes where they go. Three layers:
+    //  - the ring: vfx/blade-ring.png (eight sickle blades with whirl trails, 4 to 6 m out on a 12 m quad) lying flat and turning.
+    //    Short-lived copies are spawned six times a second, each starting at roll 0, so the ring keeps up with a moving caster
+    //    whether or not a particle follows its effect; 270 degrees a second is 45 degrees (one blade) per copy, so the copies
+    //    line up blade on blade and crossfade into one steady ring.
+    //  - small blades flashing and spinning along the ring;
+    //  - a few sparks thrown off it.
+    "blade-barrier-whirl": {
+      "particles": [
+        { "rate": 6, "duration": 15, "maxCount": 6, "lifetime": 0.5, "shape": "point", "speed": 0,
+          "mesh": "quad-xz", "size": 12, "roll": 0, "spin": 270,
+          "color": "#dce8ff", "alpha": { "keys": [[0, 0], [0.2, 0.55], [0.8, 0.55], [1, 0]] },
+          "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/blade-ring.png" },
+        { "rate": 14, "duration": 15, "maxCount": 16, "lifetime": [0.4, 0.7], "shape": { "ring": 5 }, "speed": [0, 0.2],
+          "roll": [0, 360], "spin": [-900, 900],
+          "size": { "keys": [[0, 0.5], [0.3, 0.8], [1, 0.6]] },
+          "color": ["#ffffff", "#bcd2ff"], "alpha": { "keys": [[0, 0], [0.25, 0.9], [1, 0]] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/blade.png" },
+        { "rate": 10, "duration": 15, "maxCount": 12, "lifetime": [0.3, 0.5], "shape": { "ring": 5 }, "spread": "outward",
+          "speed": [0.6, 1.6], "drag": 2, "roll": [0, 360],
+          "size": { "linear": [0.14, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#c8d8ff", "radius": 7, "brightness": 0.8, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
+    }
+  },
+
   "statuses": {
     // Cloudkill: the cloud puts it on for 1.5 s every second, so it lasts as long as they stand in the gas.
     "cloudkill-choked": {
@@ -154,6 +183,8 @@
 
     // T6, [Blade Barrier]. A ring of whirling blades, 4 to 6 m from the caster, goes with them for 15 s: 12 cut every half second to each enemy in it.
     // The ring is a zone that follows the caster, so it turns as they do and enemies inside 4 m of them are not touched. 150 mana.
+    // Its look is the "blade-barrier-whirl" VFX above, played on the caster from code for the 15 s (the zone itself shows nothing,
+    // since a following zone re-shows its VFX at every hit); each foe the blades cut flashes with a slash.
     // Eternal: the same ring, Legendary at level 47, four perks and Razor Ward.
     "blade-barrier": {
       "name": "Blade Barrier", "level": 37,
@@ -161,8 +192,7 @@
       "cast": { "manaCost": 150 },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 6, "inner": 4, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
-        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#cfd8e6" },
-        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight" } ]
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": "game:Enemy_Skeleton_Elite_Melee_Attack_DoubleSlash" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },

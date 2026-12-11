@@ -313,6 +313,9 @@ public sealed class GreaterConjurationTests
         Assert.True(zone.FollowsCaster, "it follows the caster");
         Assert.True(zone.Moves == null && zone.At == PlaceAt.Here, "it neither drifts nor lands at the aim");
         Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
+        Assert.InRange(zone.Seconds, GreaterConjuration.BarrierSeconds - 0.001, GreaterConjuration.BarrierSeconds + 0.001,
+            "the ring of blades shows for as long as the zone lasts");
+        Assert.True(zone.Vfx == null, "the zone shows nothing itself: the ring of blades is played on the caster");
         Assert.InRange(zone.TickEvery, 0.499, 0.501, "every half second");
         var hit = Assert.NotNull(zone.Effects[0].Inline?.Damage, "cut damage");
         Assert.InRange(hit.Cut, 11.999, 12.001, "12 cut");
