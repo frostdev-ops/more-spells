@@ -35,7 +35,7 @@
       "kind": "debuff",
       "seconds": 6,
       "modifies": { "resist-physical": -0.25, "resist-magical": -0.25 },
-      "vfx": { "name": "game:Entity_Aura_Fire", "slot": "chest" }
+      "vfx": { "name": "game:VFX_Consumable_LightWisp", "slot": "chest", "tint": "#e8b4ff" }
     },
 
     // Shatter's eternal: the burst cracks what it hits, so physical hits land harder for a few seconds.
@@ -193,12 +193,14 @@
       "name": "Burning Hands",
       "description": "A fan of flame from your open hands. It burns what it hits and sets it alight.",
       "level": 13,
-      "cast": { "manaCost": 62 },
+      // a fire flash in the hand and a burst of flame on each foe it catches: a cone's own VFX plays at the caster, unturned (the
+      // flamethrower would point one fixed way)
+      "cast": { "manaCost": 62, "vfx": "game:VFX_Ability_Casting_Fire" },
       "delivery": {
         "type": "cone", "range": 6, "angle": 60,
-        "vfx": "game:Enemy_Scavenger_Ranger_Flamethrower_Start",
         "effects": [
-          { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 } }
+          { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
+            "vfx": "game:Explosion_Player_Spell_Fireball_1" }
         ]
       },
       "recipe": {
@@ -419,20 +421,25 @@
       "name": "Prismatic Spray",
       "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
       "level": 37,
-      "cast": { "manaCost": 190 },
+      // a flash of light in the hand, and on each foe the burst of the element it drew. Not the light burst at the caster: its own size is
+      // 6 m, all around, and a cone's VFX doesn't turn with the aim.
+      "cast": { "manaCost": 190, "vfx": "game:VFX_Ability_Casting_Light" },
       "delivery": {
         "type": "cone", "range": 15, "angle": 70,
-        "vfx": "game:Explosion_Player_Spell_LightBurst_Explosion1",
         "effects": [
           {
             "run": "more-spells.PrismaticRoll",
             "damage": { "fire": 170 }, "flinch": "medium",
             "then": [
-              { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 } },
-              { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 } },
-              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock" },
-              { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" } },
-              { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" } }
+              { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_Fireball_1" },
+              { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_IceBolt_1" },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": "game:VFX_Trap_Electro_Impact" },
+              { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" },
+                "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80" },  // the spider ant's acid splash
+              { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" },
+                "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" }
             ]
           }
         ]

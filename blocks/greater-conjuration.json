@@ -261,7 +261,7 @@
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
-                       "vfx": { "name": "game:VFX_Dummy_Impact", "tint": "#8b6f47", "parameters": { "radius": 1 } } } ]
+                       "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 3, "Material_T1_Tar": 2, "Material_T1_Bonemeal": 2 } },
