@@ -232,6 +232,20 @@ public sealed class GreaterEvocationTests
         Assert.InRange(GreaterEvocation.EternalMeteorDamage / GreaterEvocation.MeteorDamage, 1.4, 1.6, "the Eternal's meteors hit about 1.5x harder");
     }
 
+    /// <summary>The meteors are this mod's own: they fall at a slant for well under a second, and the fall's rotation turns its up (the way
+    /// the trail leaves) back up the path.</summary>
+    [KilnTest]
+    public void The_meteors_fall_at_a_slant_with_their_trail_behind_them()
+    {
+        Assert.InRange(GreaterEvocation.MeteorFallMs, 400, 1000, "a meteor falls in under a second");
+        var slant = Math.Atan2(GreaterEvocation.FallHeight, GreaterEvocation.FallSide) * 180 / Math.PI;
+        Assert.InRange(slant, 55.0, 80.0, "a meteor comes down at a slant, not straight down and not flat");
+        var back = Vector3.Normalize(new Vector3(0.35f, 0.9f, -0.2f));
+        var up = Vector3.Transform(Vector3.UnitY, GreaterEvocation.UpTo(back));
+        Assert.True(Vector3.Distance(up, back) < 0.001f, "the fall's up points back along its path");
+        Assert.True(Vector3.Distance(Vector3.Transform(Vector3.UnitY, GreaterEvocation.UpTo(Vector3.UnitY)), Vector3.UnitY) < 0.001f, "straight up stays");
+    }
+
     // ------------------------------------------------------------------------------------------------------ the C# -----
 
     /// <summary>The C# finds the spells by item ids it derives from the block names: they must be the items the blocks made.</summary>

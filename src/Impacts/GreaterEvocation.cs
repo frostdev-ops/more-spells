@@ -22,11 +22,16 @@
 // with the perk a second one, for the next tick. So the first bolt falls 2 s after the cast, a foe that has left the storm by then is spared,
 // and a storm whose caster died or left strikes no more. Storms and their foes are capped.
 //
-// Meteor Swarm. Its cast posts the meteors to the tick thread: Players.AimPoint, then Explosions.Explode, one meteor where the caster aims and
-// the rest on a ring around it, a quarter second apart. Each lands on the highest surface under the sky at its spot (a roof, not the room
-// below it), deals fire and the game's Burning to the caster's foes only (the game's friend rules: no players, no allies), and digs and breaks
-// nothing (no crater asked for; the carrier's own crater is off). The swarm stops when its caster dies or leaves; queued steps are dropped when
-// the mod unloads. At most two swarms per caster and 16 in all.
+// Meteor Swarm. Its cast posts the meteors to the tick thread: Players.AimPoint, then one meteor where the caster aims and the rest on a ring
+// around it, launched a quarter second apart. Each is this mod's own meteor (the "meteor-fall" and "meteor-impact" VFX of
+// blocks/greater-evocation.json: the game's only meteor look is the Shroud Meteor's purple, and no explosion look takes a colour): it
+// appears 32 m up and 12 m off to one side (the same side for the whole swarm, across the caster's view), falls to its spot in 0.7 s
+// (Vfx.Move each tick), and lands with Explosions.Explode (the Fireball's burst and sound under our impact). Each lands on the highest surface
+// under the sky at its spot (a roof, not the room below it), deals fire and the game's Burning to the caster's foes only (the game's friend
+// rules: no players, no allies), and digs and breaks nothing (no crater asked for; the carrier's own crater is off). The looks are only that:
+// with no Kiln VFX (no kiln.vfx, no Kiln client near, no move) the meteors land the same, 0.7 s after their launch. The swarm stops when its
+// caster dies or leaves (a meteor in the air then goes out); queued steps are dropped when the mod unloads. At most two swarms per caster
+// and 16 in all.
 //
 // Natives run on job threads: they only read, count and post. The handlers are static, so the mod registers this class once:
 //     GreaterEvocation.Register(this);   // in MoreSpellsMod.OnLoad
@@ -61,6 +66,18 @@ public static class GreaterEvocation
     internal const float MeteorDamage = 95f, EternalMeteorDamage = 140f, MeteorRadius = 3f;
     internal const double MeteorRing = 4.5, AimReach = 40;
     internal const long MeteorGapMs = 250;
+    /// <summary>How long a meteor falls, from its launch to its landing (the damage lands at the end).</summary>
+    internal const long MeteorFallMs = 700;
+    // Where a meteor starts: this high above its spot and this far off to the side, so it falls at a slant (about 70 degrees).
+    internal const double FallHeight = 32, FallSide = 12;
+    // Without moves, the fall shows as a short streak this high above the spot for the last part of the fall.
+    private const double StreakHeight = 6;
+    private const long StreakMs = 250;
+    // The impact plays a little above the surface, so its flash and fireballs are not half in the ground.
+    private const double ImpactLift = 0.4;
+    /// <summary>This mod's meteor: the falling head with its fire trail, and its landing.</summary>
+    internal static readonly VfxId MeteorFall = VfxId.Named("more-spells", "meteor-fall"),
+        MeteorImpact = VfxId.Named("more-spells", "meteor-impact");
     /// <summary>How long the game's Burning lasts on a foe a meteor hits.</summary>
     internal static readonly TimeSpan MeteorBurn = TimeSpan.FromSeconds(4);
     private const int SwarmsPerCaster = 2, SwarmsInAll = 16;
@@ -93,7 +110,7 @@ public static class GreaterEvocation
     // Each zone's signature, decided at its first touch: by spell and zone instance, (caster, on, when).
     private static readonly Dictionary<(string Spell, uint Zone), (EntityId Caster, bool On, long At)> ZoneSignatures = new();
     private static readonly Dictionary<uint, Storm> Storms = new();
-    private static bool _skyOffSaid, _meteorFailSaid;
+    private static bool _skyOffSaid, _meteorFailSaid, _meteorLookSaid;
 
     /// <summary>One Call Lightning zone: who cast it, its tick, the foes the tick reached, and whom this tick's bolt and fork go to.</summary>
     private sealed class Storm(EntityId caster, bool fork, long now)
@@ -124,7 +141,7 @@ public static class GreaterEvocation
             _swarmsInAll = 0;
             ZoneSignatures.Clear();
             Storms.Clear();
-            _skyOffSaid = _meteorFailSaid = false;
+            _skyOffSaid = _meteorFailSaid = _meteorLookSaid = false;
         }
         // The items' ids follow from the block names (BlockIds), so they are known before the blocks compile and on every thread.
         var ids = new Dictionary<string, (ItemId, ItemId)>();
@@ -396,9 +413,10 @@ public static class GreaterEvocation
 
     private static bool Here(EntityId caster) => Players.IsPlayer(caster) && Players.Find(caster) is { IsDead: false };
 
-    /// <summary>Tick thread. The meteors, one after the other, while the caster is alive and here.</summary>
+    /// <summary>Tick thread. The meteors, launched one after the other while the caster is alive and here; done when the last has landed.</summary>
     private static async Task FallAsync(EntityId caster, int count, float damage)
     {
+        var falling = new List<Task>(count);
         try
         {
             if (!Here(caster)) return;
@@ -409,32 +427,18 @@ public static class GreaterEvocation
             }
             var centre = aim.Position;
             var turn = Random.Shared.NextDouble() * 2 * Math.PI;
+            var side = SkySide(caster, centre);
             for (var i = 0; i < count; i++)
             {
                 if (i > 0)
                 {
                     await Later(MeteorGapMs);
-                    if (!Here(caster)) return;
+                    if (!Here(caster)) break;
                 }
                 var (dx, dz) = RingSpot(i, count, turn);
-                var result = await Explosions.Explode(Landing(centre, dx, dz), new ExplosionSpec
-                {
-                    Radius = MeteorRadius,
-                    Damage = DamageSetup.FireOnly(damage),
-                    Owner = caster,
-                    Targets = ExplosionTargets.NotFriends,
-                    // the game's Meteor look is the Shroud Meteor (purple, untintable); a Fireball's burst reads as fire. Kiln ask: a tinted Meteor look.
-                    Look = ExplosionLook.Fireball,
-                    PushBack = PushBack.Small,
-                    Debuff = Burning,
-                    DebuffDuration = MeteorBurn,
-                });
-                if (!result.Exploded && !_meteorFailSaid)
-                {
-                    _meteorFailSaid = true;
-                    _log?.Warn($"more-spells: a meteor of Meteor Swarm did not fall: {result.Reason}");
-                }
+                falling.Add(MeteorAsync(caster, Landing(centre, dx, dz), side, damage));
             }
+            await Task.WhenAll(falling);
         }
         catch (Exception ex)
         {
@@ -447,6 +451,109 @@ public static class GreaterEvocation
                 if (Swarms.TryGetValue(caster, out var n)) { if (n <= 1) Swarms.Remove(caster); else Swarms[caster] = n - 1; }
                 if (_swarmsInAll > 0) _swarmsInAll--;
             }
+        }
+    }
+
+    /// <summary>Tick thread. One meteor: it falls for <see cref="MeteorFallMs"/>, then lands on <paramref name="spot"/> (its blast and
+    /// Burning) if its caster is still here. The looks never stop the meteor: a VFX that can't play leaves it to land unseen.</summary>
+    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage)
+    {
+        var start = new WorldPosition(spot.X + side.X * FallSide, spot.Y + FallHeight, spot.Z + side.Z * FallSide);
+        var back = Vector3.Normalize(new Vector3((float)(start.X - spot.X), (float)(start.Y - spot.Y), (float)(start.Z - spot.Z)));
+        var turned = UpTo(back);
+        VfxHandle? fall = null;
+        var moves = Look(() => Vfx.Available && Vfx.MoveAvailable);
+        var streak = !moves && Look(() => Vfx.Available);
+        if (moves) fall = Look(() => (VfxHandle?)Vfx.PlayAt(MeteorFall, start, turned, lifetime: TimeSpan.FromSeconds(3)));
+        try
+        {
+            var scheduler = _scheduler ?? throw new OperationCanceledException();
+            var t0 = Environment.TickCount64;
+            while (true)
+            {
+                await scheduler.NextTick();
+                if (!Here(caster)) return;   // a meteor in the air goes out with its caster (finally stops it)
+                var t = (Environment.TickCount64 - t0) / (double)MeteorFallMs;
+                if (t >= 1) break;
+                if (moves && fall is { } h)
+                {
+                    var f = t * t * 0.4 + t * 0.6;   // a little faster as it comes down
+                    var at = new WorldPosition(start.X + (spot.X - start.X) * f, start.Y + (spot.Y - start.Y) * f, start.Z + (spot.Z - start.Z) * f);
+                    // a move refused (the effect gone, moves switched off) leaves the head where it is; it goes out at the landing
+                    if (Look(() => Vfx.Move(h, at)) is VfxMoveResult.NotFound or VfxMoveResult.Unavailable or VfxMoveResult.Invalid) moves = false;
+                }
+                else if (streak && Environment.TickCount64 - t0 >= MeteorFallMs - StreakMs)
+                {
+                    // no moves: the head and its trail flash in, just above the spot, for the last moments of the fall
+                    streak = false;
+                    var above = new WorldPosition(spot.X + back.X * StreakHeight, spot.Y + back.Y * StreakHeight, spot.Z + back.Z * StreakHeight);
+                    fall = Look(() => (VfxHandle?)Vfx.PlayAt(MeteorFall, above, turned, lifetime: TimeSpan.FromSeconds(1)));
+                }
+            }
+            // it lands: the head goes out, the impact plays, and the blast (with the Fireball's burst and sound) hits the same step
+            if (fall is { } landed) { Look(() => { Vfx.Stop(landed); return true; }); fall = null; }
+            if (Look(() => Vfx.Available))
+                Look(() => (VfxHandle?)Vfx.PlayAt(MeteorImpact, new WorldPosition(spot.X, spot.Y + ImpactLift, spot.Z), lifetime: TimeSpan.FromSeconds(4)));
+            var result = await Explosions.Explode(spot, new ExplosionSpec
+            {
+                Radius = MeteorRadius,
+                Damage = DamageSetup.FireOnly(damage),
+                Owner = caster,
+                Targets = ExplosionTargets.NotFriends,
+                // under our own impact: the Fireball's burst and sound (the game's Meteor look is the Shroud Meteor's purple)
+                Look = ExplosionLook.Fireball,
+                PushBack = PushBack.Small,
+                Debuff = Burning,
+                DebuffDuration = MeteorBurn,
+            });
+            if (!result.Exploded && !_meteorFailSaid)
+            {
+                _meteorFailSaid = true;
+                _log?.Warn($"more-spells: a meteor of Meteor Swarm did not fall: {result.Reason}");
+            }
+        }
+        finally
+        {
+            if (fall is { } left) Look(() => { Vfx.Stop(left, immediate: true); return true; });
+        }
+    }
+
+    /// <summary>Tick thread. The side a swarm's meteors come from (a level unit vector): across the caster's view of the aim point, a third
+    /// of a turn from straight behind them, so the meteors cross the screen instead of coming over their head or from behind the target.</summary>
+    private static Vector3 SkySide(EntityId caster, WorldPosition centre)
+    {
+        var from = World.Position(caster) is { } feet
+            ? new Vector2((float)(feet.X - centre.X), (float)(feet.Z - centre.Z))
+            : Vector2.Zero;
+        if (from.LengthSquared() < 0.01f) from = new Vector2(1, 0);
+        from = Vector2.Normalize(from);
+        const float a = 1.0472f;   // 60 degrees
+        var (c, sn) = (MathF.Cos(a), MathF.Sin(a));
+        return new Vector3(from.X * c - from.Y * sn, 0, from.X * sn + from.Y * c);
+    }
+
+    /// <summary>The rotation that turns up (+y) to <paramref name="dir"/> (a unit vector): the meteor's trail leaves along its up.</summary>
+    internal static Quaternion UpTo(Vector3 dir)
+    {
+        var up = Vector3.UnitY;
+        var d = Math.Clamp(Vector3.Dot(up, dir), -1f, 1f);
+        if (d > 0.9999f) return Quaternion.Identity;
+        if (d < -0.9999f) return Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI);
+        return Quaternion.CreateFromAxisAngle(Vector3.Normalize(Vector3.Cross(up, dir)), MathF.Acos(d));
+    }
+
+    /// <summary>A meteor's look: what it answers, or default when the VFX service fails (said once; the meteor lands the same).</summary>
+    private static T? Look<T>(Func<T> look)
+    {
+        try { return look(); }
+        catch (Exception ex)
+        {
+            if (!_meteorLookSaid)
+            {
+                _meteorLookSaid = true;
+                _log?.Warn($"more-spells: Meteor Swarm's meteors can't be shown (they land the same): {ex.Message}");
+            }
+            return default;
         }
     }
 
