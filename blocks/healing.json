@@ -2,8 +2,72 @@
   // Healing: instant heals, a healing zone, and Bless. First-pass numbers, tuned after play.
   // The game's heals to measure against: Heal Chain T2 (38 mana) heals about 70 a target and T5 (58 mana) about 155; Heal Channel T1 (8 mana)
   // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power.
+  //
+  // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
+  // perks and a signature perk (the "perks" section) that makes the spell do one more thing. How a signature works: see the top of
+  // blocks/abjuration.json (the perk carries the spell's code; src/Impacts/SupportSpells.cs casts the spell's "abilities" block).
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
+
+  "perks": {
+    // Code 6.
+    "healing-word-safeguard": {
+      "name": "Safeguard", "description": "Healing Word also wraps the one it heals in a shield that soaks 40 damage for 5 seconds.",
+      "value": "40", "icon": "Perk_Skill_Level_Mage_Healer_2",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 6 }
+    },
+    // Code 7.
+    "mass-healing-word-quickening": {
+      "name": "Quickening", "description": "Mass Healing Word also makes everyone it reaches run 40% faster for 3 seconds.",
+      "value": "3s", "icon": "Perk_Skill_Level_Mage_QuickCharge_1",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 7 }
+    },
+    // Code 8.
+    "mass-cure-wounds-purge": {
+      "name": "Purge", "description": "Mass Cure Wounds also cleanses poison and burning.",
+      "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 8 }
+    },
+    // Code 9.
+    "healing-grove-balm": {
+      "name": "Balm", "description": "Your side inside Healing Grove also stops bleeding.",
+      "icon": "Perk_Recharge_Health_T4",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 9 }
+    },
+    // Code 10.
+    "bless-fortune": {
+      "name": "Fortune", "description": "Bless also gives 5% more critical strike chance to everyone it blesses.",
+      "value": "5%", "icon": "Perk_Increase_Crit_Chance_Magic_5",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 10 }
+    }
+  },
+
+  "abilities": {
+    // What the signature perks cast when their Eternal is cast (see the top of this file). Each one finds whom it reaches the way its spell does.
+    "healing-word-safeguard-cast": {
+      "name": "Safeguard",
+      "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
+        "effects": [ { "applies": "healing-word-safeguard-shield" } ] }
+    },
+    "mass-healing-word-quickening-cast": {
+      "name": "Quickening", "aim": "self",
+      "delivery": { "type": "around", "radius": 15, "affects": "friends", "effects": [ { "applies": "mass-healing-word-quickening-haste" } ] }
+    },
+    "mass-cure-wounds-purge-cast": {
+      "name": "Purge", "aim": "self",
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "cleanses": [ "poison", "fire" ] } ] }
+    },
+    // The same place as the spell's own zone: 2 m ahead, 5 m across, 12 s.
+    "healing-grove-balm-cast": {
+      "name": "Balm",
+      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
+        "effects": [ { "cleanses": [ "bleed" ] } ] }
+    },
+    "bless-fortune-cast": {
+      "name": "Fortune", "aim": "self",
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "applies": "bless-fortune-edge" } ] }
+    }
+  },
 
   "statuses": {
     // Bless: a minute of +10% damage (melee, ranged, magic) and 10% less damage taken.
@@ -12,22 +76,47 @@
       "kind": "buff", "seconds": 60,
       "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
                     "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
+    },
+    // Eternal Bless: the same minute, and 5 points more critical chance on melee, ranged and magic hits.
+    "bless-fortune-edge": {
+      "name": "Fortune", "description": "Your hits are 5% more likely to be critical.",
+      "kind": "buff", "seconds": 60,
+      "modifies": { "crit-chance-melee": 0.05, "crit-chance-ranged": 0.05, "crit-chance-magic": 0.05 }
+    },
+
+    // Eternal Healing Word: a shield on whoever it healed. It soaks 40 and goes in 5 s, used or not.
+    "healing-word-safeguard-shield": {
+      "name": "Safeguard", "description": "A shield soaks the next 40 damage you take.",
+      "kind": "buff", "seconds": 5, "refreshes": false,
+      "absorbs": { "amount": 40 }
+    },
+
+    // Eternal Mass Healing Word: 40% faster for 3 s.
+    "mass-healing-word-quickening-haste": {
+      "name": "Quickened", "description": "You run 40% faster.",
+      "kind": "buff", "seconds": 3,
+      "modifies": { "move-speed": 0.4 }
     }
   },
 
   "spells": {
-    // T2. Heals the first friend in front (up to 25 m) by 60, and always you by 30, so a cast alone is never wasted.
-    // GAP: Kiln has no "one friend or yourself" delivery: a chain never takes the caster, so the self heal is an onCast.
+    // T2. Heals the first friend in front (up to 25 m): with none in front, yourself. One target, never both.
     "healing-word": {
       "name": "Healing Word",
-      "description": "A word that mends the ally you face, up to 25 m away, for 60 health, and you for 30.",
+      "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you.",
       "cast": { "manaCost": 30, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
-      "onCast": [ { "on": "caster", "heal": 30, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ],
-      "delivery": { "type": "chain", "affects": "friends", "range": 25, "angle": 100, "jumps": 0,
+      "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
         "effects": [ { "heal": 60, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } }
+        "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } },
+      "eternal": {
+        "level": 15, "manaCost": 24,
+        "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you. It never runs out. Its last enhancement, Safeguard, adds a shield.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "healing-word-safeguard" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "healing-word": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
     },
 
     // T5: 90 to everyone on your side within 15 m, you included.
@@ -39,7 +128,14 @@
         "effects": [ { "heal": 90, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } }
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } },
+      "eternal": {
+        "level": 30, "manaCost": 60,
+        "description": "A word heard by all your side within 15 m, you included: 90 health each. It never runs out. Its last enhancement, Quickening, makes them run faster for a moment.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Mana_T5", "Perk_Max_Adder_Health_T5", "mass-healing-word-quickening" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "mass-healing-word": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+      }
     },
 
     // T6: 180 and the bleeding stopped, within 10 m.
@@ -48,24 +144,40 @@
       "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding.",
       "cast": { "manaCost": 95, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
-        "effects": [ { "heal": 180, "removes": [ "0x741a5d15" ],
+        "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
           "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } }
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } },
+      "eternal": {
+        "level": 38, "manaCost": 76,
+        "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding. It never runs out. Its last enhancement, Purge, also cleanses poison and burning.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Health_T6", "Perk_Max_Adder_Health_T6", "mass-cure-wounds-purge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "mass-cure-wounds": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+      }
     },
 
     // T4, Healing Spirit: a zone 5 m across, 2 m in front of you, for 12 s: 12 health a second to your side inside it (144 in all).
+    // Its VFX is the game's sun-fire pulse, green, told the zone's 5 m and its 12 s (the radius and duration parameters).
     "healing-grove": {
       "name": "Healing Grove",
       "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second.",
       "cast": { "manaCost": 55, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
       "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
-        "vfx": "game:VFX_Ability_Casting_Heal_Channel",
+        "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#7be08a", "seconds": 12,
+          "parameters": { "radius": 5, "duration": 12, "count": { "int": 200 } } },
         "effects": [ { "heal": 12, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
       "level": 23,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
+        "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "level": 27, "manaCost": 44,
+        "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second. It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }
+      }
     },
 
     // T2: a minute of Blessed for everyone on your side within 10 m, you included.
@@ -77,7 +189,14 @@
         "effects": [ { "applies": "bless-blessing" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } }
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "level": 15, "manaCost": 28,
+        "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Increase_Crit_Chance_Magic_2", "bless-fortune" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
     }
   }
 }

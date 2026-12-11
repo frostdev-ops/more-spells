@@ -1,8 +1,74 @@
 {
   // Abjuration: wards on yourself and your friends. First-pass numbers, tuned after play.
-  // Code: src/Impacts/SupportSpells.cs (Greater Invisibility's hold on enemy aim); the blocks name its natives with "run".
+  // Code: src/Impacts/SupportSpells.cs (Greater Invisibility's hold on enemy aim, and the Eternals' signature casts); the blocks name its
+  // natives with "run".
+  //
+  // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements. Four are the game's own
+  // stat perks; the fifth is the signature perk (the "perks" section), which gives the Eternal one extra effect. A signature perk carries one
+  // number, the spell's code, in the mod attribute "more-spells:support-signature" (written in these files as that attribute's GUID,
+  // 0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f, which is what Kiln makes of the key; the lint schema of 32.37 takes no "mod:name" key in "modifies");
+  // while the Eternal is the spell in the staff and the perk is
+  // unlocked, that attribute reads the code, and the code (src/Impacts/SupportSpells.cs) casts the spell's signature ability ("abilities", named
+  // <spell>-<signature>-cast) when the Eternal is cast. The ammo spell never has the attribute, so it never casts it.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
+
+  "perks": {
+    // Code 1.
+    "mage-armor-bulwark": {
+      "name": "Bulwark", "description": "Mage Armor also puts a shield on you that soaks the first 50 damage you take.",
+      "value": "50", "icon": "Perk_Armor_Cut",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 1 }
+    },
+    // Code 2.
+    "elemental-ward-siphon": {
+      "name": "Siphon", "description": "Elemental Ward also puts a shield on you that soaks the first 60 fire, ice, lightning and poison damage you take, and heals you a little for each hit it soaks.",
+      "value": "60", "icon": "Perk_Armor_Fire",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 2 }
+    },
+    // Code 3.
+    "lesser-restoration-purity": {
+      "name": "Purity", "description": "Everyone Lesser Restoration reaches takes 90% less fire, ice and poison damage for 5 seconds.",
+      "value": "5s", "icon": "Perk_Resistance_Poison_T2",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 3 }
+    },
+    // Code 4.
+    "greater-invisibility-ambush": {
+      "name": "Ambush", "description": "Your first hit while you are hidden by Greater Invisibility is a critical hit.",
+      "value": "6s", "icon": "Perk_Increase_Crit_Damage_T6",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 4 }
+    },
+    // Code 5.
+    "spirit-guardians-grace": {
+      "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 5 m, 8 health a second.",
+      "value": "8", "icon": "Perk_Recharge_Health_T5",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
+    }
+  },
+
+  "abilities": {
+    // What the signature perks cast when their Eternal is cast: no cost, no cooldown, no key. Only the code casts them.
+    "mage-armor-bulwark-cast": {
+      "name": "Bulwark", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "mage-armor-bulwark-shield" } ] }
+    },
+    "elemental-ward-siphon-cast": {
+      "name": "Siphon", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "elemental-ward-siphon-shield" } ] }
+    },
+    "lesser-restoration-purity-cast": {
+      "name": "Purity", "aim": "self",
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "effects": [ { "applies": "lesser-restoration-purity-ward" } ] }
+    },
+    "greater-invisibility-ambush-cast": {
+      "name": "Ambush", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "greater-invisibility-ambush-edge" } ] }
+    },
+    "spirit-guardians-grace-cast": {
+      "name": "Grace", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "spirit-guardians-grace-aura" } ] }
+    }
+  },
 
   "statuses": {
     // Ten minutes of armor. Gear of level 3 has 10 of each on its chest; +15 of each is a new piece's worth.
@@ -11,12 +77,25 @@
       "kind": "buff", "seconds": 600,
       "modifies": { "physical-armor": 15, "magical-armor": 15 }
     },
+    // Eternal Mage Armor: a shield of 50, refilled by each cast. It ends with the ward, or when it is spent.
+    "mage-armor-bulwark-shield": {
+      "name": "Bulwark", "description": "A shield of force soaks the next 50 damage you take.",
+      "kind": "buff", "seconds": 600, "refreshes": false,
+      "absorbs": { "amount": 50 }
+    },
 
     // Absorb Elements: half damage from fire, ice, lightning and poison for 6 s.
     "elemental-ward-resist": {
       "name": "Elemental Ward", "description": "The elements break on you: half the damage from fire, ice, lightning and poison.",
       "kind": "buff", "seconds": 6,
       "modifies": { "resist-fire": 0.5, "resist-ice": 0.5, "resist-lightning": 0.5, "resist-poison": 0.5 }
+    },
+    // Eternal Elemental Ward: 60 more of those four soaked (after the half), and 6 health for each hit the shield takes part of.
+    "elemental-ward-siphon-shield": {
+      "name": "Siphon", "description": "A shield soaks the next 60 fire, ice, lightning and poison damage you take, and each hit it soaks heals you 6.",
+      "kind": "buff", "seconds": 6, "refreshes": false,
+      "absorbs": { "amount": 60, "types": [ "fire", "ice", "lightning", "poison" ],
+        "onAbsorb": [ { "on": "caster", "heal": 6, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] }
     },
 
     // Enemies cannot target the caster while this lasts. The hold is Combat.Shelter, taken by the native when the status starts and let go
@@ -26,25 +105,52 @@
     // src/Impacts/SupportSpells.cs.
     "greater-invisibility-veil": {
       "name": "Greater Invisibility", "description": "Enemies can't see you: they lose track of you, and their attacks can't hurt you.",
-      "kind": "buff", "seconds": 10,
+      "kind": "buff", "seconds": 6,
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
       "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
     },
+    // Eternal Greater Invisibility: for as long as the veil, a sure critical hit that the first hit of any kind takes. There is no visual fade
+    // to wait on (Kiln has no way to hide a player's model), so it is a status of its own.
+    "greater-invisibility-ambush-edge": {
+      "name": "Ambush", "description": "Your next hit is a critical hit.",
+      "kind": "buff", "seconds": 6,
+      "modifies": { "crit-chance-melee": 1, "crit-chance-ranged": 1, "crit-chance-magic": 1 },
+      "onHitDealt": { "hits": 1, "consume": true,
+        "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" } } ] }
+    },
 
     // Spirit Guardians: for 30 s the caster is the centre of an aura. Every second it hits each enemy within 5 m for 15 shroud and slows it.
+    // The pulse's VFX is told the aura's 5 m (its radius parameter, in metres) so it spreads over the whole aura, not a hand's width.
     "spirit-guardians-aura": {
       "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 5 m.",
       "kind": "buff", "seconds": 30, "tickEvery": 1,
       "onTick": [
-        { "area": { "radius": 5, "affects": "enemies", "vfx": "game:VFX_Skill_Aura_SunFire_Impact",
+        { "area": { "radius": 5, "affects": "enemies",
+            "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "parameters": { "radius": 5, "count": { "int": 150 } } },
             "effects": [ { "damage": { "shroud": 15, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow" } ] } }
       ]
     },
     // A third slower for 2 s: the aura renews it every second.
     "spirit-guardians-slow": {
       "name": "Hindered", "description": "The spirits drag at it: it moves a third slower.",
-      "kind": "debuff", "seconds": 2, "look": "frost",
+      "kind": "debuff", "seconds": 2, "look": "frost", "tags": [ "slow" ],
       "modifies": { "move-speed": -0.33 }
+    },
+    // Eternal Spirit Guardians: the same 30 s and 5 m, healing the caster's side 8 a second.
+    "spirit-guardians-grace-aura": {
+      "name": "Grace", "description": "The spirits mend your side within 5 m: 8 health a second.",
+      "kind": "buff", "seconds": 30, "tickEvery": 1,
+      "onTick": [
+        { "area": { "radius": 5, "affects": "friends",
+            "effects": [ { "heal": 8, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] } }
+      ]
+    },
+
+    // Eternal Lesser Restoration: five seconds in which those three hurt 90% less.
+    "lesser-restoration-purity-ward": {
+      "name": "Purified", "description": "Fire, ice and poison hurt 90% less.",
+      "kind": "buff", "seconds": 5,
+      "modifies": { "resist-fire": 0.9, "resist-ice": 0.9, "resist-poison": 0.9 }
     }
   },
 
@@ -58,7 +164,14 @@
         "effects": [ { "applies": "mage-armor-ward" } ] },
       "level": 8,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } }
+        "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } },
+      "eternal": {
+        "level": 10, "manaCost": 16,
+        "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_Charcoal": 10 } }
+      }
     },
 
     // T2, Absorb Elements.
@@ -70,48 +183,56 @@
         "effects": [ { "applies": "elemental-ward-resist" } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } }
+        "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "level": 15, "manaCost": 24,
+        "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
+        "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T1", "elemental-ward-siphon" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "elemental-ward": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
     },
 
-    // T3: everyone on the caster's side within 8 m, the caster included.
-    // The game's debuffs by their ids: the catalog holds many buffs of one name, so these are every Poisoned, Burning and Frost Slow that
-    // lasts three seconds or more (a player can have), plus Bleeding. The ones that last a moment are the effects' own ticks. A buff
-    // that is not on the target is passed over.
+    // T3: everyone on the caster's side within 8 m, the caster included. The game's own debuffs are taken off by their kind (tags): poison,
+    // fire (burning), frost (the frost slow) and bleed. A debuff of a kind this mod makes (Searing Strike's burn) carries its tag too.
     "lesser-restoration": {
       "name": "Lesser Restoration",
-      "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost slow and bleeding.",
+      "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding.",
       "cast": { "manaCost": 35 },
       "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
         "effects": [ {
           "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" },
-          "removes": [
-            // Poisoned
-            "0x369c3618", "0xc1c49a48", "0xd72dea6d", "0xed79c3ac", "0x5f425faf", "0xa65a8f3d", "0x88db193f", "0xbeffd41c", "0x4ef4442c",
-            "0x7485bf43", "0xcf162955", "0x35ea268f", "0xadaa6a89",
-            // Burning
-            "0x25e2886a", "0x48de0511", "0x9c35db23", "0x9cde3363", "0x17b01647", "0xb3524509",
-            // Frost Slow
-            "0x5f5d2f5c", "0xc7eb08cc", "0xa738df45", "0x5cc7475e",
-            // Bleeding
-            "0x741a5d15",
-            // and the ones this mod makes
-            "spirit-guardians-slow", "searing-strike-burn"
-          ] } ] },
+          "cleanses": [ "poison", "fire", "frost", "bleed" ] } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } }
+        "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "level": 17, "manaCost": 28,
+        "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them shrug off those three for a few seconds.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T2", "lesser-restoration-purity" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
     },
 
-    // T6: ten seconds, no enemy can aim at you. The visual fade is a gap (Kiln has no way to hide a player's model).
+    // T6: six seconds, no enemy can aim at you. The visual fade is a gap (Kiln has no way to hide a player's model); ten seconds of this
+    // was too much for T6.
     "greater-invisibility": {
       "name": "Greater Invisibility",
-      "description": "For ten seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
+      "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
       "cast": { "manaCost": 90 },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Be_Gone_Trail", "slot": "chest" }, "applies": "greater-invisibility-veil" } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } }
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } },
+      "eternal": {
+        "level": 38, "manaCost": 72,
+        "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit a critical hit.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "greater-invisibility": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+      }
     },
 
     // T5: 15 shroud a second and a slow, to every enemy within 5 m of you, for 30 s.
@@ -123,7 +244,14 @@
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } }
+        "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } },
+      "eternal": {
+        "level": 30, "manaCost": 64,
+        "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+      }
     }
   }
 }
