@@ -5,9 +5,11 @@
   //
   // What an Eternal is here: the builder's twin casts what the spell casts (the same delivery), so it differs in its level, its perks, its recipe
   // and, where the spell has a non-flat main hit (Earthquake's first shock), the size of that hit. Ticking damage is flat, and a perk can't change a
-  // delivery, so the signature perks are real perks that act while the Eternal is the selected spell: stat changes and what happens when you hit or are
-  // hit (the game's hits, not a zone's own). The per-version delivery changes the design asked for (a seeking cloud, a third wolf, a wider ring, a
-  // longer quake, a 2 m dig, friends carried along) wait on Kiln: an `eternal.delivery`, or an eternal-only extra effect.
+  // delivery, so the signature perks are real perks that act while the Eternal is the selected spell (as every spell's perks do in the game): stat
+  // changes and what happens when you are hit or kill. A perk's onHit/onKill reads only the game's hits and a Kiln spell's main hit (Earthquake's first
+  // shock); a zone's ticks and a wolf's bite are not the caster's hits, so no perk here waits on those. The per-version delivery changes the design
+  // asked for (a seeking cloud, a third wolf, a wider ring, a longer quake, a 2 m dig, friends carried along) wait on Kiln: an `eternal.delivery`,
+  // or an eternal-only extra effect.
   //
   // Damage kinds: poison for the cloud, cut for the blades, blunt for the quake. A stone hit damages only stone (building and ore): it does not
   // hurt a creature, so Earthquake's blows are blunt and its craters are the dig.
@@ -24,13 +26,13 @@
     },
     // Eternal Cloudkill's signature perk: what an enemy that hits you is left with.
     "cloudkill-miasma-poison": {
-      "name": "Miasma", "description": "Poisoned by a foul cloud around its victim: 6 poison damage a second, and it moves 25% slower.",
+      "name": "Miasma", "description": "Poisoned by foul gas: 6 poison damage a second, and it moves 25% slower.",
       "kind": "debuff", "seconds": 4, "tickEvery": 1, "look": "poison",
       "modifies": { "move-speed": -0.25 },
       "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
     },
-    // Eternal Conjure Animals' signature perk: the foe is marked for the pack (the numbers are Faerie Fire's: 15% less physical and magical resistance).
-    // Unproven, as there: that a creature takes more from a negative resistance. The text promises no number for that reason. A re-applied mark starts the time over.
+    // Eternal Conjure Animals' signature perk: the foe is marked for the pack (the numbers are Faerie Fire's: 15% less physical and magical resistance,
+    // which blocks.md documents as 15% more damage taken; the text promises no number until a lab shows it). A re-applied mark starts the time over.
     "conjure-animals-hunted": {
       "name": "Hunted", "description": "Marked for the pack: it takes more damage.",
       "kind": "debuff", "seconds": 6,
@@ -52,13 +54,14 @@
       "icon": "Perk_Resistance_Poison_T2",
       "onHitTaken": [ { "applies": { "status": "cloudkill-miasma-poison", "seconds": 4 } } ]
     },
-    // Eternal Conjure Animals, signature: a quarter of your hits mark the foe for the whole pack.
+    // Eternal Conjure Animals, signature: whoever goes for you is marked for the pack. On a hit taken, not given: with this Eternal selected the
+    // staff only summons, so the caster lands no hits of their own, and a wolf's bite is the wolf's hit, not the caster's.
     "conjure-animals-pack-tactics": {
       "name": "Pack Tactics",
-      "description": "Your hits have a 25% chance to mark the foe for 6 seconds: it takes more damage, from your wolves too.",
-      "value": "25%",
+      "description": "Enemies that hit you are marked for 6 seconds: they take more damage, from you and your wolves.",
+      "value": "6s",
       "icon": "Perk_Max_Adder_Health_T7",
-      "onHit": [ { "chance": 0.25, "applies": { "status": "conjure-animals-hunted", "seconds": 6 } } ]
+      "onHitTaken": [ { "applies": { "status": "conjure-animals-hunted", "seconds": 6 } } ]
     },
     // Eternal Blade Barrier, signature: the blades come with you into a melee.
     "blade-barrier-razor-ward": {
@@ -67,18 +70,20 @@
       "icon": "Perk_Resistance_Cut_T2",
       "onHitTaken": [ { "applies": { "status": "blade-barrier-gashed", "seconds": 5 } } ]
     },
-    // Eternal Dimension Door, signature: the shorter cast. A stat of the casting player, active while the Eternal is the selected spell.
+    // Eternal Dimension Door, signature: the shorter cast (2.5 s to about 1.6 s). A stat of the casting player, active while the Eternal is the
+    // selected spell. Lab: that the game's spell-charge-time stat shortens a Kiln cast's chargeSeconds.
     "dimension-door-slipstream": {
       "name": "Slipstream",
-      "description": "Eternal Dimension Door charges 35% faster.",
+      "description": "Eternal Dimension Door's cast takes 35% less time.",
       "value": "35%",
       "icon": "Perk_RangedCombat_Charge_Duration_10",
       "modifies": { "spell-charge-time": -0.35 }
     },
-    // Eternal Earthquake, signature: a foe you kill sends the quake on.
+    // Eternal Earthquake, signature: a foe the first shock kills sends the quake on. A perk's onKill reads the quake's first shock (the spell's main
+    // hit) but not the shaking after it (Kiln marks those hits so no perk feeds on them), and not its own tremor: it can't chain.
     "earthquake-tremor": {
       "name": "Tremor",
-      "description": "A foe you kill sends out a tremor that hurts and knocks down those within 5 m.",
+      "description": "A foe killed by the first shock sends out a tremor that hurts and knocks down those within 5 m.",
       "icon": "Perk_DamageMod_Blunt_All_Physical_10",
       "onKill": [ { "area": { "radius": 5, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 5 } },
                               "effects": [ { "damage": { "blunt": 40, "flat": true }, "knockback": "small", "flinch": "heavy" } ] } } ]
@@ -94,8 +99,10 @@
   },
 
   "spells": {
-    // T5, [Cloudkill]. A cloud 5 m in radius forms 4 m ahead, rolls on ahead at 1.5 m a second for 15 s (22 m in all, through whatever is in the way:
-    // a zone is a place, not a body): 16 poison a second and a 35% slow to every enemy in it. 150 mana: the budget of Void Hunger (24 a second, 10 s).
+    // T5, [Cloudkill]. A cloud 5 m in radius forms 4 m ahead, rolls on ahead at 1 m a second for 15 s (15 m in all, through whatever is in the way:
+    // a zone is a place, not a body, and it keeps the height it was put at, so on a slope it drifts above or into the ground; 15 m keeps that to
+    // what a 5 m cloud still covers on most hills): 16 poison a second and a 35% slow to every enemy in it. 150 mana: the budget of Void Hunger
+    // (24 a second, 10 s).
     // Eternal: the same cloud, Legendary at level 45, four perks and Miasma.
     "cloudkill": {
       "name": "Cloudkill", "level": 29,
@@ -103,7 +110,7 @@
       "cast": { "manaCost": 150, "animation": "lob" },
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 4, "seconds": 15, "tickEvery": 1,
-        "moves": { "speed": 1.5, "toward": "forward" },
+        "moves": { "speed": 1, "toward": "forward" },
         "vfx": { "name": "game:Zone_Enemy_Mushroom_Sporecloud", "tint": "#7bd43a" },
         "effects": [ { "damage": { "poison": 16, "flat": true }, "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
       },
@@ -119,12 +126,15 @@
       }
     },
 
-    // T5, [Conjure Animals]. Two of the game's wolves, on the players' side, in front of you for 60 s. They are the caster's children at its level, so
-    // the game's own limits on a player's summons apply. 100 mana.
+    // T5, [Conjure Animals]. Two of the game's wolves, on the players' side (playerAlly: they fight the players' enemies and never a player or a
+    // player's ally), in front of you for 60 s, at the caster's level. Kiln's summon has no cap, so src/Impacts/GreaterConjuration.cs holds each
+    // caster to one pair: neither this nor the Eternal starts again until the minute since the last release is up (nothing spent). 100 mana.
+    // Lab: the wolves go after 60 s; whether they also go when the caster dies or leaves before that (Kiln's summon spawns them without the
+    // game's despawn link, and takes them away from the cast's own program).
     // Eternal: the same two wolves, Legendary at level 45, four perks and Pack Tactics.
     "conjure-animals": {
       "name": "Conjure Animals", "level": 28,
-      "description": "Two wolves appear in front of you and fight your enemies for 60 seconds.",
+      "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up.",
       "cast": { "manaCost": 100 },
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
@@ -135,7 +145,7 @@
       "eternal": {
         "level": 45,
         "manaCost": 80,
-        "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. It never runs out.",
+        "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
@@ -166,21 +176,33 @@
       }
     },
 
-    // T6, [Dimension Door]. A blink with a 2.5 s cast and a 120 m reach. The jump is Kiln's own teleport effect to the caster's aim: the server casts the
-    // aim ray (so the reach is the server's: a camera can't ask for more than 120 m), the jump stops 0.6 m short of a wall or the ground in the way
-    // (`sight`, on by default; leave it on), and the game finds ground near the spot. Aim at nothing (the sky, or the Cinder Vault start area, where there
-    // is no aim point) and nothing moves: the cast is spent. The flash plays where they left and at the spot. 110 mana.
+    // T6, [Dimension Door]. A long blink: a 2.5 s cast and a 60 m reach. The jump is Kiln's own teleport effect to the caster's aim (32.37,
+    // EffectActions.Move), and this is all it checks:
+    //  - the aim: the server casts the view ray from the caster's chest along the client's camera, 60 m at most; the first voxel surface, else
+    //    the ground below the ray's end (aimed at the sky: up to 100 m down), else no point. No point (open air over a drop, the Cinder Vault)
+    //    moves nothing and the cast is spent.
+    //  - `sight` (on; never turn it off): one voxel ray from the chest to 1 m above the point; the jump stops 0.6 m short of the first voxel on
+    //    the way. Voxels only: a door or a prop is not in the way. And it fails open: when that ray is refused (the step's shared ray budget of 64
+    //    is spent, or the ground is not loaded) the jump goes to the point unchecked.
+    //  - the landing: the game's teleport with its ground search, the nearest walkable spot within about 10 m; with none (stopped short of a high
+    //    cliff face or a cave roof) the caster stands at the spot in the air and falls. Out of the world is refused by Kiln's teleport.
+    //  - nothing else: Kiln sets no limit on protection zones or bases for a teleport (blocks.md).
+    // So the reach is 60 m, not the design's 120: a vanilla camera's point is always on the caster's side of a wall, and the ways past one (a
+    // refused sight ray, a modified client's camera) and the worst fall both grow with the reach, as does the aim cache's view ray, which the
+    // server casts at the longest range any block asks for, for every player in turn. The mod's own Blink (src/Impacts/CoreSpells.cs) fails closed,
+    // counts closed doors and checks room to stand and gives the charge back; Dimension Door on that native with a 60 to 120 m reach is the
+    // safe way to the design's 120 m. The flash plays where they left and at the aim point (where they meant to go). 110 mana.
     // Eternal: the same door, Legendary at level 46, four perks and Slipstream (a shorter cast).
     "dimension-door": {
       "name": "Dimension Door", "level": 38,
-      "description": "Aim at a place up to 120 m away. After a long cast you step through and come out there, stopping short of any wall in the way. Aim at nothing and nothing happens.",
+      "description": "Aim at a spot up to 60 m away. After a long cast you step out there. A wall in the way stops you short, but a door does not, and with no footing near the spot you may fall. Aim at open sky and you land on the ground below where your aim ends; with no ground there, the cast is wasted.",
       "cast": { "manaCost": 110, "chargeSeconds": 2.5 },
       "delivery": {
         "type": "self",
         "effects": [
           { "vfx": { "name": "game:VFX_Skill_Blink_Attack_Explosion" } },
-          { "at": "aim", "aimRange": 120, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a98bff", "parameters": { "radius": 2 } } },
-          { "on": "caster", "teleport": { "to": "aim", "sight": true }, "aimRange": 120 }
+          { "at": "aim", "aimRange": 60, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a98bff", "parameters": { "radius": 2 } } },
+          { "on": "caster", "teleport": { "to": "aim", "sight": true }, "aimRange": 60 }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -188,27 +210,34 @@
       "eternal": {
         "level": 46,
         "manaCost": 85,
-        "description": "Aim at a place up to 120 m away. After a long cast you step through and come out there, stopping short of any wall in the way. Aim at nothing and nothing happens. It never runs out.",
+        "description": "Aim at a spot up to 60 m away. After a long cast you step out there. A wall in the way stops you short, but a door does not, and with no footing near the spot you may fall. Aim at open sky and you land on the ground below where your aim ends; with no ground there, the cast is wasted. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "dimension-door": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Sparkling_Dust": 4 } }
       }
     },
 
-    // T7, [Earthquake]. A zone 15 m in radius at the aim (40 m at most) for 10 s. At once: a 110 blunt shock that knocks enemies down (heavy flinch,
-    // a small push) and digs a small crater under each one (soft ground only; build rights and protection zones hold: the caster digs). Then every
-    // 2 s: 40 blunt and another heavy flinch. The first shock is the spell's main hit (the number on its tooltip, with the staff's power); the ticks
-    // are flat. 300 mana, between Sunburst and Circle of Death. Aim at nothing and the quake is where you stand.
-    // Eternal: a first shock of 165 (1.5x), Legendary at level 50, four perks and Tremor.
+    // T7, [Earthquake]. A zone 15 m in radius at the aim (40 m at most) for 10 s. At once: a 90 blunt shock that knocks enemies down (heavy flinch,
+    // a small push). The zone's first hit and every 2 s after (5 or 6 in all): 15 blunt and a stagger (medium flinch). The first shock is the
+    // spell's main hit (the number on its tooltip, with the staff's power); the ticks are flat. About 165 to 180 a foe in all: under the game's
+    // T7 Chain Lightning (200) and Fireball IV (302), close to Sunburst (140) and Circle of Death (170). Its 15 m reach at 40 m and the
+    // staggering are what it is for. 300 mana, as Meteor Swarm, a little over Sunburst and Circle of Death.
+    // One crater where it lands (the spell's onCast, at the same aim point): 2 m of soft ground (the game's softest blast: dirt, sand, snow; 100 to
+    // rough wood, under its 150, so a wall only cracks), as the caster, so protection zones and the game's right to terraform and to build in a
+    // base hold (a player may dig under their own base, as with a shovel). `keep: false`: it fills back in at the next restart outside a base, as
+    // the game's bomb craters do. One blast a cast, never one per foe. Aim at nothing (no ground in reach) and the quake, and its crater, are
+    // where you stand.
+    // Eternal: a first shock of 135 (1.5x), Legendary at level 50, four perks and Tremor.
     "earthquake": {
       "name": "Earthquake", "level": 46,
-      "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens small craters in loose ground under their feet. Every 2 seconds the shaking hurts and knocks them down again.",
+      "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
       "cast": { "manaCost": 300, "animation": "lob" },
+      "onCast": [ { "at": "aim", "aimRange": 40, "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "seconds": 10, "tickEvery": 2,
         "vfx": { "name": "game:Explosion_Enemy_Scavenger_Desert_Heavy_EarthCracker_ThrowIntoAir", "tint": "#9a7b4f" },
-        "onStart": [ { "damage": { "blunt": 110 }, "knockback": "small", "flinch": "heavy", "dig": { "radius": 1.5, "strength": "soft" } } ],
-        "effects": [ { "damage": { "blunt": 40, "flat": true }, "flinch": "heavy",
+        "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
+        "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium",
                        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 2.5 } } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -216,21 +245,24 @@
       "eternal": {
         "level": 50,
         "manaCost": 240,
-        "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A harder first shock hurts enemies and knocks them down, and opens small craters in loose ground under their feet. Every 2 seconds the shaking hurts and knocks them down again. It never runs out.",
-        "damage": { "blunt": 165 },
+        "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A harder first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance. It never runs out.",
+        "damage": { "blunt": 135 },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "earthquake": 20, "Material_T7_LavaPlant_Magma_Gel": 6, "Material_T7_Celesthium_Bar": 4, "Material_T7_Sparkling_Dust": 4 } }
       }
     },
 
-    // T1, [Mold Earth]. Digs a ball of ground 1 m across (0.5 m radius) at the aim, 20 m at most, with the game's softest blast (dirt and sand go,
-    // rock stays). It only digs: raising ground is not possible in 32.37. The caster digs, so protection zones and the game's right to terraform
-    // and to build in a base hold. The dig has no line-of-sight check, so it reaches through a wall, as far as the 20 m and the caster's rights. 10 mana.
+    // T1, [Mold Earth]. Digs a ball of ground 1 m across (0.5 m radius) at the aim, 20 m at most, with the game's softest blast (200 to soft ground:
+    // dirt, sand, snow; 100 to rough wood, under its 150, so a building block only cracks, and two casts on one can break it where the caster may
+    // build). It only digs: raising ground is not possible in 32.37. The caster digs, so protection zones and the game's right to terraform and to
+    // build in a base hold (in their own base, as with a shovel). `keep` stays on: a player's digging stays, as the game's own does. The dig has no
+    // line-of-sight check, so it reaches through a wall, as far as the 20 m and the caster's rights. With no aim point (open air over a drop) it digs
+    // where the caster stands: a 1 m ball (Kiln's fallback for an effect at the aim). 10 mana.
     // Eternal: the same dig, Legendary at level 16, four perks and Stone Skin.
     "shape-earth": {
       "name": "Shape Earth", "level": 6,
-      "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs, never raises ground, leaves rock alone, and will not dig where you may not build.",
+      "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
       "cast": { "manaCost": 10 },
       "delivery": {
         "type": "self",
@@ -242,7 +274,7 @@
       "eternal": {
         "level": 16,
         "manaCost": 8,
-        "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs, never raises ground, leaves rock alone, and will not dig where you may not build. It never runs out.",
+        "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "shape-earth": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 4, "Material_T3_Ammoniak_Gland": 3 } }

@@ -2,7 +2,8 @@
 // Lab tests of the greater-conjuration lane (blocks/greater-conjuration.json and blocks/greater-abjuration.json): `kiln test more-spells`. They read
 // back what the blocks became in the running game's data: each spell's item, level and mana, the recipe at the Alchemist, the delivery's parts as the
 // block model holds them, the statuses and their shields, and each Eternal's rarity, stack, mana and five perks (four game perks, then its signature
-// perk block last). They cannot see a cloud, a wolf, a blade, a jump or a crater: nothing drawn or done in the world is checked here.
+// perk block last), and Conjure Animals' one-pair rule (src/Impacts/GreaterConjuration.cs). They cannot see a cloud, a wolf, a blade, a jump or a
+// crater: nothing drawn or done in the world is checked here.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -125,12 +126,12 @@ public sealed class GreaterConjurationTests
     }
 
     /// <summary>Only Earthquake's first shock is a main hit that follows the item's power (the tick is flat, as every other spell's damage here is):
-    /// 110 on the ammo spell at level 46 and 165 (1.5x) on the Eternal at level 50, in blunt damage (a stone hit hurts no creature).</summary>
+    /// 90 on the ammo spell at level 46 and 135 (1.5x) on the Eternal at level 50, in blunt damage (a stone hit hurts no creature).</summary>
     [KilnTest]
     public void Earthquakes_first_shock_is_its_power_in_blunt_damage_and_the_Eternals_is_one_and_a_half_times_it()
     {
-        Assert.InRange(PowerOf("earthquake", 46), 109, 111, "Earthquake: the first shock");
-        Assert.InRange(PowerOf("earthquake-eternal", 50), 164, 166, "Eternal Earthquake: the first shock");
+        Assert.InRange(PowerOf("earthquake", 46), 89, 91, "Earthquake: the first shock");
+        Assert.InRange(PowerOf("earthquake-eternal", 50), 134, 136, "Eternal Earthquake: the first shock");
         foreach (var name in new[] { "earthquake", "earthquake-eternal" })
         {
             var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
@@ -179,17 +180,40 @@ public sealed class GreaterConjurationTests
         }
     }
 
-    /// <summary>The perk blocks do something: a stat while the spell is selected, or an effect on a hit given, a kill or a hit taken.</summary>
+    /// <summary>The perk blocks do what their text says: a stat while the spell is selected, or an effect on a hit taken or a kill. None waits on a
+    /// hit of the caster's own (with a summon or a shield selected the staff lands none) except Tremor, whose kill is the first shock's.</summary>
     [KilnTest]
     public void Every_signature_perk_does_what_its_text_says()
     {
         PerkBlock P(string name) => Assert.NotNull(Blocks.Find(name, Mod) as BlockHandle<PerkBlock>, $"{name}: a perk block").Block;
+        EffectBlock One(IEnumerable<EffectRef>? effects, string what)
+        {
+            var list = Assert.NotNull(effects, what).ToList();
+            Assert.Equal(1, list.Count, $"{what}: one effect");
+            return Assert.NotNull(list[0].Inline, $"{what}: an inline effect");
+        }
+        void Puts(EffectBlock e, string status, double seconds, string what)
+        {
+            var apply = Assert.NotNull(e.Applies, $"{what}: a status");
+            Assert.True(apply.Status.Name is { } n && (n == status || n.EndsWith(":" + status)), $"{what}: {status} ({apply.Status.Name})");
+            Assert.InRange(apply.Seconds ?? 0, seconds - 0.001, seconds + 0.001, $"{what}: {seconds} s");
+        }
 
-        Assert.NotNull(P("cloudkill-miasma").OnHitTaken, "Miasma acts on a hit taken");
-        Assert.NotNull(P("conjure-animals-pack-tactics").OnHit, "Pack Tactics acts on a hit given");
-        Assert.NotNull(P("blade-barrier-razor-ward").OnHitTaken, "Razor Ward acts on a hit taken");
-        Assert.NotNull(P("earthquake-tremor").OnKill, "Tremor acts on a kill");
-        Assert.NotNull(P("armor-of-agathys-hoarfrost").OnHitTaken, "Hoarfrost acts on a hit taken");
+        Puts(One(P("cloudkill-miasma").OnHitTaken, "Miasma, on a hit taken"), "cloudkill-miasma-poison", 4, "Miasma");
+        var pack = P("conjure-animals-pack-tactics");
+        Assert.True(pack.OnHit is null || !pack.OnHit.Any(), "Pack Tactics waits on no hit of the caster's: with it selected they land none");
+        var mark = One(pack.OnHitTaken, "Pack Tactics, on a hit taken");
+        Puts(mark, "conjure-animals-hunted", 6, "Pack Tactics");
+        Assert.True(mark.Chance is null or >= 1, "every attacker is marked");
+        Puts(One(P("blade-barrier-razor-ward").OnHitTaken, "Razor Ward, on a hit taken"), "blade-barrier-gashed", 5, "Razor Ward");
+        var tremor = Assert.NotNull(One(P("earthquake-tremor").OnKill, "Tremor, on a kill").Area, "Tremor: an area");
+        Assert.InRange((double)tremor.Radius, 4.999, 5.001, "Tremor: 5 m");
+        var shake = Assert.NotNull(tremor.Effects[0].Inline, "Tremor: an inline effect");
+        Assert.True(shake.Damage is { Flat: true } && shake.Flinch == Flinch.Heavy, "Tremor: a flat hit that knocks down");
+        var frost = One(P("armor-of-agathys-hoarfrost").OnHitTaken, "Hoarfrost, on a hit taken");
+        Assert.InRange(Assert.NotNull(frost.Damage, "Hoarfrost: ice").Ice, 4.999, 5.001, "Hoarfrost: 5 ice");
+        Assert.True(frost.Damage!.Flat, "Hoarfrost: a flat 5");
+        Assert.NotNull(frost.Applies, "Hoarfrost: the frost slow");
         Assert.InRange(P("dimension-door-slipstream").Modifies[Stat.SpellChargeTime], -0.351, -0.349, "Slipstream: a 35% shorter charge");
         Assert.InRange(P("shape-earth-stone-skin").Modifies[Stat.PhysicalArmor], 19.999, 20.001, "Stone Skin: +20 physical armor");
         Assert.InRange(P("false-life-vital-surge").Modifies[Stat.MaxHealth], 39.999, 40.001, "Vital Surge: +40 max health");
@@ -239,7 +263,7 @@ public sealed class GreaterConjurationTests
         Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
         Assert.InRange(zone.TickEvery, 0.999, 1.001, "every second");
         var moves = Assert.NotNull(zone.Moves, "it drifts");
-        Assert.InRange((double)moves.Speed, 1.499, 1.501, "1.5 m a second: 22 m in all");
+        Assert.InRange((double)moves.Speed, 0.999, 1.001, "1 m a second: 15 m in all");
         Assert.True(moves.Toward == ZoneToward.Forward, "forward");
         Assert.True(!zone.FollowsCaster, "it does not follow the caster");
         var hit = Assert.NotNull(zone.Effects[0].Inline, "an inline effect");
@@ -259,6 +283,24 @@ public sealed class GreaterConjurationTests
         Assert.InRange(summon.Seconds ?? 0, 59.999, 60.001, "60 seconds");
         // the faction type is the Creatures service's, which MoreSpells.csproj does not list: read by name
         Assert.Equal("PlayerAlly", summon.Side?.ToString(), "on the players' side");
+        Assert.InRange(summon.Seconds ?? 0, GreaterConjuration.WolvesSeconds - 0.001, GreaterConjuration.WolvesSeconds + 0.001,
+            "the one-pair wait is the wolves' time");
+    }
+
+    /// <summary>One pair of wolves per caster: after a release neither item starts again until the wolves' minute is up.</summary>
+    [KilnTest]
+    public void Conjure_Animals_calls_one_pair_at_a_time()
+    {
+        const long now = 1_000_000;
+        Assert.True(GreaterConjuration.Ready(null, now), "a caster who never called wolves may");
+        Assert.True(!GreaterConjuration.Ready(now + 1, now), "not while the last pair's minute runs");
+        Assert.True(GreaterConjuration.Ready(now, now), "again the moment it is up");
+        var spell = Assert.NotNull(Blocks.Find("conjure-animals", Mod) as SpellHandle, "conjure-animals: a spell");
+        var eternal = Assert.NotNull(spell.Eternal, "its Eternal");
+        foreach (var item in new[] { spell.Id, eternal.Id })
+            Assert.True(GreaterConjuration.IsConjureAnimals(new ItemId(item)), $"{item:x8}: held to one pair (the ids are found a step after load)");
+        Assert.True(!GreaterConjuration.IsConjureAnimals(new ItemId(Assert.NotNull(Blocks.Find("cloudkill", Mod), "cloudkill").Id)), "another spell is not");
+        Assert.True(!GreaterConjuration.IsConjureAnimals(ItemId.None), "no spell is not");
     }
 
     [KilnTest]
@@ -277,10 +319,10 @@ public sealed class GreaterConjurationTests
         Assert.True(hit.Flat, "a flat tick");
     }
 
-    /// <summary>Dimension Door is Blink's safety rules with a longer reach and cast: Kiln's teleport to the aim, stopped short of a wall (sight),
-    /// the reach the server casts the aim ray to, and the caster as who moves.</summary>
+    /// <summary>Dimension Door: Kiln's teleport to the aim with its wall check on (sight), at most 60 m (the reach the server casts the aim ray to;
+    /// shorter than the design's 120 m because sight lets a refused ray through), and the caster as who moves.</summary>
     [KilnTest]
-    public void Dimension_Door_jumps_the_caster_to_the_aim_up_to_120_m_after_a_long_cast()
+    public void Dimension_Door_jumps_the_caster_to_the_aim_up_to_60_m_after_a_long_cast()
     {
         var spell = SpellOf("dimension-door");
         Assert.InRange(spell.Cast.ChargeSeconds ?? 0, 2.499, 2.501, "a 2.5 s cast");
@@ -288,15 +330,20 @@ public sealed class GreaterConjurationTests
         var jump = Assert.NotNull(self.Effects.Select(e => e.Inline).FirstOrDefault(e => e?.Teleport != null), "the jump");
         Assert.True(jump.Teleport!.To == TeleportTo.Aim, "to the aim");
         Assert.True(jump.Teleport.Sight, "stopping short of a wall");
-        Assert.InRange((double)(jump.AimRange ?? 0), 119.999, 120.001, "120 m");
+        Assert.InRange((double)(jump.AimRange ?? 0), 59.999, 60.001, "60 m");
         Assert.True(jump.On == EffectOn.Caster, "the caster moves");
         Assert.True(self.Effects.Count(e => e.Inline?.Vfx != null) >= 2, "a flash where they leave and where they land");
+        foreach (var at in self.Effects.Select(e => e.Inline).Where(e => e?.At == PlaceAt.Aim))
+            Assert.InRange((double)(at!.AimRange ?? 0), 59.999, 60.001, "the arrival flash reaches as far as the jump");
+        var text = spell.Description ?? "";
+        Assert.True(text.Contains("60 m") && text.Contains("door"), "the text gives the reach and says a door does not stop it");
     }
 
-    /// <summary>Earthquake's craters: a soft-ground dig under each foe at the first shock only, so a build right or a protection zone stops it,
-    /// and the quake never digs rock. The shaking is blunt damage and a heavy flinch, and never a stone hit (which hurts no creature).</summary>
+    /// <summary>Earthquake's crater: one soft-ground dig at the aim per cast (the spell's onCast), never one per foe, that fills back in at a restart
+    /// outside a base; the caster digs, so a build right or a protection zone stops it. The shocks are blunt damage, never a stone hit (which hurts
+    /// no creature): a heavy first shock, then a flat stagger.</summary>
     [KilnTest]
-    public void Earthquake_is_a_ten_second_zone_at_the_aim_that_shocks_knocks_down_and_digs_small_craters()
+    public void Earthquake_is_a_ten_second_zone_at_the_aim_that_shocks_knocks_down_and_digs_one_crater()
     {
         var zone = DeliveryOf<ZoneBlock>("earthquake");
         Assert.InRange((double)zone.Radius, 14.999, 15.001, "15 m");
@@ -304,19 +351,29 @@ public sealed class GreaterConjurationTests
         Assert.InRange(zone.TickEvery, 1.999, 2.001, "every 2 seconds");
         Assert.True(zone.At == PlaceAt.Aim, "at the aim");
         Assert.InRange((double)zone.AimRange, 39.999, 40.001, "40 m at most");
-        var start = Assert.NotNull(zone.OnStart?[0].Inline, "the first shock");
+        Assert.Equal(1, zone.OnStart?.Count ?? 0, "one first shock");
+        var start = Assert.NotNull(zone.OnStart![0].Inline, "the first shock");
         var shock = Assert.NotNull(start.Damage, "blunt damage");
-        Assert.InRange(shock.Blunt, 109.999, 110.001, "110 blunt");
+        Assert.InRange(shock.Blunt, 89.999, 90.001, "90 blunt");
         Assert.True(!shock.Flat, "it follows the item's power, so the Eternal's is bigger");
         Assert.True(start.Flinch == Flinch.Heavy, "a heavy flinch");
-        var dig = Assert.NotNull(start.Dig, "a crater under each foe");
-        Assert.True(dig.Strength == DigStrength.Soft, "soft ground only");
-        Assert.InRange((double)dig.Radius, 1.499, 1.501, "a small crater");
+        Assert.True(start.Dig == null, "no dig per foe: the count of craters would grow with the crowd");
         var tick = Assert.NotNull(zone.Effects[0].Inline, "the shaking");
-        Assert.InRange(Assert.NotNull(tick.Damage, "blunt damage").Blunt, 39.999, 40.001, "40 blunt");
+        Assert.Equal(1, zone.Effects.Count, "one shaking effect");
+        Assert.InRange(Assert.NotNull(tick.Damage, "blunt damage").Blunt, 14.999, 15.001, "15 blunt");
         Assert.True(tick.Damage!.Flat, "a flat tick");
-        Assert.True(tick.Flinch == Flinch.Heavy, "a heavy flinch");
+        Assert.True(tick.Flinch == Flinch.Medium, "a stagger, not a knockdown every 2 s");
         Assert.True(tick.Dig == null, "the ticks do not dig");
+        var onCast = Assert.NotNull(SpellOf("earthquake").OnCast, "the crater, on the cast");
+        Assert.Equal(1, onCast.Count, "one effect on the cast");
+        var crater = Assert.NotNull(onCast[0].Inline, "an inline effect");
+        Assert.True(crater.At == PlaceAt.Aim, "at the aim");
+        Assert.InRange((double)(crater.AimRange ?? 0), 39.999, 40.001, "the zone's 40 m, so both land on the same point");
+        var dig = Assert.NotNull(crater.Dig, "a crater where it lands");
+        Assert.True(dig.Strength == DigStrength.Soft, "soft ground only");
+        Assert.InRange((double)dig.Radius, 1.999, 2.001, "a 2 m crater");
+        Assert.True(!dig.Along, "no tunnel");
+        Assert.True(!dig.Keep, "it fills back in at a restart outside a base, as the game's bomb craters do");
         Assert.Equal(0, shock.Stone + tick.Damage.Stone, "no stone damage: it hurts no creature");
     }
 

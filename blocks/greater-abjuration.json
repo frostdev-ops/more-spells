@@ -4,8 +4,9 @@
   //
   // Both are shields: a status with `absorbs`, a pool of damage Kiln takes from a hit before the holder's health. The pool fills when the status starts
   // and the status stays on its timer after the pool is spent. `refreshes: false` refills the pool on every cast; without it a second cast would
-  // keep what was left. As for every Eternal here the twin casts what the spell casts, so its shield is the same size; it differs in level, perks and
-  // recipe, and its signature perk acts while it is the selected spell (see blocks/greater-conjuration.json for why).
+  // keep what was left. It never stacks: one status, one pool, the new one in place of the old. As for every Eternal here the twin casts what the
+  // spell casts, so its shield is the same size; it differs in level, perks and recipe, and its signature perk acts while it is the selected spell
+  // (see blocks/greater-conjuration.json for why).
   // Game buffs used by id: frost slow 50% 0x5f5d2f5c.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
@@ -17,7 +18,9 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "amount": 30 }
     },
-    // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s.
+    // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s. It can't run
+    // away: onAbsorb runs a step after the hit, never inside it, so two holders hitting each other back stop when their pools are spent (40 a
+    // pool: a few returns each), and Hoarfrost (a perk's onHitTaken) never fires on these effect hits.
     "armor-of-agathys-frost": {
       "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
       "kind": "buff", "seconds": 600, "refreshes": false,
