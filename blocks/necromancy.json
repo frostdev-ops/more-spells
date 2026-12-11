@@ -1,0 +1,131 @@
+{
+  // Necromancy: shroud damage, rot and withering. Ammo spells, crafted at the Alchemist like the game's own.
+  // Same bands as evocation: power and mana from the game's own spells of the tier. Ticking damage is flat. First pass, tuned after play.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // Heat Metal: the metal glows and scorches, a hit of fire every second.
+    "heat-metal-scorch": {
+      "name": "Scorched",
+      "description": "Red-hot metal: burned every second.",
+      "kind": "debuff",
+      "seconds": 10, "tickEvery": 1, "look": "fire",
+      "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ]
+    },
+
+    // Void Hunger: the ground drags at the legs.
+    "void-hunger-drag": {
+      "name": "Void Hunger",
+      "description": "Held by the dark: moves slower.",
+      "kind": "debuff",
+      "seconds": 2, "look": "frost",
+      "modifies": { "move-speed": -0.4 }
+    }
+  },
+
+  "spells": {
+    // T1: a ghostly hand of shroud. The spec's "heals 50% less for 6 s" waits on a healing-received stat (K6): 32.36 has none, and a
+    // negative "health-regen" does not halve healing: the game's regeneration adds rate x time, so it could drain health outside any hit
+    // (no kill credit). So the bolt is shroud damage only.
+    "chill-touch": {
+      "name": "Chill Touch",
+      "description": "A ghostly hand of shroud strikes what you aim at.",
+      "level": 8,
+      "cast": { "manaCost": 34 },
+      "delivery": {
+        "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
+        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        "onHit": [
+          { "damage": { "shroud": 32 }, "flinch": "light" }
+        ],
+        "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Bonemeal": 2, "Material_T1_Salt": 1 }
+      }
+    },
+
+    // T3: a bolt that heats the target's metal. Strong burning for ten seconds.
+    "heat-metal": {
+      "name": "Heat Metal",
+      "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second.",
+      "level": 16,
+      "cast": { "manaCost": 72 },
+      "delivery": {
+        "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "look": "fireball",
+        "onHit": [
+          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch" }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T3_Fossilized_Bone_Dust": 1 }
+      }
+    },
+
+    // T5: [Hunger of Hadar] a patch of darkness ahead that rots and drags everything in it.
+    "void-hunger": {
+      "name": "Void Hunger",
+      "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
+      "level": 30,
+      "cast": { "manaCost": 155, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 4.5, "ahead": 6, "seconds": 10, "tickEvery": 1,
+        "vfx": "game:Explosion_Player_ShroudPheromone_Zone",
+        "effects": [
+          {
+            "damage": { "ice": 10, "shroud": 14, "flat": true }, "flinch": "none",
+            "applies": "void-hunger-drag"
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T3_ShroudAdhesive": 2, "Material_T5_ChitinPowder": 1 }
+      }
+    },
+
+    // T6: a thin, very fast beam that unmakes what it hits. A creature it kills crumbles to dust: the hit marks its target
+    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell.
+    "disintegrate": {
+      "name": "Disintegrate",
+      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust.",
+      "level": 38,
+      "cast": { "manaCost": 215 },
+      "delivery": {
+        "type": "projectile", "speed": 100, "gravity": 0, "range": 50,
+        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        "onHit": [
+          { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 260 }, "flinch": "heavy" }
+        ],
+        "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 3, "Material_T6_Aquamarine_Dust": 1 }
+      }
+    },
+
+    // T7: a pulse of death that fills a huge circle and touches enemies only. Below the game's T7 Chain Lightning (200) and Fireball IV
+    // (302) per target, for more mana: its reach is the point, not its hit.
+    "circle-of-death": {
+      "name": "Circle of Death",
+      "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends.",
+      "level": 47,
+      "cast": { "manaCost": 290 },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 18, "color": "#7a3cffff" } } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 18, "affects": "enemies",
+        "effects": [ { "damage": { "shroud": 170 }, "flinch": "heavy" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 }
+      }
+    }
+  }
+}

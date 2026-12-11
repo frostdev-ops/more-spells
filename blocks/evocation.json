@@ -1,0 +1,309 @@
+{
+  // Evocation: the damage spells of the wave. Ammo spells, crafted at the Alchemist like the game's own.
+  // Numbers sit in the game's band for the tier (power and mana read from the game's Fire/Ice Bolt, Fireball, Chain Lightning, Acid Bite,
+  // Blizzard and Pillar of Flames items: power = int(int(1.5 x level + 10) x dmgMod x speedMod));
+  // area and control spells cost more mana and hit less. Ticking damage is flat. First pass, tuned after play.
+  // Game buffs used by id: frost slow 50% 0x5f5d2f5c, frost slow 65% 0xa738df45, Burning 0x25e2886a, Stunned 0xa031530b.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // Faerie Fire: the target glows and takes 15% more physical and magical damage (the spec's number). Re-applied every second while it
+    // stands in the zone. Unproven: that a creature takes more from a negative resistance (DamageTests' LIVE_TESTS check only puts the
+    // status on one; the damage needs a lab with a caster).
+    "faerie-fire-glow": {
+      "name": "Faerie Fire",
+      "description": "Outlined in light: takes more damage.",
+      "kind": "debuff",
+      "seconds": 2.5,
+      "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
+      "vfx": { "name": "game:Entity_Aura_Fire", "slot": "chest" }
+    },
+
+    // Prismatic Spray, one status per element (fire and ice use the game's Burning and frost slow).
+    "prismatic-spray-shock": {
+      "name": "Shocked",
+      "description": "Jolted by lightning: moves slower.",
+      "kind": "debuff",
+      "seconds": 3,
+      "modifies": { "move-speed": -0.3 }
+    },
+    "prismatic-spray-venom": {
+      "name": "Venom",
+      "description": "Poisoned by the spray.",
+      "kind": "debuff",
+      "seconds": 6, "tickEvery": 1, "look": "poison",
+      "onTick": [ { "damage": { "poison": 9, "flat": true }, "flinch": "none" } ]
+    },
+    "prismatic-spray-withering": {
+      "name": "Withering",
+      "description": "Shroud eats at the body.",
+      "kind": "debuff",
+      "seconds": 6, "tickEvery": 1,
+      "onTick": [ { "damage": { "shroud": 9, "flat": true }, "flinch": "none" } ]
+    }
+  },
+
+  "spells": {
+    // T1: a fast thin bolt of frost. Chills the target for a few seconds.
+    "ray-of-frost": {
+      "name": "Ray of Frost",
+      "description": "A thin, fast ray of cold. It hurts and chills what it strikes.",
+      "level": 6,
+      "cast": { "manaCost": 36 },
+      "delivery": {
+        "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
+        "onHit": [
+          {
+            "damage": { "ice": 30 }, "flinch": "veryLight",
+            "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 2, "Material_T1_Resin": 2, "Material_T1_MushroomDrop_ShroudLiquid": 1 }
+      }
+    },
+
+    // T2: a short crack of thunder around the caster.
+    "thunderclap": {
+      "name": "Thunderclap",
+      "description": "A sharp crack of thunder around you. It hits everything close and shoves it back a little.",
+      "level": 12,
+      "cast": { "manaCost": 58 },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 3, "color": "#c8e8ffff" } } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 3,
+        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 }
+      }
+    },
+
+    // T2: a cone of flame. Lights what it hits.
+    "burning-hands": {
+      "name": "Burning Hands",
+      "description": "A fan of flame from your open hands. It burns what it hits and sets it alight.",
+      "level": 13,
+      "cast": { "manaCost": 62 },
+      "delivery": {
+        "type": "cone", "range": 6, "angle": 60,
+        "vfx": "game:Enemy_Scavenger_Ranger_Flamethrower_Start",
+        "effects": [
+          { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 2 }
+      }
+    },
+
+    // T2: a wide wave of thunder that throws everything back.
+    "thunderwave": {
+      "name": "Thunderwave",
+      "description": "A wave of thunder rolls out from you and throws everything near you back.",
+      "level": 14,
+      "cast": { "manaCost": 78 },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 5, "color": "#8fd4ffff" } } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 5,
+        "effects": [ { "damage": { "lightning": 52 }, "knockback": "big", "flinch": "medium" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 }
+      }
+    },
+
+    // T2: [Ice Knife] a shard of ice that bursts where it lands.
+    "frost-shard": {
+      "name": "Frost Shard",
+      "description": "A shard of ice that bursts where it lands, hurting and chilling everything near.",
+      "level": 12,
+      "cast": { "manaCost": 66 },
+      "delivery": {
+        "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
+        "onImpact": [
+          {
+            "area": {
+              "radius": 3,
+              "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+              "effects": [
+                {
+                  "damage": { "ice": 48 }, "flinch": "light",
+                  "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 1, "Material_T1_Salt": 3 }
+      }
+    },
+
+    // T2: a patch of light on the ground. Whoever stands in it glows and takes more damage while it lasts.
+    "faerie-fire": {
+      "name": "Faerie Fire",
+      "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it.",
+      "level": 14,
+      "cast": { "manaCost": 70 },
+      "delivery": {
+        "type": "zone", "radius": 5, "ahead": 6, "seconds": 20, "tickEvery": 1,
+        "effects": [ { "applies": "faerie-fire-glow" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Glow_Dust": 3, "Material_T2_Amber": 1, "Material_T2_CorruptedBoarTusk": 1 }
+      }
+    },
+
+    // T3: one hard burst of sound a few metres ahead.
+    "shatter": {
+      "name": "Shatter",
+      "description": "A deafening burst of sound a few metres ahead. It hits hard and staggers everything in it.",
+      "level": 16,
+      "cast": { "manaCost": 85 },
+      "delivery": {
+        "type": "zone", "radius": 3, "ahead": 4, "seconds": 0.5, "tickEvery": 0.5,
+        "vfx": { "name": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning", "seconds": 2 },
+        "effects": [ { "damage": { "lightning": 85 }, "knockback": "small", "flinch": "heavy" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 }
+      }
+    },
+
+    // T4: a bolt that crosses the field and goes through up to eight enemies.
+    "lightning-bolt": {
+      "name": "Lightning Bolt",
+      "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
+      "level": 22,
+      "cast": { "manaCost": 105 },
+      "delivery": {
+        "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
+        "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light" } ],
+        "onImpact": [ { "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_Nitrate": 2, "Material_T4_Sulfur": 1 }
+      }
+    },
+
+    // T4: a storm of hail on the ground ahead. Hits as long as it lasts and keeps everything in it slowed.
+    // The spec's opening burst is not here: a zone's effects run the same on every tick, and 32.36 has no first-tick effect nor an area
+    // at the zone's place in onCast. Pure ice: a hit with any blunt in it is a physical hit, scaled by the caster's physical damage.
+    "ice-storm": {
+      "name": "Ice Storm",
+      "description": "Hail and ice fall on a patch of ground ahead for four seconds. They hurt and slow everything in it.",
+      "level": 24,
+      "cast": { "manaCost": 125, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 5, "ahead": 6, "seconds": 4, "tickEvery": 0.5,
+        "vfx": "game:Zone_Spell_Blizzard_1",
+        "effects": [
+          {
+            "damage": { "ice": 30, "flat": true }, "flinch": "none",
+            "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1, "Material_T4_Nitrate": 1 }
+      }
+    },
+
+    // T5: a wide blast of cold that slows and, now and then, freezes.
+    "cone-of-cold": {
+      "name": "Cone of Cold",
+      "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
+      "level": 29,
+      "cast": { "manaCost": 150 },
+      "delivery": {
+        "type": "cone", "range": 12, "angle": 70,
+        "vfx": "game:Explosion_Player_Spell_Icicle_Explosion",
+        "effects": [
+          {
+            "damage": { "ice": 115 }, "flinch": "medium",
+            "applies": { "status": "0xa738df45", "seconds": 5 },
+            "then": [ { "chance": 0.25, "applies": { "status": "0xa031530b", "seconds": 2 } } ]
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 }
+      }
+    },
+
+    // T6: a fan of colours. Every enemy in it takes one random element, and its status.
+    // The roll is C#: PrismaticRoll swaps the hit's element, the PrismaticIs* checks pick the matching status.
+    "prismatic-spray": {
+      "name": "Prismatic Spray",
+      "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
+      "level": 37,
+      "cast": { "manaCost": 190 },
+      "delivery": {
+        "type": "cone", "range": 15, "angle": 70,
+        "vfx": "game:Explosion_Player_Spell_LightBurst_Explosion1",
+        "effects": [
+          {
+            "run": "more-spells.PrismaticRoll",
+            "damage": { "fire": 170 }, "flinch": "medium",
+            "then": [
+              { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 } },
+              { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 } },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock" },
+              { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" } },
+              { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" } }
+            ]
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 2 }
+      }
+    },
+
+    // T7: [radiant] a burst of sunlight around the caster. Burns and stuns for two seconds. Its hit stays well under the game's T7
+    // Fireball IV (302) and Chain Lightning (200): the reach and the stun on everything near are what it is for.
+    "sunburst": {
+      "name": "Sunburst",
+      "description": "A burst of searing sunlight around you. It burns everything it touches and stuns it for a moment.",
+      "level": 46,
+      "cast": { "manaCost": 280 },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 15 } } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 15,
+        "effects": [
+          {
+            "damage": { "fire": 140 }, "flinch": "heavy",
+            "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "parameters": { "color": "#fff2b0ff" } },
+            "applies": { "status": "0xa031530b", "seconds": 2 }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 2, "Material_T7_LavaPlant_Magma_Gel": 2, "Material_T7_Celesthium_Bar": 1 }
+      }
+    }
+  }
+}
