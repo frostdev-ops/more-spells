@@ -120,7 +120,7 @@
       "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
       "cast": { "manaCost": 8 },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.GoodberryGive" } ] },
-      "recipe": { "station": "0xc86873f9", "makes": 20,
+      "recipe": { "station": "0xc86873f9", "makes": 4,
         "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } }
     },
 
