@@ -31,7 +31,7 @@
     "stinking-cloud-foul-breath": {
       "name": "Foul Breath",
       "description": "While Eternal Stinking Cloud is your selected spell, whoever hits you is sickened for 4 seconds: 6 poison damage a second and 20% slower.",
-      "value": "4s", "icon": "Perk_Resistance_Poison_T1",
+      "value": "4s", "icon": "Perk_Resistance_Poison_T2",
       "onHitTaken": [ { "applies": { "status": "stinking-cloud-sickened", "seconds": 4 } } ]
     },
     // Eternal Spiritual Weapon: the spirit mends you.
