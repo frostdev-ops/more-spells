@@ -778,13 +778,14 @@ public static class CoreSpells
 
     // ------------------------------------------------------------------------------------------------------ shared -----
 
-    /// <summary>Gives a block's item (a charge back) with the game's "+N" popup.</summary>
+    /// <summary>Gives a block's item (a charge back) with the game's "+N" popup; with a full bag the rest drops at their feet
+    /// (Items.Give alone gives nothing then, and the charge would be lost).</summary>
     private static async Task GiveAsync(EntityId who, string block, int count)
     {
         try
         {
             if (Blocks.Find(block, ModId) is not { } item) return;
-            var result = await Items.Give(who, item.GameName, count, null, GiveOptions.Notify);
+            var result = await Items.GiveOrDrop(who, new ItemId(item.Id), count, null, GiveOptions.Notify);
             if (!result.Ok) _log?.Warn($"more-spells: giving {count} {block} to {who}: {result.Reason}");
         }
         catch (Exception ex)
