@@ -220,15 +220,17 @@
       }
     },
 
-    // T5: a storm over the ground where you aim for 20 seconds. Every two seconds a bolt strikes one foe in it under open sky, picked at random
+    // T5: a storm over the ground where you aim (5 m) for 20 seconds. Every two seconds a bolt strikes one foe in it under open sky, picked at random
     // (C#: the zone reaches every foe, LightningStrike lets the picked one through). The first bolt falls two seconds in. 60 a bolt, 30 a second.
     "call-lightning": {
       "name": "Call Lightning", "level": 29,
       "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe.",
       "cast": { "manaCost": 160, "animation": "lob" },
       "delivery": {
-        "type": "zone", "at": "aim", "aimRange": 40, "radius": 8, "seconds": 20, "tickEvery": 2,
-        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#7fb8ffff", "parameters": { "duration": 20 } },
+        // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
+        // spell); a bolt lands on the spot as it is cast, so the player sees where, and then each strike shows on its foe.
+        "type": "zone", "at": "aim", "aimRange": 40, "radius": 5, "seconds": 20, "tickEvery": 2,
+        "vfx": "game:VFX_Enemy_Vukah_Shaman_Lightning_Sky_Explosion",
         "effects": [
           { "run": "more-spells.LightningStrike", "damage": { "lightning": 60 }, "flinch": "heavy",
             "vfx": "game:VFX_Enemy_Vukah_Shaman_Lightning_Sky_Explosion" },
