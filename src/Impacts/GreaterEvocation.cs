@@ -423,7 +423,8 @@ public static class GreaterEvocation
                     Damage = DamageSetup.FireOnly(damage),
                     Owner = caster,
                     Targets = ExplosionTargets.NotFriends,
-                    Look = ExplosionLook.Meteor,
+                    // the game's Meteor look is the Shroud Meteor (purple, untintable); a Fireball's burst reads as fire. Kiln ask: a tinted Meteor look.
+                    Look = ExplosionLook.Fireball,
                     PushBack = PushBack.Small,
                     Debuff = Burning,
                     DebuffDuration = MeteorBurn,

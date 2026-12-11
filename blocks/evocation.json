@@ -386,12 +386,11 @@
       "name": "Cone of Cold",
       "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
       "level": 29,
-      "cast": { "manaCost": 150 },
+      // a frost flash in the hand, and the icicle burst on each foe hit. No cone-wide VFX: a cone's VFX plays where the caster stands (the
+      // snowstorm read as a blizzard on the player), and no game frost cone turns with the aim. Kiln ask: a cone VFX laid along the aim.
+      "cast": { "manaCost": 150, "vfx": "game:VFX_Ability_Casting_Ice" },
       "delivery": {
         "type": "cone", "range": 12, "angle": 70,
-        // the frost bat's snowstorm breath: a cone of snow that leaves forward from the caster. The icicle burst
-        // (it falls from above by design) marks each foe hit instead of the cone.
-        "vfx": "game:Enemy_Bat_Frost_Attack_SnowStorm",
         "effects": [
           {
             "vfx": "game:Explosion_Player_Spell_Icicle_Explosion",
