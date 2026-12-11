@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: MIT
+// Lab tests of the greater-conjuration lane (blocks/greater-conjuration.json and blocks/greater-abjuration.json): `kiln test more-spells`. They read
+// back what the blocks became in the running game's data: each spell's item, level and mana, the recipe at the Alchemist, the delivery's parts as the
+// block model holds them, the statuses and their shields, and each Eternal's rarity, stack, mana and five perks (four game perks, then its signature
+// perk block last). They cannot see a cloud, a wolf, a blade, a jump or a crater: nothing drawn or done in the world is checked here.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Kiln;
+using Kiln.Testing;
+using Assert = Kiln.Testing.Assert;
+
+namespace MoreSpells;
+
+public sealed class GreaterConjurationTests
+{
+    private const string Mod = "more-spells";
+    private const long Alchemist = 0xc86873f9L;
+    private static string G(string name) => $"{Mod}.{name}";
+
+    /// <param name="Name">The spell's block (the Eternal's item is <c>Name-eternal</c>).</param>
+    /// <param name="Level">The ammo spell's item level.</param>
+    /// <param name="Mana">Its mana cost.</param>
+    /// <param name="EternalLevel">The Eternal's item level.</param>
+    /// <param name="EternalMana">The Eternal's mana cost.</param>
+    /// <param name="Needs">What the Alchemist takes for 20 ammo spells.</param>
+    /// <param name="EternalNeeds">What it takes for the Eternal: 20 of the ammo spell and rare materials of a higher tier.</param>
+    /// <param name="Perks">The Eternal's five perks: four game perks by name, then its signature perk's block.</param>
+    private sealed record Spell(string Name, int Level, int Mana, int EternalLevel, int EternalMana,
+        (string Item, int Count)[] Needs, (string Item, int Count)[] EternalNeeds, string[] Perks);
+
+    private static readonly Spell[] Spells =
+    [
+        new("cloudkill", 29, 150, 45, 120,
+            [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 2)],
+            [(G("cloudkill"), 20), ("Material_T7_Moonstone", 4), ("Material_T7_Diamond_Dust", 4), ("Material_T7_Sparkling_Dust", 3)],
+            ["Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T2", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma"]),
+        new("conjure-animals", 28, 100, 45, 80,
+            [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T5_ChitinPowder", 1), ("Material_T3_ShroudAdhesive", 1)],
+            [(G("conjure-animals"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)],
+            ["Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics"]),
+        new("blade-barrier", 37, 150, 47, 120,
+            [("Material_T6_Gold_Bar", 2), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 1)],
+            [(G("blade-barrier"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Celesthium_Bar", 3), ("Material_T7_Sparkling_Dust", 3)],
+            ["Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward"]),
+        new("dimension-door", 38, 110, 46, 85,
+            [("Material_T6_Gold_Bar", 1), ("Material_T6_Aquamarine_Dust", 3), ("Material_T6_Green_Vitriol_Dust", 1)],
+            [(G("dimension-door"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Sparkling_Dust", 4)],
+            ["Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream"]),
+        new("earthquake", 46, 300, 50, 240,
+            [("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 2), ("Material_T7_Celesthium_Bar", 2)],
+            [(G("earthquake"), 20), ("Material_T7_LavaPlant_Magma_Gel", 6), ("Material_T7_Celesthium_Bar", 4), ("Material_T7_Sparkling_Dust", 4)],
+            ["Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor"]),
+        new("shape-earth", 6, 10, 16, 8,
+            [("Material_T1_Resin", 3), ("Material_T1_Tar", 2), ("Material_T1_Bonemeal", 2)],
+            [(G("shape-earth"), 20), ("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 4), ("Material_T3_Ammoniak_Gland", 3)],
+            ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin"]),
+        new("false-life", 13, 35, 22, 28,
+            [("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 1)],
+            [(G("false-life"), 20), ("Material_T4_Lapislazuli", 4), ("Material_T4_FellMist", 2), ("Material_T4_Sulfur", 3)],
+            ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge"]),
+        new("armor-of-agathys", 17, 45, 29, 36,
+            [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1), ("Material_T1_Salt", 4)],
+            [(G("armor-of-agathys"), 20), ("Material_T5_Amethyst", 4), ("Material_T5_Obsidian", 3), ("Material_T5_ChitinPowder", 3)],
+            ["Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost"]),
+    ];
+
+    /// <summary>The statuses the lane owns and how long each lasts.</summary>
+    private static readonly (string Name, double Seconds)[] Statuses =
+    [
+        ("cloudkill-choked", 1.5), ("cloudkill-miasma-poison", 4), ("conjure-animals-hunted", 6), ("blade-barrier-gashed", 5),
+        ("false-life-ward", 600), ("armor-of-agathys-frost", 600),
+    ];
+
+    private static readonly string[] Perks =
+        ["cloudkill-miasma", "conjure-animals-pack-tactics", "blade-barrier-razor-ward", "dimension-door-slipstream", "earthquake-tremor",
+         "shape-earth-stone-skin", "false-life-vital-surge", "armor-of-agathys-hoarfrost"];
+
+    private static SpellBlock SpellOf(string name)
+    {
+        var handle = Assert.NotNull(Blocks.Find(name, Mod) as BlockHandle<SpellBlock>, $"{name}: a spell block");
+        return handle.Block;
+    }
+
+    private static T DeliveryOf<T>(string name) where T : class =>
+        Assert.NotNull(SpellOf(name).Delivery as T, $"{name}: a {typeof(T).Name} delivery");
+
+    private static StatusBlock StatusOf(string name) =>
+        Assert.NotNull(Blocks.Find(name, Mod) as BlockHandle<StatusBlock>, $"{name}: a status block").Block;
+
+    /// <summary>The game's damage formula, as Kiln solves it (docs/kiln/modding/item-blocks.md, "What is derived"): the tooltip's number.</summary>
+    private static int PowerOf(string item, int level)
+    {
+        var data = Assert.NotNull(Content.ItemData.Get(G(item)), $"{item}: the item's data");
+        return (int)((float)(int)(10 * 0.15f * level + 10) * (float)data.Get("damageSetup.dmgMod").Number * (float)data.Get("damageSetup.speedMod").Number);
+    }
+
+    [KilnTest]
+    public void The_blocks_of_both_schools_loaded_with_no_errors()
+    {
+        var report = Blocks.Report().GetValueOrDefault(Mod);
+        Assert.NotNull(report.Blocks, "the mod has blocks");
+        Assert.True(report.Errors is { Count: 0 }, $"block errors: [{string.Join(" | ", report.Errors ?? [])}]");
+        foreach (var spell in Spells) Assert.NotNull(Blocks.Find(spell.Name, Mod), $"block {spell.Name}");
+        foreach (var (name, _) in Statuses) Assert.NotNull(Blocks.Find(name, Mod), $"status block {name}");
+        foreach (var perk in Perks) Assert.NotNull(Blocks.Find(perk, Mod), $"perk block {perk}");
+    }
+
+    [KilnTest]
+    public void Every_spell_and_its_Eternal_is_an_item_at_the_level_and_mana_of_its_design()
+    {
+        foreach (var spell in Spells)
+        {
+            foreach (var (name, level, mana) in new[] { (spell.Name, spell.Level, spell.Mana), (spell.Name + "-eternal", spell.EternalLevel, spell.EternalMana) })
+            {
+                Assert.NotNull(Content.Items.Get(G(name)), $"{name}: the item");
+                var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
+                Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
+                Assert.Equal((double)level, data.Get("itemLevelRange.maxLevel").Number, $"{name}: one level");
+                // the tooltip's first row is the mana cost (Kiln.Blocks puts it first, then the charge time)
+                Assert.Equal((double)mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
+            }
+            Assert.True(spell.EternalMana < spell.Mana && spell.EternalLevel > spell.Level, $"{spell.Name}: the Eternal costs less mana and is of a higher level");
+        }
+    }
+
+    /// <summary>Only Earthquake's first shock is a main hit that follows the item's power (the tick is flat, as every other spell's damage here is):
+    /// 110 on the ammo spell at level 46 and 165 (1.5x) on the Eternal at level 50, in blunt damage (a stone hit hurts no creature).</summary>
+    [KilnTest]
+    public void Earthquakes_first_shock_is_its_power_in_blunt_damage_and_the_Eternals_is_one_and_a_half_times_it()
+    {
+        Assert.InRange(PowerOf("earthquake", 46), 109, 111, "Earthquake: the first shock");
+        Assert.InRange(PowerOf("earthquake-eternal", 50), 164, 166, "Eternal Earthquake: the first shock");
+        foreach (var name in new[] { "earthquake", "earthquake-eternal" })
+        {
+            var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
+            Assert.InRange(data.Get("damageSetup.distribution.physicalBluntDamage").Number, 0.999, 1.001, $"{name}: blunt");
+        }
+    }
+
+    [KilnTest]
+    public void Every_spell_is_crafted_at_the_Alchemist_and_an_Eternal_takes_twenty_of_its_ammo_spell_and_rare_materials()
+    {
+        foreach (var spell in Spells)
+        {
+            foreach (var (name, makes, needs) in new[] { (spell.Name, 20, spell.Needs), (spell.Name + "-eternal", 1, spell.EternalNeeds) })
+            {
+                var recipe = Assert.NotNull(Content.Recipes.Get(G(name) + ".recipe"), $"{name}: the recipe");
+                Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{name}: the Alchemist");
+                Assert.Equal(needs.Length, recipe.Inputs.Count, $"{name}: how many ingredients");
+                foreach (var (item, count) in needs)
+                    Assert.True(recipe.Inputs.Contains(RecipeStack.Of(item, count)), $"{name}: {count} of {item}");
+                Assert.Equal(1, recipe.Outputs.Count, $"{name}: one output");
+                Assert.Equal(RecipeStack.Of(G(name), makes), recipe.Outputs[0], $"{name}: makes {makes}");
+            }
+            Assert.True(spell.EternalNeeds.Length >= 4, $"{spell.Name}: the Eternal takes the ammo spell and three rare materials");
+        }
+    }
+
+    [KilnTest]
+    public void Every_Eternal_is_one_Legendary_item_with_four_stat_perks_and_its_signature_perk_last()
+    {
+        foreach (var spell in Spells)
+        {
+            var name = spell.Name + "-eternal";
+            var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
+            Assert.Equal(1.0, data.Get("maxStackSize").Number, $"{name}: one per stack");
+            Assert.Equal("Legendary", data.Get("rarity").Name, $"{name}: rarity");
+            Assert.True((data.Get("flags").Name ?? "").Contains("HasPIDE"), $"{name}: an item entity of its own, as the game's Eternals ({data.Get("flags").Name})");
+            Assert.True(Assert.NotNull(Content.ItemData.Get(G(spell.Name)), spell.Name).Get("maxStackSize").Number > 1, $"{spell.Name}: an ammo spell stacks");
+            for (var i = 0; i < 5; i++)
+            {
+                var perk = spell.Perks[i];
+                var want = i < 4
+                    ? Assert.NotNull(Content.Perks.Get(perk), $"{name}: the game's perk {perk}").Guid
+                    : Assert.NotNull(Blocks.Find(perk, Mod), $"{name}: the signature perk block {perk}").Guid;
+                Assert.Equal(want, data.Get($"perkReferences[{i}]").Guid, $"{name}: perk {i} ({perk})");
+            }
+        }
+    }
+
+    /// <summary>The perk blocks do something: a stat while the spell is selected, or an effect on a hit given, a kill or a hit taken.</summary>
+    [KilnTest]
+    public void Every_signature_perk_does_what_its_text_says()
+    {
+        PerkBlock P(string name) => Assert.NotNull(Blocks.Find(name, Mod) as BlockHandle<PerkBlock>, $"{name}: a perk block").Block;
+
+        Assert.NotNull(P("cloudkill-miasma").OnHitTaken, "Miasma acts on a hit taken");
+        Assert.NotNull(P("conjure-animals-pack-tactics").OnHit, "Pack Tactics acts on a hit given");
+        Assert.NotNull(P("blade-barrier-razor-ward").OnHitTaken, "Razor Ward acts on a hit taken");
+        Assert.NotNull(P("earthquake-tremor").OnKill, "Tremor acts on a kill");
+        Assert.NotNull(P("armor-of-agathys-hoarfrost").OnHitTaken, "Hoarfrost acts on a hit taken");
+        Assert.InRange(P("dimension-door-slipstream").Modifies[Stat.SpellChargeTime], -0.351, -0.349, "Slipstream: a 35% shorter charge");
+        Assert.InRange(P("shape-earth-stone-skin").Modifies[Stat.PhysicalArmor], 19.999, 20.001, "Stone Skin: +20 physical armor");
+        Assert.InRange(P("false-life-vital-surge").Modifies[Stat.MaxHealth], 39.999, 40.001, "Vital Surge: +40 max health");
+    }
+
+    [KilnTest]
+    public void The_statuses_are_statuses_of_the_game_and_last_what_the_design_says()
+    {
+        foreach (var (name, seconds) in Statuses)
+        {
+            var block = Assert.NotNull(Blocks.Find(name, Mod), $"the status block {name}");
+            var buff = Assert.NotNull(Content.Buffs.Get(block.GameName), $"the game's buff for {name} ({block.GameName})");
+            Assert.Equal(block.Guid, buff.Guid, name);
+            Assert.Equal(seconds, buff.GetNumber("defaultLifeTime"), $"{name} lasts {seconds} s");
+        }
+    }
+
+    /// <summary>The two shields: the pool they soak, and that casting again refills it (a reapplication keeps the pool's remainder only while
+    /// <c>Refreshes</c> is on). Armor of Agathys hurts and slows whoever dealt a hit it soaked; False Life only soaks.</summary>
+    [KilnTest]
+    public void The_two_shields_soak_their_pool_and_are_refilled_by_casting_again()
+    {
+        var life = StatusOf("false-life-ward");
+        Assert.Equal(30, Assert.NotNull(life.Absorbs, "False Life soaks").Amount, "False Life: the pool");
+        Assert.True(!life.Refreshes, "False Life: a new cast refills the pool");
+        Assert.Equal(StatusKind.Buff, life.Kind, "False Life: a buff");
+        Assert.True(life.Absorbs!.OnAbsorb is not { Count: > 0 }, "False Life: nothing happens to the attacker");
+
+        var agathys = StatusOf("armor-of-agathys-frost");
+        var shield = Assert.NotNull(agathys.Absorbs, "Armor of Agathys soaks");
+        Assert.Equal(40, shield.Amount, "Armor of Agathys: the pool");
+        Assert.True(!agathys.Refreshes, "Armor of Agathys: a new cast refills the pool");
+        var onAbsorb = Assert.NotNull(shield.OnAbsorb, "Armor of Agathys: what whoever dealt the hit takes");
+        Assert.Equal(1, onAbsorb.Count, "one effect");
+        var effect = Assert.NotNull(onAbsorb[0].Inline, "an inline effect");
+        Assert.InRange(Assert.NotNull(effect.Damage, "ice damage").Ice, 9.999, 10.001, "10 ice damage");
+        Assert.True(effect.Damage!.Flat, "a flat 10, whatever the attacker's level");
+        Assert.NotNull(effect.Applies, "the frost slow");
+    }
+
+    [KilnTest]
+    public void Cloudkill_is_a_poison_cloud_that_drifts_forward_for_fifteen_seconds()
+    {
+        var spell = SpellOf("cloudkill");
+        var zone = DeliveryOf<ZoneBlock>("cloudkill");
+        Assert.InRange((double)zone.Radius, 4.999, 5.001, "radius");
+        Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
+        Assert.InRange(zone.TickEvery, 0.999, 1.001, "every second");
+        var moves = Assert.NotNull(zone.Moves, "it drifts");
+        Assert.InRange((double)moves.Speed, 1.499, 1.501, "1.5 m a second: 22 m in all");
+        Assert.True(moves.Toward == ZoneToward.Forward, "forward");
+        Assert.True(!zone.FollowsCaster, "it does not follow the caster");
+        var hit = Assert.NotNull(zone.Effects[0].Inline, "an inline effect");
+        Assert.InRange(Assert.NotNull(hit.Damage, "poison damage").Poison, 15.999, 16.001, "16 poison");
+        Assert.True(hit.Damage!.Flat, "a flat tick");
+        Assert.NotNull(hit.Applies, "the choking slow");
+        Assert.NotNull(zone.Vfx, "the cloud is drawn");
+        Assert.NotNull(spell.Eternal, "it has an Eternal");
+    }
+
+    [KilnTest]
+    public void Conjure_Animals_calls_two_allied_wolves_for_a_minute()
+    {
+        var summon = DeliveryOf<SummonBlock>("conjure-animals");
+        Assert.Equal("Enemy_Wildbeast_wolf_earlygame", summon.Template.Value, "a wolf");
+        Assert.Equal(2, summon.Count, "two");
+        Assert.InRange(summon.Seconds ?? 0, 59.999, 60.001, "60 seconds");
+        // the faction type is the Creatures service's, which MoreSpells.csproj does not list: read by name
+        Assert.Equal("PlayerAlly", summon.Side?.ToString(), "on the players' side");
+    }
+
+    [KilnTest]
+    public void Blade_Barrier_is_a_ring_around_the_caster_that_follows_them()
+    {
+        var zone = DeliveryOf<ZoneBlock>("blade-barrier");
+        Assert.True(zone.Shape == AreaShape.Ring, "a ring");
+        Assert.InRange((double)zone.Radius, 5.999, 6.001, "out to 6 m");
+        Assert.InRange((double)zone.Inner, 3.999, 4.001, "from 4 m");
+        Assert.True(zone.FollowsCaster, "it follows the caster");
+        Assert.True(zone.Moves == null && zone.At == PlaceAt.Here, "it neither drifts nor lands at the aim");
+        Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
+        Assert.InRange(zone.TickEvery, 0.499, 0.501, "every half second");
+        var hit = Assert.NotNull(zone.Effects[0].Inline?.Damage, "cut damage");
+        Assert.InRange(hit.Cut, 11.999, 12.001, "12 cut");
+        Assert.True(hit.Flat, "a flat tick");
+    }
+
+    /// <summary>Dimension Door is Blink's safety rules with a longer reach and cast: Kiln's teleport to the aim, stopped short of a wall (sight),
+    /// the reach the server casts the aim ray to, and the caster as who moves.</summary>
+    [KilnTest]
+    public void Dimension_Door_jumps_the_caster_to_the_aim_up_to_120_m_after_a_long_cast()
+    {
+        var spell = SpellOf("dimension-door");
+        Assert.InRange(spell.Cast.ChargeSeconds ?? 0, 2.499, 2.501, "a 2.5 s cast");
+        var self = DeliveryOf<SelfBlock>("dimension-door");
+        var jump = Assert.NotNull(self.Effects.Select(e => e.Inline).FirstOrDefault(e => e?.Teleport != null), "the jump");
+        Assert.True(jump.Teleport!.To == TeleportTo.Aim, "to the aim");
+        Assert.True(jump.Teleport.Sight, "stopping short of a wall");
+        Assert.InRange((double)(jump.AimRange ?? 0), 119.999, 120.001, "120 m");
+        Assert.True(jump.On == EffectOn.Caster, "the caster moves");
+        Assert.True(self.Effects.Count(e => e.Inline?.Vfx != null) >= 2, "a flash where they leave and where they land");
+    }
+
+    /// <summary>Earthquake's craters: a soft-ground dig under each foe at the first shock only, so a build right or a protection zone stops it,
+    /// and the quake never digs rock. The shaking is blunt damage and a heavy flinch, and never a stone hit (which hurts no creature).</summary>
+    [KilnTest]
+    public void Earthquake_is_a_ten_second_zone_at_the_aim_that_shocks_knocks_down_and_digs_small_craters()
+    {
+        var zone = DeliveryOf<ZoneBlock>("earthquake");
+        Assert.InRange((double)zone.Radius, 14.999, 15.001, "15 m");
+        Assert.InRange(zone.Seconds, 9.999, 10.001, "10 seconds");
+        Assert.InRange(zone.TickEvery, 1.999, 2.001, "every 2 seconds");
+        Assert.True(zone.At == PlaceAt.Aim, "at the aim");
+        Assert.InRange((double)zone.AimRange, 39.999, 40.001, "40 m at most");
+        var start = Assert.NotNull(zone.OnStart?[0].Inline, "the first shock");
+        var shock = Assert.NotNull(start.Damage, "blunt damage");
+        Assert.InRange(shock.Blunt, 109.999, 110.001, "110 blunt");
+        Assert.True(!shock.Flat, "it follows the item's power, so the Eternal's is bigger");
+        Assert.True(start.Flinch == Flinch.Heavy, "a heavy flinch");
+        var dig = Assert.NotNull(start.Dig, "a crater under each foe");
+        Assert.True(dig.Strength == DigStrength.Soft, "soft ground only");
+        Assert.InRange((double)dig.Radius, 1.499, 1.501, "a small crater");
+        var tick = Assert.NotNull(zone.Effects[0].Inline, "the shaking");
+        Assert.InRange(Assert.NotNull(tick.Damage, "blunt damage").Blunt, 39.999, 40.001, "40 blunt");
+        Assert.True(tick.Damage!.Flat, "a flat tick");
+        Assert.True(tick.Flinch == Flinch.Heavy, "a heavy flinch");
+        Assert.True(tick.Dig == null, "the ticks do not dig");
+        Assert.Equal(0, shock.Stone + tick.Damage.Stone, "no stone damage: it hurts no creature");
+    }
+
+    [KilnTest]
+    public void Shape_Earth_digs_a_one_metre_ball_of_soft_ground_at_the_aim_and_never_raises_ground()
+    {
+        var self = DeliveryOf<SelfBlock>("shape-earth");
+        var dig = Assert.NotNull(self.Effects.Select(e => e.Inline).FirstOrDefault(e => e?.Dig != null), "a dig");
+        Assert.True(dig.At == PlaceAt.Aim, "at the aim");
+        Assert.InRange((double)(dig.AimRange ?? 0), 19.999, 20.001, "20 m");
+        Assert.InRange((double)dig.Dig!.Radius, 0.499, 0.501, "a 1 m ball (0.5 m radius)");
+        Assert.True(dig.Dig.Strength == DigStrength.Soft, "soft ground only");
+        Assert.True(!dig.Dig.Along, "no tunnel");
+        Assert.True(SpellOf("shape-earth").Description?.Contains("dig", StringComparison.OrdinalIgnoreCase) == true, "the text says it digs");
+    }
+}

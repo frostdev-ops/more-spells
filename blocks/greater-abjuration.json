@@ -1,0 +1,95 @@
+{
+  // Greater Abjuration: False Life and Armor of Agathys. Each is an ammo spell (20 per craft at the Alchemist) and an Eternal twin (`eternal`: Legendary,
+  // one item, never used up, four game stat perks and a signature perk last). First-pass numbers, tuned after play.
+  //
+  // Both are shields: a status with `absorbs`, a pool of damage Kiln takes from a hit before the holder's health. The pool fills when the status starts
+  // and the status stays on its timer after the pool is spent. `refreshes: false` refills the pool on every cast; without it a second cast would
+  // keep what was left. As for every Eternal here the twin casts what the spell casts, so its shield is the same size; it differs in level, perks and
+  // recipe, and its signature perk acts while it is the selected spell (see blocks/greater-conjuration.json for why).
+  // Game buffs used by id: frost slow 50% 0x5f5d2f5c.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // False Life: a pool of 30 for ten minutes. It stays in the buff bar after the 30 is spent, until the ten minutes are up or it is cast again.
+    "false-life-ward": {
+      "name": "False Life", "description": "Borrowed vitality soaks the next 30 damage you take.",
+      "kind": "buff", "seconds": 600, "refreshes": false,
+      "absorbs": { "amount": 30 }
+    },
+    // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s.
+    "armor-of-agathys-frost": {
+      "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
+      "kind": "buff", "seconds": 600, "refreshes": false,
+      "absorbs": {
+        "amount": 40,
+        "onAbsorb": [ { "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
+      }
+    }
+  },
+
+  "perks": {
+    // Eternal False Life, signature: more health while it is your spell. A stat of the player, active while the Eternal is the selected spell and the
+    // slot is unlocked: the shield itself cannot grow in the Eternal (the twin casts the spell's own delivery).
+    "false-life-vital-surge": {
+      "name": "Vital Surge",
+      "description": "Borrowed vitality: +40 max health while Eternal False Life is your selected spell.",
+      "value": "40",
+      "icon": "Perk_Max_Adder_Health_T4",
+      "modifies": { "max-health": 40 }
+    },
+    // Eternal Armor of Agathys, signature: the frost stays after the shell is gone.
+    "armor-of-agathys-hoarfrost": {
+      "name": "Hoarfrost",
+      "description": "Enemies that hit you take 5 ice damage and are slowed for 3 seconds, whether or not the shell still holds.",
+      "icon": "Perk_Resistance_Ice_T1",
+      "onHitTaken": [ { "damage": { "ice": 5, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
+    }
+  },
+
+  "spells": {
+    // T2, [False Life]. 30 damage soaked, up to ten minutes. 35 mana (Elemental Ward, the other T2 ward, is 30).
+    // Eternal: the same ward, Legendary at level 22, four perks and Vital Surge.
+    "false-life": {
+      "name": "False Life", "level": 13,
+      "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it.",
+      "cast": { "manaCost": 35 },
+      "delivery": {
+        "type": "self",
+        "effects": [ { "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#8f7bd6", "parameters": { "radius": 1.5 } }, "applies": "false-life-ward" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "level": 22,
+        "manaCost": 28,
+        "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it. It never runs out.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "false-life": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 3 } }
+      }
+    },
+
+    // T3, [Armor of Agathys]. 40 damage soaked, up to ten minutes; each hit that takes part of it costs the attacker 10 ice and a slow. 45 mana.
+    // Eternal: the same shell, Legendary at level 29, four perks and Hoarfrost.
+    "armor-of-agathys": {
+      "name": "Armor of Agathys", "level": 17,
+      "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it.",
+      "cast": { "manaCost": 45 },
+      "delivery": {
+        "type": "self",
+        "effects": [ { "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#7fd4ff", "parameters": { "radius": 1.5 } }, "applies": "armor-of-agathys-frost" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T1_Salt": 4 } },
+      "eternal": {
+        "level": 29,
+        "manaCost": 36,
+        "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it. It never runs out.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "armor-of-agathys": 20, "Material_T5_Amethyst": 4, "Material_T5_Obsidian": 3, "Material_T5_ChitinPowder": 3 } }
+      }
+    }
+  }
+}
