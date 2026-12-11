@@ -1,19 +1,22 @@
 {
   // Evocation: the damage spells of the wave. Ammo spells, crafted at the Alchemist like the game's own.
-  // Numbers sit in the game's band for the tier (power and mana read from the game's Fire/Ice Bolt, Fireball, Blizzard, Fire Pillar items);
+  // Numbers sit in the game's band for the tier (power and mana read from the game's Fire/Ice Bolt, Fireball, Chain Lightning, Acid Bite,
+  // Blizzard and Pillar of Flames items: power = int(int(1.5 x level + 10) x dmgMod x speedMod));
   // area and control spells cost more mana and hit less. Ticking damage is flat. First pass, tuned after play.
   // Game buffs used by id: frost slow 50% 0x5f5d2f5c, frost slow 65% 0xa738df45, Burning 0x25e2886a, Stunned 0xa031530b.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
   "statuses": {
-    // Faerie Fire: the target glows and takes a quarter more physical and magical damage. Re-applied every second while it stands in the zone.
+    // Faerie Fire: the target glows and takes 15% more physical and magical damage (the spec's number). Re-applied every second while it
+    // stands in the zone. Unproven: that a creature takes more from a negative resistance (DamageTests' LIVE_TESTS check only puts the
+    // status on one; the damage needs a lab with a caster).
     "faerie-fire-glow": {
       "name": "Faerie Fire",
       "description": "Outlined in light: takes more damage.",
       "kind": "debuff",
       "seconds": 2.5,
-      "modifies": { "resist-physical": -0.25, "resist-magical": -0.25 },
+      "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
       "vfx": { "name": "game:Entity_Aura_Fire", "slot": "chest" }
     },
 
@@ -201,9 +204,11 @@
     },
 
     // T4: a storm of hail on the ground ahead. Hits as long as it lasts and keeps everything in it slowed.
+    // The spec's opening burst is not here: a zone's effects run the same on every tick, and 32.36 has no first-tick effect nor an area
+    // at the zone's place in onCast. Pure ice: a hit with any blunt in it is a physical hit, scaled by the caster's physical damage.
     "ice-storm": {
       "name": "Ice Storm",
-      "description": "Hail and ice fall on a patch of ground ahead for a few seconds. They batter and slow everything in it.",
+      "description": "Hail and ice fall on a patch of ground ahead for four seconds. They hurt and slow everything in it.",
       "level": 24,
       "cast": { "manaCost": 125, "animation": "lob" },
       "delivery": {
@@ -211,7 +216,7 @@
         "vfx": "game:Zone_Spell_Blizzard_1",
         "effects": [
           {
-            "damage": { "ice": 20, "blunt": 6, "flat": true }, "flinch": "none",
+            "damage": { "ice": 30, "flat": true }, "flinch": "none",
             "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
           }
         ]
@@ -275,7 +280,8 @@
       }
     },
 
-    // T7: [radiant] a burst of sunlight around the caster. Burns and stuns for two seconds.
+    // T7: [radiant] a burst of sunlight around the caster. Burns and stuns for two seconds. Its hit stays well under the game's T7
+    // Fireball IV (302) and Chain Lightning (200): the reach and the stun on everything near are what it is for.
     "sunburst": {
       "name": "Sunburst",
       "description": "A burst of searing sunlight around you. It burns everything it touches and stuns it for a moment.",
@@ -288,7 +294,7 @@
         "type": "around", "radius": 15,
         "effects": [
           {
-            "damage": { "fire": 190 }, "flinch": "heavy",
+            "damage": { "fire": 140 }, "flinch": "heavy",
             "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "parameters": { "color": "#fff2b0ff" } },
             "applies": { "status": "0xa031530b", "seconds": 2 }
           }

@@ -5,15 +5,6 @@
   "format": 1,
 
   "statuses": {
-    // Chill Touch: the target heals less. There is no "healing received" stat in 32.36, so this takes the target's own regeneration down.
-    "chill-touch-wither": {
-      "name": "Chill Touch",
-      "description": "A grave chill: regenerates less health.",
-      "kind": "debuff",
-      "seconds": 6,
-      "modifies": { "health-regen": -2 }
-    },
-
     // Heat Metal: the metal glows and scorches, a hit of fire every second.
     "heat-metal-scorch": {
       "name": "Scorched",
@@ -26,7 +17,7 @@
     // Void Hunger: the ground drags at the legs.
     "void-hunger-drag": {
       "name": "Void Hunger",
-      "description": "Dragged down by the dark: moves slower.",
+      "description": "Held by the dark: moves slower.",
       "kind": "debuff",
       "seconds": 2, "look": "frost",
       "modifies": { "move-speed": -0.4 }
@@ -34,17 +25,19 @@
   },
 
   "spells": {
-    // T1: a ghostly hand of shroud. Hurts, and the wound does not close for a while.
+    // T1: a ghostly hand of shroud. The spec's "heals 50% less for 6 s" waits on a healing-received stat (K6): 32.36 has none, and a
+    // negative "health-regen" does not halve healing: the game's regeneration adds rate x time, so it could drain health outside any hit
+    // (no kill credit). So the bolt is shroud damage only.
     "chill-touch": {
       "name": "Chill Touch",
-      "description": "A ghostly hand of shroud strikes what you aim at. It hurts, and the wound is slow to heal.",
+      "description": "A ghostly hand of shroud strikes what you aim at.",
       "level": 8,
       "cast": { "manaCost": 34 },
       "delivery": {
         "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
         "onHit": [
-          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-wither" }
+          { "damage": { "shroud": 32 }, "flinch": "light" }
         ],
         "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
       },
@@ -75,7 +68,7 @@
     // T5: [Hunger of Hadar] a patch of darkness ahead that rots and drags everything in it.
     "void-hunger": {
       "name": "Void Hunger",
-      "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is dragged down.",
+      "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
       "level": 30,
       "cast": { "manaCost": 155, "animation": "lob" },
       "delivery": {
@@ -94,20 +87,18 @@
       }
     },
 
-    // T6: a thin, very fast beam that unmakes what it hits.
+    // T6: a thin, very fast beam that unmakes what it hits. A creature it kills crumbles to dust: the hit marks its target
+    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell.
     "disintegrate": {
       "name": "Disintegrate",
-      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage.",
+      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust.",
       "level": 38,
       "cast": { "manaCost": 215 },
       "delivery": {
         "type": "projectile", "speed": 100, "gravity": 0, "range": 50,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
         "onHit": [
-          {
-            "damage": { "shroud": 260 }, "flinch": "heavy",
-            "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion"
-          }
+          { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 260 }, "flinch": "heavy" }
         ],
         "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
       },
@@ -117,7 +108,8 @@
       }
     },
 
-    // T7: a pulse of death that fills a huge circle and touches enemies only.
+    // T7: a pulse of death that fills a huge circle and touches enemies only. Below the game's T7 Chain Lightning (200) and Fireball IV
+    // (302) per target, for more mana: its reach is the point, not its hit.
     "circle-of-death": {
       "name": "Circle of Death",
       "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends.",
@@ -128,7 +120,7 @@
       ],
       "delivery": {
         "type": "around", "radius": 18, "affects": "enemies",
-        "effects": [ { "damage": { "shroud": 230 }, "flinch": "heavy" } ]
+        "effects": [ { "damage": { "shroud": 170 }, "flinch": "heavy" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the damage lane (evocation + necromancy): `kiln test more-spells`. They read back what the blocks became in the
 // running game's data: the item, its level, mana and power, the damage kind, the recipe at the Alchemist, the statuses. They
-// cannot see anything drawn or done by an effect; one live check puts Faerie Fire's status on a creature.
+// cannot see anything drawn or done by an effect. Two run the lane's C# directly: Prismatic Spray's roll and Disintegrate's kill mark.
+// One live check, off unless LIVE_TESTS is defined, puts Faerie Fire's status on a creature.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,13 +44,13 @@ public sealed class DamageTests
         new("cone-of-cold", 29, 150, 115, "magicalIceDamage", ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)),
         // the hit starts as fire and PrismaticRoll moves it onto a random element when the spell runs
         new("prismatic-spray", 37, 190, 170, "magicalFireDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 2)),
-        new("sunburst", 46, 280, 190, "magicalFireDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
+        new("sunburst", 46, 280, 140, "magicalFireDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
         // necromancy
         new("chill-touch", 8, 34, 32, "magicalFogDamage", ("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Bonemeal", 2), ("Material_T1_Salt", 1)),
         new("heat-metal", 16, 72, 25, "magicalFireDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T3_Fossilized_Bone_Dust", 1)),
         new("void-hunger", 30, 155, null, null, ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T3_ShroudAdhesive", 2), ("Material_T5_ChitinPowder", 1)),
         new("disintegrate", 38, 215, 260, "magicalFogDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 3), ("Material_T6_Aquamarine_Dust", 1)),
-        new("circle-of-death", 47, 290, 230, "magicalFogDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)),
+        new("circle-of-death", 47, 290, 170, "magicalFogDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)),
     ];
 
     /// <summary>The statuses the lane owns and how long each lasts (the game's own buffs are checked by the block's load).</summary>
@@ -57,14 +58,8 @@ public sealed class DamageTests
     [
         ("faerie-fire-glow", 2.5),
         ("prismatic-spray-shock", 3), ("prismatic-spray-venom", 6), ("prismatic-spray-withering", 6),
-        ("chill-touch-wither", 6), ("heat-metal-scorch", 10), ("void-hunger-drag", 2),
+        ("heat-metal-scorch", 10), ("void-hunger-drag", 2),
     ];
-
-    private static bool HasNumber(Func<string, double> read, string path, double want)
-    {
-        try { return Math.Abs(read(path) - want) < 0.5; }
-        catch (Exception) { return false; }   // no such field or index
-    }
 
     [KilnTest]
     public void The_blocks_of_both_schools_loaded_with_no_errors()
@@ -84,11 +79,9 @@ public sealed class DamageTests
             Assert.NotNull(Content.Items.Get(G(spell.Name)), $"{spell.Name}: the item");
             var data = Assert.NotNull(Content.ItemData.Get(G(spell.Name)), $"{spell.Name}: the item's data");
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: level");
-            // the mana cost is the item's ManaCost: the game shows it as its first impact value and as a tooltip row
-            Func<string, double> read = path => data.Get(path).Number;
-            var shown = HasNumber(read, "impactValues.simple[0].value.value", spell.Mana)
-                        || Enumerable.Range(0, 6).Any(i => HasNumber(read, $"uiValues[{i}].value", spell.Mana));
-            Assert.True(shown, $"{spell.Name}: mana cost {spell.Mana} is on the item");
+            Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{spell.Name}: one level");
+            // the tooltip's first row is the mana cost (Kiln.Blocks puts it first, then the charge time)
+            Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{spell.Name}: mana");
         }
     }
 
@@ -130,6 +123,47 @@ public sealed class DamageTests
             Assert.Equal(block.Guid, buff.Guid, name);
             Assert.Equal(seconds, buff.GetNumber("defaultLifeTime"), $"{name} lasts {seconds} s");
         }
+    }
+
+    /// <summary>Prismatic Spray's roll, run as its block runs it: the whole magical hit lands on one element, nothing is lost or added, and
+    /// exactly the check of that element lets its status through.</summary>
+    [KilnTest]
+    public void Prismatic_Spray_moves_the_whole_hit_onto_one_element_and_only_its_status_follows()
+    {
+        var target = new EntityId(0x7fff_fff0u);
+        var seen = new HashSet<int>();
+        for (var i = 0; i < 200; i++)
+        {
+            var damage = new DamageSetup(4, 0, 0, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            Assert.True(PrismaticSpray.Roll(default, target, ref damage), "the roll lets the hit through");
+            float[] elements = [damage.Fire, damage.Ice, damage.Lightning, damage.Poison, damage.Fog];
+            Assert.Equal(1, elements.Count(x => x != 0), $"one element of [{string.Join(", ", elements)}]");
+            Assert.InRange(elements.Sum(), 169.999, 170.001, "the hit's total");
+            Assert.Equal(4.0, (double)damage.Cut, "a physical share stays as it was");
+            var pick = Array.FindIndex(elements, x => x != 0);
+            seen.Add(pick);
+            bool[] checks =
+            [
+                PrismaticSpray.IsFire(default, target), PrismaticSpray.IsIce(default, target), PrismaticSpray.IsLightning(default, target),
+                PrismaticSpray.IsPoison(default, target), PrismaticSpray.IsShroud(default, target),
+            ];
+            Assert.Equal(1, checks.Count(c => c), "one status check passes");
+            Assert.True(checks[pick], $"the check that passes is the element's ({pick})");
+        }
+        Assert.Equal(PrismaticSpray.Elements, seen.Count, "200 rolls reach all five elements");
+    }
+
+    /// <summary>Disintegrate's dust: only a death of the creature it struck, by its caster and right after the hit, is its kill, and only once.</summary>
+    [KilnTest]
+    public void A_Disintegrate_kill_is_its_casters_kill_of_what_it_struck_once()
+    {
+        EntityId target = new(0x7fff_fff1u), caster = new(0x7fff_fff2u), other = new(0x7fff_fff3u);
+        Assert.True(DamageSpells.DisintegrateMark(target, caster), "the mark lets the hit through");
+        Assert.True(!DamageSpells.TakeKill(target, other), "a kill by someone else is not Disintegrate's");
+        Assert.True(DamageSpells.DisintegrateMark(target, caster), "marked again");
+        Assert.True(DamageSpells.TakeKill(target, caster), "the caster's kill right after the hit is Disintegrate's");
+        Assert.True(!DamageSpells.TakeKill(target, caster), "and only once");
+        Assert.True(!DamageSpells.TakeKill(other, caster), "nothing it did not strike");
     }
 
     // The one live check needs the Spawn service, which MoreSpells.csproj does not list yet. To switch it on: add Spawn to
