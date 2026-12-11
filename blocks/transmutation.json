@@ -185,8 +185,10 @@
       "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
       "cast": { "manaCost": 20 },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
-        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#eaf6ff", "parameters": { "radius": 6 } },
-        "effects": [ { "knockback": "veryBig", "flinch": "heavy" } ] },
+        // a puff at the caster (a cone's VFX plays there, all around: the 6 m ring read as a blast behind you too), and a gust on each foe
+        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#eaf6ff", "parameters": { "radius": 1.5 } },
+        "effects": [ { "knockback": "veryBig", "flinch": "heavy",
+          "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#eaf6ff", "parameters": { "radius": 1 } } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {

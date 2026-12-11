@@ -160,7 +160,7 @@
       "name": "Mage Armor",
       "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
       "cast": { "manaCost": 20 },
-      "delivery": { "type": "self", "vfx": "game:Zone_Spell_MagicShield_1",
+      "delivery": { "type": "self", "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#9fb8ff", "parameters": { "radius": 1.5 } },
         "effects": [ { "applies": "mage-armor-ward" } ] },
       "level": 8,
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -199,7 +199,7 @@
       "name": "Lesser Restoration",
       "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding.",
       "cast": { "manaCost": 35 },
-      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "tint": "#e0fff6" },
         "effects": [ {
           "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" },
           "cleanses": [ "poison", "fire", "frost", "bleed" ] } ] },

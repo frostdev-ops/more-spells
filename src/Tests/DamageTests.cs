@@ -328,15 +328,17 @@ public sealed class DamageTests
         && double.TryParse(System.Text.Json.JsonSerializer.Serialize(v), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var radius)
         && Math.Abs(radius - zone.Radius) < 0.001;
 
-    /// <summary>Void Hunger's and Faerie Fire's zone VFX take the zone's radius too.</summary>
+    /// <summary>Void Hunger's zone VFX takes the zone's radius too. Faerie Fire draws no zone (the game's shield dome drew as a tall bubble
+    /// over everything): its marked foes glow instead.</summary>
     [KilnTest]
-    public void Void_Hunger_and_Faerie_Fire_draw_their_zone_at_its_radius()
+    public void Void_Hunger_draws_its_zone_at_its_radius_and_Faerie_Fire_lights_its_foes()
     {
-        foreach (var name in new[] { "void-hunger", "faerie-fire" })
-        {
-            var zone = (ZoneBlock)Typed<SpellBlock>(name).Delivery;
-            Assert.True(DrawnAtItsRadius(zone), $"{name}: the zone's VFX is drawn at the zone's radius ({zone.Vfx?.Parameters?.GetValueOrDefault("radius")})");
-        }
+        var hunger = (ZoneBlock)Typed<SpellBlock>("void-hunger").Delivery;
+        Assert.True(DrawnAtItsRadius(hunger), $"void-hunger: the zone's VFX is drawn at the zone's radius ({hunger.Vfx?.Parameters?.GetValueOrDefault("radius")})");
+        var faerie = (ZoneBlock)Typed<SpellBlock>("faerie-fire").Delivery;
+        Assert.True(faerie.Vfx == null, "faerie-fire: no zone-wide VFX");
+        foreach (var mark in new[] { "faerie-fire-glow", "faerie-fire-exposed" })
+            Assert.NotNull(Typed<StatusBlock>(mark).Vfx, $"{mark}: the marked foe glows");
     }
 
     /// <summary>Disintegrate blasts out a small hole of soft ground where it stops: one dig of 1 m (never along the line, which is open air), and
