@@ -142,12 +142,18 @@
   "vfx": {
     // Light: a warm light with a few slow sparks, on until the status ends. Small and cheap to draw.
     "light-orb-glow": {
+      // a soft orb (one round glow, gently pulsing) with a few sparkles drifting off it, and the light itself. Textured: an untextured
+      // Kiln particle draws as a white square.
       "particles": [
-        { "rate": 4, "maxCount": 16, "lifetime": [0.8, 1.4], "speed": [0, 0.05], "spread": "sphere",
-          "shape": { "sphere": 0.08 },
-          "size": { "keys": [[0, 0.1], [0.5, 0.14], [1, 0.02]] },
-          "color": ["#fff6d8", "#ffe08a"], "alpha": { "keys": [[0, 0.9], [1, 0]] },
-          "intensity": 2.5, "emissive": 1, "blend": "additive" }
+        { "burst": 1, "rate": 2, "maxCount": 4, "lifetime": 0.9, "shape": "point",
+          "size": { "keys": [[0, 0.32], [0.5, 0.38], [1, 0.32]] },
+          "color": "#fff3d0", "alpha": { "keys": [[0, 0], [0.2, 0.85], [0.8, 0.85], [1, 0]] },
+          "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 5, "maxCount": 16, "lifetime": [0.8, 1.4], "speed": [0.05, 0.2], "spread": "sphere",
+          "shape": { "sphere": 0.12 }, "gravity": 0.05, "spin": [-90, 90],
+          "size": { "keys": [[0, 0.06], [0.4, 0.09], [1, 0]] },
+          "color": ["#ffffff", "#ffe08a"], "alpha": { "keys": [[0, 0.9], [1, 0]] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
       ],
       "light": { "color": "#ffeeb0", "radius": 12, "brightness": 2.2, "flicker": 0.04, "fadeIn": 0.4, "fadeOut": 0.6 }
     }
