@@ -81,7 +81,7 @@
     "blink": {
       "name": "Blink", "level": 16,
       "description": "Aim at the ground up to 25 m away and a ring marks the spot. When the cast ends, you are there in a flash. If you can't get there, you keep the charge.",
-      "cast": { "manaCost": 50 },
+      "cast": { "manaCost": 50, "aim": "ground", "aimRange": 25, "aimRadius": 1 },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 } },

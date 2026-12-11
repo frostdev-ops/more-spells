@@ -231,7 +231,7 @@
     "moonbeam": {
       "name": "Moonbeam", "level": 16,
       "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it.",
-      "cast": { "manaCost": 95, "animation": "lob" },
+      "cast": { "manaCost": 95, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // the pillar of flames in silver, without its own orange light (20 m, 5x: the orange floor Call Lightning had), and taller
@@ -258,7 +258,7 @@
     "flaming-sphere": {
       "name": "Flaming Sphere", "level": 17,
       "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
-      "cast": { "manaCost": 100, "animation": "lob" },
+      "cast": { "manaCost": 100, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "radius": 1.6, "seconds": 15, "tickEvery": 0.5,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
@@ -284,7 +284,7 @@
     "call-lightning": {
       "name": "Call Lightning", "level": 29,
       "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe.",
-      "cast": { "manaCost": 160, "animation": "lob" },
+      "cast": { "manaCost": 160, "animation": "lob", "aim": "ground" },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt lands on the spot as it is cast, so the player sees where, and then each strike shows on its foe.
@@ -340,7 +340,7 @@
     "meteor-swarm": {
       "name": "Meteor Swarm", "level": 46,
       "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",
-      "cast": { "manaCost": 300 },
+      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5 },
       "delivery": {
         "type": "self",
         "effects": [

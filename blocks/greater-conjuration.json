@@ -221,7 +221,7 @@
     "dimension-door": {
       "name": "Dimension Door", "level": 38,
       "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
-      "cast": { "manaCost": 110, "chargeSeconds": 2.5 },
+      "cast": { "manaCost": 110, "chargeSeconds": 2.5, "aim": "ground", "aimRange": 120, "aimRadius": 2 },
       "delivery": {
         "type": "self",
         "effects": [
@@ -255,7 +255,7 @@
     "earthquake": {
       "name": "Earthquake", "level": 46,
       "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
-      "cast": { "manaCost": 300, "animation": "lob" },
+      "cast": { "manaCost": 300, "animation": "lob", "aim": "ground" },
       "onCast": [ { "at": "aim", "aimRange": 40, "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "seconds": 10, "tickEvery": 2,
@@ -287,7 +287,7 @@
     "shape-earth": {
       "name": "Shape Earth", "level": 6,
       "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
-      "cast": { "manaCost": 10 },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5 },
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
