@@ -1,0 +1,5 @@
+{
+  // Statuses, effects and VFX that more than one school's spells use. A school's own pieces stay in its file.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1
+}

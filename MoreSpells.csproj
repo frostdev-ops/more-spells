@@ -1,0 +1,32 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.36">
+  <!-- More Spells: new staff spells for Enshrouded, from Kiln building blocks (blocks/*.json) plus a little C# (src/).
+       Spells are ammunition for any staff, crafted at the Alchemist like the game's own.
+         dotnet build -m:2 -nodeReuse:false
+         ./kiln-sdk/kiln lint .            (kiln-sdk is a local symlink to the SDK; not committed)
+         dotnet build -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/
+       The plan, the spell list and what waits on Kiln: README.md. -->
+  <PropertyGroup>
+    <KilnModId>more-spells</KilnModId>
+    <KilnModName>More Spells</KilnModName>
+    <Version>0.1.0</Version>
+    <Description>New staff spells crafted at the Alchemist: elemental beams, blinks, meteors and life drain, plus a grimoire of classic tabletop spells adapted to Embervale.</Description>
+    <Authors>Frostdev</Authors>
+    <AssemblyName>MoreSpells</AssemblyName>
+    <RootNamespace>MoreSpells</RootNamespace>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Testing</KilnServices>
+    <KilnGameIds>None</KilnGameIds>
+    <Nullable>enable</Nullable>
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+    <None Remove="art/**" />
+    <None Remove="docs/**" />
+    <None Remove="dist/**" />
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.32.36" />
+  </ItemGroup>
+</Project>
