@@ -11,5 +11,6 @@ public sealed class MoreSpellsMod : Mod
         ControlSpells.Register(this);
         SupportSpells.Register(this);
         DamageSpells.Register(this);
+        CoreSpells.Register(this);
     }
 }
