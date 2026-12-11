@@ -1,0 +1,70 @@
+{
+  // The core spells' blocks: Blink and Eternal Blink, and the signature perk of each Eternal (the fifth enhancement, Legendary).
+  // Fire Breath, Ice Beam, Meteor and Drain Life are copies of the game's own spells: content/core.json. Code: src/Impacts/CoreSpells.cs
+  // (Blink's jump, Drain Life's heal); the blocks name its natives with "run".
+  // Game buffs used by id: Burning 0x25e2886a, frost slow 65% 0xa738df45, Stunned 0xa031530b.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "perks": {
+    // Eternal Fire Breath: a foe it kills bursts into flame and sets those close to it burning.
+    "fire-breath-wildfire": {
+      "name": "Wildfire",
+      "description": "A foe you kill bursts into flame and sets those close to it burning.",
+      "icon": "Perk_DamageMod_Fire_All_Magical_10",
+      "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_Fireball_1",
+                              "effects": [ { "applies": { "status": "0x25e2886a", "seconds": 6 } } ] } } ]
+    },
+    // Eternal Ice Beam: a foe it kills shatters, hurting and slowing those close to it.
+    "ice-beam-shatter": {
+      "name": "Shatter",
+      "description": "A foe you kill shatters into ice that hurts and slows those close to it.",
+      "icon": "Perk_DamageMod_Ice_All_Magical_10",
+      "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+                              "effects": [ { "damage": { "ice": 40 }, "flinch": "light", "applies": { "status": "0xa738df45", "seconds": 4 } } ] } } ]
+    },
+    // Eternal Meteor: one hit in five stuns.
+    "meteor-aftershock": {
+      "name": "Aftershock",
+      "description": "Your hits have a 20% chance to stun the foe for 2 seconds.",
+      "value": "20%",
+      "icon": "Perk_RangedCombat_Charge_Duration_10",
+      "onHit": [ { "chance": 0.2, "applies": { "status": "0xa031530b", "seconds": 2 } } ]
+    },
+    // Eternal Drain Life: a kill gives mana back.
+    "drain-life-soul-harvest": {
+      "name": "Soul Harvest",
+      "description": "Each foe you kill gives you 30 mana.",
+      "value": "30",
+      "icon": "Perk_Mana_Cost_Mod_10",
+      "onKill": [ { "on": "caster", "restores": { "mana": 30 }, "vfx": "game:VFX_Skill_BloodMagic_Trigger" } ]
+    }
+  },
+
+  "spells": {
+    // T3. Aim at the ground up to 25 m away; when the cast ends the caster is there (the native in src/Impacts/CoreSpells.cs: the camera's
+    // aim, a voxel ray, a ground check and a line-of-sight check, then the game's teleport). The flash plays where they left and where
+    // they land. A spot it can't reach (no ground, a wall between, too far) gives the charge back.
+    // TODO(32.37 A): an EffectBlock teleport to "aim" (kiln.AimPoint) in place of the native, and a marker at the aim point while casting.
+    "blink": {
+      "name": "Blink", "level": 16,
+      "description": "Aim at a spot on the ground up to 25 m away. When the cast ends, you are there in a flash.",
+      "cast": { "manaCost": 50 },
+      "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 } }
+    },
+
+    // T6. Never used up, one per stack, 35 m and cheaper. No spot it can't reach costs anything but the mana.
+    // TODO(32.37 B): a copy of a game Eternal with items.placedTemplate pointing at Blink's program, for the Legendary rarity, the five
+    // enhancements unlocked by upgrades (four stat perks and a signature perk) and the salvage the game's Eternals have.
+    "blink-eternal": {
+      "name": "Eternal Blink", "level": 38, "maxCharges": 1,
+      "description": "Aim at a spot on the ground up to 35 m away. When the cast ends, you are there in a flash. It never runs out.",
+      "cast": { "manaCost": 40, "charges": 0 },
+      "delivery": { "type": "self", "effects": [ { "run": "more-spells.BlinkEternal", "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 1,
+        "needs": { "blink": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
+    }
+  }
+}
