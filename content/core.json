@@ -1,5 +1,5 @@
 {
-  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 82, 62 mana) of their Eternals. Shroud Meteor (level 27, power 197, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana: the game's own Eternal costs that much more) of Meteor. The game's Shroud spells cost 240 s of time in the Shroud (config 0xbc3567e0, FogResistance_MaxAdder, -240); these are no Shroud spells, so every copy sets it to 0. Blink is a spell block (blocks/core.json); the heal of Drain Life and Blink's jump are C# (src/Impacts/CoreSpells.cs). TODO(32.37 B): items.debuff + debuffDuration: Burning (0x25e2886a) on Fire Breath and Meteor, the frost slow (0x5f5d2f5c) on Ice Beam, in place of the shroud debuff these copies still carry. TODO(32.37 B): items.ability: the game's FlameThrower channel (attack_player_staff_overlay_channel_flamethrower) for Fire Breath, ManaLeech_Beam for Drain Life. TODO(32.37 D): fire, ice and red tints of the copied beam and meteor looks. TODO(32.37 B): items.placedTemplate: Meteor's crash onto a fire explosion.",
+  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost and the cast; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 82, 62 mana) of their Eternals. Shroud Meteor (level 27, power 197, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana: the game's own Eternal costs that much more) of Meteor. The game's Shroud spells cost 240 s of time in the Shroud (config 0xbc3567e0, FogResistance_MaxAdder, -240); these are no Shroud spells, so every copy sets it to 0. Colours: a beam is the game's follow-beam Attack_Player_ShroudBeam_Follow, which the channel's sequence places by name, so each beam spell has a copy of that sequence (sequences.add) that places a copy of the beam (templates.add) in its own colour, and its two items cast that sequence (items: sequences[0].sequence; the game's plain and Eternal Shroud Beam share one sequence). The colour is word 3 of the beam VFX's parameter block (VFX f1e95f07, 'color', RGBA8 with red in the low byte: managed/services/Kiln.Vfx/Data/game-vfx-params.tsv of Kiln 32.37, game data svn=1321983; CoreTests checks the layout): fire orange #ff6414, ice blue #78d2ff, blood red #b40a14. What the data can't say is C# (src/Impacts/CoreSpells.cs): Burning on Fire Breath and Meteor hits and the frost slow on Ice Beam hits (items.debuff is refused on 32.37), Ice Beam's freeze after about 3 s on one foe (the ice-beam-freeze stun status, blocks/core.json), Drain Life's heal, the shroud debuff the copied programs still give (each such buff impact is cancelled), and a fire burst where each meteor lands (the meteor itself keeps the game's look: its templates are not tinted). Blink is a spell block (blocks/core.json).",
   "format": 1,
   "items": {
     "add": [
@@ -29,14 +29,14 @@
         "name": "more-spells.ice-beam",
         "base": "Ammo_T5_Spell_Fog_Beam_Channel_lvl30",
         "displayName": "Ice Beam",
-        "description": "A steady beam of cold for as long as you hold the cast. It hurts and slows what it touches."
+        "description": "A beam of cold for as long as you hold the cast. It slows what it touches, and a foe held in it for 3 seconds freezes solid for a moment."
       },
       {
         "guid": "f66f337f-69e2-57c5-9021-46d29912b42f",
         "name": "more-spells.ice-beam-eternal",
         "base": "Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal",
         "displayName": "Eternal Ice Beam",
-        "description": "A steady beam of cold for as long as you hold the cast. It hurts and slows what it touches, and it never runs out.",
+        "description": "A beam of cold for as long as you hold the cast. It slows what it touches, and a foe held in it for 3 seconds freezes solid for a moment. It never runs out.",
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
           "77cfe923-05e0-43c0-b76e-a615ee9853ba",
@@ -50,14 +50,14 @@
         "name": "more-spells.meteor",
         "base": "Ammo_T4_Spell_Fog_Meteor_lvl27",
         "displayName": "Meteor",
-        "description": "Call a burning rock down from the sky. It crashes where you aim and sets the foes around it on fire."
+        "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning."
       },
       {
         "guid": "e4787300-c403-5569-b998-e0b9aadcc0fa",
         "name": "more-spells.meteor-eternal",
         "base": "Ammo_T7_Spell_Fog_Meteor_lvl45_Eternal",
         "displayName": "Eternal Meteor",
-        "description": "Call a burning rock down from the sky. It crashes where you aim and sets the foes around it on fire, and it never runs out.",
+        "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning. It never runs out.",
         "perks": [
           "db477c9e-d600-4b05-a0bc-7aa0855a9ed2",
           "1e65847e-bbf4-44ac-958c-2a68057e0702",
@@ -71,14 +71,14 @@
         "name": "more-spells.drain-life",
         "base": "Ammo_T5_Spell_Fog_Beam_Channel_lvl30",
         "displayName": "Drain Life",
-        "description": "A beam that pulls the life out of what it touches. A quarter of the harm it does heals you."
+        "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you."
       },
       {
         "guid": "5e4d7518-c7bf-5952-b048-91392b7eb9d1",
         "name": "more-spells.drain-life-eternal",
         "base": "Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal",
         "displayName": "Eternal Drain Life",
-        "description": "A beam that pulls the life out of what it touches. A quarter of the harm it does heals you, and it never runs out.",
+        "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you, and it never runs out.",
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
           "77cfe923-05e0-43c0-b76e-a615ee9853ba",
@@ -90,19 +90,23 @@
     ],
     "more-spells.fire-breath": {
       "impactValues.ManaCost": 42,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.fire-breath.cast"
     },
     "more-spells.fire-breath-eternal": {
       "impactValues.ManaCost": 62,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.fire-breath.cast"
     },
     "more-spells.ice-beam": {
       "impactValues.ManaCost": 42,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.ice-beam.cast"
     },
     "more-spells.ice-beam-eternal": {
       "impactValues.ManaCost": 62,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.ice-beam.cast"
     },
     "more-spells.meteor": {
       "impactValues.ManaCost": 182,
@@ -114,12 +118,70 @@
     },
     "more-spells.drain-life": {
       "impactValues.ManaCost": 36,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.drain-life.cast"
     },
     "more-spells.drain-life-eternal": {
       "impactValues.ManaCost": 52,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "sequences[0].sequence": "more-spells.drain-life.cast"
     }
+  },
+  "templates": {
+    "add": [
+      {
+        "guid": "1b9ad88d-5295-578a-bc7e-43df4887c396",
+        "name": "more-spells.fire-breath.beam",
+        "base": "Attack_Player_ShroudBeam_Follow",
+        "fields": {
+          "VfxParametersTemplateComponent.parameters.data[3]": 4279526655
+        }
+      },
+      {
+        "guid": "f17af85e-c728-5faf-976c-52487056d201",
+        "name": "more-spells.ice-beam.beam",
+        "base": "Attack_Player_ShroudBeam_Follow",
+        "fields": {
+          "VfxParametersTemplateComponent.parameters.data[3]": 4294955640
+        }
+      },
+      {
+        "guid": "83709a71-4049-56ba-9245-8499314d1d57",
+        "name": "more-spells.drain-life.beam",
+        "base": "Attack_Player_ShroudBeam_Follow",
+        "fields": {
+          "VfxParametersTemplateComponent.parameters.data[3]": 4279503540
+        }
+      }
+    ]
+  },
+  "sequences": {
+    "add": [
+      {
+        "guid": "39989d48-d31c-5f24-a136-801e584ecc5d",
+        "name": "more-spells.fire-breath.cast",
+        "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
+        "fields": {
+          "events[SpawnEntityEvent#0].templateReference": "more-spells.fire-breath.beam"
+        }
+      },
+      {
+        "guid": "748bc3b8-85ae-595e-a4c6-6b49c9ba8427",
+        "name": "more-spells.ice-beam.cast",
+        "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
+        "fields": {
+          "events[SpawnEntityEvent#0].templateReference": "more-spells.ice-beam.beam"
+        }
+      },
+      {
+        "guid": "84413633-6cc2-56ca-9075-b07433605574",
+        "name": "more-spells.drain-life.cast",
+        "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
+        "fields": {
+          "events[SpawnEntityEvent#0].templateReference": "more-spells.drain-life.beam"
+        }
+      }
+    ]
   },
   "recipes": {
     "add": [

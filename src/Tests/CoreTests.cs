@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the core spells: `kiln test more-spells`. They read back what content/core.json and blocks/core.json became in the running
-// game's data: each copy of a game spell with its base, level, mana, power and damage kind; each Eternal's rarity, stack and five perks;
-// the recipes at the Alchemist; Blink's two spells; no Shroud time on any copy. Some run the C# directly: which hits Drain Life heals from
-// and how much, the leftover dropped on leave, and Blink's reach. They cannot see a beam, a cast or a teleport.
+// game's data: each copy of a game spell with its base, level, mana, power and damage kind; each Eternal's rarity, stack and five perks
+// (Eternal Blink's too: the spell builder's twin); the recipes at the Alchemist; each beam's own cast and coloured beam; no Shroud time on
+// any copy. Some run the C# directly: which hits Drain Life heals from and how much, which hits burn, slow or freeze, the leftover dropped
+// on leave, Blink's reach and which Blink was cast. One puts the frost slow and the freeze on a player in the game (skipped with nobody):
+// the freeze is a stun. They cannot see a beam, a cast or a teleport.
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -69,14 +72,25 @@ public sealed class CoreTests
         ("blink-eternal", 1, [(G("blink"), 20), ("Material_T6_Aquamarine_Dust", 4), ("Material_T6_Gold_Bar", 2), ("Material_T6_Fog_Essence03_ShroudRelic", 2)]),
     ];
 
-    private static readonly string[] SignaturePerks = ["fire-breath-wildfire", "ice-beam-shatter", "meteor-aftershock", "drain-life-soul-harvest"];
+    private static readonly string[] SignaturePerks = ["fire-breath-wildfire", "ice-beam-shatter", "meteor-aftershock", "drain-life-soul-harvest", "blink-eternal-slipstream"];
+
+    /// <summary>Each beam spell's own cast and beam (content/core.json) and the beam's colour: word 3 of the beam VFX's parameter block.</summary>
+    private static readonly (string Spell, Guid Cast, Guid Beam, uint Colour)[] Beams =
+    [
+        ("fire-breath", Guid.Parse("39989d48-d31c-5f24-a136-801e584ecc5d"), Guid.Parse("1b9ad88d-5295-578a-bc7e-43df4887c396"), 0xff1464ffu),
+        ("ice-beam", Guid.Parse("748bc3b8-85ae-595e-a4c6-6b49c9ba8427"), Guid.Parse("f17af85e-c728-5faf-976c-52487056d201"), 0xffffd278u),
+        ("drain-life", Guid.Parse("84413633-6cc2-56ca-9075-b07433605574"), Guid.Parse("83709a71-4049-56ba-9245-8499314d1d57"), 0xff140ab4u),
+    ];
+    /// <summary>The game's beam VFX (the one Attack_Player_ShroudBeam_Follow carries).</summary>
+    private static readonly Guid BeamVfx = Guid.Parse("f1e95f07-8e76-48b4-9d5c-a380da64b2ff");
 
     [KilnTest]
     public void The_core_blocks_loaded_with_no_errors()
     {
         var report = Blocks.Report().GetValueOrDefault(Mod);
         Assert.True(report.Errors is { Count: 0 }, $"block errors: [{string.Join(" | ", report.Errors ?? [])}]");
-        foreach (var name in SignaturePerks.Append("blink").Append("blink-eternal")) Assert.NotNull(Blocks.Find(name, Mod), $"block {name}");
+        foreach (var name in SignaturePerks.Append("blink").Append(CoreSpells.FreezeStatus).Append("blink-eternal-slipstream-haste"))
+            Assert.NotNull(Blocks.Find(name, Mod), $"block {name}");
     }
 
     [KilnTest]
@@ -157,15 +171,54 @@ public sealed class CoreTests
     }
 
     [KilnTest]
-    public void Blink_and_Eternal_Blink_are_spells_of_their_level_and_mana_and_Eternal_Blink_is_never_used_up()
+    public void Blink_and_Eternal_Blink_are_spells_of_their_level_and_mana()
     {
         foreach (var (name, level, mana) in new[] { ("blink", 16, 50), ("blink-eternal", 38, 40) })
         {
             var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
             Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
-            Assert.Equal((double)mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
+            Assert.Equal((double)mana, data.Get("impactValues.ManaCost").Number, $"{name}: mana");
         }
-        Assert.Equal(1.0, Assert.NotNull(Content.ItemData.Get(G("blink-eternal")), "Eternal Blink").Get("maxStackSize").Number, "Eternal Blink: one per stack");
+    }
+
+    /// <summary>Eternal Blink is the spell builder's eternal twin of Blink: an item of its own like the game's Eternals, Legendary, one per
+    /// stack, with four of the game's perks and Slipstream last.</summary>
+    [KilnTest]
+    public void Eternal_Blink_is_one_Legendary_item_with_five_perks_and_Slipstream_last()
+    {
+        var blink = Assert.NotNull(Blocks.Find("blink", Mod) as SpellHandle, "Blink's block is a spell");
+        var twin = Assert.NotNull(blink.Eternal, "Blink has an eternal twin");
+        Assert.Equal(G("blink-eternal"), twin.GameName, "the twin's item");
+        Assert.Equal("Eternal Blink", twin.DisplayName, "the twin's name");
+        var data = Assert.NotNull(Content.ItemData.Get(twin.GameName), "Eternal Blink's data");
+        Assert.Equal(1.0, data.Get("maxStackSize").Number, "one per stack");
+        Assert.Equal("Legendary", data.Get("rarity").Name, "rarity");
+        Assert.True((data.Get("flags").Name ?? "").Contains("HasPIDE"), $"an item entity of its own, as the game's Eternals ({data.Get("flags").Name})");
+        Guid[] game = [ManaCost5, ChargeTime10, ManaCost5, ManaCost10];
+        for (var i = 0; i < 4; i++) Assert.Equal(game[i], data.Get($"perkReferences[{i}]").Guid, $"perk {i}");
+        var slipstream = Assert.NotNull(Blocks.Find("blink-eternal-slipstream", Mod), "Slipstream's block");
+        Assert.Equal(slipstream.Guid, data.Get("perkReferences[4]").Guid, "the signature perk last");
+    }
+
+    /// <summary>Blink's block resolves: the spell and its twin are the two items the jump tells apart (their reach and whether a charge
+    /// comes back), and a release is counted once, only just after it.</summary>
+    [KilnTest]
+    public void Blinks_block_resolves_and_the_jump_tells_Blink_from_Eternal_Blink()
+    {
+        var blink = Assert.NotNull(Blocks.Find("blink", Mod) as SpellHandle, "Blink's block is a spell");
+        var twin = Assert.NotNull(blink.Eternal, "Blink has an eternal twin");
+        Assert.Equal<bool?>(false, CoreSpells.BlinkOf(new ItemId(blink.Id)), "Blink is the plain one");
+        Assert.Equal<bool?>(true, CoreSpells.BlinkOf(new ItemId(twin.Id)), "Eternal Blink is the eternal one");
+        Assert.Equal<bool?>(null, CoreSpells.BlinkOf(new ItemId(Assert.NotNull(Content.Items.Get(G("meteor")), "Meteor").Id)), "another spell is no Blink");
+        Assert.Equal<bool?>(null, CoreSpells.BlinkOf(ItemId.None), "no item is no Blink");
+
+        var caster = new EntityId(0x7fff_ffe2u);
+        CoreSpells.NoteBlinkCast(caster, true, 10_000);
+        Assert.Equal<bool?>(true, CoreSpells.TakeBlinkCast(caster, 10_100), "the jump finds the release just before it");
+        Assert.Equal<bool?>(null, CoreSpells.TakeBlinkCast(caster, 10_200), "and only once");
+        CoreSpells.NoteBlinkCast(caster, false, 10_000);
+        Assert.Equal<bool?>(null, CoreSpells.TakeBlinkCast(caster, 20_000), "a release long before is no record of this jump");
+        Assert.True(CoreSpells.BlinkEternalRange > CoreSpells.BlinkRange, "Eternal Blink reaches farther");
     }
 
     /// <summary>Drain Life's heal reads the two items' ids from their GUIDs; the other copies are not Drain Life.</summary>
@@ -241,5 +294,118 @@ public sealed class CoreTests
         Assert.InRange(far.X, 124.999, 125.001, "along the way to it");
         Assert.True(CoreSpells.InReach(feet, new WorldPosition(100, 50, 100 + CoreSpells.BlinkRange + CoreSpells.Slack), CoreSpells.BlinkRange), "a landing at the reach and its slack is in reach");
         Assert.True(!CoreSpells.InReach(feet, new WorldPosition(100, 30, 125), CoreSpells.BlinkRange), "ground far below the reach is too far");
+    }
+
+    /// <summary>Each beam spell (and its Eternal) casts its own copy of the game's channel, which places its own copy of the beam with the
+    /// colour in the beam VFX's colour word. The layout check guards the raw word: a game update that moves "color" fails here. The
+    /// game's plain and Eternal Shroud Beam share one sequence, so the Eternals keep the game's cast with the copy.</summary>
+    [KilnTest]
+    public void Each_beam_spell_casts_its_own_beam_in_its_own_colour()
+    {
+        var layout = Vfx.Layout(VfxId.Of(BeamVfx));
+        if (layout == null) Assert.Skip("no VFX layouts for this game data build");
+        var colour = Assert.NotNull(layout!.Find("color"), "the beam VFX has a colour parameter");
+        Assert.Equal(VfxParameterType.Color, colour.Type, "a colour");
+        Assert.Equal(12, colour.Offset, "in word 3 of the block, which content/core.json writes");
+        var plain = Assert.NotNull(Content.ItemData.Get("Ammo_T5_Spell_Fog_Beam_Channel_lvl30"), "Shroud Beam");
+        var eternal = Assert.NotNull(Content.ItemData.Get("Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal"), "Eternal Shroud Beam");
+        Assert.Equal(plain.Get("sequences[0].sequence").Guid, eternal.Get("sequences[0].sequence").Guid, "the game's two Shroud Beams share one cast");
+        foreach (var (spell, cast, beam, word) in Beams)
+        {
+            var sequence = Assert.NotNull(Content.Sequences.Get(G(spell) + ".cast"), $"{spell}: its cast");
+            Assert.Equal(cast, sequence.Guid, $"{spell}: the cast's GUID");
+            Assert.Equal(beam, sequence.Get("events[SpawnEntityEvent#0].templateReference").Guid, $"{spell}: the cast places its own beam");
+            var template = Assert.NotNull(Content.Templates.Get(G(spell) + ".beam"), $"{spell}: its beam");
+            Assert.Equal(beam, template.Guid, $"{spell}: the beam's GUID");
+            Assert.Equal((double)word, template.GetNumber("VfxParametersTemplateComponent.parameters.data[3]"), $"{spell}: the beam's colour");
+            foreach (var item in new[] { G(spell), G(spell + "-eternal") })
+                Assert.Equal(cast, Assert.NotNull(Content.ItemData.Get(item), item).Get("sequences[0].sequence").Guid, $"{item}: casts {spell}'s own beam");
+        }
+    }
+
+    /// <summary>A direct hit of Fire Breath or Meteor burns, of Ice Beam slows, of Drain Life (or anything else) neither; each copy's two
+    /// items are their spell; one foe gets one buff once a second at most, so a beam refreshes it.</summary>
+    [KilnTest]
+    public void Fire_Breath_and_Meteor_hits_burn_and_Ice_Beam_hits_slow()
+    {
+        foreach (var copy in Copies)
+        {
+            var item = new ItemId(Assert.NotNull(Content.Items.Get(G(copy.Name)), copy.Name).Id);
+            var want = copy.Name.Split('-')[0] switch
+            {
+                "fire" => CoreSpells.Spell.FireBreath,
+                "ice" => CoreSpells.Spell.IceBeam,
+                "meteor" => CoreSpells.Spell.Meteor,
+                _ => CoreSpells.Spell.DrainLife,
+            };
+            Assert.Equal(want, CoreSpells.SpellOf(item), $"{copy.Name}: its spell");
+        }
+        Assert.Equal(CoreSpells.Spell.None, CoreSpells.SpellOf(ItemId.None), "no item is no core spell");
+        Assert.Equal(CoreSpells.Burning, CoreSpells.StatusOf(CoreSpells.Spell.FireBreath)?.Buff, "Fire Breath burns");
+        Assert.Equal(CoreSpells.Burning, CoreSpells.StatusOf(CoreSpells.Spell.Meteor)?.Buff, "Meteor burns");
+        Assert.Equal(CoreSpells.FrostSlow, CoreSpells.StatusOf(CoreSpells.Spell.IceBeam)?.Buff, "Ice Beam slows");
+        Assert.Null(CoreSpells.StatusOf(CoreSpells.Spell.DrainLife), "Drain Life puts nothing on");
+        Assert.Null(CoreSpells.StatusOf(CoreSpells.Spell.None), "nothing else either");
+        // the copies' shroud debuffs are dropped (by Kiln's buff tags); their own Burning and slow are not
+        Assert.True(CoreSpells.IsShroudDebuff(0x51098401u), "Shroud Fatigue is a shroud debuff");
+        Assert.True(CoreSpells.IsShroudDebuff(0x72335558u), "In Deadly Shroud is a shroud debuff");
+        Assert.True(!CoreSpells.IsShroudDebuff(CoreSpells.Burning), "Burning is not");
+        Assert.True(!CoreSpells.IsShroudDebuff(CoreSpells.FrostSlow), "the frost slow is not");
+
+        var foe = new EntityId(0x7fff_ff10u);
+        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_000), "the first hit burns");
+        Assert.True(!CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_250), "the next beam hit a quarter second later does not apply it again");
+        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.FrostSlow, 50_250), "another buff is its own count");
+        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 51_000), "a second on, it is refreshed");
+    }
+
+    /// <summary>Ice Beam freezes a foe after about 3 s of hits without a break; a break starts the count again; after a freeze the next
+    /// needs 3 s more once it has ended; each caster counts on their own.</summary>
+    [KilnTest]
+    public void Ice_Beam_freezes_a_foe_after_three_seconds_of_hits()
+    {
+        var caster = new EntityId(0x7fff_ffe3u);
+        var other = new EntityId(0x7fff_ffe4u);
+        var foe = new EntityId(0x7fff_ff11u);
+        CoreSpells.Forget(caster);
+        CoreSpells.Forget(other);
+        long t = 100_000;
+        bool Run(EntityId who, long from, long to)
+        {
+            var froze = false;
+            for (t = from; t <= to; t += 250) froze |= CoreSpells.FreezeHit(who, foe, t);
+            return froze;
+        }
+        Assert.True(!Run(caster, 100_000, 102_750), "under 3 s of hits: no freeze");
+        Assert.True(CoreSpells.FreezeHit(caster, foe, 103_000), "3 s of hits freeze it");
+        Assert.True(!Run(caster, 103_250, 107_250), "no second freeze until 3 s after the first has ended");
+        Assert.True(CoreSpells.FreezeHit(caster, foe, 107_500), "then the next");
+        Assert.True(!Run(caster, 110_000, 111_000) && !Run(caster, 112_000, 114_750), "a break of a second starts the count again");
+        Assert.True(!Run(other, 100_000, 102_750), "another caster's beam counts on its own");
+        CoreSpells.Forget(caster);
+        CoreSpells.Forget(other);
+    }
+
+    /// <summary>The live check, with a player in the game (skipped with nobody): the frost slow goes on as a game buff through the path
+    /// the hits use, and the freeze status is a stun (Kiln keeps a hold record only for a shield or a stun, and it has no shield; a player
+    /// is rooted, a creature held).</summary>
+    [KilnTest(TimeoutSeconds = 30)]
+    public async Task The_frost_slow_goes_on_and_the_freeze_is_a_stun(TestContext t)
+    {
+        var player = Players.All.FirstOrDefault();
+        if (player == null) { Assert.Skip("no player in the game"); return; }
+        var freeze = Assert.NotNull(Blocks.Find(CoreSpells.FreezeStatus, Mod), "the freeze's block");
+        try
+        {
+            await CoreSpells.ApplyAsync(player.Entity, CoreSpells.FrostSlow, TimeSpan.FromSeconds(3), EntityId.None);
+            await Abilities.ApplyBuff(player.Entity, freeze.Guid, CoreSpells.Freeze, EntityId.None);
+            await t.Until(() => Abilities.BuffsOf(player.Entity).Any(b => b.Id == CoreSpells.FrostSlow), TimeSpan.FromSeconds(5), "the frost slow is on the player");
+            await t.Until(() => Blocks.StatusOn(player.Entity, freeze) != null, TimeSpan.FromSeconds(5), "the freeze holds the player as a stun");
+        }
+        finally
+        {
+            _ = await Abilities.RemoveBuff(player.Entity, CoreSpells.FrostSlow);
+            _ = await Abilities.RemoveBuff(player.Entity, freeze.Guid);
+        }
     }
 }
