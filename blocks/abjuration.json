@@ -28,13 +28,13 @@
     },
     // Code 3.
     "lesser-restoration-purity": {
-      "name": "Purity", "description": "Everyone Lesser Restoration reaches takes 90% less fire, ice and poison damage for 5 seconds.",
+      "name": "Purity", "description": "Everyone Lesser Restoration reaches resists fire, ice and poison for 5 seconds: 90% less damage from them.",
       "value": "5s", "icon": "Perk_Resistance_Poison_T2",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 3 }
     },
     // Code 4.
     "greater-invisibility-ambush": {
-      "name": "Ambush", "description": "Your first hit while you are hidden by Greater Invisibility is a critical hit.",
+      "name": "Ambush", "description": "Greater Invisibility also makes your first hit in the next 6 seconds a critical hit.",
       "value": "6s", "icon": "Perk_Increase_Crit_Damage_T6",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 4 }
     },
@@ -109,8 +109,8 @@
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
       "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
     },
-    // Eternal Greater Invisibility: for as long as the veil, a sure critical hit that the first hit of any kind takes. There is no visual fade
-    // to wait on (Kiln has no way to hide a player's model), so it is a status of its own.
+    // Eternal Greater Invisibility: as long as the veil (6 s from the cast, also if the veil is taken off early), a sure critical hit that the
+    // first hit of any kind takes. There is no visual fade to wait on (Kiln has no way to hide a player's model), so it is a status of its own.
     "greater-invisibility-ambush-edge": {
       "name": "Ambush", "description": "Your next hit is a critical hit.",
       "kind": "buff", "seconds": 6,
@@ -146,9 +146,9 @@
       ]
     },
 
-    // Eternal Lesser Restoration: five seconds in which those three hurt 90% less.
+    // Eternal Lesser Restoration: five seconds of 90% resistance to those three. Resistance, not immunity: 10% still gets through.
     "lesser-restoration-purity-ward": {
-      "name": "Purified", "description": "Fire, ice and poison hurt 90% less.",
+      "name": "Purified", "description": "You resist fire, ice and poison: 90% less damage from them.",
       "kind": "buff", "seconds": 5,
       "modifies": { "resist-fire": 0.9, "resist-ice": 0.9, "resist-poison": 0.9 }
     }
@@ -170,7 +170,7 @@
         "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_Charcoal": 10 } }
+          "needs": { "mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_MushroomDrop_ShroudLiquid": 5 } }
       }
     },
 
@@ -208,7 +208,7 @@
         "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
         "level": 17, "manaCost": 28,
-        "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them shrug off those three for a few seconds.",
+        "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T2", "lesser-restoration-purity" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
@@ -228,7 +228,7 @@
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } },
       "eternal": {
         "level": 38, "manaCost": 72,
-        "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit a critical hit.",
+        "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "greater-invisibility": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }

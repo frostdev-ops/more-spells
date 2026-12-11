@@ -12,6 +12,8 @@
 // The Eternals' signatures: each Eternal's fifth enhancement (blocks, "perks") grants this mod's attribute "support-signature" the number of its
 // spell, and a cast of the Eternal then casts the spell's signature ability (an "abilities" block named <spell>-<perk>-cast). Nothing else
 // is needed for the ones a block can say; Hunter's Mark's signature (stamina back from a kill) is paid here, from the mark.
+// TODO(32.37 eternal-overrides): this whole mechanism (the attribute, the perks' numbers, OnSpellCast, the "-cast" abilities) becomes plain
+// "eternal": { "onCast": [...] } on each spell once Kiln's eternal overrides land; the perks then keep only their text.
 using Kiln;
 
 namespace MoreSpells;
@@ -25,7 +27,7 @@ public enum SupportAction
     InvisibleOff,
     /// <summary>Hunter's Mark hit something: remember who marked it.</summary>
     Marked,
-    /// <summary>A staff spell was released: if it is an Eternal of this mod, its signature may be due.</summary>
+    /// <summary>An Eternal of this mod was released: its signature is due if the attribute read its number.</summary>
     Cast,
 }
 
@@ -34,7 +36,9 @@ public enum SupportAction
 /// <param name="Who">The caster, or whoever has the status.</param>
 /// <param name="Other">The target, for a mark; none otherwise.</param>
 /// <param name="Item">The spell's item id, for a cast; 0 otherwise.</param>
-public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other, uint Item = 0) : KilnEvent
+/// <param name="Signature">For a cast: the caster's <c>more-spells:support-signature</c> at the release, read then so a spell swapped a step
+/// later can't change it; 0 otherwise.</param>
+public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other, uint Item = 0, double Signature = 0) : KilnEvent
 {
     /// <summary>What was asked.</summary>
     public SupportAction Action { get; } = Action;
@@ -44,6 +48,8 @@ public sealed class SupportActionEvent(SupportAction Action, EntityId Who, Entit
     public EntityId Other { get; } = Other;
     /// <summary>The spell's item id, for a cast.</summary>
     public uint Item { get; } = Item;
+    /// <summary>The caster's signature attribute at the release, for a cast.</summary>
+    public double Signature { get; } = Signature;
 }
 
 /// <summary>The natives and the handlers of Greater Invisibility and Hunter's Mark, and the Eternals' signatures.</summary>
@@ -59,8 +65,6 @@ public static class SupportSpells
     public const int QuarryStamina = 20;
     /// <summary>From an Eternal Hunter's Mark's cast to its bolt landing, at most this many ms: a mark it makes later is a plain mark.</summary>
     private const long QuarryWindowMs = 6000;
-    /// <summary>Two releases of one spell by one player within this many ms are one cast (a spell can release more than once).</summary>
-    private const long SameCastMs = 600;
 
     /// <summary>The key of the mod attribute the signature perks grant, as Kiln writes it: <c>more-spells:support-signature</c>.</summary>
     public const string SignatureKey = Mod + ":support-signature";
@@ -109,6 +113,7 @@ public static class SupportSpells
         Subscribe<EntityDeathEvent>(OnDeath);
         Subscribe<PlayerLeftEvent>(OnLeft);
         DefineSignature();
+        BuildEternals();
         SubscribeCasts();
         VeilPlayersStillVeiled();
     }
@@ -119,9 +124,11 @@ public static class SupportSpells
         catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: {typeof(T).Name} is not available here: {ex.Message}"); }
     }
 
+    // Last of every OnCast handler (lowest priority), so a release another mod cancels (a cooldown, a refusal) is seen as cancelled.
     private static void SubscribeCasts()
     {
-        try { Subscriptions.Add(SpellEvents.OnCast(OnSpellCast)); }
+        if (_signature is null) return;
+        try { Subscriptions.Add(SpellEvents.OnCast(OnSpellCast, int.MinValue)); }
         catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: the Eternals' signatures are off, spell casts are not seen here: {ex.Message}"); }
     }
 
@@ -131,7 +138,6 @@ public static class SupportSpells
         Veils.Clear();
         Marks.Clear();
         Quarry.Clear();
-        LastCast.Clear();
         Unsigned.Clear();
         Handles.Clear();
         _eternals = null;
@@ -167,26 +173,31 @@ public static class SupportSpells
     // ----------------------------------------------------------------------------------------------- spell casts -----
     // A job thread, inside the server world's step: read, decide, post. A cast that is no Eternal of ours costs one dictionary read and
     // allocates nothing (every spell of every mod comes by here, channels once per tick).
+    //
+    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these thirteen
+    // releases more than once, and a second signature would only refill or restart what the first gave), and never one that launches nothing
+    // (cancelled by any handler before this one, which runs last). The ammo spells' items are not in the map, so they never cast a signature.
+    // The attribute is read here, at the release: the perk follows the selected spell, so a swap after the release can't move it.
 
     // item id (the Eternal's) -> its signature; built on the tick thread, then only read. Null until it is built.
     private static volatile Dictionary<uint, Signature>? _eternals;
+    // while the map can't be built (the blocks are not in): no release is posted before this time (TickCount64 ms; written on the tick thread)
     private static long _retryAt;
 
     private static void OnSpellCast(ref SpellCastEvent e)
     {
         var caster = e.Caster;
-        if (!caster.IsPlayer) return;
+        if (!caster.IsPlayer || e.IsCanceled || e.EventIndex > 0) return;
         var item = e.Spell.Value;
         var map = _eternals;
         if (map is null)
         {
-            // not built yet: ask the tick thread to build it (and handle this cast), but not on every release while it cannot
-            var now = Environment.TickCount64;
-            if (now < Volatile.Read(ref _retryAt)) return;
-            Volatile.Write(ref _retryAt, now + 5000);
+            // not built yet: the tick thread builds it with this cast; after a failed build, wait a while before asking again
+            if (Environment.TickCount64 < Volatile.Read(ref _retryAt)) return;
         }
         else if (!map.ContainsKey(item)) return;
-        Events.Enqueue(new SupportActionEvent(SupportAction.Cast, caster, EntityId.None, item));
+        if (_signature is not { } attribute) return;
+        Events.Enqueue(new SupportActionEvent(SupportAction.Cast, caster, EntityId.None, item, attribute.Get(caster)));
     }
 
     // ------------------------------------------------------------------------------------------------- handlers -----
@@ -207,9 +218,10 @@ public static class SupportSpells
     private static readonly Dictionary<EntityId, IDisposable> Veils = new();
     private sealed record Mark(EntityId Caster, long Until, bool Signed);
     private static readonly Dictionary<EntityId, Mark> Marks = new();
-    // who cast an Eternal Hunter's Mark with its signature, until when: the next mark they make is a signed one
-    private static readonly Dictionary<EntityId, long> Quarry = new();
-    private static readonly Dictionary<(EntityId Player, int Code), long> LastCast = new();
+    // who cast an Eternal Hunter's Mark with its signature: how many of those bolts may still land, until when. Each mark they make in that
+    // time takes one and is a signed one (two bolts in flight: two signed marks).
+    private sealed record Pending(int Bolts, long Until);
+    private static readonly Dictionary<EntityId, Pending> Quarry = new();
     private static readonly HashSet<(EntityId Player, int Code)> Unsigned = new();
 
     private static void OnAction(SupportActionEvent e)
@@ -221,7 +233,7 @@ public static class SupportSpells
                 case SupportAction.InvisibleOn: Veil(e.Who, true); break;
                 case SupportAction.InvisibleOff: Veil(e.Who, false); break;
                 case SupportAction.Marked: Remember(e.Who, e.Other); break;
-                case SupportAction.Cast: Cast(e.Who, e.Item); break;
+                case SupportAction.Cast: Cast(e.Who, e.Item, e.Signature); break;
             }
         }
         catch (Exception ex)
@@ -268,7 +280,13 @@ public static class SupportSpells
         {
             foreach (var stale in Marks.Where(m => m.Value.Until < now).Select(m => m.Key).ToList()) Marks.Remove(stale);
         }
-        var signed = Quarry.Remove(caster, out var until) && until >= now;
+        var signed = false;
+        if (Quarry.TryGetValue(caster, out var pending))
+        {
+            signed = pending.Until >= now;
+            if (!signed || pending.Bolts <= 1) Quarry.Remove(caster);
+            else Quarry[caster] = pending with { Bolts = pending.Bolts - 1 };
+        }
         Marks[target] = new Mark(caster, now + MarkSeconds * 1000L, signed);
     }
 
@@ -304,7 +322,6 @@ public static class SupportSpells
         if (player.IsNone) return;
         if (Veils.Remove(player, out var hold)) hold.Dispose();
         Quarry.Remove(player);
-        foreach (var key in LastCast.Keys.Where(k => k.Player == player).ToList()) LastCast.Remove(key);
         Unsigned.RemoveWhere(k => k.Player == player);
         if (leaving)
             foreach (var key in Marks.Where(m => m.Value.Caster == player).Select(m => m.Key).ToList()) Marks.Remove(key);
@@ -312,7 +329,7 @@ public static class SupportSpells
 
     // ------------------------------------------------------------------------------------------ the signatures -----
 
-    private static ModAttribute? _signature;
+    private static volatile ModAttribute? _signature;
 
     // The attribute the signature perks grant. A data file is read before this runs and names it by its key, so the ids agree.
     private static void DefineSignature()
@@ -334,43 +351,44 @@ public static class SupportSpells
         }
     }
 
-    // item id of each Eternal twin -> its signature. Built once the blocks are in (the first cast of any spell asks for it).
+    // item id of each Eternal twin -> its signature. Built when the mod loads, or, if the blocks are not in yet, by the first cast after.
     private static Dictionary<uint, Signature>? BuildEternals()
     {
         var map = new Dictionary<uint, Signature>();
         foreach (var s in Signatures)
             if (Blocks.Find(s.Spell, Mod) is SpellHandle { Eternal: { } twin }) map[twin.Id] = s;
-        if (map.Count == 0) return null;
+        if (map.Count == 0)
+        {
+            Volatile.Write(ref _retryAt, Environment.TickCount64 + 5000);
+            return null;
+        }
         if (map.Count < Signatures.Count) _log?.Warn($"more-spells: {Signatures.Count - map.Count} of {Signatures.Count} Eternals have no item, their signatures are off");
         return _eternals = map;
     }
 
-    /// <summary>Whether <paramref name="code"/>'s perk is in force for <paramref name="player"/>: the attribute reads exactly its number (the perk
-    /// is the spell's last enhancement: it counts while the Eternal is the spell in their staff and they have unlocked it).</summary>
-    private static bool InForce(EntityId player, int code) =>
-        _signature is { } attribute && Math.Abs(attribute.Get(player) - code) < 0.5;
+    /// <summary>Whether a signature attribute of <paramref name="value"/> puts <paramref name="code"/>'s perk in force: exactly its number. The
+    /// perk is the spell's last enhancement: it counts while the Eternal is the selected spell and its owner has unlocked it. Any other value
+    /// (none, another Eternal's, two at once while a swap settles) is no signature: it fails closed.</summary>
+    internal static bool InForce(double value, int code) => Math.Abs(value - code) < 0.25;
 
-    // A staff spell was released. An Eternal of ours whose last enhancement is in force does its extra: casts the signature ability (its block,
-    // "<spell>-<perk>-cast", costs nothing and waits for nothing), or, for Hunter's Mark, notes that the next mark pays stamina too.
-    private static void Cast(EntityId caster, uint item)
+    // An Eternal of ours was released. If its last enhancement was in force at the release it does its extra: casts the signature ability (its
+    // block, "<spell>-<perk>-cast", costs nothing and waits for nothing), or, for Hunter's Mark, notes that its bolt's mark pays stamina too.
+    private static void Cast(EntityId caster, uint item, double value)
     {
         var map = _eternals ?? BuildEternals();
         if (map is null || !map.TryGetValue(item, out var sig) || !Players.IsPlayer(caster)) return;
         var now = Now;
-        if (LastCast.TryGetValue((caster, sig.Code), out var at) && now - at < SameCastMs) return;
-        LastCast[(caster, sig.Code)] = now;
-        if (LastCast.Count > 64)
-            foreach (var stale in LastCast.Where(c => now - c.Value > 60_000).Select(c => c.Key).ToList()) LastCast.Remove(stale);
-        if (!InForce(caster, sig.Code))
+        if (!InForce(value, sig.Code))
         {
             // the perk is locked, or the game did not grant the attribute: say so once per player and spell, so a lab can tell which
             if (Unsigned.Add((caster, sig.Code)))
-                _log?.Info($"more-spells: {caster} cast the Eternal {sig.Spell} without its last enhancement ({sig.Perk}) in force: no signature");
+                _log?.Info($"more-spells: {caster} cast the Eternal {sig.Spell} without its last enhancement ({sig.Perk}) in force (the attribute read {value}): no signature");
             return;
         }
         if (sig.Ability is null)
         {
-            Quarry[caster] = now + QuarryWindowMs;
+            var bolts = Quarry.TryGetValue(caster, out var pending) && pending.Until >= now ? pending.Bolts : 0;
+            Quarry[caster] = new Pending(Math.Min(bolts + 1, 8), now + QuarryWindowMs);
             return;
         }
         var result = Abilities.Cast(caster, $"{Mod}:{sig.Ability}");

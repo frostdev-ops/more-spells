@@ -196,8 +196,6 @@ public sealed class SupportTests
 
     // ---- the Eternal twins ----------------------------------------------------------------------------------------------
 
-    private static string? Value(GameDataEntry? entry, string path) => entry?.GetJson(path)?["value"]?.ToJsonString();
-
     /// <summary>Every spell has an Eternal twin: its own item (stack of one, Legendary, an item of its own that is never used up), of its own
     /// level and mana, with five enhancements (four stats and the signature, last), made at the Alchemist from twenty of the spell and more.</summary>
     [KilnTest]
@@ -209,14 +207,18 @@ public sealed class SupportTests
             var twin = Assert.NotNull(handle.Eternal, $"{spell.Name}: its eternal twin");
             Assert.Equal(G(spell.Name) + "-eternal", twin.GameName, $"{spell.Name}: the twin's item");
             var data = Assert.NotNull(Content.ItemData.Get(twin.GameName), $"{spell.Name}: the twin's data");
-            Assert.Equal("1", Value(data, "maxStackSize"), $"{spell.Name}: a stack of one");
-            Assert.True(Value(data, "rarity")?.Contains("Legendary", StringComparison.OrdinalIgnoreCase) == true, $"{spell.Name}: Legendary, is {Value(data, "rarity")}");
-            Assert.True(Value(data, "flags")?.Contains("HasPIDE", StringComparison.Ordinal) == true, $"{spell.Name}: an item of its own, never used up: {Value(data, "flags")}");
+            Assert.Equal(1.0, data.Get("maxStackSize").Number, $"{spell.Name}: a stack of one");
+            Assert.Equal("Legendary", data.Get("rarity").Name, $"{spell.Name}: rarity");
+            Assert.True((data.Get("flags").Name ?? "").Contains("HasPIDE", StringComparison.Ordinal), $"{spell.Name}: an item of its own, never used up ({data.Get("flags").Name})");
             Assert.Equal((double)spell.EternalLevel, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: the twin's level");
+            Assert.True(spell.EternalLevel >= spell.Level, $"{spell.Name}: the twin is not below the spell's level");
             Assert.Equal((double)spell.EternalMana, data.Get("uiValues[0].value").Number, $"{spell.Name}: the twin's mana");
-            var perks = Enumerable.Range(0, 5).Select(i => Value(data, $"perkReferences[{i}]")).ToArray();
-            Assert.True(perks.All(p => !string.IsNullOrEmpty(p) && !p.Contains("00000000-0000", StringComparison.Ordinal)), $"{spell.Name}: five enhancements, none empty: {string.Join(", ", perks)}");
+            Assert.True(spell.EternalMana < spell.Mana, $"{spell.Name}: the twin costs less mana");
+            var perks = Enumerable.Range(0, 5).Select(i => data.Get($"perkReferences[{i}]").Guid).ToArray();
+            Assert.True(perks.All(p => p != Guid.Empty), $"{spell.Name}: five enhancements, none empty: {string.Join(", ", perks)}");
             Assert.Equal(5, perks.Distinct().Count(), $"{spell.Name}: five different enhancements");
+            var signature = SupportSpells.Signatures.Single(x => x.Spell == spell.Name);
+            Assert.Equal(Assert.NotNull(Blocks.Find(signature.Perk, Mod), $"{spell.Name}: its signature perk").Guid, perks[4], $"{spell.Name}: the signature is the last enhancement");
 
             var recipe = Assert.NotNull(Content.Recipes.Get(twin.GameName + ".recipe"), $"{spell.Name}: the twin's recipe");
             Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{spell.Name}: made at the Alchemist");
@@ -242,10 +244,49 @@ public sealed class SupportTests
             var perk = Model<PerkBlock>(sig.Perk);
             Assert.True(perk.Modifies.Any(m => m.Key.Attribute == SupportSpells.SignatureGuid && Math.Abs(m.Value - sig.Code) < 1e-9), $"{sig.Perk}: grants the attribute {sig.Code}");
             Assert.True(!string.IsNullOrWhiteSpace(perk.Description), $"{sig.Perk}: tells players what it does");
+            // without its own value the tooltip would show the code (a share: "+800%") in front of the perk's name
+            Assert.True(!string.IsNullOrWhiteSpace(perk.Value), $"{sig.Perk}: a tooltip number of its own, not the code");
             if (sig.Ability != null)
                 Assert.NotNull(Blocks.Find(sig.Ability, Mod) as BlockHandle<AbilityBlock>, $"{sig.Perk}: its ability {sig.Ability}");
         }
         Assert.Equal(SupportSpells.QuarryStamina.ToString(), Model<PerkBlock>("hunters-mark-quarry").Value, "Quarry's number is the code's");
+        // the code's test: only exactly the spell's number is in force; none, another's, or two Eternals' at once is not
+        Assert.True(SupportSpells.InForce(5, 5), "the number of the spell is in force");
+        Assert.True(!SupportSpells.InForce(0, 5), "no attribute: no signature");
+        Assert.True(!SupportSpells.InForce(6, 5) && !SupportSpells.InForce(1 + 5, 5), "another's number, or two at once: no signature");
+    }
+
+    /// <summary>The shields refill on a recast (refreshes false: a second cast never adds a second pool), and Siphon's heal is a heal for the
+    /// holder: no damage, so it can't feed a shield or another Siphon.</summary>
+    [KilnTest]
+    public void Shields_refill_on_a_recast_and_siphon_only_heals_its_holder()
+    {
+        foreach (var (name, amount) in new[] { ("mage-armor-bulwark-shield", 50), ("elemental-ward-siphon-shield", 60), ("healing-word-safeguard-shield", 40) })
+        {
+            var status = Model<StatusBlock>(name);
+            Assert.True(!status.Refreshes, $"{name}: a recast refills the pool");
+            Assert.Equal(amount, Assert.NotNull(status.Absorbs, $"{name}: a shield").Amount, $"{name}: soaks {amount}");
+        }
+        var siphon = Assert.NotNull(Model<StatusBlock>("elemental-ward-siphon-shield").Absorbs?.OnAbsorb, "Siphon heals on a soaked hit");
+        var heal = FirstEffect(siphon, "Siphon's heal");
+        Assert.Equal(EffectOn.Caster, heal.On, "on the holder (the caster of onAbsorb)");
+        Assert.Equal(6, heal.Heal ?? 0, "6 health");
+        Assert.True(heal.Damage is null && heal.Area is null && heal.Applies is null, "and nothing else: no hit to loop on");
+    }
+
+    /// <summary>Eternal Thunder Strike's arc hits every foe within 5 m of the target, the target too, for 25: the hit's own lightning is Kiln's,
+    /// which no "ready" status counts, so the arc can't set itself off again; Spreading Flame the same.</summary>
+    [KilnTest]
+    public void The_arc_and_the_spread_cannot_set_themselves_off()
+    {
+        foreach (var name in new[] { "thunder-strike-arc-ready", "searing-strike-spread-ready", "thunder-strike-ready", "searing-strike-ready" })
+            Assert.True(!Model<StatusBlock>(name).OnHitDealt!.CountKilnHits, $"{name}: Kiln's own hits do not count");
+        var area = Assert.NotNull(FirstEffect(Model<StatusBlock>("thunder-strike-arc-ready").OnHitDealt!.Effects, "the arc").Area, "the arc is an area");
+        Assert.Equal(5f, area.Radius, "5 m");
+        Assert.Equal(AreaAffects.Enemies, area.Affects, "foes only");
+        var arc = Assert.NotNull(FirstEffect(area.Effects, "the arc's hit").Damage, "the arc deals damage");
+        Assert.Equal(25f, arc.Lightning, "25 lightning");
+        Assert.Equal(25f, arc.Total, "and nothing else");
     }
 
     /// <summary>The live check, with a player in the game (skipped with nobody): Mage Armor's ward and Greater Invisibility's veil go on as

@@ -24,14 +24,14 @@
     },
     // Code 8.
     "mass-cure-wounds-purge": {
-      "name": "Purge", "description": "Mass Cure Wounds also cleanses poison and burning.",
-      "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
+      "name": "Purge", "description": "Mass Cure Wounds also cleanses poison and burning from everyone it reaches within 10 m.",
+      "value": "10", "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 8 }
     },
     // Code 9.
     "healing-grove-balm": {
-      "name": "Balm", "description": "Your side inside Healing Grove also stops bleeding.",
-      "icon": "Perk_Recharge_Health_T4",
+      "name": "Balm", "description": "Healing Grove also stops the bleeding of your side inside it, for its 12 seconds.",
+      "value": "12s", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 9 }
     },
     // Code 10.
