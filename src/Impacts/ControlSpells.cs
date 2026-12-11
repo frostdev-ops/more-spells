@@ -216,6 +216,7 @@ public static class ControlSpells
     internal static void NoteCast(EntityId who, uint item)
     {
         if (item == 0) return;
+        ResolveSpellItems();   // Blocks.Find gives a data file's block only once its plan is applied, after content ready
         Note(who, item, Recall, _recallItems);
         Note(who, item, Flight, _flyItems);
     }
@@ -238,7 +239,8 @@ public static class ControlSpells
     /// start seen this session, the one case that jumps. Any end forgets the countdown. Tick thread.</summary>
     internal static bool CountdownRanOut(EntityId who, BuffEndReason reason) => Countdowns.Remove(who) && reason == BuffEndReason.Expired;
 
-    /// <summary>Finds the item ids of Word of Recall and Fly and their Eternals, once the blocks are in. Tick thread.</summary>
+    /// <summary>Finds the item ids of Word of Recall and Fly and their Eternals, once the blocks are in; until then it finds nothing and
+    /// is asked again. Any thread (Blocks.Find is safe on any thread; two threads finding the same ids at once write the same value).</summary>
     private static void ResolveSpellItems()
     {
         _recallItems ??= ItemsOf(Recall);

@@ -176,7 +176,7 @@
         "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#dfe9ffff", "parameters": { "duration": 10 } },
         "effects": [
           { "damage": { "fire": 20 }, "flinch": "none" },
-          { "run": "more-spells.MoonbeamDazzle", "applies": "moonbeam-dazzle" }
+          { "run": "more-spells.ZoneSignature", "applies": "moonbeam-dazzle" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -202,7 +202,7 @@
         "vfx": { "name": "game:Enemy_VFX_Fire", "tint": "#ff8a2aff" },
         "effects": [
           { "damage": { "fire": 7 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } },
-          { "run": "more-spells.SphereScorch", "applies": "flaming-sphere-scorch" }
+          { "run": "more-spells.ZoneSignature", "applies": "flaming-sphere-scorch" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -254,7 +254,7 @@
         "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
         "effects": [
           { "damage": { "fire": 18 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } },
-          { "run": "more-spells.WallInferno", "applies": "wall-of-fire-inferno" }
+          { "run": "more-spells.ZoneSignature", "applies": "wall-of-fire-inferno" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,

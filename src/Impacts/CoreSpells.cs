@@ -127,10 +127,12 @@ public static class CoreSpells
     // Above this many entries, the expired ones of a table are dropped.
     private const int PruneAbove = 256;
 
-    /// <summary>Blink's two items and the freeze status, resolved once per Register on the tick thread, read on any thread.</summary>
+    /// <summary>Blink's two items and the freeze status, read on any thread. Found when first needed: <c>Blocks.Find</c> gives a data
+    /// file's block only once its plan is applied (after content ready), well after Register.</summary>
     private sealed record CoreBlocks(ItemId Blink, ItemId BlinkEternal, Guid Freeze)
     {
         public static readonly CoreBlocks None = new(ItemId.None, ItemId.None, Guid.Empty);
+        public bool Complete => !Blink.IsNone && !BlinkEternal.IsNone && Freeze != Guid.Empty;
     }
 
     /// <summary>A Blink cast's start (OnCastStart, then a step later on the tick thread): which Blink, and the ringed spot's ground
@@ -158,6 +160,7 @@ public static class CoreSpells
     private static volatile Dictionary<ItemId, Spell> _spells = new();
     private static volatile CoreBlocks _blocks = CoreBlocks.None;
     private static bool _doorsOffSaid, _castsOffSaid;
+    private static int _blocksMissingSaid;
 
     /// <summary>Subscribes the hit, death, leave and content handlers, keeps the tick thread's scheduler for Blink, and (a step later, on
     /// the tick thread, as SpellEvents needs) resolves the blocks, tints the beams and subscribes the spell events. Call once from the
@@ -178,6 +181,7 @@ public static class CoreSpells
             Bursts.Clear();
         }
         _doorsOffSaid = _castsOffSaid = false;
+        _blocksMissingSaid = 0;
         _blocks = CoreBlocks.None;
         _spells = new Dictionary<ItemId, Spell>
         {
@@ -194,7 +198,6 @@ public static class CoreSpells
         _scheduler.Post(() =>
         {
             if (generation != Volatile.Read(ref _generation)) return;   // a later Register posts its own
-            ResolveBlocks();
             TintBeams();   // a world already loaded (a reload); ContentReady does it at each world load
             Subscribe(() => SpellEvents.OnCast(OnCast), "Blink's casts are not reported: Eternal Blink jumps 25 m and no charge comes back");
             Subscribe(() => SpellEvents.OnCastStart(OnCastStart), "Blink's cast starts are not reported: no ring, and the aim at the cast's end picks the spot");
@@ -217,9 +220,12 @@ public static class CoreSpells
         }
     }
 
-    /// <summary>Blink's two items and the freeze status's GUID, from the mod's blocks. Tick thread.</summary>
-    private static void ResolveBlocks()
+    /// <summary>Blink's two items and the freeze status's GUID, from the mod's blocks: kept once all are found, looked up again until then
+    /// (<c>Blocks.Find</c> is safe on any thread). Any thread.</summary>
+    private static CoreBlocks CurrentBlocks()
     {
+        var known = _blocks;
+        if (known.Complete) return known;
         try
         {
             var blink = Blocks.Find("blink", ModId);
@@ -227,13 +233,16 @@ public static class CoreSpells
             var eternal = blink is SpellHandle { Eternal: { } twin } ? new ItemId(twin.Id)
                 : Blocks.Find("blink-eternal", ModId) is { } e ? new ItemId(e.Id) : ItemId.None;
             var freeze = Blocks.Find(FreezeStatus, ModId)?.Guid ?? Guid.Empty;
-            _blocks = new CoreBlocks(plain, eternal, freeze);
-            if (plain.IsNone || eternal.IsNone || freeze == Guid.Empty)
-                _log?.Warn($"more-spells: core blocks not all found (blink {plain}, blink-eternal {eternal}, {FreezeStatus} {freeze})");
+            var found = new CoreBlocks(plain, eternal, freeze);
+            if (found.Complete) _blocks = found;
+            else if (Interlocked.Exchange(ref _blocksMissingSaid, 1) == 0)
+                _log?.Warn($"more-spells: core blocks not all found yet (blink {plain}, blink-eternal {eternal}, {FreezeStatus} {freeze})");
+            return found;
         }
         catch (Exception ex)
         {
-            _log?.Warn($"more-spells: the core blocks: {ex.Message}");
+            if (Interlocked.Exchange(ref _blocksMissingSaid, 1) == 0) _log?.Warn($"more-spells: the core blocks: {ex.Message}");
+            return known;
         }
     }
 
@@ -243,8 +252,9 @@ public static class CoreSpells
     /// <summary>Whether an item is Blink (false) or Eternal Blink (true); null for anything else (any thread).</summary>
     internal static bool? BlinkOf(ItemId item)
     {
-        var b = _blocks;
-        return item.IsNone ? null : item == b.Blink ? false : item == b.BlinkEternal ? true : null;
+        if (item.IsNone) return null;
+        var b = CurrentBlocks();
+        return item == b.Blink ? false : item == b.BlinkEternal ? true : null;
     }
 
     // ---------------------------------------------------------------------------------------------------- the beams -----
@@ -632,7 +642,7 @@ public static class CoreSpells
                     var now = Environment.TickCount64;
                     if (StatusOf(spell) is { } status && TakeApply(foe, status.Buff, now))
                         _ = ApplyAsync(foe, status.Buff, status.For, by);
-                    if (spell == Spell.IceBeam && FreezeHit(by, foe, now) && _blocks.Freeze is var freeze && freeze != Guid.Empty)
+                    if (spell == Spell.IceBeam && FreezeHit(by, foe, now) && CurrentBlocks().Freeze is var freeze && freeze != Guid.Empty)
                         _ = FreezeAsync(foe, freeze, by);
                     return;
                 }

@@ -31,7 +31,7 @@
     "stinking-cloud-foul-breath": {
       "name": "Foul Breath",
       "description": "While Eternal Stinking Cloud is your selected spell, whoever hits you is sickened for 4 seconds: 6 poison damage a second and 20% slower.",
-      "value": "4s", "icon": "Perk_Resistance_Poison_T2",
+      "value": "4s", "icon": "Perk_Resistance_Poison_T1",
       "onHitTaken": [ { "applies": { "status": "stinking-cloud-sickened", "seconds": 4 } } ]
     },
     // Eternal Spiritual Weapon: the spirit mends you.
@@ -170,17 +170,17 @@
     },
 
     // T4. A player's lightning totem (the game's own template: its shots and its damage are the game's) set down ahead for 30 s as the
-    // caster's child, restyled with 32.37's SummonBlock.Style: a larger body (Scale 1.3), and a pale blue pulse where it appears (the game's
-    // shockwave VFX, tinted). A spectral tint on the totem itself is not possible: the totem's own VFX takes a model, which Kiln refuses to
-    // tint (KL321), and the game has no tintable looping VFX that fits. The bolts are still lightning (no shroud totem exists). The caster's
-    // side is the default, and the right one.
+    // caster's child, with a pale blue pulse where it appears (the game's shockwave VFX, tinted). A larger body (SummonBlock.Style's Scale 1.3)
+    // waits on Kiln: in 32.37 Style.Scale writes ScaleComponent.uniformScale, and the game's player totems have no ScaleComponent, so the copy
+    // is refused ("no component ScaleComponent"). A spectral tint on the totem itself is not possible: the totem's own VFX takes a model, which
+    // Kiln refuses to tint (KL321), and the game has no tintable looping VFX that fits. The bolts are still lightning (no shroud totem exists).
+    // The caster's side is the default, and the right one.
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
       "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
       "cast": { "manaCost": 36 },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
-        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#9fe3ff", "parameters": { "radius": 3 } },
-        "style": { "scale": 1.3 } },
+        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#9fe3ff", "parameters": { "radius": 3 } } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } },
       "eternal": {

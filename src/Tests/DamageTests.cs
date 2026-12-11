@@ -185,7 +185,9 @@ public sealed class DamageTests
         foreach (var e in Eternals)
         {
             var twin = G(e.Name + "-eternal");
-            Assert.NotNull(Blocks.Find(e.Name + "-eternal", Mod), $"{e.Name}: the twin's block");
+            // the twin is no block of its own: the spell builder's eternal, on the spell's handle
+            var handle = Assert.NotNull(Blocks.Find(e.Name, Mod) as SpellHandle, $"{e.Name}: a spell block");
+            Assert.Equal(twin, Assert.NotNull(handle.Eternal, $"{e.Name}: the twin").GameName, $"{e.Name}: the twin's name");
             Assert.NotNull(Content.Items.Get(twin), $"{e.Name}: the twin's item");
             var data = Assert.NotNull(Content.ItemData.Get(twin), $"{e.Name}: the twin's data");
             var ammo = Assert.NotNull(Content.ItemData.Get(G(e.Name)), $"{e.Name}: the spell's data");

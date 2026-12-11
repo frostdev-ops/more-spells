@@ -172,15 +172,19 @@ public static class GreaterEvocation
 
     /// <summary>A zone's signature: decided at its first touch (the caster's perk then) and kept for the zone's life. A zone id the game hands
     /// out again (another caster, or after a zone's life) is a new zone.</summary>
-    internal static bool ZoneHas(string spell, uint zone, EntityId caster, long now)
+    internal static bool ZoneHas(string spell, uint zone, EntityId caster, long now) => ZoneHas([spell], zone, caster, now);
+
+    /// <summary>As <see cref="ZoneHas(string, uint, EntityId, long)"/>, on when the caster has any of <paramref name="spells"/>' signatures on.</summary>
+    internal static bool ZoneHas(string[] spells, uint zone, EntityId caster, long now)
     {
+        var name = string.Join('|', spells);
         lock (Gate)
         {
-            if (ZoneSignatures.TryGetValue((spell, zone), out var known) && known.Caster == caster && now - known.At <= ZoneLifeMs) return known.On;
+            if (ZoneSignatures.TryGetValue((name, zone), out var known) && known.Caster == caster && now - known.At <= ZoneLifeMs) return known.On;
             if (ZoneSignatures.Count >= MaxZones)
                 foreach (var key in ZoneSignatures.Where(z => now - z.Value.At > ZoneLifeMs).Select(z => z.Key).ToList()) ZoneSignatures.Remove(key);
-            var on = Has(spell, caster);
-            if (ZoneSignatures.Count < MaxZones) ZoneSignatures[(spell, zone)] = (caster, on, now);
+            var on = Array.Exists(spells, spell => Has(spell, caster));
+            if (ZoneSignatures.Count < MaxZones) ZoneSignatures[(name, zone)] = (caster, on, now);
             return on;
         }
     }
@@ -230,17 +234,16 @@ public static class GreaterEvocation
 
     // ------------------------------------------------------------------------------------------- the signature switches -----
 
-    /// <summary>Eternal Moonbeam's signature: the foe in the beam is dazzled (the effect's status).</summary>
-    [ImpactNative("MoonbeamDazzle")]
-    public static bool MoonbeamDazzle(in NativeContext ctx, EntityId caster) => ZoneHas("moonbeam", ctx.ImpactId, caster, Environment.TickCount64);
+    // The zone spells whose effect a signature switches on: Eternal Moonbeam's (the foe in the beam is dazzled), Eternal Flaming Sphere's (the
+    // foe it touches is scorched) and Eternal Wall of Fire's (the foe in the wall catches the fiercer fire). One native for the three: the
+    // game's registry has room for 21 natives of Kiln and every mod together, so this mod keeps its count low.
+    internal static readonly string[] SignatureZones = ["moonbeam", "flaming-sphere", "wall-of-fire"];
 
-    /// <summary>Eternal Flaming Sphere's signature: the foe it touches is scorched (the effect's status).</summary>
-    [ImpactNative("SphereScorch")]
-    public static bool SphereScorch(in NativeContext ctx, EntityId caster) => ZoneHas("flaming-sphere", ctx.ImpactId, caster, Environment.TickCount64);
-
-    /// <summary>Eternal Wall of Fire's signature: the foe in the wall catches the fiercer fire (the effect's status).</summary>
-    [ImpactNative("WallInferno")]
-    public static bool WallInferno(in NativeContext ctx, EntityId caster) => ZoneHas("wall-of-fire", ctx.ImpactId, caster, Environment.TickCount64);
+    /// <summary>The signature of a Moonbeam, Flaming Sphere or Wall of Fire zone: on when its caster has one of those three signatures on.
+    /// A signature counts only while its Eternal is the selected spell, so at the zone's first touch, just after the cast, the one on is
+    /// the zone's own.</summary>
+    [ImpactNative("ZoneSignature")]
+    public static bool ZoneSignature(in NativeContext ctx, EntityId caster) => ZoneHas(SignatureZones, ctx.ImpactId, caster, Environment.TickCount64);
 
     // ------------------------------------------------------------------------------------------------------ lightning -----
 

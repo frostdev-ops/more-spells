@@ -293,18 +293,18 @@ public sealed class ControlTests
     }
 
     /// <summary>The new parts the 32.37 fixes use are in the game's data: Goodberry's berries are an item the game can give; Spiritual Weapon's
-    /// totem is a copy of the game's with a larger body; Hold Person and Thorn Lash's statuses are buffs of the game that were lowered with their controls.</summary>
+    /// totem is the game's own; Hold Person and Thorn Lash's statuses are buffs of the game that were lowered with their controls.</summary>
     [KilnTest]
-    public void Goodberry_gives_a_berry_the_game_can_give_and_Spiritual_Weapon_is_a_restyled_copy_of_the_totem()
+    public void Goodberry_gives_a_berry_the_game_can_give_and_Spiritual_Weapon_summons_the_games_totem()
     {
         var berry = Assert.NotNull(Blocks.Find("goodberry-berry", Mod), "the berry block");
         Assert.NotNull(Items.Lookup(berry.GameName), $"the game finds the berry {berry.GameName}, the item Goodberry gives");
         var goodberry = Assert.NotNull(Blocks.Lowered("goodberry", Mod), "what Goodberry became");
         Assert.True(goodberry.Contains("\"programs\"", StringComparison.Ordinal), "Goodberry has a program: the gives effect");
-        var totem = Assert.NotNull(Content.Templates.Get(G("spiritual-weapon.summon")), "Spiritual Weapon's own copy of the totem (SummonBlock.Style)");
-        Assert.InRange(totem.Get("ScaleComponent.uniformScale").Number, 1.29, 1.31, "its body is 30% larger");
+        // no restyled copy: Style.Scale needs a ScaleComponent, which the game's player totems lack (a larger body waits on Kiln)
+        Assert.Null(Content.Templates.Get(G("spiritual-weapon.summon")), "Spiritual Weapon makes no copy of the totem");
         var weapon = Assert.NotNull(Blocks.Lowered("spiritual-weapon", Mod), "what Spiritual Weapon became");
-        Assert.True(weapon.Contains("spiritual-weapon.summon", StringComparison.Ordinal), "it summons its own copy, not the game's totem");
+        Assert.False(weapon.Contains("spiritual-weapon.summon", StringComparison.Ordinal), "it summons the game's own totem");
     }
 
     /// <summary>Hold Person's and Thorn Lash's statuses carry a control (stun, root), so Kiln made them a program and a hold; the stun takes the

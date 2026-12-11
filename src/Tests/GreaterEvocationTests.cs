@@ -356,6 +356,10 @@ public sealed class GreaterEvocationTests
     public void The_meteors_burn_with_the_games_Burning()
     {
         Assert.Equal(GreaterEvocation.BurningId, BuffId.Of(GreaterEvocation.Burning).Value, "the GUID is the Burning buff's id");
-        Assert.Equal("Burning", ((BuffId)GreaterEvocation.BurningId).DisplayName, "the game's buff 0x25e2886a is Burning");
+        Assert.NotNull(Content.Buffs.Get("0x25e2886a"), "the game has the buff 0x25e2886a");
+        // its name: only where a source has one (a dedicated server without a catalog of the owner's game only derives "Buff 25e2886a")
+        var burning = (BuffId)GreaterEvocation.BurningId;
+        if (burning.DisplayNameSource != DisplayNameSource.Derived)
+            Assert.Equal("Burning", burning.DisplayName, "the game's buff 0x25e2886a is Burning");
     }
 }
