@@ -319,24 +319,29 @@ public sealed class GreaterConjurationTests
         Assert.True(hit.Flat, "a flat tick");
     }
 
-    /// <summary>Dimension Door: Kiln's teleport to the aim with its wall check on (sight), at most 60 m (the reach the server casts the aim ray to;
-    /// shorter than the design's 120 m because sight lets a refused ray through), and the caster as who moves.</summary>
+    /// <summary>Dimension Door jumps with Blink's native (src/Impacts/CoreSpells.cs), not Kiln's teleport effect: no teleport and nothing at the
+    /// aim in its block (so none of the aim cache's ranges), its own row of the jump table (120 m for both versions), a long cast, a flash where
+    /// the caster leaves, and text that gives the reach, the closed doors and the charge back.</summary>
     [KilnTest]
-    public void Dimension_Door_jumps_the_caster_to_the_aim_up_to_60_m_after_a_long_cast()
+    public void Dimension_Door_jumps_up_to_120_m_with_Blinks_safe_jump_after_a_long_cast()
     {
         var spell = SpellOf("dimension-door");
         Assert.InRange(spell.Cast.ChargeSeconds ?? 0, 2.499, 2.501, "a 2.5 s cast");
         var self = DeliveryOf<SelfBlock>("dimension-door");
-        var jump = Assert.NotNull(self.Effects.Select(e => e.Inline).FirstOrDefault(e => e?.Teleport != null), "the jump");
-        Assert.True(jump.Teleport!.To == TeleportTo.Aim, "to the aim");
-        Assert.True(jump.Teleport.Sight, "stopping short of a wall");
-        Assert.InRange((double)(jump.AimRange ?? 0), 59.999, 60.001, "60 m");
-        Assert.True(jump.On == EffectOn.Caster, "the caster moves");
-        Assert.True(self.Effects.Count(e => e.Inline?.Vfx != null) >= 2, "a flash where they leave and where they land");
-        foreach (var at in self.Effects.Select(e => e.Inline).Where(e => e?.At == PlaceAt.Aim))
-            Assert.InRange((double)(at!.AimRange ?? 0), 59.999, 60.001, "the arrival flash reaches as far as the jump");
+        var effects = self.Effects.Select(e => e.Inline).ToList();
+        Assert.True(effects.All(e => e?.Teleport == null), "no Kiln teleport effect: it sees no doors and gives nothing back");
+        Assert.True(effects.All(e => e?.At != PlaceAt.Aim), "nothing at the aim: the block asks the aim cache for no range");
+        var run = Assert.NotNull(effects.FirstOrDefault(e => e?.Run != null)?.Run, "the jump's native");
+        Assert.True((run.FullName ?? run.Name).EndsWith("Blink"), $"Blink's native, no slot of its own ({run.FullName ?? run.Name})");
+        Assert.True(effects.Any(e => e?.Vfx != null), "a flash where they leave");
+        Assert.InRange(CoreSpells.DoorJump.Range, 119.999, 120.001, "120 m");
+        Assert.InRange(CoreSpells.DoorJump.EternalRange, 119.999, 120.001, "the Eternal's 120 m");
+        Assert.Equal("dimension-door", CoreSpells.DoorJump.Block, "a failed jump gives back a Dimension Door");
         var text = spell.Description ?? "";
-        Assert.True(text.Contains("60 m") && text.Contains("door"), "the text gives the reach and says a door does not stop it");
+        Assert.True(text.Contains("120 m") && text.Contains("closed door") && text.Contains("keep the charge"),
+            "the text gives the reach, says a closed door stops it, and that a failed jump keeps the charge");
+        var twin = Assert.NotNull(Assert.NotNull(Blocks.Find("dimension-door", Mod) as SpellHandle, "the spell").Eternal, "an eternal twin");
+        Assert.True(CoreSpells.JumpOf(new ItemId(twin.Id)) is { Eternal: true } j && j.Spell == CoreSpells.DoorJump, "the twin jumps as Eternal Dimension Door");
     }
 
     /// <summary>Earthquake's crater: one soft-ground dig at the aim per cast (the spell's onCast), never one per foe, that fills back in at a restart

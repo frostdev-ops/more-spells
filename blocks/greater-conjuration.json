@@ -176,33 +176,27 @@
       }
     },
 
-    // T6, [Dimension Door]. A long blink: a 2.5 s cast and a 60 m reach. The jump is Kiln's own teleport effect to the caster's aim (32.37,
-    // EffectActions.Move), and this is all it checks:
-    //  - the aim: the server casts the view ray from the caster's chest along the client's camera, 60 m at most; the first voxel surface, else
-    //    the ground below the ray's end (aimed at the sky: up to 100 m down), else no point. No point (open air over a drop, the Cinder Vault)
-    //    moves nothing and the cast is spent.
-    //  - `sight` (on; never turn it off): one voxel ray from the chest to 1 m above the point; the jump stops 0.6 m short of the first voxel on
-    //    the way. Voxels only: a door or a prop is not in the way. And it fails open: when that ray is refused (the step's shared ray budget of 64
-    //    is spent, or the ground is not loaded) the jump goes to the point unchecked.
-    //  - the landing: the game's teleport with its ground search, the nearest walkable spot within about 10 m; with none (stopped short of a high
-    //    cliff face or a cave roof) the caster stands at the spot in the air and falls. Out of the world is refused by Kiln's teleport.
-    //  - nothing else: Kiln sets no limit on protection zones or bases for a teleport (blocks.md).
-    // So the reach is 60 m, not the design's 120: a vanilla camera's point is always on the caster's side of a wall, and the ways past one (a
-    // refused sight ray, a modified client's camera) and the worst fall both grow with the reach, as does the aim cache's view ray, which the
-    // server casts at the longest range any block asks for, for every player in turn. The mod's own Blink (src/Impacts/CoreSpells.cs) fails closed,
-    // counts closed doors and checks room to stand and gives the charge back; Dimension Door on that native with a 60 to 120 m reach is the
-    // safe way to the design's 120 m. The flash plays where they left and at the aim point (where they meant to go). 110 mana.
+    // T6, [Dimension Door]. A long blink: a 2.5 s cast and a 120 m reach. The jump is Blink's native (src/Impacts/CoreSpells.cs, "run":
+    // "more-spells.Blink"; the cast tells it which spell, so no native slot of its own), with Dimension Door's row of its table: 120 m for both
+    // versions, and only to a surface the view meets. As the cast starts, the spot is picked from Players.AimPoint (the server's own chest of the
+    // caster, along the camera) and a ring marks it: a little short of a wall it was aimed at, the ground below (not inside terrain), room to stand,
+    // and a clear way with the game's closed doors counted. At the cast's end that spot is checked again from where the caster stands, the reach
+    // measured on the server, and the game's teleport moves them onto it (no 10 m ground search). It fails closed: a ray Kiln refuses, a game
+    // build whose doors it can't see, the sky, past 120 m, no ground, no room, a wall or a closed door in the way, a dead or departed caster:
+    // no jump, and the ammo version gives its charge back once (never the Eternal). The flash plays where they leave (this effect) and where they
+    // land (the native). The aim ray is the native's own (not Kiln's aim cache), so this spell takes none of the cache's four ranges.
+    // TODO(32.37 teleport-blink): back to the block's `teleport` once it has door-aware `sight`, fails closed, `findGround: false` and
+    // `onFail` (a refund). 110 mana.
     // Eternal: the same door, Legendary at level 46, four perks and Slipstream (a shorter cast).
     "dimension-door": {
       "name": "Dimension Door", "level": 38,
-      "description": "Aim at a spot up to 60 m away. After a long cast you step out there. A wall in the way stops you short, but a door does not, and with no footing near the spot you may fall. Aim at open sky and you land on the ground below where your aim ends; with no ground there, the cast is wasted.",
+      "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
       "cast": { "manaCost": 110, "chargeSeconds": 2.5 },
       "delivery": {
         "type": "self",
         "effects": [
-          { "vfx": { "name": "game:VFX_Skill_Blink_Attack_Explosion" } },
-          { "at": "aim", "aimRange": 60, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a98bff", "parameters": { "radius": 2 } } },
-          { "on": "caster", "teleport": { "to": "aim", "sight": true }, "aimRange": 60 }
+          { "run": "more-spells.Blink", "vfx": "game:VFX_Skill_Blink_Attack_Explosion" },
+          { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a98bff", "parameters": { "radius": 2 } } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -210,7 +204,7 @@
       "eternal": {
         "level": 46,
         "manaCost": 85,
-        "description": "Aim at a spot up to 60 m away. After a long cast you step out there. A wall in the way stops you short, but a door does not, and with no footing near the spot you may fall. Aim at open sky and you land on the ground below where your aim ends; with no ground there, the cast is wasted. It never runs out.",
+        "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, unless a wall or a closed door is in the way or there is no room to stand. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.dimension-door": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Sparkling_Dust": 4 } }

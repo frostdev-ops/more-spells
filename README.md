@@ -1,12 +1,141 @@
 # More Spells
 
-New staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Every spell is staff ammunition crafted at the
-Alchemist, like the game's own.
+66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Every spell comes in two versions: an
+ammo spell, crafted 20 at a time at the Alchemist like the game's own, and an Eternal twin that is never used up.
 
-Status: in development. Kiln 0.2.0-dev.32.36+.
+**Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
+
+Status: in development. Numbers are a first pass and will be tuned after play.
+
+## Eternal spells
+Each spell has an Eternal twin, `Eternal <Spell>`, like the game's own Eternal spells:
+- **Legendary**, one per stack, and **never used up**. It has its own, higher level.
+- **Five perks.** Four stat perks (the game's own: less mana, more mana, more health and so on), then the **signature perk**
+  last: an extra effect only the Eternal has. The signature is listed for each spell below.
+- **Stronger:** where a spell has a main hit, the Eternal's hits about 1.5x harder, as the game's Eternals do.
+- **Recipe** at the Alchemist: 20 of the ammo spell plus rare materials of a higher tier.
 
 ## Spells
-The full list, tiers and what each waits on are tracked in `docs/AUTHORING.md` and the plan. Spells ship as they're done.
+Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
+
+### Core
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Fire Breath | T5 | A held beam of fire that sets foes burning. | Wildfire: a foe you kill bursts into flame and sets those near it burning. |
+| Ice Beam | T5 | A held beam of ice that slows, and freezes a foe held in it for 3 seconds. | Shatter: a foe you kill shatters, hurting and slowing those near it. |
+| Meteor | T4 | A meteor falls where you aim and sets foes burning. | Aftershock: your hits have a 20% chance to stun for 2 seconds. |
+| Drain Life | T4 | A held beam of shroud that heals you a quarter of the damage it does. | Soul Harvest: each foe you kill gives you 30 mana. |
+| Blink | T3 | Jump to the ground you aim at, up to 25 m away (Eternal: 35 m). A wall or closed door in the way stops it and you keep the charge. | Slipstream: when you are hit, a 20% chance to move 30% faster for 4 seconds. |
+
+### Evocation
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Ray of Frost | T1 | A fast ray of cold that hurts and chills. | Deep Freeze: foes it hits take more ice damage for 4 seconds. |
+| Thunderclap | T2 | A crack of thunder that hits everything close and shoves it back. | Static Charge: each foe hit has a 1 in 4 chance to give you 25 mana back. |
+| Frost Shard | T2 | A shard of ice that bursts where it lands. | Splinters: a 35% chance to throw ice splinters at foes nearby. |
+| Burning Hands | T2 | A fan of flame that sets foes alight. | Spreading Fire: a kill sets foes within 4 m alight. |
+| Thunderwave | T2 | A wave of thunder that throws everything near you back. | Ringing Ears: everything it hits is stunned for 1 second. |
+| Faerie Fire | T2 | Lights up a patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |
+| Shatter | T3 | A loud burst a few metres ahead that hits hard and staggers. | Crack: foes it hits take more physical damage for 6 seconds. |
+| Lightning Bolt | T4 | A bolt along a line, through up to eight foes. | Fork: a 35% chance to fork to foes near each one it hits. |
+| Ice Storm | T4 | A burst of ice, then hail on a patch of ground. | Flash Freeze: the first burst freezes foes for 1.5 seconds. |
+| Cone of Cold | T5 | A blast of cold in front of you that hurts, slows and may freeze. | Shatter: frozen foes may shatter and hurt those near them. |
+| Prismatic Spray | T6 | A fan of colours; each foe is struck by a random element. | Second Colour: every foe is also struck by lightning and slowed. |
+| Sunburst | T7 | A burst of sunlight around you that burns and stuns. | Healing Light: each foe it burns heals you 20 health. |
+
+### Greater Evocation
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Magic Missile | T1 | Three shroud darts that curve toward your aim. | Fourth Dart: four darts, not three. |
+| Eldritch Blast | T2 | A shroud bolt that shoves what it hits. | Twin Bolt: two bolts, not one. |
+| Scorching Ray | T3 | Three rays of fire that fan out and set foes burning. | Fanned Rays: five rays, not three. |
+| Moonbeam | T3 | A column of light where you aim that burns foes in it for 10 seconds. | Dazzling Moonlight: foes in it move 35% slower. |
+| Flaming Sphere | T3 | An orb of fire where you aim that rolls after the nearest foe. | Clinging Flame: foes it touches keep burning for 6 seconds. |
+| Call Lightning | T5 | A storm where you aim; lightning strikes a foe under it every 2 seconds. | Forked Strike: each bolt forks to a second foe. |
+| Wall of Fire | T5 | A 15 m line of fire ahead of you for 15 seconds. | Roaring Wall: foes keep burning after they leave it. |
+| Meteor Swarm | T7 | Four meteors fall where you aim and around it. | Fifth Meteor: five meteors, not four. |
+
+### Conjuration
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Goodberry | T1 | Ten berries that feed and heal. | Wild Bounty: heals you receive are 25% stronger. |
+| Web | T3 | Sticky strands on the ground ahead slow foes by 70%. | Sticky Hide: whoever hits you is slowed. |
+| Spike Growth | T3 | Thorns on the ground ahead hurt and slow foes. | Thornmail: whoever hits you takes pierce damage and is slowed. |
+| Stinking Cloud | T4 | A foul cloud ahead poisons and staggers foes. | Foul Breath: whoever hits you is poisoned and slowed. |
+| Spiritual Weapon | T4 | A spirit totem ahead shoots lightning at foes for 30 seconds. | Guardian Spirit: you heal 6 health each time you are hit. |
+| Word of Recall | T4 | After 5 seconds, you are carried home to where you respawn. | Traveller's Stride: you move 10% faster. |
+
+### Greater Conjuration
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Shape Earth | T1 | Digs a 1 m ball of soft ground where you aim. | Stone Skin: +20 physical armor. |
+| Conjure Animals | T5 | Two wolves fight for you for 60 seconds. | Pack Tactics: whoever hits you is marked and takes more damage. |
+| Cloudkill | T5 | A cloud of poison rolls forward for 15 seconds. | Miasma: whoever hits you is poisoned and slowed. |
+| Blade Barrier | T6 | A ring of blades circles you for 15 seconds. | Razor Ward: whoever hits you bleeds for 5 seconds. |
+| Dimension Door | T6 | After a long cast, jump to the ground you aim at, up to 120 m away. A wall or closed door in the way stops it and you keep the charge. | Slipstream: the cast takes 35% less time. |
+| Earthquake | T7 | The ground shakes where you aim, knocking foes down and opening a crater. | Tremor: a foe the first shock kills sends out a tremor. |
+
+### Abjuration
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Mage Armor | T1 | +15 physical and magical armor for 10 minutes. | Bulwark: a shield that soaks the first 50 damage. |
+| Elemental Ward | T2 | Half damage from fire, ice, lightning and poison for 6 seconds. | Siphon: a shield that soaks elemental damage and heals you a little. |
+| Lesser Restoration | T3 | Cleanses poison, burning, frost and bleeding from your side within 8 m. | Purity: those it reaches resist fire, ice and poison for 5 seconds. |
+| Spirit Guardians | T5 | Spirits around you hurt and slow foes within 5 m for 30 seconds. | Grace: the spirits also heal your side. |
+| Greater Invisibility | T6 | For 6 seconds foes lose track of you and can't hurt you. | Ambush: your first hit in the next 6 seconds is a critical hit. |
+
+### Greater Abjuration
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| False Life | T2 | Soaks the next 30 damage you take. | Vital Surge: +40 max health. |
+| Armor of Agathys | T3 | A frost shell soaks 40 damage and hurts whoever hits you. | Hoarfrost: whoever hits you takes ice damage and is slowed, shell or not. |
+
+### Healing
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Healing Word | T2 | Heals the ally you face for 60, or you. | Safeguard: also a shield that soaks 40 damage. |
+| Bless | T2 | Your side within 10 m deals more and takes less damage for a minute. | Fortune: 5% more critical chance too. |
+| Healing Grove | T4 | A glade ahead heals your side inside it for 12 seconds. | Balm: it also stops bleeding. |
+| Mass Healing Word | T5 | Heals your side within 15 m for 90 each. | Quickening: everyone it reaches runs 40% faster for 3 seconds. |
+| Mass Cure Wounds | T6 | Heals your side within 10 m for 180 each and stops bleeding. | Purge: also cleanses poison and burning. |
+
+### Martial
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Hunter's Mark | T2 | Marks a foe: it takes 20% more damage, and a marked kill gives mana. | Quarry: a marked kill gives stamina too. |
+| Searing Strike | T3 | Your next hit adds fire and sets the target burning. | Spreading Flame: foes near the target burn too. |
+| Thunder Strike | T3 | Your next hit adds lightning and throws the target back. | Arc: lightning hits every foe within 5 m. |
+
+### Necromancy
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Chill Touch | T1 | A shroud hand; heals on the target do half for 6 seconds. | Life Taken: a kill heals you 30. |
+| Heat Metal | T3 | Sets the target burning hard for 10 seconds. | Spreading Heat: the heat jumps to foes near it. |
+| Void Hunger | T5 | A patch of darkness ahead hurts and slows foes for 10 seconds. | Feast: a kill gives you 40 mana. |
+| Disintegrate | T6 | A ray that does huge shroud damage and digs a small hole in soft ground. | Reclaimed: a kill gives you 108 mana. |
+| Circle of Death | T7 | A wave of death around you that spares your friends. | Last Breath: a kill sends out a second wave. |
+
+### Transmutation
+| Spell | Tier | What it does | Eternal's signature |
+|---|---|---|---|
+| Light | T1 | A light follows over your shoulder for 10 minutes. | Radiance: 15% more damage to the Fell. |
+| Longstrider | T1 | You move 15% faster for 10 minutes. | Easy Breath: sprinting costs 25% less stamina. |
+| Feather Fall | T1 | You and friends near you take no fall damage for a minute. | Light Step: climbing costs 25% less stamina. |
+| Thorn Lash | T1 | A whip of thorns that hurts and pulls the target to you. | Barbed Hide: whoever hits you is rooted for 1 second. |
+| Gust of Wind | T3 | A gust that knocks foes back, no damage. | Gale Ward: whoever hits you is blown back. |
+| Slow | T4 | Foes in a patch of ground ahead move 50% slower. | Borrowed Time: your spells charge 15% faster. |
+| Haste | T4 | You move, swing and shoot 30% faster for 30 seconds, then tire. | Quick Feet: you sprint 15% faster. |
+| Hold Person | T4 | Holds what it hits still for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
+| Fly | T6 | You fly for 30 seconds, on servers that allow flying. | Wind Rider: gliding costs 30% less stamina. |
+
+Most signature perks work while the Eternal is your selected spell, as the game's own spell perks do.
+
+## Known limits
+- **Stuns on players are roots.** A "stun" or "hold" stops a creature completely; a player can still act but can't move.
+- **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
+- **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.
+- **Shape Earth only digs.** It can't raise ground.
+- **Spiritual Weapon is the game's totem size.** It can't be made larger or smaller.
 
 ## Credits
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at

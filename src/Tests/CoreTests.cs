@@ -3,8 +3,8 @@
 // game's data: each copy of a game spell with its base, level, mana, power and damage kind; each Eternal's rarity, stack and five perks
 // (Eternal Blink's too: the spell builder's twin); the recipes at the Alchemist; each beam's own cast and its beam tinted in the colour
 // parameter Kiln's VFX catalog names; no Time in the Shroud row on any copy. Some run the C# directly: which hits Drain Life heals from and
-// how much, which hits burn, slow or freeze, what is kept per entity dropped on death or leave, Blink's reach, which Blink was cast and
-// that the ringed spot is the one the jump uses. One puts the frost slow and the freeze on a player in the game (skipped with nobody): the
+// how much, which hits burn, slow or freeze, what is kept per entity dropped on death or leave, the jump's reach, which jump spell (Blink,
+// Dimension Door, or an eternal of either) was cast, what a failed one gives back, and that the ringed spot is the one the jump uses. One puts the frost slow and the freeze on a player in the game (skipped with nobody): the
 // freeze is a stun. They cannot see a beam's colour on screen, a cast or a teleport.
 using System;
 using System.Linq;
@@ -206,26 +206,59 @@ public sealed class CoreTests
         Assert.Equal(slipstream.Guid, data.Get("perkReferences[4]").Guid, "the signature perk last");
     }
 
-    /// <summary>Blink's block resolves: the spell and its twin are the two items the jump tells apart (their reach and whether a charge
-    /// comes back), and a release is counted once, only just after it.</summary>
+    /// <summary>The jump's blocks resolve: Blink, Dimension Door and their twins are the four items the jump tells apart (their reach and
+    /// whether a charge comes back, and which one), and a release is counted once, only just after it.</summary>
     [KilnTest]
-    public void Blinks_block_resolves_and_the_jump_tells_Blink_from_Eternal_Blink()
+    public void The_jump_tells_Blink_Dimension_Door_and_their_eternals_apart()
     {
-        var blink = Assert.NotNull(Blocks.Find("blink", Mod) as SpellHandle, "Blink's block is a spell");
-        var twin = Assert.NotNull(blink.Eternal, "Blink has an eternal twin");
-        Assert.Equal<bool?>(false, CoreSpells.BlinkOf(new ItemId(blink.Id)), "Blink is the plain one");
-        Assert.Equal<bool?>(true, CoreSpells.BlinkOf(new ItemId(twin.Id)), "Eternal Blink is the eternal one");
-        Assert.Equal<bool?>(null, CoreSpells.BlinkOf(new ItemId(Assert.NotNull(Content.Items.Get(G("meteor")), "Meteor").Id)), "another spell is no Blink");
-        Assert.Equal<bool?>(null, CoreSpells.BlinkOf(ItemId.None), "no item is no Blink");
+        foreach (var (block, jump) in new[] { ("blink", CoreSpells.BlinkJump), ("dimension-door", CoreSpells.DoorJump) })
+        {
+            var spell = Assert.NotNull(Blocks.Find(block, Mod) as SpellHandle, $"{block}'s block is a spell");
+            var twin = Assert.NotNull(spell.Eternal, $"{block} has an eternal twin");
+            Assert.True(CoreSpells.JumpOf(new ItemId(spell.Id)) is { Eternal: false } a && a.Spell == jump, $"{block} is the ammo one");
+            Assert.True(CoreSpells.JumpOf(new ItemId(twin.Id)) is { Eternal: true } e && e.Spell == jump, $"{block}'s twin is the eternal one");
+        }
+        Assert.Null(CoreSpells.JumpOf(new ItemId(Assert.NotNull(Content.Items.Get(G("meteor")), "Meteor").Id)), "another spell does not jump");
+        Assert.Null(CoreSpells.JumpOf(ItemId.None), "no item does not jump");
 
         var caster = new EntityId(0x7fff_ffe2u);
-        CoreSpells.NoteBlinkCast(caster, true, 10_000);
-        Assert.Equal<bool?>(true, CoreSpells.TakeBlinkCast(caster, 10_100), "the jump finds the release just before it");
-        Assert.Equal<bool?>(null, CoreSpells.TakeBlinkCast(caster, 10_200), "and only once");
-        CoreSpells.NoteBlinkCast(caster, false, 10_000);
-        Assert.Equal<bool?>(null, CoreSpells.TakeBlinkCast(caster, 20_000), "a release long before is no record of this jump");
+        CoreSpells.NoteJumpCast(caster, CoreSpells.DoorJump, true, 10_000);
+        var cast = CoreSpells.TakeJumpCast(caster, 10_100);
+        Assert.True(cast is { Eternal: true } c && c.Spell == CoreSpells.DoorJump, "the jump finds the release just before it");
+        Assert.Null(CoreSpells.TakeJumpCast(caster, 10_200), "and only once");
+        CoreSpells.NoteJumpCast(caster, CoreSpells.BlinkJump, false, 10_000);
+        Assert.Null(CoreSpells.TakeJumpCast(caster, 20_000), "a release long before is no record of this jump");
         Assert.True(CoreSpells.BlinkEternalRange > CoreSpells.BlinkRange, "Eternal Blink reaches farther");
         CoreSpells.Forget(caster);
+    }
+
+    /// <summary>Each cast's row of the jump table: its reach, and a charge back only for an ammo spell known from its release, of that
+    /// spell. Dimension Door reaches 120 m in both versions and needs a surface its view meets; with no records the jump is Blink's short
+    /// one and gives nothing back.</summary>
+    [KilnTest]
+    public void Each_jump_has_its_own_reach_and_gives_back_only_its_own_ammo()
+    {
+        Assert.InRange(CoreSpells.DoorRange, 119.999, 120.001, "Dimension Door: 120 m");
+        Assert.True(CoreSpells.DoorJump.NeedsSurface && !CoreSpells.BlinkJump.NeedsSurface, "only Dimension Door refuses a cast at the sky");
+
+        var (spell, range, refund) = CoreSpells.Resolve((CoreSpells.DoorJump, false), null);
+        Assert.True(spell == CoreSpells.DoorJump && range == CoreSpells.DoorRange && refund == "dimension-door", "Dimension Door: 120 m, its own charge back");
+        (spell, range, refund) = CoreSpells.Resolve((CoreSpells.DoorJump, true), null);
+        Assert.True(range == CoreSpells.DoorRange && refund == null, "Eternal Dimension Door: 120 m, nothing back");
+        (spell, range, refund) = CoreSpells.Resolve((CoreSpells.BlinkJump, false), null);
+        Assert.True(range == CoreSpells.BlinkRange && refund == "blink", "Blink: 25 m, a Blink back");
+        (spell, range, refund) = CoreSpells.Resolve((CoreSpells.BlinkJump, true), null);
+        Assert.True(range == CoreSpells.BlinkEternalRange && refund == null, "Eternal Blink: 35 m, nothing back");
+        (spell, range, refund) = CoreSpells.Resolve(null, (CoreSpells.DoorJump, true, null));
+        Assert.True(spell == CoreSpells.DoorJump && range == CoreSpells.DoorRange && refund == null, "no release record: the start says which, nothing back");
+        (spell, range, refund) = CoreSpells.Resolve(null, null);
+        Assert.True(spell == CoreSpells.BlinkJump && range == CoreSpells.BlinkRange && refund == null, "no records: Blink's short reach, nothing back");
+
+        Assert.True(CoreSpells.RingRelay(CoreSpells.DoorRange) > CoreSpells.DoorRange + CoreSpells.Slack, "a ring 120 m out is sent to the caster");
+        Assert.True(CoreSpells.RingRelay(CoreSpells.BlinkRange) >= 120, "never less than the VFX relay's own default");
+        var feet = new WorldPosition(0, 50, 0);
+        var far = CoreSpells.ClampToReach(feet, new WorldPosition(0, 50, 300), CoreSpells.DoorRange);
+        Assert.InRange(feet.DistanceTo(far), CoreSpells.DoorRange - 0.001, CoreSpells.DoorRange + 0.001, "a spot past 120 m is pulled back");
     }
 
     /// <summary>The ring's spot is the jump's: the spot chosen as the cast started is the one the jump takes, once, and only for a cast of
@@ -238,28 +271,31 @@ public sealed class CoreTests
         var ringed = new WorldPosition(10, 20, 30);
         CoreSpells.Forget(caster);
 
-        CoreSpells.NoteBlinkStart(caster, false, ringed, 50_000);
-        var start = CoreSpells.TakeBlinkStart(caster, false, 50_800);
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, ringed, 50_000);
+        var start = CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 50_800);
         Assert.True(start.HasValue, "the jump finds its cast's start");
         Assert.Equal<WorldPosition?>(ringed, start!.Value.Floor, "and lands on the ringed spot");
-        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 50_900), "only once");
+        Assert.Null(CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 50_900), "only once");
 
-        CoreSpells.NoteBlinkStart(caster, false, null, 60_000);
-        start = CoreSpells.TakeBlinkStart(caster, false, 60_500);
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, null, 60_000);
+        start = CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 60_500);
         Assert.True(start.HasValue, "a start with no spot is a record too");
         Assert.Null(start!.Value.Floor, "so the jump uses the aim at the cast's end");
 
-        CoreSpells.NoteBlinkStart(caster, true, ringed, 70_000);
-        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 70_500), "an Eternal Blink's start is no spot for a Blink");
-        CoreSpells.NoteBlinkStart(caster, true, ringed, 70_000);
-        Assert.Equal<bool?>(true, CoreSpells.TakeBlinkStart(caster, null, 70_500)?.Eternal, "with no release record, the start says which Blink");
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, true, ringed, 70_000);
+        Assert.Null(CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 70_500), "an Eternal Blink's start is no spot for a Blink");
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, true, ringed, 70_000);
+        Assert.Equal<bool?>(true, CoreSpells.TakeJumpStart(caster, null, 70_500)?.Eternal, "with no release record, the start says which Blink");
 
-        CoreSpells.NoteBlinkStart(caster, false, ringed, 80_000);
-        CoreSpells.NoteBlinkStart(caster, false, new WorldPosition(1, 2, 3), 81_000);
-        Assert.Equal<WorldPosition?>(new WorldPosition(1, 2, 3), CoreSpells.TakeBlinkStart(caster, false, 81_500)?.Floor, "the last start wins");
+        CoreSpells.NoteJumpStart(caster, CoreSpells.DoorJump, false, ringed, 75_000);
+        Assert.Null(CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 75_500), "a Dimension Door's start is no spot for a Blink");
 
-        CoreSpells.NoteBlinkStart(caster, false, ringed, 90_000);
-        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 90_000 + CoreSpells.SpotRecordMs + 1), "a start long before is no spot for this jump");
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, ringed, 80_000);
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, new WorldPosition(1, 2, 3), 81_000);
+        Assert.Equal<WorldPosition?>(new WorldPosition(1, 2, 3), CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 81_500)?.Floor, "the last start wins");
+
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, ringed, 90_000);
+        Assert.Null(CoreSpells.TakeJumpStart(caster, (CoreSpells.BlinkJump, false), 90_000 + CoreSpells.SpotRecordMs + 1), "a start long before is no spot for this jump");
         CoreSpells.Forget(caster);
     }
 
@@ -327,8 +363,8 @@ public sealed class CoreTests
         Assert.Equal(0, CoreSpells.TakeHeal(caster, 2), "a new caster on that id starts from nothing");
         CoreSpells.Forget(caster);
 
-        CoreSpells.NoteBlinkCast(caster, false, 1_000);
-        CoreSpells.NoteBlinkStart(caster, false, new WorldPosition(1, 2, 3), 1_000);
+        CoreSpells.NoteJumpCast(caster, CoreSpells.BlinkJump, false, 1_000);
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, false, new WorldPosition(1, 2, 3), 1_000);
         Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 1_000), "the foe burns");
         Assert.True(!CoreSpells.FreezeHit(caster, foe, 1_000), "a first Ice Beam hit");
         Assert.True(CoreSpells.Keeps(caster) && CoreSpells.Keeps(foe), "both have something kept");
@@ -337,8 +373,8 @@ public sealed class CoreTests
         Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 1_100), "a new creature on its id burns at once");
         CoreSpells.Forget(caster);   // the caster leaves
         Assert.True(!CoreSpells.Keeps(caster), "nothing is kept for a caster who left");
-        Assert.Null(CoreSpells.TakeBlinkCast(caster, 1_100), "no Blink release");
-        Assert.Null(CoreSpells.TakeBlinkStart(caster, null, 1_100), "no ringed spot");
+        Assert.Null(CoreSpells.TakeJumpCast(caster, 1_100), "no jump release");
+        Assert.Null(CoreSpells.TakeJumpStart(caster, null, 1_100), "no ringed spot");
         CoreSpells.Forget(foe);
     }
 
