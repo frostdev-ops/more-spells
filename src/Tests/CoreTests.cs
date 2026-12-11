@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the core spells: `kiln test more-spells`. They read back what content/core.json and blocks/core.json became in the running
 // game's data: each copy of a game spell with its base, level, mana, power and damage kind; each Eternal's rarity, stack and five perks;
-// the recipes at the Alchemist; Blink's two spells. Two run the C# directly: Drain Life's heal share and Blink's reach. They cannot see a
-// beam, a cast or a teleport.
+// the recipes at the Alchemist; Blink's two spells; no Shroud time on any copy. Some run the C# directly: which hits Drain Life heals from
+// and how much, the leftover dropped on leave, and Blink's reach. They cannot see a beam, a cast or a teleport.
 using System;
 using System.Linq;
 using Kiln;
@@ -108,6 +108,17 @@ public sealed class CoreTests
         }
     }
 
+    /// <summary>The game's Shroud Beam and Shroud Meteor cost 240 s of time in the Shroud (config 0xbc3567e0); none of these copies does.</summary>
+    [KilnTest]
+    public void No_copy_costs_time_in_the_Shroud()
+    {
+        foreach (var copy in Copies)
+        {
+            var data = Assert.NotNull(Content.ItemData.Get(G(copy.Name)), $"{copy.Name}: the item's data");
+            Assert.Equal(0.0, data.Get("impactValues.0xbc3567e0").Number, $"{copy.Name}: time in the Shroud");
+        }
+    }
+
     [KilnTest]
     public void Every_Eternal_is_one_Legendary_item_with_four_stat_perks_and_its_signature_perk_last()
     {
@@ -183,6 +194,41 @@ public sealed class CoreTests
         Assert.Equal(0, CoreSpells.TakeHeal(caster, -5), "a heal is no hit");
     }
 
+    /// <summary>Only a direct hit of Drain Life's beam on someone else heals, and it heals its caster: not a perk's proc, a tick of a
+    /// debuff, another spell, or a hit on oneself.</summary>
+    [KilnTest]
+    public void Only_Drain_Lifes_own_beam_heals_and_only_its_caster()
+    {
+        var drain = new ItemId(Assert.NotNull(Content.Items.Get(G("drain-life")), "Drain Life").Id);
+        var eternal = new ItemId(Assert.NotNull(Content.Items.Get(G("drain-life-eternal")), "Eternal Drain Life").Id);
+        var other = new ItemId(Assert.NotNull(Content.Items.Get(G("fire-breath")), "Fire Breath").Id);
+        var caster = new EntityId(3);
+        var foe = new EntityId(0x7fff_ff00u);
+        HitCause Cause(HitCauseKind kind, ItemId item, EntityId owner) => new(owner, kind, item, 0, 0, "", "test", EntityId.None);
+
+        Assert.Equal<EntityId?>(caster, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, drain, caster), caster, foe), "the beam heals its caster");
+        Assert.Equal<EntityId?>(caster, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, eternal, caster), caster, foe), "the Eternal's beam too");
+        Assert.Equal<EntityId?>(caster, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, drain, EntityId.None), caster, foe), "the hit's player when the cause names none");
+        Assert.Equal<EntityId?>(null, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, other, caster), caster, foe), "another spell heals nothing");
+        foreach (var kind in new[] { HitCauseKind.Proc, HitCauseKind.DoT, HitCauseKind.Summon, HitCauseKind.Gem, HitCauseKind.Mod, HitCauseKind.Unknown })
+            Assert.Equal<EntityId?>(null, CoreSpells.DrainCaster(Cause(kind, drain, caster), caster, foe), $"a {kind} hit naming Drain Life heals nothing");
+        Assert.Equal<EntityId?>(null, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, drain, caster), caster, caster), "a hit on oneself heals nothing");
+        Assert.Equal<EntityId?>(null, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, drain, EntityId.None), EntityId.None, foe), "no caster, no heal");
+    }
+
+    /// <summary>The fraction kept for a caster goes when they leave, so the next player with that entity id starts clean.</summary>
+    [KilnTest]
+    public void A_casters_leftover_heal_goes_when_they_leave()
+    {
+        var caster = new EntityId(0x7fff_ffe1u);
+        Assert.Equal(0, CoreSpells.TakeHeal(caster, 2), "2 taken heals nothing yet");
+        Assert.True(CoreSpells.Keeps(caster), "half a point is kept");
+        CoreSpells.Forget(caster);
+        Assert.True(!CoreSpells.Keeps(caster), "gone once they leave");
+        Assert.Equal(0, CoreSpells.TakeHeal(caster, 2), "a new caster on that id starts from nothing");
+        CoreSpells.Forget(caster);
+    }
+
     /// <summary>A spot past the reach is pulled back along the way to it; one inside stays.</summary>
     [KilnTest]
     public void Blink_never_lands_past_its_reach()
@@ -193,5 +239,7 @@ public sealed class CoreTests
         var far = CoreSpells.ClampToReach(feet, new WorldPosition(160, 50, 100), CoreSpells.BlinkRange);
         Assert.InRange(feet.DistanceTo(far), CoreSpells.BlinkRange - 0.001, CoreSpells.BlinkRange + 0.001, "a far spot is pulled back to the reach");
         Assert.InRange(far.X, 124.999, 125.001, "along the way to it");
+        Assert.True(CoreSpells.InReach(feet, new WorldPosition(100, 50, 100 + CoreSpells.BlinkRange + CoreSpells.Slack), CoreSpells.BlinkRange), "a landing at the reach and its slack is in reach");
+        Assert.True(!CoreSpells.InReach(feet, new WorldPosition(100, 30, 125), CoreSpells.BlinkRange), "ground far below the reach is too far");
     }
 }

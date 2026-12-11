@@ -1,5 +1,5 @@
 {
-  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 83, 62 mana) of their Eternals. Shroud Meteor (level 27, power 198, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana) of Meteor. Blink is a spell block (blocks/core.json); the heal of Drain Life and Blink's jump are C# (src/Impacts/CoreSpells.cs). TODO(32.37 B): items.debuff + debuffDuration: Burning (0x25e2886a) on Fire Breath and Meteor, the frost slow (0x5f5d2f5c) on Ice Beam, in place of the shroud debuff these copies still carry. TODO(32.37 B): items.ability: the game's FlameThrower channel (attack_player_staff_overlay_channel_flamethrower) for Fire Breath, ManaLeech_Beam for Drain Life. TODO(32.37 D): fire, ice and red tints of the copied beam and meteor looks. TODO(32.37 B): items.placedTemplate: Meteor's crash onto a fire explosion.",
+  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 82, 62 mana) of their Eternals. Shroud Meteor (level 27, power 197, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana: the game's own Eternal costs that much more) of Meteor. The game's Shroud spells cost 240 s of time in the Shroud (config 0xbc3567e0, FogResistance_MaxAdder, -240); these are no Shroud spells, so every copy sets it to 0. Blink is a spell block (blocks/core.json); the heal of Drain Life and Blink's jump are C# (src/Impacts/CoreSpells.cs). TODO(32.37 B): items.debuff + debuffDuration: Burning (0x25e2886a) on Fire Breath and Meteor, the frost slow (0x5f5d2f5c) on Ice Beam, in place of the shroud debuff these copies still carry. TODO(32.37 B): items.ability: the game's FlameThrower channel (attack_player_staff_overlay_channel_flamethrower) for Fire Breath, ManaLeech_Beam for Drain Life. TODO(32.37 D): fire, ice and red tints of the copied beam and meteor looks. TODO(32.37 B): items.placedTemplate: Meteor's crash onto a fire explosion.",
   "format": 1,
   "items": {
     "add": [
@@ -89,28 +89,36 @@
       }
     ],
     "more-spells.fire-breath": {
-      "impactValues.ManaCost": 42
+      "impactValues.ManaCost": 42,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.fire-breath-eternal": {
-      "impactValues.ManaCost": 62
+      "impactValues.ManaCost": 62,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.ice-beam": {
-      "impactValues.ManaCost": 42
+      "impactValues.ManaCost": 42,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.ice-beam-eternal": {
-      "impactValues.ManaCost": 62
+      "impactValues.ManaCost": 62,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.meteor": {
-      "impactValues.ManaCost": 182
+      "impactValues.ManaCost": 182,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.meteor-eternal": {
-      "impactValues.ManaCost": 389
+      "impactValues.ManaCost": 389,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.drain-life": {
-      "impactValues.ManaCost": 36
+      "impactValues.ManaCost": 36,
+      "impactValues.0xbc3567e0": 0
     },
     "more-spells.drain-life-eternal": {
-      "impactValues.ManaCost": 52
+      "impactValues.ManaCost": 52,
+      "impactValues.0xbc3567e0": 0
     }
   },
   "recipes": {

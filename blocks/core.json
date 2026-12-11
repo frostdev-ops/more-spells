@@ -43,8 +43,9 @@
 
   "spells": {
     // T3. Aim at the ground up to 25 m away; when the cast ends the caster is there (the native in src/Impacts/CoreSpells.cs: the camera's
-    // aim, a voxel ray, a ground check and a line-of-sight check, then the game's teleport). The flash plays where they left and where
-    // they land. A spot it can't reach (no ground, a wall between, too far) gives the charge back.
+    // aim, a voxel ray, the ground below, room to stand, a clear way with closed doors counted, the reach from the caster's own position,
+    // then the game's teleport onto that spot). The flash plays where they left and where they land. A spot it can't reach (no ground,
+    // a wall or a closed door between, no room, too far) gives the charge back.
     // TODO(32.37 A): an EffectBlock teleport to "aim" (kiln.AimPoint) in place of the native, and a marker at the aim point while casting.
     "blink": {
       "name": "Blink", "level": 16,
