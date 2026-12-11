@@ -5,6 +5,15 @@
   "format": 1,
 
   "statuses": {
+    // Chill Touch: the grave cold stops wounds closing. Heals the target receives are halved for 6 s (the healing-received stat, 32.37).
+    "chill-touch-withered": {
+      "name": "Withered",
+      "description": "A grave chill: heals it receives are halved.",
+      "kind": "debuff",
+      "seconds": 6,
+      "modifies": { "healing-received": -0.5 }
+    },
+
     // Heat Metal: the metal glows and scorches, a hit of fire every second.
     "heat-metal-scorch": {
       "name": "Scorched",
@@ -25,25 +34,29 @@
   },
 
   "spells": {
-    // T1: a ghostly hand of shroud. The spec's "heals 50% less for 6 s" waits on a healing-received stat (K6): 32.36 has none, and a
-    // negative "health-regen" does not halve healing: the game's regeneration adds rate x time, so it could drain health outside any hit
-    // (no kill credit). So the bolt is shroud damage only.
+    // T1: a ghostly hand of shroud. What it strikes heals half as much for 6 s (healing-received -0.5, a status).
     "chill-touch": {
       "name": "Chill Touch",
-      "description": "A ghostly hand of shroud strikes what you aim at.",
+      "description": "A ghostly hand of shroud strikes what you aim at. For six seconds the target heals half as much.",
       "level": 8,
       "cast": { "manaCost": 34 },
       "delivery": {
         "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
         "onHit": [
-          { "damage": { "shroud": 32 }, "flinch": "light" }
+          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-withered" }
         ],
         "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Bonemeal": 2, "Material_T1_Salt": 1 }
+      },
+      "eternal": {
+        "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and the target heals half as much for six seconds. It never runs out. A kill gives you back a little health.",
+        "damage": { "shroud": 48 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
     },
 
@@ -62,6 +75,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T3_Fossilized_Bone_Dust": 1 }
+      },
+      "eternal": {
+        "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
+        "damage": { "fire": 38 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
     },
 
@@ -73,7 +92,7 @@
       "cast": { "manaCost": 155, "animation": "lob" },
       "delivery": {
         "type": "zone", "radius": 4.5, "ahead": 6, "seconds": 10, "tickEvery": 1,
-        "vfx": "game:Explosion_Player_ShroudPheromone_Zone",
+        "vfx": { "name": "game:Explosion_Player_ShroudPheromone_Zone", "parameters": { "radius": 4.5 } },
         "effects": [
           {
             "damage": { "ice": 10, "shroud": 14, "flat": true }, "flinch": "none",
@@ -84,14 +103,23 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T3_ShroudAdhesive": 2, "Material_T5_ChitinPowder": 1 }
+      },
+      // Its ticks are flat, so the twin's strength is the bonus (shroud and ice magic) and its perks, not a bigger number on the zone.
+      "eternal": {
+        "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and a creature that dies in it gives you mana back. It never runs out.",
+        "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
       }
     },
 
     // T6: a thin, very fast beam that unmakes what it hits. A creature it kills crumbles to dust: the hit marks its target
-    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell.
+    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell. Where it ends it also
+    // bores a narrow tunnel through soft ground: a dig of 1 m blasts along the line from the caster's chest to the end (at most 16, so a
+    // long shot leaves gaps), "soft" strength, as the caster: Kiln's protection zones and the game's build rights apply.
     "disintegrate": {
       "name": "Disintegrate",
-      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust.",
+      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, what it kills crumbles to dust, and where it ends it bores a narrow tunnel through soft ground.",
       "level": 38,
       "cast": { "manaCost": 215 },
       "delivery": {
@@ -100,11 +128,20 @@
         "onHit": [
           { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 260 }, "flinch": "heavy" }
         ],
-        "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
+        "onImpact": [
+          { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" },
+          { "dig": { "radius": 1, "strength": "soft", "along": true } }
+        ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 3, "Material_T6_Aquamarine_Dust": 1 }
+      },
+      "eternal": {
+        "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, what it kills crumbles to dust, and where it ends it bores a narrow tunnel through soft ground. A kill gives back half the mana. It never runs out.",
+        "damage": { "shroud": 390 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
     },
 
@@ -125,7 +162,61 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 }
+      },
+      "eternal": {
+        "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends. A kill sends a second, smaller wave out from the body. It never runs out.",
+        "damage": { "shroud": 255 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }
+    }
+  },
+
+  // Signature perks of the eternals: the fifth slot of each. A perk runs while its spell is the one selected and its slot is unlocked
+  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken only see a spell's main hits, never status ticks.
+  "perks": {
+    "chill-touch-life-taken": {
+      "name": "Life Taken",
+      "description": "When Chill Touch kills, you heal 30 health.",
+      "value": "30",
+      "icon": "Perk_DamageMod_Fog_All_Magical_5",
+      "onKill": [ { "on": "caster", "heal": 30 } ]
+    },
+    "heat-metal-spreading-heat": {
+      "name": "Spreading Heat",
+      "description": "The heat jumps to every enemy within 5 metres of the one you hit, and they start to burn too.",
+      "value": "5",
+      "icon": "Perk_DamageMod_Fire_All_Magical_5",
+      "onHit": [ { "area": { "radius": 5, "effects": [ { "applies": "heat-metal-scorch" } ] } } ]
+    },
+    "void-hunger-feast": {
+      "name": "Feast",
+      "description": "When a creature dies in the Void Hunger, you get 40 mana back.",
+      "value": "40",
+      "icon": "Perk_Mana_Cost_Mod_5",
+      "onKill": [ { "on": "caster", "restores": { "mana": 40 } } ]
+    },
+    "disintegrate-reclaimed": {
+      "name": "Reclaimed",
+      "description": "When Disintegrate kills, you get half its mana back.",
+      "value": "108",
+      "icon": "Perk_Mana_Cost_Mod_6",
+      "onKill": [ { "on": "caster", "restores": { "mana": 108 } } ]
+    },
+    "circle-of-death-last-breath": {
+      "name": "Last Breath",
+      "description": "When the circle kills, a second wave bursts from the body: enemies within 5 metres take 35 shroud damage.",
+      "value": "35",
+      "icon": "Perk_DamageMod_Fog_All_Magical_10",
+      "onKill": [
+        {
+          "area": {
+            "radius": 5,
+            "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 5, "color": "#7a3cffff" } },
+            "effects": [ { "damage": { "shroud": 35, "flat": true }, "flinch": "light" } ]
+          }
+        }
+      ]
     }
   }
 }

@@ -2,9 +2,13 @@
 // Lab tests of the damage lane (evocation + necromancy): `kiln test more-spells`. They read back what the blocks became in the
 // running game's data: the item, its level, mana and power, the damage kind, the recipe at the Alchemist, the statuses. They
 // cannot see anything drawn or done by an effect. Two run the lane's C# directly: Prismatic Spray's roll and Disintegrate's kill mark.
+// The 32.37 parts are read back as the blocks the mod defined (typed: the healing cut, the stun controls, Ice Storm's onStart burst,
+// Disintegrate's dig) and, for the dig, as the program Kiln lowered it to. Each spell's eternal twin is checked as the game's data holds
+// it: Legendary, one per stack, five perks (four stat perks and the signature perk block last), about 1.5x the power, its recipe.
 // One live check, off unless LIVE_TESTS is defined, puts Faerie Fire's status on a creature.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 #if LIVE_TESTS
 using System.Threading.Tasks;
@@ -40,7 +44,8 @@ public sealed class DamageTests
         new("faerie-fire", 14, 70, null, null, ("Material_T2_Glow_Dust", 3), ("Material_T2_Amber", 1), ("Material_T2_CorruptedBoarTusk", 1)),
         new("shatter", 16, 85, 85, "magicalLightningDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 2)),
         new("lightning-bolt", 22, 105, 95, "magicalLightningDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_Nitrate", 2), ("Material_T4_Sulfur", 1)),
-        new("ice-storm", 24, 125, null, null, ("Material_T4_Lapislazuli", 2), ("Material_T4_FellMist", 1), ("Material_T4_Nitrate", 1)),
+        // the opening burst (onStart) is the main hit; the ticks after it are flat
+        new("ice-storm", 24, 125, 60, "magicalIceDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_FellMist", 1), ("Material_T4_Nitrate", 1)),
         new("cone-of-cold", 29, 150, 115, "magicalIceDamage", ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)),
         // the hit starts as fire and PrismaticRoll moves it onto a random element when the spell runs
         new("prismatic-spray", 37, 190, 170, "magicalFireDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 2)),
@@ -56,10 +61,56 @@ public sealed class DamageTests
     /// <summary>The statuses the lane owns and how long each lasts (the game's own buffs are checked by the block's load).</summary>
     private static readonly (string Name, double Seconds)[] Statuses =
     [
-        ("faerie-fire-glow", 2.5),
+        ("faerie-fire-glow", 2.5), ("faerie-fire-exposed", 6),
         ("prismatic-spray-shock", 3), ("prismatic-spray-venom", 6), ("prismatic-spray-withering", 6),
         ("heat-metal-scorch", 10), ("void-hunger-drag", 2),
+        ("chill-touch-withered", 6), ("ray-of-frost-brittle", 4), ("thunderwave-stun", 1), ("shatter-cracked", 6), ("ice-storm-frozen", 1.5),
+        ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2),
     ];
+
+    /// <param name="Name">The spell's block; its eternal twin is <c>Name-eternal</c>.</param>
+    /// <param name="Tier">The spell's tier (its recipe's materials, and the rare ones the twin adds).</param>
+    /// <param name="Power">The twin's main hit, or null when the spell has none to make bigger (a flat tick, or no damage).</param>
+    /// <param name="Stats">The first four perks: the game's, by name.</param>
+    /// <param name="Signature">The fifth perk: this mod's perk block.</param>
+    private sealed record Eternal(string Name, int Tier, int? Power, string[] Stats, string Signature);
+
+    private static readonly Eternal[] Eternals =
+    [
+        new("ray-of-frost", 1, 45, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "ray-of-frost-deep-freeze"),
+        new("thunderclap", 2, 68, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderclap-static-charge"),
+        new("burning-hands", 2, 78, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "burning-hands-spreading-fire"),
+        new("thunderwave", 2, 78, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderwave-ringing-ears"),
+        new("frost-shard", 2, 72, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "frost-shard-splinters"),
+        new("faerie-fire", 2, null, ["Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "Perk_Mana_Cost_Mod_4"], "faerie-fire-exposed-mark"),
+        new("shatter", 3, 128, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "shatter-crack"),
+        new("lightning-bolt", 4, 143, ["Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "lightning-bolt-fork"),
+        new("ice-storm", 4, 90, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "ice-storm-flash-freeze"),
+        new("cone-of-cold", 5, 173, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5"], "cone-of-cold-shatter"),
+        new("prismatic-spray", 6, 255, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10"], "prismatic-spray-second-colour"),
+        new("sunburst", 7, 210, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "sunburst-healing-light"),
+        new("chill-touch", 1, 48, ["Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "chill-touch-life-taken"),
+        new("heat-metal", 3, 38, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "heat-metal-spreading-heat"),
+        // flat ticks: nothing to make bigger on the zone, so the twin's strength is its bonus and perks
+        new("void-hunger", 5, null, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5"], "void-hunger-feast"),
+        new("disintegrate", 6, 390, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6"], "disintegrate-reclaimed"),
+        new("circle-of-death", 7, 255, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "circle-of-death-last-breath"),
+    ];
+
+    /// <summary>The rare materials of a tier that an eternal's recipe takes besides 20 of its spell.</summary>
+    private static readonly Dictionary<int, (string Item, int Count)[]> Rares = new()
+    {
+        [1] = [("Material_T1_Fog_Core01_ShroudCore", 2), ("Material_T1_KryptCrystal", 2)],
+        [2] = [("Material_T2_Copper_Bar", 3), ("Material_T2_GiantCritterScales", 2)],
+        [3] = [("Material_T3_Fog_Core02_ShroudNexus", 2), ("Material_T3_Bronze_Bar", 2)],
+        [4] = [("Material_T4_ShroudHeart", 1), ("Material_T4_Iron_Bar", 3)],
+        [5] = [("Material_T5_Silver_Bar", 3), ("Material_T5_Steel_Bar", 2)],
+        [6] = [("Material_T6_Aquamarine", 2), ("Material_T6_Gold_Bar", 2), ("Material_T6_Fog_Core03_ShroudEminence", 1)],
+        [7] = [("Material_T7_Diamond", 2), ("Material_T7_Celesthium_Bar", 3), ("Material_T7_Archaic_Core", 1)],
+    };
+
+    private static T Typed<T>(string name) where T : class, IBlock =>
+        Assert.NotNull(Blocks.Find(name, Mod) as BlockHandle<T>, $"the {typeof(T).Name} block {name}").Block;
 
     [KilnTest]
     public void The_blocks_of_both_schools_loaded_with_no_errors()
@@ -122,6 +173,186 @@ public sealed class DamageTests
             var buff = Assert.NotNull(Content.Buffs.Get(block.GameName), $"the game's buff for {name} ({block.GameName})");
             Assert.Equal(block.Guid, buff.Guid, name);
             Assert.Equal(seconds, buff.GetNumber("defaultLifeTime"), $"{name} lasts {seconds} s");
+        }
+    }
+
+    [KilnTest]
+    public void Every_spell_has_an_eternal_twin_that_is_Legendary_one_per_stack_and_never_used_up()
+    {
+        foreach (var e in Eternals)
+        {
+            var twin = G(e.Name + "-eternal");
+            Assert.NotNull(Blocks.Find(e.Name + "-eternal", Mod), $"{e.Name}: the twin's block");
+            Assert.NotNull(Content.Items.Get(twin), $"{e.Name}: the twin's item");
+            var data = Assert.NotNull(Content.ItemData.Get(twin), $"{e.Name}: the twin's data");
+            var ammo = Assert.NotNull(Content.ItemData.Get(G(e.Name)), $"{e.Name}: the spell's data");
+            // as the game's own eternals: an item of its own (it has no charges to spend), one per stack; the plain spell is the ammunition that stacks
+            Assert.True(ammo.Get("maxStackSize").Number > 1, $"{e.Name}: the plain spell stacks as ammunition");
+            Assert.Equal(1.0, data.Get("maxStackSize").Number, $"{e.Name}: the twin is one per stack");
+            Assert.Equal("Legendary", data.Get("rarity").Name, $"{e.Name}: rarity");
+            Assert.True((data.Get("flags").Name ?? "").Contains("HasPIDE"), $"{e.Name}: an item entity of its own, as the game's eternals ({data.Get("flags").Name})");
+            var spell = Spells.Single(s => s.Name == e.Name);
+            Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{e.Name}: the twin's level");
+            Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{e.Name}: one level");
+            Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{e.Name}: the twin costs what the spell costs");
+        }
+    }
+
+    [KilnTest]
+    public void Every_eternal_has_four_stat_perks_of_the_game_and_its_signature_perk_last()
+    {
+        foreach (var e in Eternals)
+        {
+            var data = Assert.NotNull(Content.ItemData.Get(G(e.Name + "-eternal")), $"{e.Name}: the twin's data");
+            Assert.Equal(4, e.Stats.Length, $"{e.Name}: four stat perks in the design");
+            for (var i = 0; i < 4; i++)
+            {
+                var perk = Assert.NotNull(Content.Perks.Get(e.Stats[i]), $"{e.Name}: the game's perk {e.Stats[i]}");
+                Assert.Equal(perk.Guid, data.Get($"perkReferences[{i}]").Guid, $"{e.Name}: perk {i} is {e.Stats[i]}");
+            }
+            var signature = Assert.NotNull(Blocks.Find(e.Signature, Mod), $"{e.Name}: the signature perk block {e.Signature}");
+            Assert.Equal(signature.Guid, data.Get("perkReferences[4]").Guid, $"{e.Name}: the signature perk is last");
+            Assert.NotNull(Content.Perks.Get(signature.GameName), $"{e.Name}: the signature perk is a perk of the game ({signature.GameName})");
+            Assert.True(e.Signature.StartsWith(e.Name + "-"), $"{e.Name}: its perk block's name starts with the spell's");
+        }
+    }
+
+    [KilnTest]
+    public void Every_eternal_hits_about_one_and_a_half_times_harder_than_its_spell()
+    {
+        foreach (var e in Eternals)
+        {
+            var spell = Spells.Single(s => s.Name == e.Name);
+            if (e.Power == null)
+            {
+                Assert.True(spell.Power == null, $"{e.Name}: no main hit to scale on the twin, so none on the spell");
+                continue;
+            }
+            var data = Assert.NotNull(Content.ItemData.Get(G(e.Name + "-eternal")), $"{e.Name}: the twin's data");
+            // the same formula as the spell's own check, at the twin's level
+            var made = (int)((float)(int)(10 * 0.15f * spell.Level + 10) * (float)data.Get("damageSetup.dmgMod").Number * (float)data.Get("damageSetup.speedMod").Number);
+            Assert.InRange(made, e.Power.Value - 1, e.Power.Value + 1, $"{e.Name}: the twin's power");
+            Assert.InRange(data.Get("damageSetup.distribution." + spell.Kind).Number, 0.999, 1.001, $"{e.Name}: {spell.Kind}");
+            var ratio = (double)made / spell.Power!.Value;
+            Assert.InRange(ratio, 1.4, 1.6, $"{e.Name}: {made} against {spell.Power} is {ratio:0.00} times");
+        }
+    }
+
+    [KilnTest]
+    public void Every_eternal_is_crafted_at_the_Alchemist_from_twenty_of_its_spell_and_the_rare_materials_of_its_tier()
+    {
+        foreach (var e in Eternals)
+        {
+            var recipe = Assert.NotNull(Content.Recipes.Get(G(e.Name + "-eternal") + ".recipe"), $"{e.Name}: the twin's registered recipe");
+            Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{e.Name}: the Alchemist");
+            var rares = Rares[e.Tier];
+            Assert.Equal(rares.Length + 1, recipe.Inputs.Count, $"{e.Name}: how many ingredients");
+            Assert.True(recipe.Inputs.Contains(RecipeStack.Of(G(e.Name), 20)), $"{e.Name}: twenty of the spell");
+            foreach (var (item, count) in rares)
+                Assert.True(recipe.Inputs.Contains(RecipeStack.Of(item, count)), $"{e.Name}: {count} of {item}");
+            Assert.Equal(1, recipe.Outputs.Count, $"{e.Name}: one output");
+            Assert.Equal(RecipeStack.Of(G(e.Name + "-eternal"), 1), recipe.Outputs[0], $"{e.Name}: one twin");
+        }
+    }
+
+    /// <summary>Chill Touch's healing cut is a status that halves the heals its holder receives, for 6 s, put on by the bolt's hit.</summary>
+    [KilnTest]
+    public void Chill_Touch_halves_the_healing_its_target_receives_for_six_seconds()
+    {
+        var status = Typed<StatusBlock>("chill-touch-withered");
+        Assert.Equal(6.0, status.Seconds, "six seconds");
+        Assert.Equal(1, status.Modifies.Count, "it changes one stat");
+        Assert.Equal(-0.5, status.Modifies[Stat.HealingReceived], "healing received, -50%");
+        var bolt = (ProjectileBlock)Typed<SpellBlock>("chill-touch").Delivery;
+        var hit = Assert.NotNull(bolt.OnHit?.Select(r => r.Inline).FirstOrDefault(x => x?.Applies != null), "the hit that applies it");
+        Assert.True(hit!.Applies!.Status.Name?.EndsWith("chill-touch-withered") == true, "the bolt puts the Withered status on what it hits");
+    }
+
+    /// <summary>The freezes and stuns are statuses that stand a creature still (Controls: Stun), for as long as the design says.</summary>
+    [KilnTest]
+    public void The_stuns_are_Controls_Stun_statuses_that_the_spells_apply()
+    {
+        foreach (var (name, seconds) in new[] { ("cone-of-cold-freeze", 2.0), ("cone-of-cold-deep-freeze", 2.0), ("sunburst-stun", 2.0), ("thunderwave-stun", 1.0), ("ice-storm-frozen", 1.5) })
+        {
+            var status = Typed<StatusBlock>(name);
+            Assert.Equal(StatusControl.Stun, status.Controls, $"{name}: controls");
+            Assert.Equal(seconds, status.Seconds, $"{name}: seconds");
+            Assert.True(!status.Modifies.ContainsKey(Stat.MoveSpeed), $"{name}: no move-speed of its own (a stun roots by itself)");
+        }
+        // Cone of Cold: the freeze is a one in four chance on its hit; Sunburst's hit stuns every enemy it burns
+        var cone = (ConeBlock)Typed<SpellBlock>("cone-of-cold").Delivery;
+        var then = Assert.NotNull(cone.Effects.Select(r => r.Inline).First(x => x?.Damage != null)!.Then?.Select(r => r.Inline).FirstOrDefault(x => x?.Chance != null), "the freeze chance");
+        Assert.Equal(0.25, then!.Chance!.Value, "one in four");
+        Assert.True(then.Applies!.Status.Name?.EndsWith("cone-of-cold-freeze") == true, "it freezes");
+        var sun = (AroundBlock)Typed<SpellBlock>("sunburst").Delivery;
+        var burn = Assert.NotNull(sun.Effects.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "Sunburst's hit");
+        Assert.True(burn!.Applies!.Status.Name?.EndsWith("sunburst-stun") == true, "it stuns");
+        // the deep freeze's ice shatters when it thaws: an area on expire
+        Assert.True(Typed<StatusBlock>("cone-of-cold-deep-freeze").OnExpire?.Any(r => r.Inline?.Area != null) == true, "the ice shatters on expire");
+    }
+
+    /// <summary>Sunburst is radiant: fire damage, with a gold-white light.</summary>
+    [KilnTest]
+    public void Sunburst_light_is_tinted_gold_white()
+    {
+        var sun = (AroundBlock)Typed<SpellBlock>("sunburst").Delivery;
+        var vfx = sun.Effects.Select(r => r.Inline?.Vfx).FirstOrDefault(v => v != null);
+        Assert.Equal("#fff2b0", Assert.NotNull(vfx, "the burn's VFX")!.Tint, "tint");
+    }
+
+    /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow; the zone's game VFX has the zone's radius.</summary>
+    [KilnTest]
+    public void Ice_Storm_opens_with_an_ice_burst_then_ticks_that_slow()
+    {
+        var zone = (ZoneBlock)Typed<SpellBlock>("ice-storm").Delivery;
+        var burst = Assert.NotNull(zone.OnStart?.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "the onStart burst");
+        Assert.Equal(60f, burst!.Damage!.Ice, "the burst is ice");
+        Assert.True(!burst.Damage.Flat, "the burst is the main hit: scaled by the item's power");
+        var tick = Assert.NotNull(zone.Effects.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "the tick");
+        Assert.True(tick!.Damage!.Flat, "the ticks are flat");
+        Assert.NotNull(tick.Applies, "the tick slows");
+        Assert.True(DrawnAtItsRadius(zone), $"the zone's VFX is drawn at the zone's radius ({zone.Vfx?.Parameters?.GetValueOrDefault("radius")})");
+    }
+
+    /// <summary>Whether a zone's VFX is given the zone's own radius (a VFX value is read through its JSON: its own value is not public).</summary>
+    private static bool DrawnAtItsRadius(ZoneBlock zone) =>
+        zone.Vfx?.Parameters != null && zone.Vfx.Parameters.TryGetValue("radius", out var v)
+        && double.TryParse(System.Text.Json.JsonSerializer.Serialize(v), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var radius)
+        && Math.Abs(radius - zone.Radius) < 0.001;
+
+    /// <summary>Void Hunger's and Faerie Fire's zone VFX take the zone's radius too.</summary>
+    [KilnTest]
+    public void Void_Hunger_and_Faerie_Fire_draw_their_zone_at_its_radius()
+    {
+        foreach (var name in new[] { "void-hunger", "faerie-fire" })
+        {
+            var zone = (ZoneBlock)Typed<SpellBlock>(name).Delivery;
+            Assert.True(DrawnAtItsRadius(zone), $"{name}: the zone's VFX is drawn at the zone's radius ({zone.Vfx?.Parameters?.GetValueOrDefault("radius")})");
+        }
+    }
+
+    /// <summary>Disintegrate also carves a small tunnel along its path: a dig of 1 m, soft ground only, along the line, lowered to the signals Kiln acts on.</summary>
+    [KilnTest]
+    public void Disintegrate_carves_a_small_tunnel_along_its_path_in_soft_ground()
+    {
+        var bolt = (ProjectileBlock)Typed<SpellBlock>("disintegrate").Delivery;
+        var dig = Assert.NotNull(bolt.OnImpact?.Select(r => r.Inline?.Dig).FirstOrDefault(d => d != null), "a dig where it ends");
+        Assert.True(dig!.Along, "along the path");
+        Assert.Equal(DigStrength.Soft, dig.Strength, "soft ground only");
+        Assert.InRange(dig.Radius, 0.25f, 1.5f, "small");
+        Assert.True(bolt.OnHit?.Any(r => r.Inline?.Run != null) == true, "the kill mark still runs on the hit");
+        // what the dig became: the program of the spell says who digs and where
+        var dir = Path.Combine(Path.GetTempPath(), "more-spells-damage-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.True(Blocks.DumpPrograms(dir) > 0, "the programs were dumped");
+            var listings = Directory.GetFiles(dir, "*.txt").Select(File.ReadAllText).Where(x => x.StartsWith($"{Mod} disintegrate")).ToList();
+            Assert.True(listings.Count > 0, "Disintegrate has programs");
+            Assert.True(listings.Any(x => x.Contains("digBy")), "a program signals the digger");
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch (IOException) { }
         }
     }
 

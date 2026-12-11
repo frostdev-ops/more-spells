@@ -8,6 +8,83 @@
   "format": 1,
 
   "statuses": {
+    // Ray of Frost's eternal: a chilled target turns brittle and takes more ice damage from every ice hit for a few seconds.
+    // Unproven like Faerie Fire's: that a creature takes more from a negative resistance (the damage needs a lab with a caster).
+    "ray-of-frost-brittle": {
+      "name": "Brittle",
+      "description": "Chilled to the bone: takes more ice damage.",
+      "kind": "debuff",
+      "seconds": 4, "look": "frost",
+      "modifies": { "resist-ice": -0.25 }
+    },
+
+    // Thunderwave's eternal: the thunder rings in the ears and the target cannot act for a second (Controls: Stun).
+    "thunderwave-stun": {
+      "name": "Rattled",
+      "description": "Stunned by thunder: cannot act.",
+      "kind": "debuff",
+      "seconds": 1, "controls": "stun"
+    },
+
+    // Frost Shard's eternal is a splinter chance (perk); Faerie Fire's eternal marks whoever hits the caster, harder than the zone's mark.
+    "faerie-fire-exposed": {
+      "name": "Faerie Fire",
+      "description": "Outlined in light: takes much more damage.",
+      "kind": "debuff",
+      "seconds": 6,
+      "modifies": { "resist-physical": -0.25, "resist-magical": -0.25 },
+      "vfx": { "name": "game:Entity_Aura_Fire", "slot": "chest" }
+    },
+
+    // Shatter's eternal: the burst cracks what it hits, so physical hits land harder for a few seconds.
+    "shatter-cracked": {
+      "name": "Cracked",
+      "description": "Cracked by sound: takes more physical damage.",
+      "kind": "debuff",
+      "seconds": 6,
+      "modifies": { "resist-physical": -0.25 }
+    },
+
+    // Ice Storm's eternal: the opening burst freezes whoever it catches for a moment (Controls: Stun).
+    "ice-storm-frozen": {
+      "name": "Frozen",
+      "description": "Frozen solid: cannot act.",
+      "kind": "debuff",
+      "seconds": 1.5, "look": "frost", "controls": "stun"
+    },
+
+    // Cone of Cold: the freeze (a stun that holds the creature in place, 2 s). The ammo spell freezes now and then; the eternal also
+    // freezes some solid, and the ice shatters when it thaws.
+    "cone-of-cold-freeze": {
+      "name": "Frozen",
+      "description": "Frozen in place: cannot act.",
+      "kind": "debuff",
+      "seconds": 2, "look": "frost", "controls": "stun"
+    },
+    "cone-of-cold-deep-freeze": {
+      "name": "Frozen Solid",
+      "description": "Frozen in place: cannot act. The ice shatters when it thaws.",
+      "kind": "debuff",
+      "seconds": 2, "look": "frost", "controls": "stun",
+      "onExpire": [
+        {
+          "area": {
+            "radius": 3,
+            "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+            "effects": [ { "damage": { "ice": 70, "flat": true }, "flinch": "medium" } ]
+          }
+        }
+      ]
+    },
+
+    // Sunburst: the searing light blinds and stuns for two seconds (Controls: Stun).
+    "sunburst-stun": {
+      "name": "Dazzled",
+      "description": "Blinded by sunlight: cannot act.",
+      "kind": "debuff",
+      "seconds": 2, "look": "fire", "controls": "stun"
+    },
+
     // Faerie Fire: the target glows and takes 15% more physical and magical damage (the spec's number). Re-applied every second while it
     // stands in the zone. Unproven: that a creature takes more from a negative resistance (DamageTests' LIVE_TESTS check only puts the
     // status on one; the damage needs a lab with a caster).
@@ -63,6 +140,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 2, "Material_T1_Resin": 2, "Material_T1_MushroomDrop_ShroudLiquid": 1 }
+      },
+      "eternal": {
+        "description": "A thin, fast ray of cold, harder than the plain spell. It hurts and chills what it strikes, and a chilled target turns brittle and takes more ice damage. It never runs out.",
+        "damage": { "ice": 45 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "ray-of-frost-deep-freeze" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "ray-of-frost": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
     },
 
@@ -82,6 +165,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 }
+      },
+      "eternal": {
+        "description": "A sharp crack of thunder around you, harder than the plain spell. It hits everything close and shoves it back a little, and a hit may give you mana back. It never runs out.",
+        "damage": { "lightning": 68 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderclap-static-charge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "thunderclap": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -101,6 +190,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 2 }
+      },
+      "eternal": {
+        "description": "A fan of flame from your open hands, hotter than the plain spell. It burns what it hits and sets it alight, and a kill spreads the fire to enemies near it. It never runs out.",
+        "damage": { "fire": 78 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "burning-hands-spreading-fire" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "burning-hands": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -120,6 +215,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 }
+      },
+      "eternal": {
+        "description": "A wave of thunder rolls out from you, harder than the plain spell, and throws everything near you back. What it hits is stunned for a second. It never runs out.",
+        "damage": { "lightning": 78 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderwave-ringing-ears" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "thunderwave": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -149,6 +250,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 1, "Material_T1_Salt": 3 }
+      },
+      "eternal": {
+        "description": "A shard of ice that bursts where it lands, harder than the plain spell, hurting and chilling everything near. A hit may throw ice splinters. It never runs out.",
+        "damage": { "ice": 72 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -160,11 +267,18 @@
       "cast": { "manaCost": 70 },
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 20, "tickEvery": 1,
+        "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#e8b4ff", "parameters": { "radius": 5 } },
         "effects": [ { "applies": "faerie-fire-glow" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Glow_Dust": 3, "Material_T2_Amber": 1, "Material_T2_CorruptedBoarTusk": 1 }
+      },
+      // No damage to make bigger: the twin's mark is stronger (25%, not 15%) and goes on whoever hits you, besides the zone's own.
+      "eternal": {
+        "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it. Whoever hits you is marked too, for longer and harder. It never runs out.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "Perk_Mana_Cost_Mod_4", "faerie-fire-exposed-mark" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -182,6 +296,12 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 }
+      },
+      "eternal": {
+        "description": "A deafening burst of sound a few metres ahead, harder than the plain spell. It hits hard and staggers everything in it, and what it hits takes more physical damage for a while. It never runs out.",
+        "damage": { "lightning": 128 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
     },
 
@@ -200,23 +320,31 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_Nitrate": 2, "Material_T4_Sulfur": 1 }
+      },
+      "eternal": {
+        "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
+        "damage": { "lightning": 143 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
     },
 
-    // T4: a storm of hail on the ground ahead. Hits as long as it lasts and keeps everything in it slowed.
-    // The spec's opening burst is not here: a zone's effects run the same on every tick, and 32.36 has no first-tick effect nor an area
-    // at the zone's place in onCast. Pure ice: a hit with any blunt in it is a physical hit, scaled by the caster's physical damage.
+    // T4: a storm of hail on the ground ahead. An opening burst of ice (onStart: what each creature gets at its first hit, before the
+    // ticks), then hail on the ground that hurts and keeps everything in it slowed. The burst is the spell's main hit (scaled by the
+    // item's power, and the one perks see); the ticks are flat. Pure ice: a hit with any blunt in it is a physical hit, scaled by the
+    // caster's physical damage.
     "ice-storm": {
       "name": "Ice Storm",
-      "description": "Hail and ice fall on a patch of ground ahead for four seconds. They hurt and slow everything in it.",
+      "description": "A burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it.",
       "level": 24,
       "cast": { "manaCost": 125, "animation": "lob" },
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 4, "tickEvery": 0.5,
-        "vfx": "game:Zone_Spell_Blizzard_1",
+        "vfx": { "name": "game:Zone_Spell_Blizzard_1", "parameters": { "radius": 5 } },
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
         "effects": [
           {
-            "damage": { "ice": 30, "flat": true }, "flinch": "none",
+            "damage": { "ice": 25, "flat": true }, "flinch": "none",
             "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
           }
         ]
@@ -224,10 +352,16 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1, "Material_T4_Nitrate": 1 }
+      },
+      "eternal": {
+        "description": "A harder burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it, and the burst freezes what it catches for a moment. It never runs out.",
+        "damage": { "ice": 90 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
     },
 
-    // T5: a wide blast of cold that slows and, now and then, freezes.
+    // T5: a wide blast of cold that slows and, now and then, freezes (a stun for 2 s: the creature stands and does nothing).
     "cone-of-cold": {
       "name": "Cone of Cold",
       "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
@@ -240,13 +374,19 @@
           {
             "damage": { "ice": 115 }, "flinch": "medium",
             "applies": { "status": "0xa738df45", "seconds": 5 },
-            "then": [ { "chance": 0.25, "applies": { "status": "0xa031530b", "seconds": 2 } } ]
+            "then": [ { "chance": 0.25, "applies": "cone-of-cold-freeze" } ]
           }
         ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 }
+      },
+      "eternal": {
+        "description": "A wide blast of killing cold, harder than the plain spell. It hurts and slows everything in front of you and may freeze it in place. A hit may also freeze a creature solid, and the ice shatters around it when it thaws. It never runs out.",
+        "damage": { "ice": 173 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
       }
     },
 
@@ -277,10 +417,16 @@
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 2 }
+      },
+      "eternal": {
+        "description": "A fan of shifting colours, harder than the plain spell. Each enemy in it is struck by one element chosen at random, and then by lightning as well. It never runs out.",
+        "damage": { "fire": 255 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
     },
 
-    // T7: [radiant] a burst of sunlight around the caster. Burns and stuns for two seconds. Its hit stays well under the game's T7
+    // T7: [radiant: fire damage, gold-white light] a burst of sunlight around the caster. Burns and stuns for two seconds (Controls: Stun). Its hit stays well under the game's T7
     // Fireball IV (302) and Chain Lightning (200): the reach and the stun on everything near are what it is for.
     "sunburst": {
       "name": "Sunburst",
@@ -295,15 +441,133 @@
         "effects": [
           {
             "damage": { "fire": 140 }, "flinch": "heavy",
-            "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "parameters": { "color": "#fff2b0ff" } },
-            "applies": { "status": "0xa031530b", "seconds": 2 }
+            "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" },
+            "applies": "sunburst-stun"
           }
         ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 2, "Material_T7_LavaPlant_Magma_Gel": 2, "Material_T7_Celesthium_Bar": 1 }
+      },
+      "eternal": {
+        "description": "A burst of searing sunlight around you, harder than the plain spell. It burns everything it touches and stuns it for a moment, and each enemy it burns heals you. It never runs out.",
+        "damage": { "fire": 210 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "sunburst": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }
+    }
+  },
+
+  // Signature perks of the eternals: the fifth slot of each. A perk runs while its spell is the one selected and its slot is unlocked
+  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken only see a spell's main hits, never status ticks or other hits.
+  // Their own damage is as written and never sets a perk off again.
+  "perks": {
+    "ray-of-frost-deep-freeze": {
+      "name": "Deep Freeze",
+      "description": "Enemies the ray chills turn brittle for 4 seconds and take 25% more ice damage.",
+      "value": "25%",
+      "icon": "Perk_DamageMod_Ice_All_Magical_5",
+      "onHit": [ { "applies": "ray-of-frost-brittle" } ]
+    },
+    "thunderclap-static-charge": {
+      "name": "Static Charge",
+      "description": "Each enemy the clap hits has a 1 in 4 chance to give you 25 mana back.",
+      "value": "25%",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_5",
+      "onHit": [ { "chance": 0.25, "on": "caster", "restores": { "mana": 25 } } ]
+    },
+    "burning-hands-spreading-fire": {
+      "name": "Spreading Fire",
+      "description": "When the flames kill, the fire jumps to enemies within 4 metres and sets them alight for 5 seconds.",
+      "value": "5s",
+      "icon": "Perk_DamageMod_Fire_All_Magical_5",
+      "onKill": [
+        {
+          "area": {
+            "radius": 4,
+            "vfx": "game:Explosion_Player_Spell_Fireball_1",
+            "effects": [ { "applies": { "status": "0x25e2886a", "seconds": 5 } } ]
+          }
+        }
+      ]
+    },
+    "thunderwave-ringing-ears": {
+      "name": "Ringing Ears",
+      "description": "Everything the wave hits is stunned for 1 second.",
+      "value": "1s",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_5",
+      "onHit": [ { "applies": "thunderwave-stun" } ]
+    },
+    "frost-shard-splinters": {
+      "name": "Splinters",
+      "description": "Each enemy the shard hits has a 1 in 3 chance to throw ice splinters: enemies within 3 metres take 30 ice damage.",
+      "value": "35%",
+      "icon": "Perk_DamageMod_Ice_All_Magical_5",
+      "onHit": [
+        {
+          "chance": 0.35,
+          "area": {
+            "radius": 3,
+            "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+            "effects": [ { "damage": { "ice": 30, "flat": true }, "flinch": "light" } ]
+          }
+        }
+      ]
+    },
+    "faerie-fire-exposed-mark": {
+      "name": "Exposed",
+      "description": "Whoever hits you is outlined in light for 6 seconds and takes 25% more damage.",
+      "value": "25%",
+      "icon": "Perk_Mana_Cost_Mod_5",
+      "onHitTaken": [ { "applies": "faerie-fire-exposed" } ]
+    },
+    "shatter-crack": {
+      "name": "Crack",
+      "description": "Enemies the burst hits take 25% more physical damage for 6 seconds.",
+      "value": "25%",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_5",
+      "onHit": [ { "applies": "shatter-cracked" } ]
+    },
+    "lightning-bolt-fork": {
+      "name": "Fork",
+      "description": "Each hit has a 1 in 3 chance to fork: enemies within 4 metres of it take 40 lightning damage.",
+      "value": "35%",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_10",
+      "onHit": [
+        {
+          "chance": 0.35,
+          "area": { "radius": 4, "effects": [ { "damage": { "lightning": 40, "flat": true }, "flinch": "light" } ] }
+        }
+      ]
+    },
+    "ice-storm-flash-freeze": {
+      "name": "Flash Freeze",
+      "description": "The opening burst freezes every enemy it catches for 1.5 seconds.",
+      "value": "1.5s",
+      "icon": "Perk_DamageMod_Ice_All_Magical_10",
+      "onHit": [ { "applies": "ice-storm-frozen" } ]
+    },
+    "cone-of-cold-shatter": {
+      "name": "Shatter",
+      "description": "Each hit has a 40% chance to freeze a creature solid for 2 seconds. When it thaws the ice shatters: enemies within 3 metres take 70 ice damage.",
+      "value": "40%",
+      "icon": "Perk_DamageMod_Ice_All_Magical_10",
+      "onHit": [ { "chance": 0.4, "applies": "cone-of-cold-deep-freeze" } ]
+    },
+    "prismatic-spray-second-colour": {
+      "name": "Second Colour",
+      "description": "Every enemy the spray hits is also struck by lightning for 45 damage and shocked, so it slows for 3 seconds.",
+      "value": "45",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_10",
+      "onHit": [ { "damage": { "lightning": 45, "flat": true }, "flinch": "none", "applies": "prismatic-spray-shock" } ]
+    },
+    "sunburst-healing-light": {
+      "name": "Healing Light",
+      "description": "Each enemy the sunburst burns heals you for 20 health.",
+      "value": "20",
+      "icon": "Perk_DamageMod_Fire_All_Magical_10",
+      "onHit": [ { "on": "caster", "heal": 20 } ]
     }
   }
 }
