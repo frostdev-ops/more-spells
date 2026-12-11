@@ -23,6 +23,16 @@
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ]
     },
 
+    // Void Hunger's eternal (Feast): the perk puts this on the caster at a kill, and its start gives the mana. A kill while it lasts only
+    // refreshes it (no new start, no mana), so a zone full of dying creatures pays 40 once, never more than the spell's 155.
+    "void-hunger-fed": {
+      "name": "Fed",
+      "description": "The void fed you mana. No more until it has been quiet for a while.",
+      "kind": "buff",
+      "seconds": 10,
+      "onApply": [ { "restores": { "mana": 40 } } ]
+    },
+
     // Void Hunger: the ground drags at the legs.
     "void-hunger-drag": {
       "name": "Void Hunger",
@@ -34,10 +44,11 @@
   },
 
   "spells": {
-    // T1: a ghostly hand of shroud. What it strikes heals half as much for 6 s (healing-received -0.5, a status).
+    // T1: a ghostly hand of shroud. Heals on what it strikes do half as much for 6 s (healing-received -0.5, a status; natural
+    // regeneration is HealthRegen's and stays as it is, so the text speaks of heals).
     "chill-touch": {
       "name": "Chill Touch",
-      "description": "A ghostly hand of shroud strikes what you aim at. For six seconds the target heals half as much.",
+      "description": "A ghostly hand of shroud strikes what you aim at. For six seconds, heals on the target do half as much.",
       "level": 8,
       "cast": { "manaCost": 34 },
       "delivery": {
@@ -53,7 +64,7 @@
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Bonemeal": 2, "Material_T1_Salt": 1 }
       },
       "eternal": {
-        "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and the target heals half as much for six seconds. It never runs out. A kill gives you back a little health.",
+        "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
         "damage": { "shroud": 48 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
@@ -106,7 +117,7 @@
       },
       // Its ticks are flat, so the twin's strength is the bonus (shroud and ice magic) and its perks, not a bigger number on the zone.
       "eternal": {
-        "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and a creature that dies in it gives you mana back. It never runs out.",
+        "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
         "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
@@ -114,12 +125,16 @@
     },
 
     // T6: a thin, very fast beam that unmakes what it hits. A creature it kills crumbles to dust: the hit marks its target
-    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell. Where it ends it also
-    // bores a narrow tunnel through soft ground: a dig of 1 m blasts along the line from the caster's chest to the end (at most 16, so a
-    // long shot leaves gaps), "soft" strength, as the caster: Kiln's protection zones and the game's build rights apply.
+    // (DisintegrateMark, src/Impacts/DamageSpells.cs) and the death handler there plays the dust where it fell. Where it stops it also
+    // blasts out a small hole: one dig of 1 m at that spot, "soft" strength (Kiln's SoftOnly: 200 to soft cells, 100 to slightly hard,
+    // nothing harder), as the caster, so Kiln's protection zones and the game's build rights apply. One blast per shot, never "along": the
+    // bolt stops at the first thing that is not a creature, so the line behind it is open air and a tunnel along it would only spend the
+    // mod's blasts (8 a step) on nothing, spaced out to gaps past 16 m. Soft strength still breaks player-built blocks (farm soil and
+    // plant-fibre roofs in one hit, Vukah walls, and cracks rough wood and straw), so the run native DisintegrateDig lets the dig through
+    // only outside every base, by 4 m, and not at all while the bases can't be read.
     "disintegrate": {
       "name": "Disintegrate",
-      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, what it kills crumbles to dust, and where it ends it bores a narrow tunnel through soft ground.",
+      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
       "level": 38,
       "cast": { "manaCost": 215 },
       "delivery": {
@@ -130,7 +145,7 @@
         ],
         "onImpact": [
           { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" },
-          { "dig": { "radius": 1, "strength": "soft", "along": true } }
+          { "run": "more-spells.DisintegrateDig", "dig": { "radius": 1, "strength": "soft" } }
         ]
       },
       "recipe": {
@@ -138,7 +153,7 @@
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 3, "Material_T6_Aquamarine_Dust": 1 }
       },
       "eternal": {
-        "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, what it kills crumbles to dust, and where it ends it bores a narrow tunnel through soft ground. A kill gives back half the mana. It never runs out.",
+        "description": "A thin green-black ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "damage": { "shroud": 390 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
@@ -173,7 +188,10 @@
   },
 
   // Signature perks of the eternals: the fifth slot of each. A perk runs while its spell is the one selected and its slot is unlocked
-  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken only see a spell's main hits, never status ticks.
+  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken see the caster's main hits (a spell's first damage: Void Hunger's
+  // ticks are its only damage, so they count), never the hits effects deal (status ticks, a perk's own area): no perk sets one off again.
+  // Mana given back stays under the spell's cost: Disintegrate stops at its first creature (one kill a cast at most, 108 of 215), and
+  // Feast goes through a buff on the caster whose start gives the mana, so a run of kills pays once.
   "perks": {
     "chill-touch-life-taken": {
       "name": "Life Taken",
@@ -191,14 +209,14 @@
     },
     "void-hunger-feast": {
       "name": "Feast",
-      "description": "When a creature dies in the Void Hunger, you get 40 mana back.",
+      "description": "When the Void Hunger kills, you get 40 mana back, then none until 10 seconds pass without a kill.",
       "value": "40",
       "icon": "Perk_Mana_Cost_Mod_5",
-      "onKill": [ { "on": "caster", "restores": { "mana": 40 } } ]
+      "onKill": [ { "on": "caster", "applies": "void-hunger-fed" } ]
     },
     "disintegrate-reclaimed": {
       "name": "Reclaimed",
-      "description": "When Disintegrate kills, you get half its mana back.",
+      "description": "When Disintegrate kills, you get 108 mana back.",
       "value": "108",
       "icon": "Perk_Mana_Cost_Mod_6",
       "onKill": [ { "on": "caster", "restores": { "mana": 108 } } ]

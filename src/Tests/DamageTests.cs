@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the damage lane (evocation + necromancy): `kiln test more-spells`. They read back what the blocks became in the
 // running game's data: the item, its level, mana and power, the damage kind, the recipe at the Alchemist, the statuses. They
-// cannot see anything drawn or done by an effect. Two run the lane's C# directly: Prismatic Spray's roll and Disintegrate's kill mark.
-// The 32.37 parts are read back as the blocks the mod defined (typed: the healing cut, the stun controls, Ice Storm's onStart burst,
-// Disintegrate's dig) and, for the dig, as the program Kiln lowered it to. Each spell's eternal twin is checked as the game's data holds
+// cannot see anything drawn or done by an effect. Three run the lane's C# directly: Prismatic Spray's roll, Disintegrate's kill mark and
+// its dig's base check. The 32.37 parts are read back as the blocks the mod defined (typed: the healing cut, the stun controls, Ice
+// Storm's onStart burst, Disintegrate's dig, the capped mana refunds, the perks that can't set each other off) and, for the dig, as the
+// program Kiln lowered it to. Each spell's eternal twin is checked as the game's data holds
 // it: Legendary, one per stack, five perks (four stat perks and the signature perk block last), about 1.5x the power, its recipe.
 // One live check, off unless LIVE_TESTS is defined, puts Faerie Fire's status on a creature.
 using System;
@@ -66,6 +67,7 @@ public sealed class DamageTests
         ("heat-metal-scorch", 10), ("void-hunger-drag", 2),
         ("chill-touch-withered", 6), ("ray-of-frost-brittle", 4), ("thunderwave-stun", 1), ("shatter-cracked", 6), ("ice-storm-frozen", 1.5),
         ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2),
+        ("thunderclap-static", 1), ("void-hunger-fed", 10),
     ];
 
     /// <param name="Name">The spell's block; its eternal twin is <c>Name-eternal</c>.</param>
@@ -82,7 +84,8 @@ public sealed class DamageTests
         new("burning-hands", 2, 78, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "burning-hands-spreading-fire"),
         new("thunderwave", 2, 78, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderwave-ringing-ears"),
         new("frost-shard", 2, 72, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "frost-shard-splinters"),
-        new("faerie-fire", 2, null, ["Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "Perk_Mana_Cost_Mod_4"], "faerie-fire-exposed-mark"),
+        // no damage of its own: mana, health and stamina, not damage or crits
+        new("faerie-fire", 2, null, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "faerie-fire-exposed-mark"),
         new("shatter", 3, 128, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "shatter-crack"),
         new("lightning-bolt", 4, 143, ["Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "lightning-bolt-fork"),
         new("ice-storm", 4, 90, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "ice-storm-flash-freeze"),
@@ -177,7 +180,7 @@ public sealed class DamageTests
     }
 
     [KilnTest]
-    public void Every_spell_has_an_eternal_twin_that_is_Legendary_one_per_stack_and_never_used_up()
+    public void Every_spell_has_an_eternal_twin_that_is_Legendary_one_per_stack_with_an_item_of_its_own()
     {
         foreach (var e in Eternals)
         {
@@ -205,6 +208,7 @@ public sealed class DamageTests
         {
             var data = Assert.NotNull(Content.ItemData.Get(G(e.Name + "-eternal")), $"{e.Name}: the twin's data");
             Assert.Equal(4, e.Stats.Length, $"{e.Name}: four stat perks in the design");
+            Assert.Equal(4, e.Stats.Distinct().Count(), $"{e.Name}: four different stat perks");
             for (var i = 0; i < 4; i++)
             {
                 var perk = Assert.NotNull(Content.Perks.Get(e.Stats[i]), $"{e.Name}: the game's perk {e.Stats[i]}");
@@ -278,6 +282,8 @@ public sealed class DamageTests
             Assert.Equal(StatusControl.Stun, status.Controls, $"{name}: controls");
             Assert.Equal(seconds, status.Seconds, $"{name}: seconds");
             Assert.True(!status.Modifies.ContainsKey(Stat.MoveSpeed), $"{name}: no move-speed of its own (a stun roots by itself)");
+            // a Stun holds a creature still but only roots a player (PvP): the buff's text, which a stunned player reads, says so
+            Assert.True(status.Description?.Contains("a player cannot move") == true, $"{name}: its text says what it does to a player ({status.Description})");
         }
         // Cone of Cold: the freeze is a one in four chance on its hit; Sunburst's hit stuns every enemy it burns
         var cone = (ConeBlock)Typed<SpellBlock>("cone-of-cold").Delivery;
@@ -331,15 +337,20 @@ public sealed class DamageTests
         }
     }
 
-    /// <summary>Disintegrate also carves a small tunnel along its path: a dig of 1 m, soft ground only, along the line, lowered to the signals Kiln acts on.</summary>
+    /// <summary>Disintegrate blasts out a small hole of soft ground where it stops: one dig of 1 m (never along the line, which is open air), and
+    /// only through its run native, which lets it through clear of every base. Lowered to the signals Kiln acts on.</summary>
     [KilnTest]
-    public void Disintegrate_carves_a_small_tunnel_along_its_path_in_soft_ground()
+    public void Disintegrate_digs_one_small_soft_hole_where_it_stops_and_only_clear_of_bases()
     {
         var bolt = (ProjectileBlock)Typed<SpellBlock>("disintegrate").Delivery;
-        var dig = Assert.NotNull(bolt.OnImpact?.Select(r => r.Inline?.Dig).FirstOrDefault(d => d != null), "a dig where it ends");
-        Assert.True(dig!.Along, "along the path");
+        Assert.Equal(0, bolt.Pierce, "it stops at the first creature: one kill a cast at most");
+        var effect = Assert.NotNull(bolt.OnImpact?.Select(r => r.Inline).FirstOrDefault(x => x?.Dig != null), "a dig where it stops");
+        var dig = effect!.Dig!;
+        Assert.True(!dig.Along, "one blast where it stops, not a line of them");
         Assert.Equal(DigStrength.Soft, dig.Strength, "soft ground only");
-        Assert.InRange(dig.Radius, 0.25f, 1.5f, "small");
+        Assert.Equal(1f, dig.Radius, "1 m");
+        var run = Assert.NotNull(effect.Run, "the dig's run native, which lets it through or not");
+        Assert.True((run!.FullName ?? run.Name).EndsWith("DisintegrateDig"), $"the run native is DisintegrateDig ({run.FullName ?? run.Name})");
         Assert.True(bolt.OnHit?.Any(r => r.Inline?.Run != null) == true, "the kill mark still runs on the hit");
         // what the dig became: the program of the spell says who digs and where
         var dir = Path.Combine(Path.GetTempPath(), "more-spells-damage-" + Guid.NewGuid().ToString("N"));
@@ -349,10 +360,91 @@ public sealed class DamageTests
             var listings = Directory.GetFiles(dir, "*.txt").Select(File.ReadAllText).Where(x => x.StartsWith($"{Mod} disintegrate")).ToList();
             Assert.True(listings.Count > 0, "Disintegrate has programs");
             Assert.True(listings.Any(x => x.Contains("digBy")), "a program signals the digger");
+            Assert.True(listings.Any(x => x.Contains("DisintegrateDig")), "the program asks DisintegrateDig first");
         }
         finally
         {
             try { Directory.Delete(dir, true); } catch (IOException) { }
+        }
+    }
+
+    /// <summary>The dig's base check: unknown bases never let it through, and a spot in a base, over or under it, or within the margin of
+    /// its box, is refused; past the margin it digs.</summary>
+    [KilnTest]
+    public void Disintegrate_never_digs_in_or_near_a_base_or_while_the_bases_are_unknown()
+    {
+        var m = DamageSpells.BaseMargin;
+        DamageSpells.BaseBox[] bases = [new(100, 200, 140, 240), new(-50, -50, -10, -10)];
+        Assert.True(!DamageSpells.ClearOfBases(0, 0, null), "bases not read (yet): no dig");
+        Assert.True(DamageSpells.ClearOfBases(0, 0, []), "no bases at all: it digs");
+        Assert.True(!DamageSpells.ClearOfBases(120, 220, bases), "inside a base");
+        Assert.True(!DamageSpells.ClearOfBases(-30, -30, bases), "inside the other base");
+        Assert.True(!DamageSpells.ClearOfBases(100 - m + 0.5, 220, bases), "within the margin of its west side");
+        Assert.True(!DamageSpells.ClearOfBases(120, 240 + m - 0.5, bases), "within the margin of its north side");
+        Assert.True(DamageSpells.ClearOfBases(100 - m - 0.5, 220, bases), "past the margin");
+        Assert.True(DamageSpells.ClearOfBases(200, 300, bases), "far from both");
+        Assert.True(m >= 1 + 2, $"the margin ({m} m) is the 1 m blast and more");
+    }
+
+    /// <summary>Mana a perk gives back never adds up past the spell's cost in one cast: Static Charge and Feast give it through a buff on the
+    /// caster whose start pays (a refresh is no new start), and Disintegrate's Reclaimed pays at its one possible kill.</summary>
+    [KilnTest]
+    public void Mana_given_back_by_a_perk_stays_under_its_spells_cost()
+    {
+        foreach (var (perk, trigger, status, spell) in new[]
+                 {
+                     ("thunderclap-static-charge", "onHit", "thunderclap-static", "thunderclap"),
+                     ("void-hunger-feast", "onKill", "void-hunger-fed", "void-hunger"),
+                 })
+        {
+            var p = Typed<PerkBlock>(perk);
+            var effects = (trigger == "onHit" ? p.OnHit : p.OnKill)?.Select(r => r.Inline).ToList() ?? [];
+            Assert.Equal(1, effects.Count, $"{perk}: one effect");
+            var e = effects[0]!;
+            Assert.Equal(EffectOn.Caster, e.On, $"{perk}: on the caster");
+            Assert.True(e.Restores == null, $"{perk}: gives no mana straight from the hit, which would pay once per enemy");
+            Assert.True(e.Applies?.Status.Name?.EndsWith(status) == true, $"{perk}: puts {status} on the caster");
+            var s = Typed<StatusBlock>(status);
+            Assert.True(s.Refreshes, $"{status}: applied again it refreshes, no new start and no more mana");
+            var mana = s.OnApply?.Select(r => r.Inline?.Restores?.Mana ?? 0).Sum() ?? 0;
+            var cost = Spells.Single(x => x.Name == spell).Mana;
+            Assert.True(mana > 0 && mana < cost, $"{status}: gives {mana} mana once, under {spell}'s {cost}");
+            Assert.True(s.OnTick == null && s.OnExpire == null, $"{status}: gives nothing more while it lasts or as it ends");
+        }
+        var reclaimed = Typed<PerkBlock>("disintegrate-reclaimed").OnKill?.Select(r => r.Inline?.Restores?.Mana ?? 0).Sum() ?? 0;
+        Assert.True(reclaimed > 0 && reclaimed < Spells.Single(x => x.Name == "disintegrate").Mana, $"Reclaimed gives {reclaimed}, under Disintegrate's cost (one kill a cast)");
+    }
+
+    /// <summary>No perk can set itself or another off: what the perks and the thaw do is effects' hits (never a trigger's), and none of them
+    /// applies a freeze or a stun that could start another thaw.</summary>
+    [KilnTest]
+    public void The_signature_perks_and_the_thaw_apply_no_freeze_or_stun()
+    {
+        string[] stuns = ["cone-of-cold-freeze", "cone-of-cold-deep-freeze", "ice-storm-frozen", "thunderwave-stun", "sunburst-stun"];
+        static IEnumerable<EffectBlock> Area(IEnumerable<EffectRef>? effects) =>
+            (effects ?? []).Select(r => r.Inline).Where(x => x?.Area != null).SelectMany(x => x!.Area!.Effects.Select(r => r.Inline)).OfType<EffectBlock>();
+        var thaw = Area(Typed<StatusBlock>("cone-of-cold-deep-freeze").OnExpire).ToList();
+        Assert.True(thaw.Count > 0, "the thaw is an area");
+        Assert.True(thaw.All(x => x.Applies == null && x.Damage?.Flat == true), "the thaw's burst is flat damage and applies nothing");
+        foreach (var e in Eternals)
+        {
+            var p = Typed<PerkBlock>(e.Signature);
+            foreach (var x in Area(p.OnHit).Concat(Area(p.OnKill)).Concat(Area(p.OnHitTaken)))
+                Assert.True(x.Applies == null || !stuns.Any(s => x.Applies.Status.Name?.EndsWith(s) == true), $"{e.Signature}: its area stuns nothing");
+        }
+    }
+
+    /// <summary>A negative resist is more damage taken (Kiln's docs), but how much depends on the creature's own resistance: the text of the
+    /// marks says "more", never a number.</summary>
+    [KilnTest]
+    public void The_marks_that_lower_resistance_promise_no_number()
+    {
+        foreach (var status in new[] { "faerie-fire-glow", "faerie-fire-exposed", "ray-of-frost-brittle", "shatter-cracked" })
+            Assert.True(!(Typed<StatusBlock>(status).Description ?? "").Contains('%'), $"{status}: no percentage in its text");
+        foreach (var perk in new[] { "faerie-fire-exposed-mark", "ray-of-frost-deep-freeze", "shatter-crack" })
+        {
+            var p = Typed<PerkBlock>(perk);
+            Assert.True(!(p.Description ?? "").Contains('%') && !(p.Value ?? "").Contains('%'), $"{perk}: no percentage in its text or value");
         }
     }
 

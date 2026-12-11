@@ -9,7 +9,8 @@
 
   "statuses": {
     // Ray of Frost's eternal: a chilled target turns brittle and takes more ice damage from every ice hit for a few seconds.
-    // Unproven like Faerie Fire's: that a creature takes more from a negative resistance (the damage needs a lab with a caster).
+    // Kiln documents a negative resist as more damage taken (blocks.md, "Damage taken"), but it adds to the creature's own resistance, so
+    // the share it really adds depends on the creature and is not lab-proven: the text names no number.
     "ray-of-frost-brittle": {
       "name": "Brittle",
       "description": "Chilled to the bone: takes more ice damage.",
@@ -18,10 +19,11 @@
       "modifies": { "resist-ice": -0.25 }
     },
 
-    // Thunderwave's eternal: the thunder rings in the ears and the target cannot act for a second (Controls: Stun).
+    // Thunderwave's eternal: the thunder rings in the ears and the target cannot act for a second (Controls: Stun). A Stun holds a creature
+    // still; a player (PvP) is only rooted, since Kiln has no hold for a player's input yet: the statuses' text says both.
     "thunderwave-stun": {
       "name": "Rattled",
-      "description": "Stunned by thunder: cannot act.",
+      "description": "Stunned by thunder: a creature cannot act, a player cannot move.",
       "kind": "debuff",
       "seconds": 1, "controls": "stun"
     },
@@ -29,7 +31,7 @@
     // Frost Shard's eternal is a splinter chance (perk); Faerie Fire's eternal marks whoever hits the caster, harder than the zone's mark.
     "faerie-fire-exposed": {
       "name": "Faerie Fire",
-      "description": "Outlined in light: takes much more damage.",
+      "description": "Outlined in light: takes more damage.",
       "kind": "debuff",
       "seconds": 6,
       "modifies": { "resist-physical": -0.25, "resist-magical": -0.25 },
@@ -45,25 +47,36 @@
       "modifies": { "resist-physical": -0.25 }
     },
 
+    // Thunderclap's eternal (Static Charge): the perk puts this on the caster, and its start gives the mana. Hits while it lasts refresh it
+    // (no new start, no mana), so however many enemies one clap hits it gives back 25 at most, under the spell's 58.
+    "thunderclap-static": {
+      "name": "Static Charge",
+      "description": "Thunder gave mana back. No more for a moment.",
+      "kind": "buff",
+      "seconds": 1,
+      "onApply": [ { "restores": { "mana": 25 } } ]
+    },
+
     // Ice Storm's eternal: the opening burst freezes whoever it catches for a moment (Controls: Stun).
     "ice-storm-frozen": {
       "name": "Frozen",
-      "description": "Frozen solid: cannot act.",
+      "description": "Frozen solid: a creature cannot act, a player cannot move.",
       "kind": "debuff",
       "seconds": 1.5, "look": "frost", "controls": "stun"
     },
 
     // Cone of Cold: the freeze (a stun that holds the creature in place, 2 s). The ammo spell freezes now and then; the eternal also
-    // freezes some solid, and the ice shatters when it thaws.
+    // freezes some solid, and the ice shatters when it thaws. The thaw's burst can't start another: it applies nothing, and a hit an effect
+    // deals never sets off a perk (blocks.md, "A hit an effect deals is skipped"), so it can't roll the eternal's freeze again.
     "cone-of-cold-freeze": {
       "name": "Frozen",
-      "description": "Frozen in place: cannot act.",
+      "description": "Frozen in place: a creature cannot act, a player cannot move.",
       "kind": "debuff",
       "seconds": 2, "look": "frost", "controls": "stun"
     },
     "cone-of-cold-deep-freeze": {
       "name": "Frozen Solid",
-      "description": "Frozen in place: cannot act. The ice shatters when it thaws.",
+      "description": "Frozen in place: a creature cannot act, a player cannot move. The ice shatters when it thaws.",
       "kind": "debuff",
       "seconds": 2, "look": "frost", "controls": "stun",
       "onExpire": [
@@ -80,7 +93,7 @@
     // Sunburst: the searing light blinds and stuns for two seconds (Controls: Stun).
     "sunburst-stun": {
       "name": "Dazzled",
-      "description": "Blinded by sunlight: cannot act.",
+      "description": "Blinded by sunlight: a creature cannot act, a player cannot move.",
       "kind": "debuff",
       "seconds": 2, "look": "fire", "controls": "stun"
     },
@@ -251,6 +264,8 @@
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 1, "Material_T1_Salt": 3 }
       },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's shard pierces (delivery "pierce"), in
+      // place of the Splinters perk.
       "eternal": {
         "description": "A shard of ice that bursts where it lands, harder than the plain spell, hurting and chilling everything near. A hit may throw ice splinters. It never runs out.",
         "damage": { "ice": 72 },
@@ -274,10 +289,11 @@
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Glow_Dust": 3, "Material_T2_Amber": 1, "Material_T2_CorruptedBoarTusk": 1 }
       },
-      // No damage to make bigger: the twin's mark is stronger (25%, not 15%) and goes on whoever hits you, besides the zone's own.
+      // No damage to make bigger: the twin's mark is stronger (resist -0.25, not -0.15) and goes on whoever hits you, besides the zone's own.
+      // It deals no damage, so its stat perks are mana, health and stamina, not damage or crits.
       "eternal": {
-        "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it. Whoever hits you is marked too, for longer and harder. It never runs out.",
-        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "Perk_Mana_Cost_Mod_4", "faerie-fire-exposed-mark" ],
+        "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
@@ -321,6 +337,8 @@
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_Nitrate": 2, "Material_T4_Sulfur": 1 }
       },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's bolt chains to the next enemies (a chain
+      // delivery's "targets"), in place of the Fork perk's area.
       "eternal": {
         "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
         "damage": { "lightning": 143 },
@@ -329,10 +347,10 @@
       }
     },
 
-    // T4: a storm of hail on the ground ahead. An opening burst of ice (onStart: what each creature gets at its first hit, before the
-    // ticks), then hail on the ground that hurts and keeps everything in it slowed. The burst is the spell's main hit (scaled by the
-    // item's power, and the one perks see); the ticks are flat. Pure ice: a hit with any blunt in it is a physical hit, scaled by the
-    // caster's physical damage.
+    // T4: a storm of hail on the ground ahead. An opening burst of ice (onStart: once, at the zone's first hit, on everything in it then),
+    // then hail on the ground that hurts and keeps everything in it slowed. The burst is the spell's main hit (scaled by the item's power,
+    // and the only hit perks see); the ticks are flat and perks never see them, so the eternal's Flash Freeze stuns once per cast, not at
+    // every tick. Pure ice: a hit with any blunt in it is a physical hit, scaled by the caster's physical damage.
     "ice-storm": {
       "name": "Ice Storm",
       "description": "A burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it.",
@@ -353,6 +371,8 @@
         "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1, "Material_T4_Nitrate": 1 }
       },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's storm follows the nearest enemy (zone
+      // "moves" toward nearestEnemy), beside or in place of Flash Freeze.
       "eternal": {
         "description": "A harder burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it, and the burst freezes what it catches for a moment. It never runs out.",
         "damage": { "ice": 90 },
@@ -460,22 +480,24 @@
   },
 
   // Signature perks of the eternals: the fifth slot of each. A perk runs while its spell is the one selected and its slot is unlocked
-  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken only see a spell's main hits, never status ticks or other hits.
-  // Their own damage is as written and never sets a perk off again.
+  // (upgrades, as the game's eternals). onHit / onKill / onHitTaken see the caster's main hits (a spell's first damage), never the hits
+  // effects deal: zone ticks after the first damage, status ticks, and every perk's own area or damage. So no perk sets itself or another
+  // off. Mana given back stays under the spell's cost: Static Charge goes through a short buff on the caster (its onApply gives the mana,
+  // and a refresh is no new start), so at most 25 a second however many it hits.
   "perks": {
     "ray-of-frost-deep-freeze": {
       "name": "Deep Freeze",
-      "description": "Enemies the ray chills turn brittle for 4 seconds and take 25% more ice damage.",
-      "value": "25%",
+      "description": "Enemies the ray hits turn brittle for 4 seconds and take more ice damage.",
+      "value": "4s",
       "icon": "Perk_DamageMod_Ice_All_Magical_5",
       "onHit": [ { "applies": "ray-of-frost-brittle" } ]
     },
     "thunderclap-static-charge": {
       "name": "Static Charge",
-      "description": "Each enemy the clap hits has a 1 in 4 chance to give you 25 mana back.",
+      "description": "Each enemy the clap hits has a 1 in 4 chance to give you 25 mana back, at most once a second.",
       "value": "25%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
-      "onHit": [ { "chance": 0.25, "on": "caster", "restores": { "mana": 25 } } ]
+      "onHit": [ { "chance": 0.25, "on": "caster", "applies": "thunderclap-static" } ]
     },
     "burning-hands-spreading-fire": {
       "name": "Spreading Fire",
@@ -501,7 +523,7 @@
     },
     "frost-shard-splinters": {
       "name": "Splinters",
-      "description": "Each enemy the shard hits has a 1 in 3 chance to throw ice splinters: enemies within 3 metres take 30 ice damage.",
+      "description": "Each enemy the shard hits has a 35% chance to throw ice splinters: enemies within 3 metres take 30 ice damage.",
       "value": "35%",
       "icon": "Perk_DamageMod_Ice_All_Magical_5",
       "onHit": [
@@ -517,21 +539,21 @@
     },
     "faerie-fire-exposed-mark": {
       "name": "Exposed",
-      "description": "Whoever hits you is outlined in light for 6 seconds and takes 25% more damage.",
-      "value": "25%",
+      "description": "Whoever hits you is outlined in light for 6 seconds and takes more damage.",
+      "value": "6s",
       "icon": "Perk_Mana_Cost_Mod_5",
       "onHitTaken": [ { "applies": "faerie-fire-exposed" } ]
     },
     "shatter-crack": {
       "name": "Crack",
-      "description": "Enemies the burst hits take 25% more physical damage for 6 seconds.",
-      "value": "25%",
+      "description": "Enemies the burst hits take more physical damage for 6 seconds.",
+      "value": "6s",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
       "onHit": [ { "applies": "shatter-cracked" } ]
     },
     "lightning-bolt-fork": {
       "name": "Fork",
-      "description": "Each hit has a 1 in 3 chance to fork: enemies within 4 metres of it take 40 lightning damage.",
+      "description": "Each enemy the bolt hits has a 35% chance to fork: enemies within 4 metres of it take 40 lightning damage.",
       "value": "35%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "onHit": [
@@ -550,7 +572,7 @@
     },
     "cone-of-cold-shatter": {
       "name": "Shatter",
-      "description": "Each hit has a 40% chance to freeze a creature solid for 2 seconds. When it thaws the ice shatters: enemies within 3 metres take 70 ice damage.",
+      "description": "Each enemy the blast hits has a 40% chance to freeze solid for 2 seconds. When it thaws the ice shatters: enemies within 3 metres take 70 ice damage.",
       "value": "40%",
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
       "onHit": [ { "chance": 0.4, "applies": "cone-of-cold-deep-freeze" } ]
