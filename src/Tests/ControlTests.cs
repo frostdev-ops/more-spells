@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // In-server tests for the conjuration and transmutation spells: `kiln test more-spells`. They read back what the blocks became in the
-// running game's data (items, recipes, buffs). What a spell does when cast needs a player; the one live check here uses one if there is
-// one, and skips if not.
+// running game's data (items, recipes, buffs, the restyled summon), and each Eternal twin's item, and they drive the rule that only an ammo
+// cast of Word of Recall or Fly gives a charge back. What a spell does when cast needs a player; the live checks here use one if there is
+// one, and skip if not. They cannot see a cast, a stun's effect on a creature, or a teleport.
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -39,14 +40,58 @@ public sealed class ControlTests
         new("light", 5, 3, [("Material_T1_Resin", 1)]),
     ];
 
+    /// <summary>One Eternal twin as designed: its level, mana cost, the four game perks it takes (by name) then its signature perk (a perk block),
+    /// and what its recipe takes besides 20 of its ammo spell.</summary>
+    private sealed record Eternal(string Spell, int Level, int Mana, string[] GamePerks, string Signature, (string Item, int Count)[] Needs);
+
+    private static readonly Eternal[] Eternals =
+    [
+        // conjuration
+        new("web", 26, 18, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "web-sticky-hide",
+            [("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Ammoniak_Gland", 6)]),
+        new("spike-growth", 27, 19, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4"], "spike-growth-thornmail",
+            [("Material_T4_Iron_Bar", 3), ("Material_T4_Sulfur", 8), ("Material_T4_FellMist", 2)]),
+        new("stinking-cloud", 32, 27, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4"], "stinking-cloud-foul-breath",
+            [("Material_T4_Sulfur", 10), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 3)]),
+        new("spiritual-weapon", 34, 29, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "spiritual-weapon-guardian-spirit",
+            [("Material_T4_Lapislazuli", 12), ("Material_T4_Iron_Bar", 4), ("Material_T4_FellMist", 3)]),
+        new("goodberry", 15, 6, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "goodberry-wild-bounty",
+            [("Material_T2_Amber", 8), ("Material_T2_Glow_Dust", 6)]),
+        new("word-of-recall", 36, 32, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "word-of-recall-travellers-stride",
+            [("Material_T6_Gold_Bar", 2), ("Material_T6_Green_Vitriol_Dust", 8), ("Material_T6_Aquamarine_Dust", 4)]),
+        // transmutation
+        new("thorn-lash", 18, 6, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "thorn-lash-barbed-hide",
+            [("Material_T3_Bronze_Bar", 2), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Ammoniak_Gland", 4)]),
+        new("gust-of-wind", 25, 16, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3"], "gust-of-wind-gale-ward",
+            [("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Feather", 6)]),
+        new("hold-person", 34, 26, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4"], "hold-person-numbing-touch",
+            [("Material_T4_Lapislazuli", 12), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 3)]),
+        new("slow", 31, 22, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "slow-borrowed-time",
+            [("Material_T4_Lapislazuli", 12), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 2)]),
+        new("longstrider", 16, 8, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2"], "longstrider-easy-breath",
+            [("Material_T2_Amber", 10), ("Material_T2_Glow_Dust", 8)]),
+        new("feather-fall", 17, 10, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2"], "feather-fall-light-step",
+            [("Material_T2_Amber", 8), ("Material_T2_CorruptedBoarTusk", 3)]),
+        new("haste", 33, 24, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1"], "haste-quick-feet",
+            [("Material_T4_Lapislazuli", 10), ("Material_T4_Sulfur", 6), ("Material_T4_Nitrate", 4)]),
+        new("fly", 44, 48, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "fly-wind-rider",
+            [("Material_T6_Gold_Bar", 3), ("Material_T6_Aquamarine_Dust", 6), ("Material_T6_Pearl", 4)]),
+        new("light", 15, 2, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2"], "light-radiance",
+            [("Material_T2_Glow_Dust", 10), ("Material_T2_Amber", 6)]),
+    ];
+
+    /// <summary>The game's own eternal spell the twins start from (the builder's default): the item that does not deplete a charge.</summary>
+    private const string GameEternal = "Ammo_T7_Spell_Fire_Ball_lvl45_Eternal";
+
     /// <summary>The statuses, VFX and the food the spells own, by block name.</summary>
     private static readonly string[] Parts =
     [
         // statuses
-        "web-stuck", "spike-growth-snagged", "goodberry-berry-fed", "word-of-recall-channel",
+        "web-stuck", "spike-growth-snagged", "stinking-cloud-sickened", "goodberry-berry-fed", "word-of-recall-channel", "word-of-recall-jump",
+        "thorn-lash-rooted", "hold-person-held",
         "slow-slowed", "longstrider-stride", "feather-fall-ward", "haste-quickened", "haste-lethargy", "fly-flight", "fly-landing", "light-orb",
         // VFX
-        "web-strands", "web-stuck-strands", "gust-of-wind-streaks", "light-orb-glow",
+        "light-orb-glow",
         // the berry
         "goodberry-berry",
     ];
@@ -54,7 +99,8 @@ public sealed class ControlTests
     /// <summary>The statuses (each is a game buff).</summary>
     private static readonly string[] Statuses =
     [
-        "web-stuck", "spike-growth-snagged", "goodberry-berry-fed", "word-of-recall-channel",
+        "web-stuck", "spike-growth-snagged", "stinking-cloud-sickened", "goodberry-berry-fed", "word-of-recall-channel", "word-of-recall-jump",
+        "thorn-lash-rooted", "hold-person-held",
         "slow-slowed", "longstrider-stride", "feather-fall-ward", "haste-quickened", "haste-lethargy", "fly-flight", "fly-landing", "light-orb",
     ];
 
@@ -66,6 +112,14 @@ public sealed class ControlTests
         Assert.True(report.Errors is { Count: 0 }, $"block errors: [{string.Join(" | ", report.Errors ?? [])}]");
         foreach (var spell in Spells) Assert.NotNull(Blocks.Find(spell.Name, Mod), $"block {spell.Name}");
         foreach (var part in Parts) Assert.NotNull(Blocks.Find(part, Mod), $"block {part}");
+        foreach (var eternal in Eternals)
+        {
+            // the twin is no block of its own: the spell's handle names its item
+            var spell = Assert.NotNull(Blocks.Find(eternal.Spell, Mod) as SpellHandle, $"{eternal.Spell}: a spell block");
+            var twin = Assert.NotNull(spell.Eternal, $"{eternal.Spell}: its Eternal twin");
+            Assert.Equal(G(eternal.Spell + "-eternal"), twin.GameName, $"{eternal.Spell}: the twin's item");
+            Assert.NotNull(Blocks.Find(eternal.Signature, Mod), $"block {eternal.Signature}");
+        }
     }
 
     [KilnTest]
@@ -109,31 +163,178 @@ public sealed class ControlTests
             Assert.NotNull(Content.Buffs.Get(block.GameName), $"{name}: the game's buff ({block.GameName})");
         }
         Assert.NotNull(Content.Items.Get(G("goodberry-berry")), "the berry the Goodberry spell gives");
-        // the programs that call the natives were lowered
-        foreach (var name in new[] { "goodberry", "word-of-recall", "haste", "fly" })
+        // the programs of the blocks that act were lowered
+        foreach (var name in new[] { "goodberry", "word-of-recall", "haste", "fly", "hold-person", "spiritual-weapon" })
             Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the block became");
-        foreach (var name in new[] { "word-of-recall-channel", "haste-quickened", "fly-flight" })
+        foreach (var name in new[] { "word-of-recall-channel", "word-of-recall-jump", "haste-quickened", "fly-flight", "hold-person-held", "thorn-lash-rooted" })
             Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
     }
 
+    /// <summary>Haste's two natives are the only ones left: the berries, Word of Recall's jump and Fly's flight are blocks and events now.</summary>
     [KilnTest]
     public void The_natives_the_blocks_run_are_live()
     {
-        foreach (var native in new[] { Natives.GoodberryGive, Natives.RecallJump, Natives.HasteOn, Natives.HasteOff, Natives.FlyOn, Natives.FlyOff })
+        foreach (var native in new[] { Natives.HasteOn, Natives.HasteOff })
             Assert.Equal(NativeState.Live, Abilities.Natives.StateOf(native.HashFor(Mod)), $"{native.Name}: in the server's native registry");
     }
 
-    /// <summary>The natives only post a ControlActionEvent: without MoreSpellsMod.OnLoad calling ControlSpells.Register nothing handles it,
-    /// and Feather Fall and Word of Recall's memory of respawns are off too.</summary>
+    /// <summary>The natives only post a ControlActionEvent: without MoreSpellsMod.OnLoad calling ControlSpells.Register nothing handles it, and
+    /// Feather Fall, Word of Recall's countdown end and Fly's flight are off too. The cast handler tells an ammo cast from an Eternal's.</summary>
     [KilnTest]
     public void The_handlers_are_subscribed()
     {
-        foreach (var type in new[] { typeof(ControlActionEvent), typeof(EntityFallEvent), typeof(PlayerRespawnEvent) })
+        foreach (var type in new[] { typeof(ControlActionEvent), typeof(EntityFallEvent), typeof(BuffGainedEvent), typeof(BuffEndedEvent) })
             Assert.True(Events.Subscriptions.Any(s => s.Owner == Mod && s.Type == type && s.Active), $"a {type.Name} handler of {Mod}");
+        Assert.True(ControlSpells.TracksCasts, "the SpellEvents.OnCast handler is on (without it no charge comes back)");
     }
 
-    /// <summary>The one live check: with a player in the game, Feather Fall's ward goes on as a buff and is listed on them (what the
-    /// fall handler reads). Skipped with nobody in the game.</summary>
+    /// <summary>Word of Recall and Fly share their statuses with their Eternals, so the cast decides a refund: only the ammo version gives a
+    /// charge back, once per cast, and the last cast wins. Each player's casts are their own. Drives the rule with the spells' real item ids.</summary>
+    [KilnTest]
+    public void Only_an_ammo_cast_of_Word_of_Recall_or_Fly_gives_a_charge_back_and_only_once()
+    {
+        EntityId a = new(0x7ff00001), b = new(0x7ff00002);
+        foreach (var name in new[] { ControlSpells.Recall, ControlSpells.Flight })
+        {
+            var spell = Assert.NotNull(Blocks.Find(name, Mod) as SpellHandle, $"{name}: a spell block");
+            var eternal = Assert.NotNull(spell.Eternal, $"{name}: its Eternal").Id;
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: no cast seen, no charge back");
+
+            ControlSpells.NoteCast(a, spell.Id);
+            Assert.True(ControlSpells.TakeAmmoCast(a, name), $"{name}: the ammo version gives its charge back");
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: and only once");
+
+            ControlSpells.NoteCast(a, eternal);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: the Eternal gives nothing back");
+
+            ControlSpells.NoteCast(a, spell.Id);
+            ControlSpells.NoteCast(a, eternal);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: an Eternal cast after the ammo one gives nothing back");
+
+            ControlSpells.NoteCast(a, eternal);
+            ControlSpells.NoteCast(b, spell.Id);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: another player's ammo cast is not this player's");
+            Assert.True(ControlSpells.TakeAmmoCast(b, name), $"{name}: it is the other player's");
+
+            ControlSpells.NoteCast(a, Assert.NotNull(Blocks.Find("light", Mod), "light").Id);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: another spell's cast is no cast of it");
+        }
+    }
+
+    /// <summary>Word of Recall jumps only when a countdown seen to start runs out: a death, a cure or a leave ends it with nothing, a countdown
+    /// never seen to start (brought back from a save) does nothing, and one countdown jumps at most once.</summary>
+    [KilnTest]
+    public void Word_of_Recall_jumps_only_when_a_countdown_it_saw_start_runs_out_and_only_once()
+    {
+        EntityId who = new(0x7ff00003);
+        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "a countdown not seen to start: no jump");
+        foreach (var early in new[] { BuffEndReason.Removed, BuffEndReason.TargetGone })
+        {
+            ControlSpells.CountdownStarted(who);
+            Assert.False(ControlSpells.CountdownRanOut(who, early), $"ended early ({early}): no jump");
+            Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), $"and nothing is left of it after {early}");
+        }
+        ControlSpells.CountdownStarted(who);
+        ControlSpells.CountdownStarted(who);   // a recast refreshes the one countdown
+        Assert.True(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "ran out: the jump");
+        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "one countdown, one jump");
+    }
+
+    /// <summary>Each Eternal is one Legendary item of the level and mana cost designed, with the item flags and stack of the game's own
+    /// eternal (the item that does not deplete a charge: the twin starts from it), four of the game's stat perks and its signature perk
+    /// last. The ammo spell is the opposite: it stacks.</summary>
+    [KilnTest]
+    public void Every_Eternal_is_one_Legendary_item_that_is_not_used_up_with_four_stat_perks_and_its_signature_perk_last()
+    {
+        var game = Assert.NotNull(Content.ItemData.Get(GameEternal), "the game's eternal the twins start from");
+        foreach (var e in Eternals)
+        {
+            var name = e.Spell + "-eternal";
+            Assert.NotNull(Content.Items.Get(G(name)), $"{name}: the item");
+            var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
+            var ammo = Assert.NotNull(Content.ItemData.Get(G(e.Spell)), $"{e.Spell}: the ammo spell's data");
+            Assert.True(ammo.Get("maxStackSize").Number > 1, $"{e.Spell}: the ammo spell stacks");
+            Assert.Equal(1.0, data.Get("maxStackSize").Number, $"{name}: one per stack");
+            Assert.Equal(game.Get("maxStackSize").Number, data.Get("maxStackSize").Number, $"{name}: the game's eternal's stack");
+            Assert.Equal("Legendary", data.Get("rarity").Name, $"{name}: rarity");
+            Assert.Equal(game.Get("flags").Name, data.Get("flags").Name, $"{name}: the game's eternal's item flags (an item entity of its own: {data.Get("flags").Name})");
+            Assert.Equal((double)e.Level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
+            Assert.Equal((double)e.Level, data.Get("itemLevelRange.maxLevel").Number, $"{name}: one level");
+            Assert.Equal((double)e.Mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
+            Assert.True(e.Mana < Spells.First(x => x.Name == e.Spell).Mana, $"{name}: cheaper than its ammo spell");
+            Assert.True(e.Level > Spells.First(x => x.Name == e.Spell).Level, $"{name}: a higher level than its ammo spell");
+            Assert.Equal(4, e.GamePerks.Length, $"{name}: four stat perks designed");
+            for (var i = 0; i < 4; i++)
+            {
+                var perk = Assert.NotNull(Content.Perks.Get(e.GamePerks[i]), $"{name}: the game's perk {e.GamePerks[i]}");
+                Assert.Equal(perk.Guid, data.Get($"perkReferences[{i}]").Guid, $"{name}: perk {i}");
+            }
+            var signature = Assert.NotNull(Blocks.Find(e.Signature, Mod), $"{name}: signature perk block {e.Signature}");
+            Assert.Equal(signature.Guid, data.Get("perkReferences[4]").Guid, $"{name}: the signature perk is the fifth");
+        }
+    }
+
+    /// <summary>An Eternal is made from twenty of its ammo spell and rare materials of its tier, at the Alchemist, one at a time.</summary>
+    [KilnTest]
+    public void Every_Eternal_is_made_at_the_Alchemist_from_twenty_of_its_spell_and_rare_materials()
+    {
+        foreach (var e in Eternals)
+        {
+            var name = e.Spell + "-eternal";
+            var recipe = Assert.NotNull(Content.Recipes.Get(G(name) + ".recipe"), $"{name}: the recipe");
+            Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{name}: the Alchemist");
+            Assert.Equal(e.Needs.Length + 1, recipe.Inputs.Count, $"{name}: how many ingredients");
+            Assert.True(recipe.Inputs.Contains(RecipeStack.Of(G(e.Spell), 20)), $"{name}: 20 of {e.Spell}");
+            foreach (var (item, count) in e.Needs)
+                Assert.True(recipe.Inputs.Contains(RecipeStack.Of(item, count)), $"{name}: {count} x {item}");
+            Assert.Equal(1, recipe.Outputs.Count, $"{name}: one product");
+            Assert.Equal(RecipeStack.Of(G(name), 1), recipe.Outputs[0], $"{name}: makes one");
+        }
+    }
+
+    /// <summary>The new parts the 32.37 fixes use are in the game's data: Goodberry's berries are an item the game can give; Spiritual Weapon's
+    /// totem is a copy of the game's with a larger body; Hold Person and Thorn Lash's statuses are buffs of the game that were lowered with their controls.</summary>
+    [KilnTest]
+    public void Goodberry_gives_a_berry_the_game_can_give_and_Spiritual_Weapon_is_a_restyled_copy_of_the_totem()
+    {
+        var berry = Assert.NotNull(Blocks.Find("goodberry-berry", Mod), "the berry block");
+        Assert.NotNull(Items.Lookup(berry.GameName), $"the game finds the berry {berry.GameName}, the item Goodberry gives");
+        var goodberry = Assert.NotNull(Blocks.Lowered("goodberry", Mod), "what Goodberry became");
+        Assert.True(goodberry.Contains("\"programs\"", StringComparison.Ordinal), "Goodberry has a program: the gives effect");
+        var totem = Assert.NotNull(Content.Templates.Get(G("spiritual-weapon.summon")), "Spiritual Weapon's own copy of the totem (SummonBlock.Style)");
+        Assert.InRange(totem.Get("ScaleComponent.uniformScale").Number, 1.29, 1.31, "its body is 30% larger");
+        var weapon = Assert.NotNull(Blocks.Lowered("spiritual-weapon", Mod), "what Spiritual Weapon became");
+        Assert.True(weapon.Contains("spiritual-weapon.summon", StringComparison.Ordinal), "it summons its own copy, not the game's totem");
+    }
+
+    /// <summary>Hold Person's and Thorn Lash's statuses carry a control (stun, root), so Kiln made them a program and a hold; the stun takes the
+    /// game's stunned icon. Word of Recall's jump is a status that teleports on being applied.</summary>
+    [KilnTest]
+    public void Hold_Persons_stun_Thorn_Lashs_root_and_Word_of_Recalls_jump_are_statuses_with_programs()
+    {
+        foreach (var name in new[] { "hold-person-held", "thorn-lash-rooted", "word-of-recall-jump" })
+        {
+            var lowered = Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
+            Assert.True(lowered.Contains("\"programs\"", StringComparison.Ordinal), $"{name}: a program of its own");
+        }
+        Assert.Equal(4.0, Assert.NotNull(Content.Buffs.Get(Assert.NotNull(Blocks.Find("hold-person-held", Mod), "block").GameName), "Held, the game's buff").Get("defaultLifeTime").Number, "Held lasts 4 s");
+        Assert.Equal(1.0, Assert.NotNull(Content.Buffs.Get(Assert.NotNull(Blocks.Find("thorn-lash-rooted", Mod), "block").GameName), "Rooted by Thorns, the game's buff").Get("defaultLifeTime").Number, "the root lasts 1 s");
+    }
+
+    /// <summary>A signature perk is a perk of the game with its text and, for a stat, its number: a perk block in the game's perk data.</summary>
+    [KilnTest]
+    public void Every_signature_perk_is_a_perk_of_the_game()
+    {
+        foreach (var e in Eternals)
+        {
+            var perk = Assert.NotNull(Blocks.Find(e.Signature, Mod), $"{e.Signature}: the block");
+            Assert.NotNull(Content.Perks.Get(perk.GameName), $"{e.Signature}: the game's perk ({perk.GameName})");
+        }
+    }
+
+    /// <summary>With a player in the game: Feather Fall's ward goes on as a buff and is listed on them (what the fall handler reads); Kiln
+    /// finds the player's respawn point (what Word of Recall's teleport and its refund check read); and Hold Person's stun on a player is
+    /// a status Kiln tracks with no creature hold (a player is only rooted, as its text says). Skipped with nobody in the game.</summary>
     [KilnTest(TimeoutSeconds = 20)]
     public async Task Feather_fall_ward_goes_on_a_player_as_a_buff(TestContext t)
     {
@@ -143,5 +344,15 @@ public sealed class ControlTests
         await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);
         await t.Ticks(3);
         Assert.True(Abilities.BuffsOf(player.Entity).Any(b => b.Id == ward.Id), "the ward is among the player's buffs");
+
+        var home = Players.RespawnPointOf(player.Entity);
+        Assert.NotNull(home, "Word of Recall's teleport to respawn resolves: the player's respawn point is known");
+        Assert.True(!home!.SpawnPoint.IsNone, "it names a spawn point entity to land on");
+
+        var held = Assert.NotNull(Blocks.Find("hold-person-held", Mod), "Held's block");
+        await Abilities.ApplyBuff(player.Entity, held.Guid, TimeSpan.FromSeconds(2), player.Entity);
+        await t.Ticks(3);
+        var hold = Assert.NotNull(Blocks.StatusOn(player.Entity, held), "Kiln tracks the stun while it runs");
+        Assert.False(hold.Held, "a player is rooted, not held as a creature is");
     }
 }
