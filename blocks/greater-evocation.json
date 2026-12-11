@@ -177,7 +177,7 @@
       "cast": { "manaCost": 95, "animation": "lob" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "radius": 2.5, "seconds": 10, "tickEvery": 1,
-        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#dfe9ffff", "parameters": { "duration": 10 } },
+        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#dfe9ffff", "parameters": { "duration": 10, "radius": 2.5 } },
         "effects": [
           { "damage": { "fire": 20 }, "flinch": "none" },
           { "run": "more-spells.ZoneSignature", "applies": "moonbeam-dazzle" }
