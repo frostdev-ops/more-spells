@@ -12,5 +12,6 @@ public sealed class MoreSpellsMod : Mod
         SupportSpells.Register(this);
         DamageSpells.Register(this);
         CoreSpells.Register(this);
+        GreaterEvocation.Register(this);
     }
 }

@@ -2,10 +2,12 @@
 // Lab tests of the Greater Evocation spells: `kiln test more-spells`. They read back what blocks/greater-evocation.json became in the running
 // game's data, for each of the eight spells and its Eternal: the item, its level and mana, its power and damage kind, the recipe at the
 // Alchemist, the delivery's parts (the volley's count, the zone at the aim point, the sphere that moves, the line of fire), and the Eternal being
-// one Legendary item with four stat perks and its signature perk last. Three run the C# directly: the signature attributes' GUIDs (the
-// perks name them), Call Lightning's one strike a tick, and the ring the meteors fall on. They cannot see a dart, a bolt or a meteor.
+// one Legendary item with four stat perks and its signature perk last. The rest run the C# directly: the item ids it derives, the Eternals'
+// volleys against the ammo blocks, the signature attributes' GUIDs (the perks name them), Call Lightning's strike and fork a tick, the
+// meteors' spots and the Burning they apply. They cannot see a dart, a bolt or a meteor.
 using System;
 using System.Linq;
+using System.Numerics;
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -45,7 +47,7 @@ public sealed class GreaterEvocationTests
 
     private static readonly Spell[] Spells =
     [
-        new("magic-missile", 7, 40, 11, "magicalFogDamage", 22, 52, 16,
+        new("magic-missile", 7, 40, 10, "magicalFogDamage", 22, 52, 15,
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "magic-missile-extra-dart"], "ba17ae79-81df-599f-b44a-4bdc55ac8dcc",
             [("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Resin", 2), ("Material_T1_Bonemeal", 1)],
             [("Material_T4_Lapislazuli", 3), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)]),
@@ -61,7 +63,7 @@ public sealed class GreaterEvocationTests
             [Fire10, ManaCost5, MagicCrit5, Fire5, "moonbeam-dazzling-moonlight"], "08e64850-81b4-568a-b6ef-a7df0df121d4",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Ammoniak_Gland", 1)],
             [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T4_FellMist", 2)]),
-        new("flaming-sphere", 17, 100, 10, "magicalFireDamage", 32, 130, 15,
+        new("flaming-sphere", 17, 100, 7, "magicalFireDamage", 32, 130, 11,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "flaming-sphere-clinging-flame"], "9bf638c9-df5b-50e9-b92a-f70a9642538c",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 1), ("Material_T3_Ammoniak_Gland", 3)],
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T4_Sulfur", 5)]),
@@ -209,10 +211,16 @@ public sealed class GreaterEvocationTests
         var sphere = Assert.NotNull(Handle("flaming-sphere").Block.Delivery as ZoneBlock, "Flaming Sphere is a zone");
         Assert.Equal(15.0, sphere.Seconds, "Flaming Sphere: fifteen seconds");
         Assert.Equal(PlaceAt.Aim, sphere.At, "Flaming Sphere: starts at the aim point");
-        Assert.Equal(ZoneToward.NearestEnemy, Assert.NotNull(sphere.Moves, "Flaming Sphere moves").Toward, "Flaming Sphere: toward the nearest foe");
+        var moves = Assert.NotNull(sphere.Moves, "Flaming Sphere moves");
+        Assert.Equal(ZoneToward.NearestEnemy, moves.Toward, "Flaming Sphere: toward the nearest foe");
+        Assert.InRange(moves.Speed, 2.0, 6.0, "Flaming Sphere: rolls, no faster than a running player");
+        Assert.InRange(moves.SeekRange, 10.0, 30.0, "Flaming Sphere: seeks foes near it");
+        Assert.Equal(0.5, sphere.TickEvery, "Flaming Sphere: a step and a hit every half second");
         var wall = Assert.NotNull(Handle("wall-of-fire").Block.Delivery as ZoneBlock, "Wall of Fire is a zone");
         Assert.Equal(AreaShape.Line, wall.Shape, "Wall of Fire: a line");
         Assert.Equal(15.0, wall.Length, "Wall of Fire: fifteen metres");
+        Assert.True(wall.Width > 0 && wall.Width < wall.Length, "Wall of Fire: a line, longer than it is wide");
+        Assert.True(wall.Ahead > 0, "Wall of Fire: starts ahead of the caster, not on them");
         Assert.Equal(15.0, wall.Seconds, "Wall of Fire: fifteen seconds");
     }
 
@@ -221,10 +229,37 @@ public sealed class GreaterEvocationTests
     {
         Assert.NotNull(Handle("meteor-swarm").Block.Delivery as SelfBlock, "Meteor Swarm: a cast on the caster, whose effect is the native");
         Assert.True(GreaterEvocation.EternalMeteors == GreaterEvocation.Meteors + 1, "the Eternal's signature adds one meteor");
-        Assert.True(GreaterEvocation.EternalMeteorDamage > GreaterEvocation.MeteorDamage, "the Eternal's meteors hit harder");
+        Assert.InRange(GreaterEvocation.EternalMeteorDamage / GreaterEvocation.MeteorDamage, 1.4, 1.6, "the Eternal's meteors hit about 1.5x harder");
     }
 
     // ------------------------------------------------------------------------------------------------------ the C# -----
+
+    /// <summary>The C# finds the spells by item ids it derives from the block names: they must be the items the blocks made.</summary>
+    [KilnTest]
+    public void The_item_ids_the_code_derives_are_the_blocks_items()
+    {
+        foreach (var spell in Spells)
+        {
+            var handle = Handle(spell.Name);
+            Assert.Equal(handle.Id, GreaterEvocation.ItemOf(spell.Name).Value, $"{spell.Name}: the ammo item");
+            Assert.Equal(Assert.NotNull(handle.Eternal, $"{spell.Name}: its Eternal").Id, GreaterEvocation.ItemOf(spell.Name + "-eternal").Value,
+                $"{spell.Name}: the Eternal's item");
+        }
+    }
+
+    /// <summary>An Eternal's volley without its perk is its ammo spell's (count and spread), and the perk adds to it.</summary>
+    [KilnTest]
+    public void Every_Eternal_volley_matches_its_ammo_spell()
+    {
+        Assert.Equal(3, GreaterEvocation.Volleys.Length, "three spells fire volleys");
+        foreach (var volley in GreaterEvocation.Volleys)
+        {
+            var ammo = Assert.NotNull(Handle(volley.Spell).Block.Delivery as ProjectileBlock, $"{volley.Spell}: a projectile");
+            Assert.Equal(ammo.Count, volley.Base, $"{volley.Spell}: the Eternal fires what the ammo spell fires");
+            if (ammo.Count > 1) Assert.Equal((double)ammo.Spread, (double)volley.Spread, $"{volley.Spell}: at the same spread");
+            Assert.True(volley.Extra >= 1, $"{volley.Spell}: the signature perk adds to it");
+        }
+    }
 
     /// <summary>The signature perks name their hidden attribute by GUID; the attribute the mod defines must have that GUID.</summary>
     [KilnTest]
@@ -236,39 +271,91 @@ public sealed class GreaterEvocationTests
                 $"{spell.Name}: the signature attribute (GreaterEvocation.Register(this) in OnLoad)");
             Assert.Equal(Guid.Parse(spell.Attribute), attribute.Guid, $"{spell.Name}: the attribute's GUID the perk grants");
             Assert.True(!attribute.Shown, $"{spell.Name}: the attribute is hidden");
+            Assert.Equal(GreaterEvocation.SignatureName(spell.Name), attribute.DisplayName, $"{spell.Name}: named as its perk");
         }
     }
 
-    /// <summary>Call Lightning's zone reaches every foe each tick: only the first takes the bolt, a second takes the fork, nobody twice, and the
-    /// next tick starts afresh.</summary>
+    /// <summary>A zone keeps the signature it had at its first touch: a caster with no perk (the lab's entity has none) gets none, and an
+    /// old zone id seen again after a zone's life is a new zone.</summary>
     [KilnTest]
-    public void Call_Lightning_strikes_one_foe_a_tick_and_forks_to_one_more()
+    public void A_zone_signature_is_decided_once_for_the_zone()
+    {
+        const uint zone = 0x5e_0001u;
+        var nobody = new EntityId(0x7fff_fe09u);
+        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 1_000), "no perk, no signature");
+        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 5_000), "the same zone keeps it");
+        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 1_000 + GreaterEvocation.ZoneLifeMs + 1), "a zone id seen again later is asked afresh");
+    }
+
+    /// <summary>Call Lightning's zone reaches every foe each tick: the first tick strikes nobody (the pick needs a tick), then only the picked
+    /// foe takes the bolt and the picked second foe the fork, each once a tick, and a tick two seconds on starts afresh.</summary>
+    [KilnTest]
+    public void Call_Lightning_strikes_the_picked_foe_once_a_tick_and_forks_once()
     {
         const uint zone = 0xca11_0001u;
+        var caster = new EntityId(0x7fff_fe00u);
         var a = new EntityId(0x7fff_fe01u);
         var b = new EntityId(0x7fff_fe02u);
         var c = new EntityId(0x7fff_fe03u);
-        Assert.True(!GreaterEvocation.TakeStrike(zone, b, 1_000, fork: true), "no fork before a strike");
-        Assert.True(GreaterEvocation.TakeStrike(zone, a, 1_000, fork: false), "the first foe takes the bolt");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, b, 1_000, fork: false), "the second does not");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, a, 1_000, fork: true), "the fork never goes to the foe already struck");
-        Assert.True(GreaterEvocation.TakeStrike(zone, b, 1_000, fork: true), "the fork goes to the second foe");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, c, 1_000, fork: true), "one fork a tick");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, c, 2_000, fork: false), "a second later is still the same tick");
-        Assert.True(GreaterEvocation.TakeStrike(zone, c, 3_000, fork: false), "a tick two seconds on strikes again");
-        Assert.True(GreaterEvocation.TakeStrike(zone + 1, a, 3_000, fork: false), "another storm counts for itself");
+        var at = Vector3.Zero;
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 1_000, fork: false, pick: false), "the first tick: no bolt picked yet");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 1_000, fork: false, pick: false), "nor for the second foe");
+        GreaterEvocation.SetNext(zone, a, b);
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: false, pick: false), "the next tick: not the foe that was not picked");
+        Assert.True(GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "the picked foe takes the bolt");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "once a tick");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: true, pick: false), "the fork never goes to the foe it did not pick");
+        Assert.True(GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "the fork goes to the second foe");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "one fork a tick");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 4_000, fork: false, pick: false), "a second later is still the same tick");
+        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 5_000, fork: false, pick: false), "a tick with no pick strikes nobody");
+        Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 5_000, fork: false, pick: false), "another storm counts for itself");
     }
 
-    /// <summary>The meteors fall on a ring of the same radius around the aim point, each at its own spot.</summary>
+    /// <summary>The pick: one foe at random for the bolt, another for the fork, never the same one twice, none when none is under the sky.</summary>
     [KilnTest]
-    public void The_meteors_fall_on_a_ring_around_the_aim_point()
+    public void Call_Lightning_picks_at_random_and_never_twice()
+    {
+        var a = new EntityId(0x7fff_fe01u);
+        var b = new EntityId(0x7fff_fe02u);
+        var c = new EntityId(0x7fff_fe03u);
+        var random = new Random(7);
+        Assert.Equal(EntityId.None, GreaterEvocation.Choose([], fork: true, random).Strike, "nobody under the sky: no bolt");
+        Assert.Equal(EntityId.None, GreaterEvocation.Choose([a], fork: true, random).Fork, "one foe: no fork");
+        var struck = new System.Collections.Generic.HashSet<EntityId>();
+        for (var i = 0; i < 200; i++)
+        {
+            var (strike, fork) = GreaterEvocation.Choose([a, b, c], fork: true, random);
+            Assert.True(strike != fork && !fork.IsNone, "the fork goes to another foe");
+            struck.Add(strike);
+            Assert.Equal(EntityId.None, GreaterEvocation.Choose([a, b, c], fork: false, random).Fork, "no perk: no fork");
+        }
+        Assert.Equal(3, struck.Count, "every foe gets struck sometimes");
+    }
+
+    /// <summary>The meteors: the first on the aim point, the rest on a ring around it, each at its own spot.</summary>
+    [KilnTest]
+    public void The_meteors_fall_on_the_aim_point_and_a_ring_around_it()
     {
         foreach (var count in new[] { GreaterEvocation.Meteors, GreaterEvocation.EternalMeteors })
         {
             var spots = Enumerable.Range(0, count).Select(i => GreaterEvocation.RingSpot(i, count, 0.7)).ToList();
-            foreach (var (x, z) in spots)
-                Assert.InRange(Math.Sqrt(x * x + z * z), GreaterEvocation.MeteorRing - 0.001, GreaterEvocation.MeteorRing + 0.001, "on the ring");
+            Assert.Equal((0.0, 0.0), spots[0], "the first on the aim point");
+            foreach (var (x, z) in spots.Skip(1))
+                Assert.InRange(Math.Sqrt(x * x + z * z), GreaterEvocation.MeteorRing - 0.001, GreaterEvocation.MeteorRing + 0.001, "the others on the ring");
             Assert.Equal(count, spots.Distinct().Count(), $"{count} meteors, {count} spots");
         }
+        // two ring meteors never land in each other's blast
+        var (x1, z1) = GreaterEvocation.RingSpot(1, GreaterEvocation.EternalMeteors, 0);
+        var (x2, z2) = GreaterEvocation.RingSpot(2, GreaterEvocation.EternalMeteors, 0);
+        Assert.True(Math.Sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2)) > 2 * GreaterEvocation.MeteorRadius, "the ring's blasts do not overlap");
+    }
+
+    /// <summary>The meteors apply the game's Burning: the GUID the code gives is the buff 0x25e2886a, which the game has.</summary>
+    [KilnTest]
+    public void The_meteors_burn_with_the_games_Burning()
+    {
+        Assert.Equal(GreaterEvocation.BurningId, BuffId.Of(GreaterEvocation.Burning).Value, "the GUID is the Burning buff's id");
+        Assert.Equal("Burning", ((BuffId)GreaterEvocation.BurningId).DisplayName, "the game's buff 0x25e2886a is Burning");
     }
 }
