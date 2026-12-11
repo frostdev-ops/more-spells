@@ -112,8 +112,10 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
-        "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight" } ]
+        // the game's own magic missile (the Hollow Wisp's), in arcane violet, and its burst on each hit
+        "vfx": { "name": "game:Projectile_Enemy_HollowWisp_MagicMissile", "tint": "#a46bffff" },
+        "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight",
+          "vfx": { "name": "game:Explosion_Enemy_HollowWisp_MagicMissile", "tint": "#a46bffff" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
