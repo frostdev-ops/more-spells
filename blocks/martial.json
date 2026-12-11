@@ -1,10 +1,48 @@
 {
   // Martial: spells that help a fighter, cast from a staff. First-pass numbers, tuned after play.
   // Code: src/Impacts/SupportSpells.cs. Hunter's Mark's native records who marked what, and a kill of a marked creature gives the marker
-  // 10 mana there (Abilities.Attributes.Add, once per death). The two Strikes are watched for the first melee or bow hit of whoever has
-  // their "ready" status. The blocks name the natives with "run".
+  // 10 mana there (Abilities.Attributes.Add, once per death). The two Strikes need no code: their "ready" status runs its hit itself
+  // (onHitDealt: the next melee or ranged hit, then the status is gone). The blocks name the natives with "run".
+  //
+  // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
+  // perks and a signature perk (the "perks" section) that makes the spell do one more thing. How a signature works: see the top of
+  // blocks/abjuration.json (the perk carries the spell's code; src/Impacts/SupportSpells.cs casts the spell's "abilities" block, or, for
+  // Hunter's Mark, gives the stamina itself).
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
+
+  "perks": {
+    // Code 11: read by the code when the mark lands and a kill pays out.
+    "hunters-mark-quarry": {
+      "name": "Quarry", "description": "When a creature you marked with Hunter's Mark dies, you get 20 stamina back too.",
+      "value": "20", "icon": "Perk_Leech_OnDamage_Dealt_Absolute_Mana_Wpn_T3",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 11 }
+    },
+    // Code 12.
+    "searing-strike-spread": {
+      "name": "Spreading Flame", "description": "The fire of Searing Strike also sets every foe within 3 m of the one you hit burning.",
+      "value": "3", "icon": "Perk_DamageMod_Fire_All_Magical_10",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 12 }
+    },
+    // Code 13.
+    "thunder-strike-arc": {
+      "name": "Arc", "description": "Thunder Strike also sends lightning through every foe within 5 m of the one you hit, that one too: 25 lightning damage each.",
+      "value": "25", "icon": "Perk_DamageMod_Lightning_All_Magical_10",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 13 }
+    }
+  },
+
+  "abilities": {
+    // What the signature perks cast when their Eternal is cast (see blocks/abjuration.json): the extra "ready" status of the Strike.
+    "searing-strike-spread-cast": {
+      "name": "Spreading Flame", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "searing-strike-spread-ready" } ] }
+    },
+    "thunder-strike-arc-cast": {
+      "name": "Arc", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "thunder-strike-arc-ready" } ] }
+    }
+  },
 
   "statuses": {
     // Hunter's Mark: 20% more damage taken for 30 s, whoever deals it. A negative resistance is "more" (the game subtracts a resistance
@@ -15,30 +53,47 @@
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
     },
 
-    // Searing Strike: ready for 30 s, or until the next melee or bow hit takes it. The hit is watched in src/Impacts/SupportSpells.cs.
+    // Searing Strike: ready for 30 s, or until the next melee or ranged hit takes it (the hit counts when it takes health from what it hits;
+    // a spell or a tool does not). The hit does 30 fire damage at once and sets what it hit burning.
     "searing-strike-ready": {
-      "name": "Searing Strike", "description": "Your next melee or bow hit burns: extra fire damage, and the target is set alight.",
-      "kind": "buff", "seconds": 30
+      "name": "Searing Strike", "description": "Your next melee or ranged hit burns: extra fire damage, and the target is set alight.",
+      "kind": "buff", "seconds": 30,
+      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+        "effects": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none",
+          "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" },
+          "applies": "searing-strike-burn" } ] }
     },
-    // What the hit puts on its target: 30 fire at once, then 8 fire a second for 6 s (78 in all; 6.5 s so the sixth tick lands before
-    // it ends). Dealt as the one who struck.
+    // What it puts on its target: 8 fire a second for 6 s (48 in all; 6.5 s so the sixth tick lands before it ends). Dealt as the one who struck.
+    // It is a fire debuff, so Lesser Restoration and any other cleanse of fire takes it off.
     "searing-strike-burn": {
       "name": "Burning", "description": "Searing fire eats at it.",
-      "kind": "debuff", "seconds": 6.5, "tickEvery": 1, "look": "fire",
-      "onApply": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" } } ],
+      "kind": "debuff", "seconds": 6.5, "tickEvery": 1, "look": "fire", "tags": [ "fire" ],
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "none" } ]
     },
-
-    // Thunder Strike: the same, with lightning and a heavy knockback.
-    "thunder-strike-ready": {
-      "name": "Thunder Strike", "description": "Your next melee or bow hit thunders: extra lightning damage, and a heavy knockback.",
-      "kind": "buff", "seconds": 30
+    // Eternal Searing Strike: a second "ready" status, the same 30 s and the same next hit; it sets every foe within 3 m of what was hit burning.
+    "searing-strike-spread-ready": {
+      "name": "Spreading Flame", "description": "Your next melee or ranged hit also sets every foe within 3 m of the target alight.",
+      "kind": "buff", "seconds": 30,
+      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
     },
-    "thunder-strike-shock": {
-      "name": "Thunderstruck", "description": "The blow rang like a bell.",
-      "kind": "debuff", "seconds": 1,
-      "onApply": [ { "damage": { "lightning": 45, "flat": true }, "knockback": "big", "flinch": "heavy",
-        "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ]
+
+    // Thunder Strike: the same, with 45 lightning and a heavy knockback.
+    "thunder-strike-ready": {
+      "name": "Thunder Strike", "description": "Your next melee or ranged hit thunders: extra lightning damage, and a heavy knockback.",
+      "kind": "buff", "seconds": 30,
+      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+        "effects": [ { "damage": { "lightning": 45, "flat": true }, "knockback": "big", "flinch": "heavy",
+          "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ] }
+    },
+    // Eternal Thunder Strike: a second "ready" status; the next hit's lightning also arcs, 25 to every foe within 5 m of what was hit.
+    "thunder-strike-arc-ready": {
+      "name": "Arc", "description": "Your next melee or ranged hit also sends lightning through every foe within 5 m of the target, the target too: 25 lightning damage each.",
+      "kind": "buff", "seconds": 30,
+      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+        "effects": [ { "area": { "radius": 5, "affects": "enemies",
+          "effects": [ { "damage": { "lightning": 25, "flat": true }, "flinch": "light",
+            "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ] } } ] }
     }
   },
 
@@ -52,31 +107,52 @@
         "onHit": [ { "run": "more-spells.HuntersMarkApply", "applies": "hunters-mark-mark" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 2, "Material_T2_Glow_Dust": 1 } }
+        "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 2, "Material_T2_Glow_Dust": 1 } },
+      "eternal": {
+        "level": 15, "manaCost": 20,
+        "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana. It never runs out. Its last enhancement, Quarry, gives stamina back too.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "hunters-mark-quarry" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "hunters-mark": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
     },
 
     // T3, Searing Smite.
     "searing-strike": {
       "name": "Searing Strike",
-      "description": "For 30 seconds, or until it lands, your next melee or bow hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
+      "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
       "cast": { "manaCost": 30 },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "searing-strike-ready" } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } }
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "level": 17, "manaCost": 24,
+        "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
     },
 
     // T3, Thunderous Smite.
     "thunder-strike": {
       "name": "Thunder Strike",
-      "description": "For 30 seconds, or until it lands, your next melee or bow hit adds 45 lightning damage and throws the target back.",
+      "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back.",
       "cast": { "manaCost": 30 },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "thunder-strike-ready" } ] },
       "level": 17,
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } }
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "level": 17, "manaCost": 24,
+        "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
     }
   }
 }

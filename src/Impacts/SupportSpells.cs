@@ -5,6 +5,15 @@
 // thread), and the handlers below do the work on the tick thread. The handlers are static, so the mod must register this class once:
 //     SupportSpells.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the subscriptions and the Shelter holds when the mod unloads; Register starts from empty state again.
+//
+// Greater Invisibility and Hunter's Mark are the two spells that still need code of their own (the hold on enemy aim; who marked what).
+// The two Strikes need none: their "ready" status runs its hit itself (blocks/martial.json, onHitDealt).
+//
+// The Eternals' signatures: each Eternal's fifth enhancement (blocks, "perks") grants this mod's attribute "support-signature" the number of its
+// spell, and a cast of the Eternal then casts the spell's signature ability (an "abilities" block named <spell>-<perk>-cast). Nothing else
+// is needed for the ones a block can say; Hunter's Mark's signature (stamina back from a kill) is paid here, from the mark.
+// TODO(32.37 eternal-overrides): this whole mechanism (the attribute, the perks' numbers, OnSpellCast, the "-cast" abilities) becomes plain
+// "eternal": { "onCast": [...] } on each spell once Kiln's eternal overrides land; the perks then keep only their text.
 using Kiln;
 
 namespace MoreSpells;
@@ -18,13 +27,18 @@ public enum SupportAction
     InvisibleOff,
     /// <summary>Hunter's Mark hit something: remember who marked it.</summary>
     Marked,
+    /// <summary>An Eternal of this mod was released: its signature is due if the attribute read its number.</summary>
+    Cast,
 }
 
-/// <summary>A native posts this for the tick thread to handle.</summary>
+/// <summary>A native or a spell event posts this for the tick thread to handle.</summary>
 /// <param name="Action">What was asked.</param>
 /// <param name="Who">The caster, or whoever has the status.</param>
 /// <param name="Other">The target, for a mark; none otherwise.</param>
-public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other) : KilnEvent
+/// <param name="Item">The spell's item id, for a cast; 0 otherwise.</param>
+/// <param name="Signature">For a cast: the caster's <c>more-spells:support-signature</c> at the release, read then so a spell swapped a step
+/// later can't change it; 0 otherwise.</param>
+public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other, uint Item = 0, double Signature = 0) : KilnEvent
 {
     /// <summary>What was asked.</summary>
     public SupportAction Action { get; } = Action;
@@ -32,9 +46,13 @@ public sealed class SupportActionEvent(SupportAction Action, EntityId Who, Entit
     public EntityId Who { get; } = Who;
     /// <summary>The target of a mark.</summary>
     public EntityId Other { get; } = Other;
+    /// <summary>The spell's item id, for a cast.</summary>
+    public uint Item { get; } = Item;
+    /// <summary>The caster's signature attribute at the release, for a cast.</summary>
+    public double Signature { get; } = Signature;
 }
 
-/// <summary>The natives and the handlers of Greater Invisibility, Hunter's Mark, Searing Strike and Thunder Strike.</summary>
+/// <summary>The natives and the handlers of Greater Invisibility and Hunter's Mark, and the Eternals' signatures.</summary>
 public static class SupportSpells
 {
     private const string Mod = "more-spells";
@@ -43,9 +61,41 @@ public static class SupportSpells
     public const int MarkSeconds = 30;
     /// <summary>Mana a kill of a marked creature gives back to whoever marked it.</summary>
     public const int MarkRefund = 10;
-    /// <summary>A second ready-hit within this many ms of the first is the same blow (a swing can land on several creatures, and the
-    /// "ready" status takes about three steps to come off).</summary>
-    private const long SameBlowMs = 1000;
+    /// <summary>Stamina Eternal Hunter's Mark's Quarry gives back too: the number in the perk's text (blocks/martial.json).</summary>
+    public const int QuarryStamina = 20;
+    /// <summary>From an Eternal Hunter's Mark's cast to its bolt landing, at most this many ms: a mark it makes later is a plain mark.</summary>
+    private const long QuarryWindowMs = 6000;
+
+    /// <summary>The key of the mod attribute the signature perks grant, as Kiln writes it: <c>more-spells:support-signature</c>.</summary>
+    public const string SignatureKey = Mod + ":support-signature";
+    /// <summary>The GUID Kiln makes of <see cref="SignatureKey"/>: what the blocks' <c>modifies</c> name (the lint schema of 0.2.0-dev.32.37 takes no
+    /// <c>mod:name</c> key there, and takes a GUID). A test holds the two together.</summary>
+    public static readonly Guid SignatureGuid = new("0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f");
+
+    /// <summary>One Eternal's signature: the number its perk grants, the spell it belongs to and the ability that does the extra (null: code).</summary>
+    /// <param name="Code">The number the perk's <c>modifies</c> carries.</param>
+    /// <param name="Spell">The spell's block name; its Eternal is the spell's <c>-eternal</c> twin.</param>
+    /// <param name="Perk">The perk's block name.</param>
+    /// <param name="Ability">The ability block cast with the Eternal; null for Hunter's Mark, whose signature is paid by <see cref="OnDeath"/>.</param>
+    public sealed record Signature(int Code, string Spell, string Perk, string? Ability);
+
+    /// <summary>All thirteen. The code of a spell is the number in its perk's comment in the blocks; change them together.</summary>
+    public static readonly IReadOnlyList<Signature> Signatures =
+    [
+        new(1, "mage-armor", "mage-armor-bulwark", "mage-armor-bulwark-cast"),
+        new(2, "elemental-ward", "elemental-ward-siphon", "elemental-ward-siphon-cast"),
+        new(3, "lesser-restoration", "lesser-restoration-purity", "lesser-restoration-purity-cast"),
+        new(4, "greater-invisibility", "greater-invisibility-ambush", "greater-invisibility-ambush-cast"),
+        new(5, "spirit-guardians", "spirit-guardians-grace", "spirit-guardians-grace-cast"),
+        new(6, "healing-word", "healing-word-safeguard", "healing-word-safeguard-cast"),
+        new(7, "mass-healing-word", "mass-healing-word-quickening", "mass-healing-word-quickening-cast"),
+        new(8, "mass-cure-wounds", "mass-cure-wounds-purge", "mass-cure-wounds-purge-cast"),
+        new(9, "healing-grove", "healing-grove-balm", "healing-grove-balm-cast"),
+        new(10, "bless", "bless-fortune", "bless-fortune-cast"),
+        new(11, "hunters-mark", "hunters-mark-quarry", null),
+        new(12, "searing-strike", "searing-strike-spread", "searing-strike-spread-cast"),
+        new(13, "thunder-strike", "thunder-strike-arc", "thunder-strike-arc-cast"),
+    ];
 
     private static Logger? _log;
     private static readonly List<IDisposable> Subscriptions = [];
@@ -61,8 +111,10 @@ public static class SupportSpells
         Clear();
         Subscribe<SupportActionEvent>(OnAction);
         Subscribe<EntityDeathEvent>(OnDeath);
-        Subscribe<EntityDamagedEvent>(OnDamaged);
         Subscribe<PlayerLeftEvent>(OnLeft);
+        DefineSignature();
+        BuildEternals();
+        SubscribeCasts();
         VeilPlayersStillVeiled();
     }
 
@@ -72,13 +124,24 @@ public static class SupportSpells
         catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: {typeof(T).Name} is not available here: {ex.Message}"); }
     }
 
+    // Last of every OnCast handler (lowest priority), so a release another mod cancels (a cooldown, a refusal) is seen as cancelled.
+    private static void SubscribeCasts()
+    {
+        if (_signature is null) return;
+        try { Subscriptions.Add(SpellEvents.OnCast(OnSpellCast, int.MinValue)); }
+        catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: the Eternals' signatures are off, spell casts are not seen here: {ex.Message}"); }
+    }
+
     private static void Clear()
     {
         foreach (var hold in Veils.Values) hold.Dispose();
         Veils.Clear();
         Marks.Clear();
-        Spent.Clear();
+        Quarry.Clear();
+        Unsigned.Clear();
         Handles.Clear();
+        _eternals = null;
+        _retryAt = 0;
     }
 
     // -------------------------------------------------------------------------------------------------- natives -----
@@ -107,6 +170,36 @@ public static class SupportSpells
         return true;
     }
 
+    // ----------------------------------------------------------------------------------------------- spell casts -----
+    // A job thread, inside the server world's step: read, decide, post. A cast that is no Eternal of ours costs one dictionary read and
+    // allocates nothing (every spell of every mod comes by here, channels once per tick).
+    //
+    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these thirteen
+    // releases more than once, and a second signature would only refill or restart what the first gave), and never one that launches nothing
+    // (cancelled by any handler before this one, which runs last). The ammo spells' items are not in the map, so they never cast a signature.
+    // The attribute is read here, at the release: the perk follows the selected spell, so a swap after the release can't move it.
+
+    // item id (the Eternal's) -> its signature; built on the tick thread, then only read. Null until it is built.
+    private static volatile Dictionary<uint, Signature>? _eternals;
+    // while the map can't be built (the blocks are not in): no release is posted before this time (TickCount64 ms; written on the tick thread)
+    private static long _retryAt;
+
+    private static void OnSpellCast(ref SpellCastEvent e)
+    {
+        var caster = e.Caster;
+        if (!caster.IsPlayer || e.IsCanceled || e.EventIndex > 0) return;
+        var item = e.Spell.Value;
+        var map = _eternals;
+        if (map is null)
+        {
+            // not built yet: the tick thread builds it with this cast; after a failed build, wait a while before asking again
+            if (Environment.TickCount64 < Volatile.Read(ref _retryAt)) return;
+        }
+        else if (!map.ContainsKey(item)) return;
+        if (_signature is not { } attribute) return;
+        Events.Enqueue(new SupportActionEvent(SupportAction.Cast, caster, EntityId.None, item, attribute.Get(caster)));
+    }
+
     // ------------------------------------------------------------------------------------------------- handlers -----
     // All on the tick thread: the state below is only touched there.
 
@@ -123,8 +216,13 @@ public static class SupportSpells
     }
 
     private static readonly Dictionary<EntityId, IDisposable> Veils = new();
-    private sealed record Mark(EntityId Caster, long Until);
+    private sealed record Mark(EntityId Caster, long Until, bool Signed);
     private static readonly Dictionary<EntityId, Mark> Marks = new();
+    // who cast an Eternal Hunter's Mark with its signature: how many of those bolts may still land, until when. Each mark they make in that
+    // time takes one and is a signed one (two bolts in flight: two signed marks).
+    private sealed record Pending(int Bolts, long Until);
+    private static readonly Dictionary<EntityId, Pending> Quarry = new();
+    private static readonly HashSet<(EntityId Player, int Code)> Unsigned = new();
 
     private static void OnAction(SupportActionEvent e)
     {
@@ -135,6 +233,7 @@ public static class SupportSpells
                 case SupportAction.InvisibleOn: Veil(e.Who, true); break;
                 case SupportAction.InvisibleOff: Veil(e.Who, false); break;
                 case SupportAction.Marked: Remember(e.Who, e.Other); break;
+                case SupportAction.Cast: Cast(e.Who, e.Item, e.Signature); break;
             }
         }
         catch (Exception ex)
@@ -173,19 +272,26 @@ public static class SupportSpells
         }
     }
 
-    // Hunter's Mark: who marked what, until the status ends.
+    // Hunter's Mark: who marked what, until the status ends; and whether the mark came from an Eternal's signed cast.
     private static void Remember(EntityId caster, EntityId target)
     {
+        var now = Now;
         if (Marks.Count > 64)
         {
-            var now = Now;
             foreach (var stale in Marks.Where(m => m.Value.Until < now).Select(m => m.Key).ToList()) Marks.Remove(stale);
         }
-        Marks[target] = new Mark(caster, Now + MarkSeconds * 1000L);
+        var signed = false;
+        if (Quarry.TryGetValue(caster, out var pending))
+        {
+            signed = pending.Until >= now;
+            if (!signed || pending.Bolts <= 1) Quarry.Remove(caster);
+            else Quarry[caster] = pending with { Bolts = pending.Bolts - 1 };
+        }
+        Marks[target] = new Mark(caster, now + MarkSeconds * 1000L, signed);
     }
 
     /// <summary>A death. A marked creature: the one who marked it gets <see cref="MarkRefund"/> mana, once (the mark is taken out
-    /// first). A player: their veil and their spent strikes go.</summary>
+    /// first), and <see cref="QuarryStamina"/> stamina when the mark was a signed one. A player: their veil and what is kept for them go.</summary>
     private static void OnDeath(EntityDeathEvent e)
     {
         try
@@ -195,6 +301,8 @@ public static class SupportSpells
             if (!Players.IsPlayer(mark.Caster)) return;
             if (!Abilities.Attributes.Add(mark.Caster, AbilityResource.Mana, MarkRefund))
                 _log?.Warn($"more-spells: no mana back for {mark.Caster}: it has no mana");
+            if (mark.Signed && !Abilities.Attributes.Add(mark.Caster, AbilityResource.Stamina, QuarryStamina))
+                _log?.Warn($"more-spells: no stamina back for {mark.Caster}: it has no stamina");
         }
         catch (Exception ex)
         {
@@ -213,95 +321,77 @@ public static class SupportSpells
     {
         if (player.IsNone) return;
         if (Veils.Remove(player, out var hold)) hold.Dispose();
-        foreach (var key in Spent.Keys.Where(k => k.Player == player).ToList()) Spent.Remove(key);
+        Quarry.Remove(player);
+        Unsigned.RemoveWhere(k => k.Player == player);
         if (leaving)
             foreach (var key in Marks.Where(m => m.Value.Caster == player).Select(m => m.Key).ToList()) Marks.Remove(key);
     }
 
-    // ---- Searing Strike and Thunder Strike ----
-    // The next melee or bow hit by someone with a "ready" status: the status is the mark, the hit is seen as the game reports it (a
-    // creature the player fights lost health, to a hit from a weapon, a shield or an arrow, not from a spell), then the "ready" status is
-    // taken off and the strike's own status goes on the target with the player as its source, so the extra damage is the player's.
-    // That status's own damage is no weapon hit (and the "ready" status is gone or spent by then), so a strike never sets off another.
+    // ------------------------------------------------------------------------------------------ the signatures -----
 
-    private sealed record Strike(string Ready, string Brand);
-    private static readonly Strike[] Strikes =
-    [
-        new("searing-strike-ready", "searing-strike-burn"),
-        new("thunder-strike-ready", "thunder-strike-shock"),
-    ];
-    private static readonly Dictionary<(EntityId Player, string Ready), long> Spent = new();
+    private static volatile ModAttribute? _signature;
 
-    private static void OnDamaged(EntityDamagedEvent e)
+    // The attribute the signature perks grant. A data file is read before this runs and names it by its key, so the ids agree.
+    private static void DefineSignature()
     {
         try
         {
-            if (e.IsPlayer || e.Amount <= 0 || e.HealthMax <= 0 || e.Target.IsNone || !e.Attacker.IsPlayer) return;
-            if ((e.Flags & HitFlags.Healing) != 0) return;
-            var buffs = Abilities.BuffsOf(e.Attacker);
-            if (buffs.Count == 0) return;
-            List<(Strike Strike, BlockHandle Ready)>? ready = null;
-            foreach (var strike in Strikes)
-                if (Block(strike.Ready) is { } block && buffs.Any(b => b.Id == block.Id))
-                    (ready ??= []).Add((strike, block));
-            if (ready == null) return;
-            if (!IsFoe(e.Attacker, e.Target)) return;
-            var cause = Abilities.CauseOf(e);
-            if (cause.Kind != HitCauseKind.Direct || !IsWeaponOrArrow(cause.Item)) return;
-            var now = Now;
-            foreach (var (strike, block) in ready)
+            _signature = Attributes.Define("support-signature", new ModAttributeOptions
             {
-                if (Spent.TryGetValue((e.Attacker, strike.Ready), out var at) && now - at < SameBlowMs) continue;
-                Spent[(e.Attacker, strike.Ready)] = now;
-                _ = TakeOffAsync(e.Attacker, block.Guid, strike.Ready);
-                if (Block(strike.Brand) is { } brand) _ = BrandAsync(e.Target, brand.Guid, e.Attacker);
-            }
-            if (Spent.Count > 64)
-                foreach (var stale in Spent.Where(s => now - s.Value > 60_000).Select(s => s.Key).ToList()) Spent.Remove(stale);
+                DisplayName = "Eternal signature",
+                Description = "Which Eternal spell's last enhancement is in force (More Spells' own mark; it is not a stat).",
+                Shown = false,
+                Replicated = false,
+            });
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is KilnUnavailableException or ArgumentException or InvalidOperationException)
         {
-            _log?.Warn($"more-spells: a strike on {e.Target}: {ex.Message}");
+            _signature = null;
+            _log?.Warn($"more-spells: the Eternals' signatures are off, the mod attribute could not be defined: {ex.Message}");
         }
     }
 
-    /// <summary>A creature the player fights: a training dummy, a wolf, a Vukah; not a pot, a tree, a pet or a villager. Without kiln.npcai
-    /// there is no answer, and every creature counts.</summary>
-    private static bool IsFoe(EntityId player, EntityId target) =>
-        Factions.TryBetween(player, target) is { } relation ? relation.Fights : !Factions.Available;
-
-    private static async Task TakeOffAsync(EntityId player, Guid status, string name)
+    // item id of each Eternal twin -> its signature. Built when the mod loads, or, if the blocks are not in yet, by the first cast after.
+    private static Dictionary<uint, Signature>? BuildEternals()
     {
-        try
+        var map = new Dictionary<uint, Signature>();
+        foreach (var s in Signatures)
+            if (Blocks.Find(s.Spell, Mod) is SpellHandle { Eternal: { } twin }) map[twin.Id] = s;
+        if (map.Count == 0)
         {
-            var r = await Abilities.RemoveBuff(player, status);
-            if (!r.Ok) _log?.Warn($"more-spells: {name} stayed on {player} after it struck: {r.Reason}");
+            Volatile.Write(ref _retryAt, Environment.TickCount64 + 5000);
+            return null;
         }
-        catch (Exception ex) { _log?.Warn($"more-spells: {name} stayed on {player} after it struck: {ex.Message}"); }
+        if (map.Count < Signatures.Count) _log?.Warn($"more-spells: {Signatures.Count - map.Count} of {Signatures.Count} Eternals have no item, their signatures are off");
+        return _eternals = map;
     }
 
-    private static async Task BrandAsync(EntityId target, Guid status, EntityId by)
-    {
-        try { await Abilities.ApplyBuff(target, status, null, by); }
-        catch (Exception ex) { _log?.Warn($"more-spells: no strike on {target}: {ex.Message}"); }
-    }
+    /// <summary>Whether a signature attribute of <paramref name="value"/> puts <paramref name="code"/>'s perk in force: exactly its number. The
+    /// perk is the spell's last enhancement: it counts while the Eternal is the selected spell and its owner has unlocked it. Any other value
+    /// (none, another Eternal's, two at once while a swap settles) is no signature: it fails closed.</summary>
+    internal static bool InForce(double value, int code) => Math.Abs(value - code) < 0.25;
 
-    /// <summary>A hit of a melee weapon, a shield or an arrow: by the game's item names, since the hit carries no melee or ranged class here.
-    /// A staff, a wand and a spell's charge are magic: not a strike's to take.</summary>
-    internal static bool IsWeaponOrArrow(ItemId item)
+    // An Eternal of ours was released. If its last enhancement was in force at the release it does its extra: casts the signature ability (its
+    // block, "<spell>-<perk>-cast", costs nothing and waits for nothing), or, for Hunter's Mark, notes that its bolt's mark pays stamina too.
+    private static void Cast(EntityId caster, uint item, double value)
     {
-        if (item.IsNone) return false;
-        return IsWeaponOrArrowName(Items.Get(item)?.Name);
-    }
-
-    /// <summary><see cref="IsWeaponOrArrow"/> by the item's game name ("Weapon_T3_1H_Sword_01", "Ammo_T3_Arrow_Bronze_lvl17").</summary>
-    internal static bool IsWeaponOrArrowName(string? name)
-    {
-        if (string.IsNullOrEmpty(name)) return false;
-        if (name.Contains("_Spell_", StringComparison.OrdinalIgnoreCase)) return false;
-        if (name.StartsWith("Weapon_", StringComparison.OrdinalIgnoreCase))
-            return !name.Contains("Staff", StringComparison.OrdinalIgnoreCase) && !name.Contains("Wand", StringComparison.OrdinalIgnoreCase);
-        if (name.StartsWith("Shield_", StringComparison.OrdinalIgnoreCase)) return true;
-        return name.StartsWith("Ammo_", StringComparison.OrdinalIgnoreCase) && name.Contains("_Arrow_", StringComparison.OrdinalIgnoreCase);
+        var map = _eternals ?? BuildEternals();
+        if (map is null || !map.TryGetValue(item, out var sig) || !Players.IsPlayer(caster)) return;
+        var now = Now;
+        if (!InForce(value, sig.Code))
+        {
+            // the perk is locked, or the game did not grant the attribute: say so once per player and spell, so a lab can tell which
+            if (Unsigned.Add((caster, sig.Code)))
+                _log?.Info($"more-spells: {caster} cast the Eternal {sig.Spell} without its last enhancement ({sig.Perk}) in force (the attribute read {value}): no signature");
+            return;
+        }
+        if (sig.Ability is null)
+        {
+            var bolts = Quarry.TryGetValue(caster, out var pending) && pending.Until >= now ? pending.Bolts : 0;
+            Quarry[caster] = new Pending(Math.Min(bolts + 1, 8), now + QuarryWindowMs);
+            return;
+        }
+        var result = Abilities.Cast(caster, $"{Mod}:{sig.Ability}");
+        if (!result.Ok) _log?.Warn($"more-spells: the signature of {sig.Spell} ({sig.Ability}) for {caster}: {result.Reason}");
     }
 }
