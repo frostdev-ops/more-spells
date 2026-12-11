@@ -5,9 +5,9 @@
   "format": 1,
 
   "statuses": {
-    // Ten minutes of armour. Gear of level 3 has 10 of each on its chest; +15 of each is a new piece's worth.
+    // Ten minutes of armor. Gear of level 3 has 10 of each on its chest; +15 of each is a new piece's worth.
     "mage-armor-ward": {
-      "name": "Mage Armor", "description": "A faint shimmer of force turns blows aside: more physical and magical armour.",
+      "name": "Mage Armor", "description": "A faint shimmer of force turns blows aside: more physical and magical armor.",
       "kind": "buff", "seconds": 600,
       "modifies": { "physical-armor": 15, "magical-armor": 15 }
     },
@@ -20,9 +20,12 @@
     },
 
     // Enemies cannot target the caster while this lasts. The hold is Combat.Shelter, taken by the native when the status starts and let go
-    // by the other when it ends (a status that is taken off early ends it too). The native is in src/Impacts/SupportSpells.cs.
+    // by the other when it ends: its onExpire is the status program's shutdown, which also runs when it is taken off early. The code lets
+    // go on its owner's death too, and Kiln ends the hold itself when the player leaves or the mod unloads. Shelter also drops every
+    // creature's hit and debuff on the player (traps, falls and the Shroud still hurt), so the text says so. The natives are in
+    // src/Impacts/SupportSpells.cs.
     "greater-invisibility-veil": {
-      "name": "Greater Invisibility", "description": "Enemies lose sight of you: they cannot aim at you, and let go of you.",
+      "name": "Greater Invisibility", "description": "Enemies can't see you: they lose track of you, and their attacks can't hurt you.",
       "kind": "buff", "seconds": 10,
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
       "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
@@ -49,7 +52,7 @@
     // T1, 10 minutes.
     "mage-armor": {
       "name": "Mage Armor",
-      "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armour.",
+      "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
       "cast": { "manaCost": 20 },
       "delivery": { "type": "self", "vfx": "game:Zone_Spell_MagicShield_1",
         "effects": [ { "applies": "mage-armor-ward" } ] },
@@ -102,7 +105,7 @@
     // T6: ten seconds, no enemy can aim at you. The visual fade is a gap (Kiln has no way to hide a player's model).
     "greater-invisibility": {
       "name": "Greater Invisibility",
-      "description": "For ten seconds no enemy can target you, and those that had you let go.",
+      "description": "For ten seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
       "cast": { "manaCost": 90 },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Be_Gone_Trail", "slot": "chest" }, "applies": "greater-invisibility-veil" } ] },

@@ -48,7 +48,7 @@ public sealed class SupportTests
     [
         "mage-armor-ward", "elemental-ward-resist", "greater-invisibility-veil", "spirit-guardians-aura", "spirit-guardians-slow",
         "bless-blessing",
-        "hunters-mark-mark", "hunters-mark-refund", "searing-strike-ready", "searing-strike-burn", "thunder-strike-ready", "thunder-strike-shock",
+        "hunters-mark-mark", "searing-strike-ready", "searing-strike-burn", "thunder-strike-ready", "thunder-strike-shock",
     ];
 
     [KilnTest]
@@ -80,7 +80,7 @@ public sealed class SupportTests
     {
         foreach (var spell in Spells)
         {
-            var recipe = Assert.NotNull(Content.Recipes.Get(G(spell.Name) + ".recipe") ?? Content.Recipes.Get(G(spell.Name)), $"{spell.Name}: the registered recipe");
+            var recipe = Assert.NotNull(Content.Recipes.Get(G(spell.Name) + ".recipe"), $"{spell.Name}: the registered recipe");
             Assert.Equal(Alchemist, recipe.Get("workshopId").Integer, $"{spell.Name}: crafted at the Alchemist");
             Assert.Equal(spell.Needs.Length, recipe.Inputs.Count, $"{spell.Name}: number of ingredients");
             foreach (var (item, count) in spell.Needs)
@@ -90,13 +90,16 @@ public sealed class SupportTests
         }
     }
 
+    /// <summary>The C# finds a status on an entity by comparing <c>EntityBuff.Id</c> with <c>Blocks.Find(...).Id</c>: that only works while
+    /// the game's buff has the id of the block's GUID, which this checks.</summary>
     [KilnTest]
-    public void Every_status_is_a_buff_of_the_game_and_every_spell_and_status_was_lowered()
+    public void Every_status_is_a_buff_of_the_game_with_its_blocks_id_and_every_spell_and_status_was_lowered()
     {
         foreach (var name in Statuses)
         {
             var block = Assert.NotNull(Blocks.Find(name, Mod), $"{name}: the block");
-            Assert.NotNull(Content.Buffs.Get(block.GameName), $"{name}: the game's buff ({block.GameName})");
+            var buff = Assert.NotNull(Content.Buffs.Get(block.GameName), $"{name}: the game's buff ({block.GameName})");
+            Assert.Equal(block.Id, buff.Id, $"{name}: the buff's id is the block's");
             Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
         }
         foreach (var spell in Spells) Assert.NotNull(Blocks.Lowered(spell.Name, Mod), $"{spell.Name}: what the block became");
@@ -108,25 +111,52 @@ public sealed class SupportTests
     {
         var block = Assert.NotNull(Blocks.Find("hunters-mark-mark", Mod), "the mark's block");
         var buff = Assert.NotNull(Content.Buffs.Get(block.GameName), "the mark's buff");
-        Assert.Equal((double)SupportSpells.MarkSeconds, buff.Get("duration").Number, "the mark's seconds");
+        Assert.Equal((double)SupportSpells.MarkSeconds, buff.Get("defaultLifeTime").Number, "the mark's seconds");
     }
 
-    /// <summary>The live checks, with a player in the game (skipped with nobody): Mage Armor's ward goes on as a buff and is listed on them; and
-    /// Greater Invisibility's veil does too, which runs its native (a status whose native is not found never starts), then is taken off again.</summary>
+    /// <summary>What a Strike takes: a melee weapon, a shield or an arrow, never a staff, a wand or a spell's charge.</summary>
+    [KilnTest]
+    public void A_strike_takes_weapons_shields_and_arrows_and_not_magic()
+    {
+        foreach (var name in new[] { "Weapon_T3_1H_Sword_01", "Weapon_T4_2H_Daggers_DPS", "Weapon_T2_2H_Bow_01", "Shield_T3_Tank",
+                     "Ammo_T3_Arrow_Bronze_lvl17", "Ammo_T2_Arrow_Magic_Ice_Eternal_lvl10" })
+            Assert.True(SupportSpells.IsWeaponOrArrowName(name), $"{name} strikes");
+        foreach (var name in new[] { "Weapon_T4_2H_Staff_02", "Weapon_T3_1H_Wand_01_Fire", "Ammo_T4_Spell_Fire_Bolt_lvl22",
+                     "Ammo_T1_Spell_Ice_Bolt_lvl5", "more-spells.searing-strike", "Tool_T2_Pickaxe", "", null })
+            Assert.True(!SupportSpells.IsWeaponOrArrowName(name), $"{name ?? "null"} does not strike");
+    }
+
+    /// <summary>The live check, with a player in the game (skipped with nobody): Mage Armor's ward and Greater Invisibility's veil go on as
+    /// buffs and are listed on them; the veil's native shelters the player (this needs <c>SupportSpells.Register(this)</c> in OnLoad), and
+    /// taking the veil off early lets go of them.</summary>
     [KilnTest(TimeoutSeconds = 30)]
-    public async Task Mage_armor_and_the_invisibility_veil_go_on_a_player_as_buffs(TestContext t)
+    public async Task Mage_armor_and_the_invisibility_veil_go_on_a_player_and_the_veil_shelters_them(TestContext t)
     {
         var player = Players.All.FirstOrDefault();
         if (player == null) { Assert.Skip("no player in the game"); return; }
         var ward = Assert.NotNull(Blocks.Find("mage-armor-ward", Mod), "the ward's block");
         var veil = Assert.NotNull(Blocks.Find("greater-invisibility-veil", Mod), "the veil's block");
-        await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);
-        await Abilities.ApplyBuff(player.Entity, veil.Guid, TimeSpan.FromSeconds(3), player.Entity);
-        await t.Ticks(3);
-        var buffs = Abilities.BuffsOf(player.Entity);
-        Assert.True(buffs.Any(b => b.Id == ward.Id), "Mage Armor's ward is among the player's buffs");
-        Assert.True(buffs.Any(b => b.Id == veil.Id), "the veil is among the player's buffs");
-        Assert.True((await Abilities.RemoveBuff(player.Entity, ward.Guid)).Ok, "the ward comes off");
-        Assert.True((await Abilities.RemoveBuff(player.Entity, veil.Guid)).Ok, "the veil comes off");
+        // the shelter part only where this server has it and nothing else holds the player already
+        var watchShelter = Capabilities.Is("combat.shelter") && !Combat.IsSheltered(player.Entity);
+        bool wardOff, veilOff;
+        try
+        {
+            await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);
+            await Abilities.ApplyBuff(player.Entity, veil.Guid, TimeSpan.FromSeconds(5), player.Entity);
+            await t.Ticks(5);
+            var buffs = Abilities.BuffsOf(player.Entity);
+            Assert.True(buffs.Any(b => b.Id == ward.Id), "Mage Armor's ward is among the player's buffs");
+            Assert.True(buffs.Any(b => b.Id == veil.Id), "the veil is among the player's buffs");
+            if (watchShelter) Assert.True(Combat.IsSheltered(player.Entity), "the veil's native sheltered the player");
+        }
+        finally
+        {
+            wardOff = (await Abilities.RemoveBuff(player.Entity, ward.Guid)).Ok;
+            veilOff = (await Abilities.RemoveBuff(player.Entity, veil.Guid)).Ok;
+        }
+        Assert.True(wardOff, "the ward comes off");
+        Assert.True(veilOff, "the veil comes off");
+        await t.Ticks(5);
+        if (watchShelter) Assert.True(!Combat.IsSheltered(player.Entity), "taking the veil off let go of the player");
     }
 }

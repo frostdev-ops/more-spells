@@ -1,7 +1,8 @@
 {
   // Martial: spells that help a fighter, cast from a staff. First-pass numbers, tuned after play.
-  // Code: src/Impacts/SupportSpells.cs. Hunter's Mark's native records who marked what (for the mana back), and the two Strikes are
-  // watched for the first melee or bow hit of whoever has their "ready" status. The blocks name the natives with "run".
+  // Code: src/Impacts/SupportSpells.cs. Hunter's Mark's native records who marked what, and a kill of a marked creature gives the marker
+  // 10 mana there (Abilities.Attributes.Add, once per death). The two Strikes are watched for the first melee or bow hit of whoever has
+  // their "ready" status. The blocks name the natives with "run".
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
@@ -13,22 +14,17 @@
       "kind": "debuff", "seconds": 30,
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
     },
-    // What a kill of a marked creature gives the one who marked it: 10 mana. Applied by src/Impacts/SupportSpells.cs and gone in a second.
-    "hunters-mark-refund": {
-      "name": "Hunter's Reward", "description": "The mark paid off: mana comes back.",
-      "kind": "buff", "seconds": 1,
-      "onApply": [ { "restores": { "mana": 10 }, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ]
-    },
 
     // Searing Strike: ready for 30 s, or until the next melee or bow hit takes it. The hit is watched in src/Impacts/SupportSpells.cs.
     "searing-strike-ready": {
       "name": "Searing Strike", "description": "Your next melee or bow hit burns: extra fire damage, and the target is set alight.",
       "kind": "buff", "seconds": 30
     },
-    // What the hit puts on its target: 30 fire at once, then 8 fire a second for 6 s (78 in all). Dealt as the one who struck.
+    // What the hit puts on its target: 30 fire at once, then 8 fire a second for 6 s (78 in all; 6.5 s so the sixth tick lands before
+    // it ends). Dealt as the one who struck.
     "searing-strike-burn": {
       "name": "Burning", "description": "Searing fire eats at it.",
-      "kind": "debuff", "seconds": 6, "tickEvery": 1, "look": "fire",
+      "kind": "debuff", "seconds": 6.5, "tickEvery": 1, "look": "fire",
       "onApply": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" } } ],
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "none" } ]
     },
@@ -47,7 +43,7 @@
   },
 
   "spells": {
-    // T2: a homing mark. The caster is told of a kill by src/Impacts/SupportSpells.cs: 10 mana back.
+    // T2: a homing mark. A kill of the marked creature gives the caster 10 mana back (src/Impacts/SupportSpells.cs, MarkRefund).
     "hunters-mark": {
       "name": "Hunter's Mark",
       "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana.",
@@ -62,7 +58,7 @@
     // T3, Searing Smite.
     "searing-strike": {
       "name": "Searing Strike",
-      "description": "For 30 seconds, or until it lands, your next melee or bow hit adds 30 fire damage and sets the target burning for 48 more.",
+      "description": "For 30 seconds, or until it lands, your next melee or bow hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
       "cast": { "manaCost": 30 },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "searing-strike-ready" } ] },
