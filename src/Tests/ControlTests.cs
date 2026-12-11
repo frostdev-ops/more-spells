@@ -6,7 +6,6 @@ using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
 
-
 namespace MoreSpells;
 
 public sealed class ControlTests
