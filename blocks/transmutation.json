@@ -26,10 +26,10 @@
       "icon": "Perk_Skill_Level_Mage_Thunder_1",
       "onHitTaken": [ { "knockback": "big", "flinch": "light" } ]
     },
-    // Eternal Hold Person: a hit on you sometimes stuns the one who dealt it.
+    // Eternal Hold Person: a hit on you sometimes holds the one who dealt it (a creature stunned, a player rooted).
     "hold-person-numbing-touch": {
       "name": "Numbing Touch",
-      "description": "While Eternal Hold Person is your selected spell, 1 hit in 5 you take stuns whoever dealt it for 1.5 seconds.",
+      "description": "While Eternal Hold Person is your selected spell, 1 hit in 5 you take holds whoever dealt it for 1.5 seconds: a creature is stunned, a player can't move.",
       "value": "20%", "icon": "Perk_Skill_Level_Mage_Frost_1",
       "onHitTaken": [ { "chance": 0.2, "applies": { "status": "hold-person-held", "seconds": 1.5 } } ]
     },
@@ -83,10 +83,11 @@
       "name": "Rooted by Thorns", "description": "Thorns hold it fast. It cannot move.",
       "kind": "debuff", "seconds": 1, "controls": "root"
     },
-    // Hold Person: held still. A creature stands and does nothing (32.37 Controls: stun; it works on NPCs too); a player is rooted.
+    // Hold Person: held still. A creature or NPC stands and does nothing (32.37 Controls: stun); a player is only rooted: no moving, but they
+    // can still turn, attack and cast (the game has no hold for a player's input).
     // It takes the game's stunned icon.
     "hold-person-held": {
-      "name": "Held", "description": "Held fast. It stands and does nothing.",
+      "name": "Held", "description": "Held fast: it can't move, and a creature can't act.",
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b"
     },
     // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
@@ -191,7 +192,7 @@
       }
     },
 
-    // T4, a projectile with the game's stun-arrow look: a stun (32.37 Controls: stun) for 4 s, on creatures and players. 32 mana.
+    // T4, a projectile with the game's stun-arrow look: for 4 s a creature is stunned and a player is rooted (32.37 Controls: stun). 32 mana.
     "hold-person": {
       "name": "Hold Person", "level": 25,
       "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move.",
@@ -202,7 +203,7 @@
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {
         "name": "Eternal Hold Person", "level": 34, "manaCost": 26,
-        "description": "A bolt that holds whatever it strikes still for 4 seconds. It never runs out. Its last enhancement, Numbing Touch, sometimes stuns whoever hits you.",
+        "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move. It never runs out. Its last enhancement, Numbing Touch, sometimes holds whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4", "hold-person-numbing-touch" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "hold-person": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
@@ -282,10 +283,10 @@
     },
 
     // T6, the caster: 30 s of flight, then 10 s of soft landing. 60 mana. The server's rules.json must have allowCharacterFlight on;
-    // where it is off the flight status is taken back and the charge comes back (src/Impacts/ControlSpells.cs).
+    // where it is off the flight status is taken back and the ammo version's charge comes back (src/Impacts/ControlSpells.cs; an Eternal has none).
     "fly": {
       "name": "Fly", "level": 37,
-      "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying.",
+      "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
       "cast": { "manaCost": 60 },
       "delivery": { "type": "self", "effects": [ { "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,

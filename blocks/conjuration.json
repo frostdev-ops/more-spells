@@ -1,12 +1,14 @@
 {
   // Conjuration: Web, Spike Growth, Stinking Cloud, Spiritual Weapon, Goodberry, Word of Recall, each with an Eternal twin.
   // Numbers are first-pass guesses from the game's spells of the same tier, not yet tried in game.
-  // Code: src/Impacts/ControlSpells.cs (Word of Recall's countdown end and its refund); the rest is blocks.
+  // Code: src/Impacts/ControlSpells.cs (Word of Recall's countdown end, and the ammo version's refund); the rest is blocks.
   //
   // Every spell has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
   // perks and a signature perk (the "perks" section). An Eternal casts exactly what its spell casts (same delivery, same statuses): Kiln has
   // no Eternal-only cast yet, so a signature is a passive of the enhancement, which runs only while the Eternal is the selected spell and
   // its slot is unlocked: stats, or what a hit you take does to whoever dealt it. Level, mana cost and perks are what an Eternal changes.
+  // TODO(Kiln eternal overrides): when an Eternal can have a delivery of its own, Eternal Word of Recall gets its own, shorter countdown
+  // status as its signature, and ControlSpells stops telling the two casts apart by SpellEvents.OnCast.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
@@ -35,7 +37,7 @@
     // Eternal Spiritual Weapon: the spirit mends you.
     "spiritual-weapon-guardian-spirit": {
       "name": "Guardian Spirit",
-      "description": "While Eternal Spiritual Weapon is your selected spell, each hit you take is mended by 6 health.",
+      "description": "While Eternal Spiritual Weapon is your selected spell, you heal 6 health each time you are hit.",
       "value": "6", "icon": "Perk_Skill_Level_Mage_TotemMastery_1",
       "onHitTaken": [ { "on": "caster", "heal": 6 } ]
     },
@@ -78,14 +80,14 @@
     },
     // Goodberry: what eating one gives in the game's food slots. The instant heal is the berry's onEat.
     "goodberry-berry-fed": {
-      "name": "Goodberry", "description": "A little health comes back each second for a while.",
+      "name": "Goodberry", "description": "A little health comes back every few seconds for a minute.",
       "kind": "buff", "seconds": 60, "tickEvery": 3,
       "onTick": [ { "heal": 1 } ]
     },
-    // Word of Recall: the countdown. Nothing happens for 5 s; the buff bar is the clock. When it runs out (not when a death or a cure ends it),
-    // src/Impacts/ControlSpells.cs puts word-of-recall-jump on the caster.
+    // Word of Recall: the countdown, the same for the spell and its Eternal. Nothing happens for 5 s; the buff bar is the clock. When it runs
+    // out (not when a death, a leave or a cure ends it), src/Impacts/ControlSpells.cs puts word-of-recall-jump on the caster.
     "word-of-recall-channel": {
-      "name": "Recalling", "description": "In a few seconds you will be carried back to where you last respawned.",
+      "name": "Recalling", "description": "In a few seconds you will be carried back to where you respawn.",
       "kind": "buff", "seconds": 5,
       "vfx": { "name": "game:170b902c-e4bf-4820-896c-78683a612efe", "slot": "chest" }
     },
@@ -190,7 +192,7 @@
       }
     },
 
-    // T1, the caster. Ten Goodberries land in the bags (32.37's gives: what does not fit drops at the caster's feet). 8 mana.
+    // T1, the caster. Ten Goodberries land in the bags (32.37's gives: what does not fit drops at the caster's feet). 8 mana, 4 charges a craft.
     "goodberry": {
       "name": "Goodberry", "level": 5,
       "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
@@ -210,6 +212,7 @@
     // T4, the caster. A 5 s countdown (the status), then the game's own teleport to where the caster respawns (Players.RespawnPointOf: the
     // Flame Altar or save point they set, else the start location). Dying during the countdown stops it. 40 mana.
     // src/Impacts/ControlSpells.cs: when the countdown runs out it checks the caster is alive and has a respawn point, then puts on word-of-recall-jump.
+    // With no respawn point the ammo version's charge comes back; the Eternal's cast (told apart by SpellEvents.OnCast) gives nothing back.
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
       "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",

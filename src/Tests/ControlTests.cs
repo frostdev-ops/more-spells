@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // In-server tests for the conjuration and transmutation spells: `kiln test more-spells`. They read back what the blocks became in the
-// running game's data (items, recipes, buffs, the restyled summon), and each Eternal twin's item. What a spell does when cast needs a player;
-// the live checks here use one if there is one, and skip if not. They cannot see a cast, a stun's effect on a creature, or a teleport.
+// running game's data (items, recipes, buffs, the restyled summon), and each Eternal twin's item, and they drive the rule that only an ammo
+// cast of Word of Recall or Fly gives a charge back. What a spell does when cast needs a player; the live checks here use one if there is
+// one, and skip if not. They cannot see a cast, a stun's effect on a creature, or a teleport.
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -113,7 +114,10 @@ public sealed class ControlTests
         foreach (var part in Parts) Assert.NotNull(Blocks.Find(part, Mod), $"block {part}");
         foreach (var eternal in Eternals)
         {
-            Assert.NotNull(Blocks.Find(eternal.Spell + "-eternal", Mod), $"block {eternal.Spell}-eternal");
+            // the twin is no block of its own: the spell's handle names its item
+            var spell = Assert.NotNull(Blocks.Find(eternal.Spell, Mod) as SpellHandle, $"{eternal.Spell}: a spell block");
+            var twin = Assert.NotNull(spell.Eternal, $"{eternal.Spell}: its Eternal twin");
+            Assert.Equal(G(eternal.Spell + "-eternal"), twin.GameName, $"{eternal.Spell}: the twin's item");
             Assert.NotNull(Blocks.Find(eternal.Signature, Mod), $"block {eternal.Signature}");
         }
     }
@@ -175,12 +179,65 @@ public sealed class ControlTests
     }
 
     /// <summary>The natives only post a ControlActionEvent: without MoreSpellsMod.OnLoad calling ControlSpells.Register nothing handles it, and
-    /// Feather Fall, Word of Recall's countdown end and Fly's flight are off too.</summary>
+    /// Feather Fall, Word of Recall's countdown end and Fly's flight are off too. The cast handler tells an ammo cast from an Eternal's.</summary>
     [KilnTest]
     public void The_handlers_are_subscribed()
     {
         foreach (var type in new[] { typeof(ControlActionEvent), typeof(EntityFallEvent), typeof(BuffGainedEvent), typeof(BuffEndedEvent) })
             Assert.True(Events.Subscriptions.Any(s => s.Owner == Mod && s.Type == type && s.Active), $"a {type.Name} handler of {Mod}");
+        Assert.True(ControlSpells.TracksCasts, "the SpellEvents.OnCast handler is on (without it no charge comes back)");
+    }
+
+    /// <summary>Word of Recall and Fly share their statuses with their Eternals, so the cast decides a refund: only the ammo version gives a
+    /// charge back, once per cast, and the last cast wins. Each player's casts are their own. Drives the rule with the spells' real item ids.</summary>
+    [KilnTest]
+    public void Only_an_ammo_cast_of_Word_of_Recall_or_Fly_gives_a_charge_back_and_only_once()
+    {
+        EntityId a = new(0x7ff00001), b = new(0x7ff00002);
+        foreach (var name in new[] { ControlSpells.Recall, ControlSpells.Flight })
+        {
+            var spell = Assert.NotNull(Blocks.Find(name, Mod) as SpellHandle, $"{name}: a spell block");
+            var eternal = Assert.NotNull(spell.Eternal, $"{name}: its Eternal").Id;
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: no cast seen, no charge back");
+
+            ControlSpells.NoteCast(a, spell.Id);
+            Assert.True(ControlSpells.TakeAmmoCast(a, name), $"{name}: the ammo version gives its charge back");
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: and only once");
+
+            ControlSpells.NoteCast(a, eternal);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: the Eternal gives nothing back");
+
+            ControlSpells.NoteCast(a, spell.Id);
+            ControlSpells.NoteCast(a, eternal);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: an Eternal cast after the ammo one gives nothing back");
+
+            ControlSpells.NoteCast(a, eternal);
+            ControlSpells.NoteCast(b, spell.Id);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: another player's ammo cast is not this player's");
+            Assert.True(ControlSpells.TakeAmmoCast(b, name), $"{name}: it is the other player's");
+
+            ControlSpells.NoteCast(a, Assert.NotNull(Blocks.Find("light", Mod), "light").Id);
+            Assert.False(ControlSpells.TakeAmmoCast(a, name), $"{name}: another spell's cast is no cast of it");
+        }
+    }
+
+    /// <summary>Word of Recall jumps only when a countdown seen to start runs out: a death, a cure or a leave ends it with nothing, a countdown
+    /// never seen to start (brought back from a save) does nothing, and one countdown jumps at most once.</summary>
+    [KilnTest]
+    public void Word_of_Recall_jumps_only_when_a_countdown_it_saw_start_runs_out_and_only_once()
+    {
+        EntityId who = new(0x7ff00003);
+        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "a countdown not seen to start: no jump");
+        foreach (var early in new[] { BuffEndReason.Removed, BuffEndReason.TargetGone })
+        {
+            ControlSpells.CountdownStarted(who);
+            Assert.False(ControlSpells.CountdownRanOut(who, early), $"ended early ({early}): no jump");
+            Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), $"and nothing is left of it after {early}");
+        }
+        ControlSpells.CountdownStarted(who);
+        ControlSpells.CountdownStarted(who);   // a recast refreshes the one countdown
+        Assert.True(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "ran out: the jump");
+        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "one countdown, one jump");
     }
 
     /// <summary>Each Eternal is one Legendary item of the level and mana cost designed, with the item flags and stack of the game's own
@@ -276,8 +333,8 @@ public sealed class ControlTests
     }
 
     /// <summary>With a player in the game: Feather Fall's ward goes on as a buff and is listed on them (what the fall handler reads); Kiln
-    /// finds the player's respawn point (what Word of Recall's teleport and its refund check read); and Hold Person's stun is a status Kiln
-    /// keeps a hold for. Skipped with nobody in the game.</summary>
+    /// finds the player's respawn point (what Word of Recall's teleport and its refund check read); and Hold Person's stun on a player is
+    /// a status Kiln tracks with no creature hold (a player is only rooted, as its text says). Skipped with nobody in the game.</summary>
     [KilnTest(TimeoutSeconds = 20)]
     public async Task Feather_fall_ward_goes_on_a_player_as_a_buff(TestContext t)
     {
@@ -295,6 +352,7 @@ public sealed class ControlTests
         var held = Assert.NotNull(Blocks.Find("hold-person-held", Mod), "Held's block");
         await Abilities.ApplyBuff(player.Entity, held.Guid, TimeSpan.FromSeconds(2), player.Entity);
         await t.Ticks(3);
-        Assert.NotNull(Blocks.StatusOn(player.Entity, held), "Kiln keeps a hold for the stun while it runs");
+        var hold = Assert.NotNull(Blocks.StatusOn(player.Entity, held), "Kiln tracks the stun while it runs");
+        Assert.False(hold.Held, "a player is rooted, not held as a creature is");
     }
 }
