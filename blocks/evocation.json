@@ -389,9 +389,12 @@
       "cast": { "manaCost": 150 },
       "delivery": {
         "type": "cone", "range": 12, "angle": 70,
-        "vfx": "game:Explosion_Player_Spell_Icicle_Explosion",
+        // the frost bat's snowstorm breath: a cone of snow that leaves forward from the caster. The icicle burst
+        // (it falls from above by design) marks each foe hit instead of the cone.
+        "vfx": "game:Enemy_Bat_Frost_Attack_SnowStorm",
         "effects": [
           {
+            "vfx": "game:Explosion_Player_Spell_Icicle_Explosion",
             "damage": { "ice": 115 }, "flinch": "medium",
             "applies": { "status": "0xa738df45", "seconds": 5 },
             "then": [ { "chance": 0.25, "applies": "cone-of-cold-freeze" } ]
