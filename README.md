@@ -46,7 +46,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 ### Greater Evocation
 | Spell | Tier | What it does | Eternal's signature |
 |---|---|---|---|
-| Magic Missile | T1 | Three shroud darts that curve toward your aim. | Fourth Dart: four darts, not three. |
+| Magic Missile | T1 | Hold to loose a stream of shroud darts that lock on to the enemy you aim at. | Twin Darts: two darts each time. |
 | Eldritch Blast | T2 | A shroud bolt that shoves what it hits. | Twin Bolt: two bolts, not one. |
 | Scorching Ray | T3 | Three rays of fire that fan out and set foes burning. | Fanned Rays: five rays, not three. |
 | Moonbeam | T3 | A column of light where you aim that burns foes in it for 10 seconds. | Dazzling Moonlight: foes in it move 35% slower. |

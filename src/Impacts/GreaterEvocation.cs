@@ -51,7 +51,7 @@ public static class GreaterEvocation
 
     internal static readonly Volley[] Volleys =
     [
-        new("magic-missile", 3, 1, 6f),
+        new("magic-missile", 1, 1, 14f),
         new("eldritch-blast", 1, 1, 4f),
         new("scorching-ray", 3, 2, 7f),
     ];
@@ -151,7 +151,7 @@ public static class GreaterEvocation
 
     internal static string SignatureName(string spell) => spell switch
     {
-        "magic-missile" => "Fourth Dart",
+        "magic-missile" => "Twin Darts",
         "eldritch-blast" => "Twin Bolt",
         "scorching-ray" => "Fanned Rays",
         "moonbeam" => "Dazzling Moonlight",

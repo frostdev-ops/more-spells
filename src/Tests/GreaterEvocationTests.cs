@@ -47,7 +47,7 @@ public sealed class GreaterEvocationTests
 
     private static readonly Spell[] Spells =
     [
-        new("magic-missile", 7, 40, 10, "magicalFogDamage", 22, 52, 15,
+        new("magic-missile", 7, 13, 10, "magicalFogDamage", 22, 17, 15,
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "magic-missile-extra-dart"], "ba17ae79-81df-599f-b44a-4bdc55ac8dcc",
             [("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Resin", 2), ("Material_T1_Bonemeal", 1)],
             [("Material_T4_Lapislazuli", 3), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)]),
@@ -184,7 +184,7 @@ public sealed class GreaterEvocationTests
     public void The_darts_bolts_and_rays_fly_as_the_design_says()
     {
         var missile = Assert.NotNull(Handle("magic-missile").Block.Delivery as ProjectileBlock, "Magic Missile flies as a projectile");
-        Assert.Equal(3, missile.Count, "Magic Missile: three darts");
+        Assert.Equal(1, missile.Count, "Magic Missile: one dart a release, held like Bonestorm");
         Assert.NotNull(missile.Homing, "Magic Missile: they curve toward the target");
         var blast = Assert.NotNull(Handle("eldritch-blast").Block.Delivery as ProjectileBlock, "Eldritch Blast flies as a projectile");
         Assert.Equal(1, blast.Count, "Eldritch Blast: one bolt");

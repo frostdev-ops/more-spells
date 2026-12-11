@@ -43,8 +43,8 @@
     // Each signature perk grants one hidden attribute (value 1); the C# defines and reads it. Named by the attribute's GUID (the
     // GreaterEvocationTests check it): 32.37's lint refuses the "more-spells:<spell>-signature" key the attributes page shows.
     "magic-missile-extra-dart": {
-      "name": "Fourth Dart",
-      "description": "Your Eternal Magic Missile fires four darts, not three.",
+      "name": "Twin Darts",
+      "description": "Your Eternal Magic Missile looses two darts each time, not one.",
       "value": "1",
       "icon": "Perk_DamageMod_Fog_All_Magical_10",
       "modifies": { "ba17ae79-81df-599f-b44a-4bdc55ac8dcc": 1 }
@@ -101,23 +101,25 @@
   },
 
   "spells": {
-    // T1: three darts of shroud that curve toward what you aim at. 3 x 10 for 40 mana: a T1 bolt's damage (Ray of Frost 30 for 36), spread
-    // over three darts that rarely miss.
+    // T1: a storm of seeking darts, like the game's Bonestorm but smart. It starts from Bonestorm I, so it plays the game's held
+    // channel: hold to keep firing, one dart per release (a charge each, as Bonestorm). Each dart is Kiln's projectile with the
+    // game's homing at a sharp turn: it locks on the enemy you aim at and follows it wherever it goes. 10 shroud for 13 mana a
+    // dart: a T1 bolt's damage per mana (Ray of Frost 30 for 36).
     "magic-missile": {
-      "name": "Magic Missile", "level": 7,
-      "description": "Three darts of shroud leave your staff and curve toward what you aim at. Each one hurts what it strikes.",
-      "cast": { "manaCost": 40 },
+      "name": "Magic Missile", "level": 7, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes.",
+      "cast": { "manaCost": 13 },
       "delivery": {
-        "type": "projectile", "speed": 42, "gravity": 0, "range": 40, "count": 3, "spread": 6,
-        "homing": { "turnSpeed": 60, "seekRange": 20 },
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
         "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
       "eternal": {
-        "name": "Eternal Magic Missile", "level": 22, "manaCost": 52, "damage": { "shroud": 15 },
-        "description": "Three darts of shroud leave your staff and curve toward what you aim at. Each one hurts what it strikes. It never runs out.",
+        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 17, "damage": { "shroud": 15 },
+        "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes. It never runs out.",
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "magic-missile-extra-dart" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.magic-missile": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
