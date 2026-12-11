@@ -261,9 +261,7 @@ public static class CoreSpells
             try
             {
                 if (Content.Templates.Get(name) is not { } template) continue;   // not registered yet: the world load's ContentReady tints it
-#pragma warning disable KILN108   // Color is Kiln.Ui's, which MoreSpells.csproj's KilnServices does not list yet: remove this once it does
                 VfxCarried.Tint(template, new Color((byte)rgba, (byte)(rgba >> 8), (byte)(rgba >> 16), (byte)(rgba >> 24)));
-#pragma warning restore KILN108
                 tinted++;
             }
             catch (Exception ex)

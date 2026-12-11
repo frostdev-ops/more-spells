@@ -13,5 +13,6 @@ public sealed class MoreSpellsMod : Mod
         DamageSpells.Register(this);
         CoreSpells.Register(this);
         GreaterEvocation.Register(this);
+        GreaterConjuration.Register(this);
     }
 }
