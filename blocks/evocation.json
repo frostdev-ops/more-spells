@@ -107,7 +107,8 @@
       "kind": "debuff",
       "seconds": 2.5,
       "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
-      "vfx": { "name": "game:Entity_Aura_Fire", "slot": "chest" }
+      // a light wisp on each marked foe, in faerie pink-violet: it lights them up where they stand
+      "vfx": { "name": "game:VFX_Consumable_LightWisp", "slot": "chest", "tint": "#e8b4ff" }
     },
 
     // Prismatic Spray, one status per element (fire and ice use the game's Burning and frost slow).
@@ -281,8 +282,8 @@
       "level": 14,
       "cast": { "manaCost": 70 },
       "delivery": {
+        // No zone-wide VFX: the game's shield dome (the only tintable dome) drew as a tall bubble over everything. The marked foes glow instead.
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 20, "tickEvery": 1,
-        "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#e8b4ff", "parameters": { "radius": 5 } },
         "effects": [ { "applies": "faerie-fire-glow" } ]
       },
       "recipe": {
