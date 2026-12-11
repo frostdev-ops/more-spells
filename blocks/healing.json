@@ -1,0 +1,83 @@
+{
+  // Healing: instant heals, a healing zone, and Bless. First-pass numbers, tuned after play.
+  // The game's heals to measure against: Heal Chain T2 (38 mana) heals about 70 a target and T5 (58 mana) about 155; Heal Channel T1 (8 mana)
+  // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // Bless: a minute of +10% damage (melee, ranged, magic) and 10% less damage taken.
+    "bless-blessing": {
+      "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 10% less damage taken.",
+      "kind": "buff", "seconds": 60,
+      "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
+                    "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
+    }
+  },
+
+  "spells": {
+    // T2. Heals the first friend in front (up to 25 m) by 60, and always you by 30, so a cast alone is never wasted.
+    // GAP: Kiln has no "one friend or yourself" delivery: a chain never takes the caster, so the self heal is an onCast.
+    "healing-word": {
+      "name": "Healing Word",
+      "description": "A word that mends the ally you face, up to 25 m away, for 60 health, and you for 30.",
+      "cast": { "manaCost": 30, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "onCast": [ { "on": "caster", "heal": 30, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ],
+      "delivery": { "type": "chain", "affects": "friends", "range": 25, "angle": 100, "jumps": 0,
+        "effects": [ { "heal": 60, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+      "level": 13,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } }
+    },
+
+    // T5: 90 to everyone on your side within 15 m, you included.
+    "mass-healing-word": {
+      "name": "Mass Healing Word",
+      "description": "A word heard by all your side within 15 m, you included: 90 health each.",
+      "cast": { "manaCost": 75, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+        "effects": [ { "heal": 90, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+      "level": 29,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } }
+    },
+
+    // T6: 180 and the bleeding stopped, within 10 m.
+    "mass-cure-wounds": {
+      "name": "Mass Cure Wounds",
+      "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding.",
+      "cast": { "manaCost": 95, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+        "effects": [ { "heal": 180, "removes": [ "0x741a5d15" ],
+          "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+      "level": 37,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } }
+    },
+
+    // T4, Healing Spirit: a zone 5 m across, 2 m in front of you, for 12 s: 12 health a second to your side inside it (144 in all).
+    "healing-grove": {
+      "name": "Healing Grove",
+      "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second.",
+      "cast": { "manaCost": 55, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
+        "vfx": "game:VFX_Ability_Casting_Heal_Channel",
+        "effects": [ { "heal": 12, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+      "level": 23,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
+    },
+
+    // T2: a minute of Blessed for everyone on your side within 10 m, you included.
+    "bless": {
+      "name": "Bless",
+      "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken.",
+      "cast": { "manaCost": 35 },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+        "effects": [ { "applies": "bless-blessing" } ] },
+      "level": 14,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } }
+    }
+  }
+}
