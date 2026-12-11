@@ -8,7 +8,6 @@ using Assert = Kiln.Testing.Assert;
 
 // These tests read the game's data through Kiln.Content, which MoreSpells.csproj does not list in <KilnServices> yet: add "Content" there
 // (the lanes' report asks for it), then delete this line.
-#pragma warning disable KILN108
 
 namespace MoreSpells;
 
