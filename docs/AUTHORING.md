@@ -45,3 +45,16 @@ Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with 
 Kiln-built particle VFX are allowed but nobody has seen one in a client yet; keep them small (all mods share room for 473).
 Burning, frost slow, stun, poison, bleeding: use the game's buffs (`GameBuffs`, JSON names as the schema lists) before a
 status of our own.
+
+## Two versions of every spell (owner, 2026-12-11)
+Every spell ships as:
+- **`<spell>`, the ammunition version.** A cast uses up a charge. Made 20 at a time at the Alchemist. Built today.
+- **`<spell>-eternal`, the eternal version.** It is never used up. It is Legendary, one item (stack 1), and has its own level.
+  - **Upgrades:** five enhancement slots that unlock at the workbench like a weapon's.
+  - **Slots:** four stat perks plus one **signature perk**, an extra effect only the eternal has.
+  - **Numbers:** stronger than the ammo version (the game's eternals hit about 1.5× harder).
+  - **Recipe:** like the game's: 20 of the ammo spell plus rare materials.
+  - **Attributes:** rolled affixes if Kiln supports them on eternal spells.
+
+  Eternals wait for Kiln's eternal-spell block (K19, asked of the 32.37 session). No Tweak hacks until then: keep the
+  `-eternal` names free and record each spell's signature perk idea.

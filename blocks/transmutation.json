@@ -1,0 +1,180 @@
+{
+  // Transmutation: Thorn Lash, Gust of Wind, Hold Person, Slow, Longstrider, Feather Fall, Haste, Fly, Light.
+  // Numbers are first-pass guesses from the game's spells of the same tier, not yet tried in game.
+  // Code: src/Impacts/ControlSpells.cs (the fall rule behind Feather Fall and Fly, Haste's swing speed, Fly's flight); the blocks name its natives with "run".
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "statuses": {
+    // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
+    "slow-slowed": {
+      "name": "Slowed", "description": "Its feet drag. It moves 50% slower.",
+      "kind": "debuff", "seconds": 15,
+      "modifies": { "move-speed": -0.5 }
+    },
+    // Longstrider: 10 minutes of a longer stride.
+    "longstrider-stride": {
+      "name": "Longstrider", "description": "A longer stride. You move 15% faster.",
+      "kind": "buff", "seconds": 600,
+      "modifies": { "move-speed": 0.15 }
+    },
+    // Feather Fall: no damage from a fall, while it lasts. The rule is in src/Impacts/ControlSpells.cs: it reads this buff (and fly-flight, fly-landing).
+    "feather-fall-ward": {
+      "name": "Feather Fall", "description": "You land softly from any height.",
+      "kind": "buff", "seconds": 60
+    },
+    // Haste: quicker feet and quicker swings (the native sets the swing speed), then a short slump.
+    "haste-quickened": {
+      "name": "Haste", "description": "You move 30% faster and swing, shoot and work 30% faster. When it ends you are drained for a few seconds.",
+      "kind": "buff", "seconds": 30,
+      "modifies": { "move-speed": 0.3 },
+      "onApply": [ { "run": "more-spells.HasteOn" } ],
+      "onExpire": [ { "run": "more-spells.HasteOff", "applies": "haste-lethargy" } ]
+    },
+    "haste-lethargy": {
+      "name": "Lethargy", "description": "The haste has left you drained. You move 30% slower.",
+      "kind": "debuff", "seconds": 5,
+      "modifies": { "move-speed": -0.3 }
+    },
+    // Fly: the character flies while it lasts (the native applies the flight rule, src/Impacts/ControlSpells.cs), and no fall hurts; then a soft landing.
+    "fly-flight": {
+      "name": "Fly", "description": "You fly: jump to climb, sneak to sink. Falls don't hurt you.",
+      "kind": "buff", "seconds": 30,
+      "onApply": [ { "run": "more-spells.FlyOn" } ],
+      "onExpire": [ { "run": "more-spells.FlyOff", "applies": "fly-landing" } ]
+    },
+    "fly-landing": {
+      "name": "Soft Landing", "description": "The spell lets go gently. You take no damage from a fall.",
+      "kind": "buff", "seconds": 10
+    },
+    // Light: a mote of light follows over the shoulder for 10 minutes.
+    "light-orb": {
+      "name": "Light", "description": "A mote of light floats over your shoulder.",
+      "kind": "buff", "seconds": 600,
+      "vfx": { "name": "light-orb-glow", "slot": "head", "offset": [0.45, 0.35, 0] }
+    }
+  },
+
+  "vfx": {
+    // Gust of Wind: pale streaks racing out along the cone.
+    "gust-of-wind-streaks": {
+      "particles": [
+        { "burst": 40, "lifetime": [0.4, 0.7], "speed": [3, 8], "spread": "sphere", "drag": 1.2, "acceleration": [0, 0, 30],
+          "shape": { "disc": 0.5 },
+          "size": { "linear": [0.10, 0.02] },
+          "color": ["#ffffff", "#cfe8f4"], "alpha": { "keys": [[0, 0.8], [1, 0]] },
+          "intensity": 1.3, "emissive": 0.4, "blend": "additive" }
+      ]
+    },
+    // Light: a warm light with a few slow sparks, on until the status ends. Small and cheap to draw.
+    "light-orb-glow": {
+      "particles": [
+        { "rate": 4, "maxCount": 16, "lifetime": [0.8, 1.4], "speed": [0, 0.05], "spread": "sphere",
+          "shape": { "sphere": 0.08 },
+          "size": { "keys": [[0, 0.1], [0.5, 0.14], [1, 0.02]] },
+          "color": ["#fff6d8", "#ffe08a"], "alpha": { "keys": [[0, 0.9], [1, 0]] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive" }
+      ],
+      "light": { "color": "#ffeeb0", "radius": 12, "brightness": 2.2, "flicker": 0.04, "fadeIn": 0.4, "fadeOut": 0.6 }
+    }
+  },
+
+  "spells": {
+    // T1, a projectile: 34 pierce and a pull towards the caster, a light flinch. 8 mana. (Ice Bolt T1 tooltip is 47, Fireball 53.)
+    "thorn-lash": {
+      "name": "Thorn Lash", "level": 8,
+      "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
+      "cast": { "manaCost": 8 },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
+        "onHit": [ { "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } }
+    },
+
+    // T3, a cone 12 m long and 70 degrees wide: a heavy push and a heavy flinch, no damage. 20 mana.
+    "gust-of-wind": {
+      "name": "Gust of Wind", "level": 15,
+      "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
+      "cast": { "manaCost": 20 },
+      "delivery": { "type": "cone", "range": 12, "angle": 70, "vfx": "gust-of-wind-streaks",
+        "effects": [ { "knockback": "veryBig", "flinch": "heavy" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } }
+    },
+
+    // T4, a projectile with the game's stun-arrow look: the game's stunned buff (stars over the head) for 4 s. 32 mana.
+    "hold-person": {
+      "name": "Hold Person", "level": 25,
+      "description": "A bolt that stuns whatever it strikes for 4 seconds.",
+      "cast": { "manaCost": 32 },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
+        "onHit": [ { "applies": { "status": "buff_a031530b", "seconds": 4 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } }
+    },
+
+    // T4, a zone 5 m in radius, 7 m ahead, for 3 s: everyone in it is slowed by half for 15 s. 28 mana.
+    // 32.36 has no stat for attack or cast speed on a creature (ActionSpeed is for players only): the slow is movement only.
+    "slow": {
+      "name": "Slow", "level": 21,
+      "description": "Time drags in a patch of ground ahead. Enemies caught in it move 50% slower for 15 seconds.",
+      "cast": { "manaCost": 28 },
+      "delivery": { "type": "zone", "radius": 5, "ahead": 7, "seconds": 3, "tickEvery": 1, "vfx": "game:Zone_Spell_Rooting_1",
+        "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 6, "Material_T4_Nitrate": 4 } }
+    },
+
+    // T1, the caster: 15% faster for 10 minutes. 10 mana.
+    "longstrider": {
+      "name": "Longstrider", "level": 6,
+      "description": "Your stride lengthens. You move 15% faster for 10 minutes.",
+      "cast": { "manaCost": 10 },
+      "delivery": { "type": "self", "effects": [ { "applies": "longstrider-stride" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } }
+    },
+
+    // T1, the caster and friends within 10 m: no fall damage for 60 s. 12 mana.
+    "feather-fall": {
+      "name": "Feather Fall", "level": 7,
+      "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall.",
+      "cast": { "manaCost": 12 },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends",
+        "effects": [ { "applies": "feather-fall-ward" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 4, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } }
+    },
+
+    // T4, the caster: 30 s of 30% quicker movement and swings, then 5 s of lethargy. 30 mana.
+    "haste": {
+      "name": "Haste", "level": 23,
+      "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds.",
+      "cast": { "manaCost": 30 },
+      "delivery": { "type": "self", "effects": [ { "applies": "haste-quickened" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } }
+    },
+
+    // T6, the caster: 30 s of flight, then 10 s of soft landing. 60 mana. The server's rules.json must have allowCharacterFlight on;
+    // where it is off the native gives the charge back.
+    "fly": {
+      "name": "Fly", "level": 37,
+      "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying.",
+      "cast": { "manaCost": 60 },
+      "delivery": { "type": "self", "effects": [ { "applies": "fly-flight" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } }
+    },
+
+    // T1, the caster: a mote of light over the shoulder for 10 minutes. 3 mana, one Resin.
+    "light": {
+      "name": "Light", "level": 5,
+      "description": "A mote of light follows over your shoulder for 10 minutes.",
+      "cast": { "manaCost": 3 },
+      "delivery": { "type": "self", "effects": [ { "applies": "light-orb" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 1 } }
+    }
+  }
+}

@@ -8,5 +8,6 @@ public sealed class MoreSpellsMod : Mod
 {
     public override void OnLoad()
     {
+        ControlSpells.Register(this);
     }
 }
