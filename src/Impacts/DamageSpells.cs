@@ -7,6 +7,14 @@
 // death handler runs on the tick thread. The handler is static, so the mod must register this class once:
 //     DamageSpells.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the subscription when the mod unloads, and a reload starts these statics afresh; Register clears them all the same.
+//
+// Disintegrate's dig (its onImpact names the native DisintegrateDig with "run"): a soft blast still breaks player-built blocks (farm soil,
+// plant-fibre roofs, Vukah walls) and cracks rough wood and straw, and the game's build rights let a base's own members do that by
+// accident, shooting an enemy at home. So the dig only goes through outside every base, BaseMargin metres clear of its box, measured
+// across the ground (x and z: nothing under or over a base either). The native runs inside the effect's program, where no tick-thread
+// API works, so it reads a copy of the bases' boxes that the tick thread takes once a second (Bases.All). No copy yet, or bases that
+// can't be read here (stations.read off, no server world): no dig. A copy is at most a second old.
+using System.Numerics;
 using Kiln;
 
 namespace MoreSpells;
@@ -21,7 +29,18 @@ public static class DamageSpells
     internal const long KillWindowMs = 1000;
     private const int MaxMarks = 256;
 
+    /// <summary>How far outside a base's box Disintegrate still won't dig, in metres: its 1 m blast and room to spare.</summary>
+    internal const double BaseMargin = 4;
+    /// <summary>How often the tick thread reads the bases' boxes again.</summary>
+    private static readonly TimeSpan BasesEvery = TimeSpan.FromSeconds(1);
+
+    /// <summary>A base's box across the ground (x and z), as the dig check reads it.</summary>
+    internal readonly record struct BaseBox(double MinX, double MinZ, double MaxX, double MaxZ);
+
     private static Logger? _log;
+    // The bases' boxes as of the last read; null while not known. Swapped whole, read from any thread.
+    private static BaseBox[]? _bases;
+    private static TimeSpan _sinceBases;
     private static readonly List<IDisposable> Subscriptions = [];
     private static readonly object Gate = new();
     private static readonly Dictionary<EntityId, (EntityId Caster, long At)> Marks = new();
@@ -34,8 +53,12 @@ public static class DamageSpells
         foreach (var s in Subscriptions) s.Dispose();
         Subscriptions.Clear();
         lock (Gate) Marks.Clear();
+        Volatile.Write(ref _bases, null);
+        _sinceBases = BasesEvery;   // read at the first step
         try { Subscriptions.Add(Events.On<EntityDeathEvent>(OnDeath)); }
         catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: no Disintegrate dust here, deaths are not reported: {ex.Message}"); }
+        mod.Context.Tick.Pre -= ReadBases;
+        mod.Context.Tick.Pre += ReadBases;
     }
 
     private static long Now => Environment.TickCount64;
@@ -62,6 +85,40 @@ public static class DamageSpells
         lock (Gate)
             if (!Marks.Remove(victim, out mark)) return false;
         return Now - mark.At <= KillWindowMs && !killer.IsNone && killer == mark.Caster;
+    }
+
+    /// <summary>Disintegrate's dig at <paramref name="position"/> (where the bolt stopped): true lets it through, only when the spot is clear
+    /// of every base. Runs inside the effect's program.</summary>
+    [ImpactNative("DisintegrateDig")]
+    public static bool DisintegrateDig(Vector3 position) => ClearOfBases(position.X, position.Z, Volatile.Read(ref _bases));
+
+    /// <summary>Whether a dig at (<paramref name="x"/>, <paramref name="z"/>) is at least <see cref="BaseMargin"/> outside every box. Unknown
+    /// bases (null) are never clear.</summary>
+    internal static bool ClearOfBases(double x, double z, BaseBox[]? bases)
+    {
+        if (bases is null) return false;
+        foreach (var b in bases)
+            if (x >= b.MinX - BaseMargin && x <= b.MaxX + BaseMargin && z >= b.MinZ - BaseMargin && z <= b.MaxZ + BaseMargin) return false;
+        return true;
+    }
+
+    /// <summary>Tick thread, once a second: the bases' boxes for <see cref="DisintegrateDig"/>. Where they can't be read, none are known.</summary>
+    private static void ReadBases(in TickInfo tick)
+    {
+        _sinceBases += tick.ClockDeltaTime;
+        if (_sinceBases < BasesEvery) return;
+        _sinceBases = TimeSpan.Zero;
+        BaseBox[]? boxes = null;
+        try
+        {
+            if (Bases.Available)
+                boxes = Bases.All.Select(b => new BaseBox(Math.Min(b.Min.X, b.Max.X), Math.Min(b.Min.Z, b.Max.Z), Math.Max(b.Min.X, b.Max.X), Math.Max(b.Min.Z, b.Max.Z))).ToArray();
+        }
+        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException or NotSupportedException)
+        {
+            boxes = null;   // no dig until they can be read
+        }
+        Volatile.Write(ref _bases, boxes);
     }
 
     private static void OnDeath(EntityDeathEvent e)
