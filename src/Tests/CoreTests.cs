@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the core spells: `kiln test more-spells`. They read back what content/core.json and blocks/core.json became in the running
 // game's data: each copy of a game spell with its base, level, mana, power and damage kind; each Eternal's rarity, stack and five perks
-// (Eternal Blink's too: the spell builder's twin); the recipes at the Alchemist; each beam's own cast and coloured beam; no Shroud time on
-// any copy. Some run the C# directly: which hits Drain Life heals from and how much, which hits burn, slow or freeze, the leftover dropped
-// on leave, Blink's reach and which Blink was cast. One puts the frost slow and the freeze on a player in the game (skipped with nobody):
-// the freeze is a stun. They cannot see a beam, a cast or a teleport.
+// (Eternal Blink's too: the spell builder's twin); the recipes at the Alchemist; each beam's own cast and its beam tinted in the colour
+// parameter Kiln's VFX catalog names; no Time in the Shroud row on any copy. Some run the C# directly: which hits Drain Life heals from and
+// how much, which hits burn, slow or freeze, what is kept per entity dropped on death or leave, Blink's reach, which Blink was cast and
+// that the ringed spot is the one the jump uses. One puts the frost slow and the freeze on a player in the game (skipped with nobody): the
+// freeze is a stun. They cannot see a beam's colour on screen, a cast or a teleport.
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -74,13 +75,15 @@ public sealed class CoreTests
 
     private static readonly string[] SignaturePerks = ["fire-breath-wildfire", "ice-beam-shatter", "meteor-aftershock", "drain-life-soul-harvest", "blink-eternal-slipstream"];
 
-    /// <summary>Each beam spell's own cast and beam (content/core.json) and the beam's colour: word 3 of the beam VFX's parameter block.</summary>
+    /// <summary>Each beam spell's own cast and beam (content/core.json) and the beam's colour (RGBA8, red in the low byte).</summary>
     private static readonly (string Spell, Guid Cast, Guid Beam, uint Colour)[] Beams =
     [
         ("fire-breath", Guid.Parse("39989d48-d31c-5f24-a136-801e584ecc5d"), Guid.Parse("1b9ad88d-5295-578a-bc7e-43df4887c396"), 0xff1464ffu),
         ("ice-beam", Guid.Parse("748bc3b8-85ae-595e-a4c6-6b49c9ba8427"), Guid.Parse("f17af85e-c728-5faf-976c-52487056d201"), 0xffffd278u),
         ("drain-life", Guid.Parse("84413633-6cc2-56ca-9075-b07433605574"), Guid.Parse("83709a71-4049-56ba-9245-8499314d1d57"), 0xff140ab4u),
     ];
+    /// <summary>The game's follow beam the copies start from.</summary>
+    private const string GameBeam = "Attack_Player_ShroudBeam_Follow";
     /// <summary>The game's beam VFX (the one Attack_Player_ShroudBeam_Follow carries).</summary>
     private static readonly Guid BeamVfx = Guid.Parse("f1e95f07-8e76-48b4-9d5c-a380da64b2ff");
 
@@ -122,10 +125,13 @@ public sealed class CoreTests
         }
     }
 
-    /// <summary>The game's Shroud Beam and Shroud Meteor cost 240 s of time in the Shroud (config 0xbc3567e0); none of these copies does.</summary>
+    /// <summary>The game's Shroud Beam and Shroud Meteor show a Time in the Shroud row of -240 s (config 0xbc3567e0; Kiln: no program
+    /// applies it to the player); none of these copies shows one.</summary>
     [KilnTest]
-    public void No_copy_costs_time_in_the_Shroud()
+    public void No_copy_shows_a_Time_in_the_Shroud_row()
     {
+        var game = Assert.NotNull(Content.ItemData.Get("Ammo_T5_Spell_Fog_Beam_Channel_lvl30"), "Shroud Beam");
+        Assert.True(game.Get("impactValues.0xbc3567e0").Number < 0, "the game's Shroud Beam has the row the copies take off");
         foreach (var copy in Copies)
         {
             var data = Assert.NotNull(Content.ItemData.Get(G(copy.Name)), $"{copy.Name}: the item's data");
@@ -219,6 +225,42 @@ public sealed class CoreTests
         CoreSpells.NoteBlinkCast(caster, false, 10_000);
         Assert.Equal<bool?>(null, CoreSpells.TakeBlinkCast(caster, 20_000), "a release long before is no record of this jump");
         Assert.True(CoreSpells.BlinkEternalRange > CoreSpells.BlinkRange, "Eternal Blink reaches farther");
+        CoreSpells.Forget(caster);
+    }
+
+    /// <summary>The ring's spot is the jump's: the spot chosen as the cast started is the one the jump takes, once, and only for a cast of
+    /// the same Blink that is recent; a cast that started with no spot tells the jump to use the aim at its end; each start replaces the
+    /// last, so a broken-off cast never lends its spot to the next.</summary>
+    [KilnTest]
+    public void The_jump_lands_on_the_ringed_spot_of_its_own_cast()
+    {
+        var caster = new EntityId(0x7fff_ffe5u);
+        var ringed = new WorldPosition(10, 20, 30);
+        CoreSpells.Forget(caster);
+
+        CoreSpells.NoteBlinkStart(caster, false, ringed, 50_000);
+        var start = CoreSpells.TakeBlinkStart(caster, false, 50_800);
+        Assert.True(start.HasValue, "the jump finds its cast's start");
+        Assert.Equal<WorldPosition?>(ringed, start!.Value.Floor, "and lands on the ringed spot");
+        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 50_900), "only once");
+
+        CoreSpells.NoteBlinkStart(caster, false, null, 60_000);
+        start = CoreSpells.TakeBlinkStart(caster, false, 60_500);
+        Assert.True(start.HasValue, "a start with no spot is a record too");
+        Assert.Null(start!.Value.Floor, "so the jump uses the aim at the cast's end");
+
+        CoreSpells.NoteBlinkStart(caster, true, ringed, 70_000);
+        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 70_500), "an Eternal Blink's start is no spot for a Blink");
+        CoreSpells.NoteBlinkStart(caster, true, ringed, 70_000);
+        Assert.Equal<bool?>(true, CoreSpells.TakeBlinkStart(caster, null, 70_500)?.Eternal, "with no release record, the start says which Blink");
+
+        CoreSpells.NoteBlinkStart(caster, false, ringed, 80_000);
+        CoreSpells.NoteBlinkStart(caster, false, new WorldPosition(1, 2, 3), 81_000);
+        Assert.Equal<WorldPosition?>(new WorldPosition(1, 2, 3), CoreSpells.TakeBlinkStart(caster, false, 81_500)?.Floor, "the last start wins");
+
+        CoreSpells.NoteBlinkStart(caster, false, ringed, 90_000);
+        Assert.Null(CoreSpells.TakeBlinkStart(caster, false, 90_000 + CoreSpells.SpotRecordMs + 1), "a start long before is no spot for this jump");
+        CoreSpells.Forget(caster);
     }
 
     /// <summary>Drain Life's heal reads the two items' ids from their GUIDs; the other copies are not Drain Life.</summary>
@@ -269,17 +311,35 @@ public sealed class CoreTests
         Assert.Equal<EntityId?>(null, CoreSpells.DrainCaster(Cause(HitCauseKind.Direct, drain, EntityId.None), EntityId.None, foe), "no caster, no heal");
     }
 
-    /// <summary>The fraction kept for a caster goes when they leave, so the next player with that entity id starts clean.</summary>
+    /// <summary>Everything kept for an entity, as a caster or a foe, goes when it dies or leaves, so whoever gets that entity id next
+    /// starts clean: the heal's fraction, the buff limiter, the Ice Beam runs, a Blink's release and its ringed spot.</summary>
     [KilnTest]
-    public void A_casters_leftover_heal_goes_when_they_leave()
+    public void What_is_kept_for_an_entity_goes_when_it_dies_or_leaves()
     {
         var caster = new EntityId(0x7fff_ffe1u);
+        var foe = new EntityId(0x7fff_ff12u);
+        CoreSpells.Forget(caster);
+        CoreSpells.Forget(foe);
         Assert.Equal(0, CoreSpells.TakeHeal(caster, 2), "2 taken heals nothing yet");
         Assert.True(CoreSpells.Keeps(caster), "half a point is kept");
         CoreSpells.Forget(caster);
         Assert.True(!CoreSpells.Keeps(caster), "gone once they leave");
         Assert.Equal(0, CoreSpells.TakeHeal(caster, 2), "a new caster on that id starts from nothing");
         CoreSpells.Forget(caster);
+
+        CoreSpells.NoteBlinkCast(caster, false, 1_000);
+        CoreSpells.NoteBlinkStart(caster, false, new WorldPosition(1, 2, 3), 1_000);
+        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 1_000), "the foe burns");
+        Assert.True(!CoreSpells.FreezeHit(caster, foe, 1_000), "a first Ice Beam hit");
+        Assert.True(CoreSpells.Keeps(caster) && CoreSpells.Keeps(foe), "both have something kept");
+        CoreSpells.Forget(foe);   // the foe dies
+        Assert.True(!CoreSpells.Keeps(foe), "nothing is kept for a dead foe");
+        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 1_100), "a new creature on its id burns at once");
+        CoreSpells.Forget(caster);   // the caster leaves
+        Assert.True(!CoreSpells.Keeps(caster), "nothing is kept for a caster who left");
+        Assert.Null(CoreSpells.TakeBlinkCast(caster, 1_100), "no Blink release");
+        Assert.Null(CoreSpells.TakeBlinkStart(caster, null, 1_100), "no ringed spot");
+        CoreSpells.Forget(foe);
     }
 
     /// <summary>A spot past the reach is pulled back along the way to it; one inside stays.</summary>
@@ -296,17 +356,23 @@ public sealed class CoreTests
         Assert.True(!CoreSpells.InReach(feet, new WorldPosition(100, 30, 125), CoreSpells.BlinkRange), "ground far below the reach is too far");
     }
 
-    /// <summary>Each beam spell (and its Eternal) casts its own copy of the game's channel, which places its own copy of the beam with the
-    /// colour in the beam VFX's colour word. The layout check guards the raw word: a game update that moves "color" fails here. The
-    /// game's plain and Eternal Shroud Beam share one sequence, so the Eternals keep the game's cast with the copy.</summary>
+    /// <summary>Each beam spell (and its Eternal) casts its own copy of the game's channel, which places its own copy of the beam, tinted
+    /// in the colour parameter Kiln's VFX catalog names for the beam VFX on this game data build (VfxCarried.Tint, not a fixed word): the
+    /// catalog has one, the copies carry that VFX, and its words hold each spell's colour. The game's plain and Eternal Shroud Beam share
+    /// one sequence, so the Eternals keep the game's cast with the copy. Skipped where Kiln has no VFX catalog for the game data build
+    /// (the beams then keep the game's colour, with a log line).</summary>
     [KilnTest]
     public void Each_beam_spell_casts_its_own_beam_in_its_own_colour()
     {
         var layout = Vfx.Layout(VfxId.Of(BeamVfx));
-        if (layout == null) Assert.Skip("no VFX layouts for this game data build");
-        var colour = Assert.NotNull(layout!.Find("color"), "the beam VFX has a colour parameter");
-        Assert.Equal(VfxParameterType.Color, colour.Type, "a colour");
-        Assert.Equal(12, colour.Offset, "in word 3 of the block, which content/core.json writes");
+        if (layout == null) { Assert.Skip($"no VFX catalog for this game data build: {Vfx.GameLayoutsSource}"); return; }
+        var tint = Assert.NotNull(layout.TintParameter, "the beam VFX has a colour to tint");
+        Assert.Equal(VfxParameterType.Color, tint.Type, "a colour");
+        Assert.True(tint.Offset % 4 == 0 && tint.Offset >= 0 && tint.Offset < 64, $"one whole word of the 64-byte block (at {tint.Offset})");
+        var colourWord = $"VfxParametersTemplateComponent.parameters.data[{tint.Offset / 4}]";
+        var game = Assert.NotNull(Content.Templates.Get(GameBeam), "the game's follow beam");
+        Assert.Equal(BeamVfx, game.Get("VfxComponentResource.vfx").Guid, "the game's follow beam carries the beam VFX");
+        Assert.Equal(3, CoreSpells.TintBeams(), "all three beams take their tint again (as at each world load)");
         var plain = Assert.NotNull(Content.ItemData.Get("Ammo_T5_Spell_Fog_Beam_Channel_lvl30"), "Shroud Beam");
         var eternal = Assert.NotNull(Content.ItemData.Get("Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal"), "Eternal Shroud Beam");
         Assert.Equal(plain.Get("sequences[0].sequence").Guid, eternal.Get("sequences[0].sequence").Guid, "the game's two Shroud Beams share one cast");
@@ -317,7 +383,9 @@ public sealed class CoreTests
             Assert.Equal(beam, sequence.Get("events[SpawnEntityEvent#0].templateReference").Guid, $"{spell}: the cast places its own beam");
             var template = Assert.NotNull(Content.Templates.Get(G(spell) + ".beam"), $"{spell}: its beam");
             Assert.Equal(beam, template.Guid, $"{spell}: the beam's GUID");
-            Assert.Equal((double)word, template.GetNumber("VfxParametersTemplateComponent.parameters.data[3]"), $"{spell}: the beam's colour");
+            Assert.Equal(BeamVfx, template.Get("VfxComponentResource.vfx").Guid, $"{spell}: the beam carries the beam VFX");
+            Assert.Equal((double)word, template.GetNumber(colourWord), $"{spell}: the beam's colour");
+            Assert.True(CoreSpells.BeamTints.Any(t => t.Template == G(spell) + ".beam" && t.Rgba == word), $"{spell}: the code tints it so");
             foreach (var item in new[] { G(spell), G(spell + "-eternal") })
                 Assert.Equal(cast, Assert.NotNull(Content.ItemData.Get(item), item).Get("sequences[0].sequence").Guid, $"{item}: casts {spell}'s own beam");
         }
