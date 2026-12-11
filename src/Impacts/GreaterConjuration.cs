@@ -42,16 +42,20 @@ public static class GreaterConjuration
         if (_mod != null) _mod.Context.Tick.Pre -= FindItems;
         _mod = mod;
         mod.Context.Tick.Pre += FindItems;
-        try
+        // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
+        mod.Context.Scheduler.Post(() =>
         {
-            Subscriptions.Add(SpellEvents.OnCastStart(OnCastStart));
-            // last of all handlers, so a release another handler cancels starts no wait
-            Subscriptions.Add(SpellEvents.OnCast(OnCast, int.MinValue));
-        }
-        catch (KilnUnavailableException ex)
-        {
-            _log?.Warn($"more-spells: Conjure Animals can't be held to one pair of wolves here, spell casts are not reported: {ex.Message}");
-        }
+            try
+            {
+                Subscriptions.Add(SpellEvents.OnCastStart(OnCastStart));
+                // last of all handlers, so a release another handler cancels starts no wait
+                Subscriptions.Add(SpellEvents.OnCast(OnCast, int.MinValue));
+            }
+            catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException)
+            {
+                _log?.Warn($"more-spells: Conjure Animals can't be held to one pair of wolves here, spell casts are not reported: {ex.Message}");
+            }
+        });
     }
 
     // Tick thread: the items' ids, once the spell block is there; then it stops looking.

@@ -140,8 +140,12 @@ public static class GreaterEvocation
                 Shown = false,
             });
         Volatile.Write(ref _signatures, signatures);
-        Subscribe(() => SpellEvents.OnCastStart(OnCastStart), "Meteor Swarm will not know which version was cast");
-        Subscribe(() => SpellEvents.OnCast(OnCast), "the Eternals' volleys will not fire");
+        // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
+        mod.Context.Scheduler.Post(() =>
+        {
+            Subscribe(() => SpellEvents.OnCastStart(OnCastStart), "Meteor Swarm will not know which version was cast");
+            Subscribe(() => SpellEvents.OnCast(OnCast), "the Eternals' volleys will not fire");
+        });
         Subscribe(() => Events.On<PlayerLeftEvent>(OnLeft), "players leaving are not reported");
     }
 
@@ -160,7 +164,7 @@ public static class GreaterEvocation
     private static void Subscribe(Func<IDisposable> subscribe, string what)
     {
         try { Subscriptions.Add(subscribe()); }
-        catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: {what}: {ex.Message}"); }
+        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException) { _log?.Warn($"more-spells: {what}: {ex.Message}"); }
     }
 
     /// <summary>The item id of a spell block (or of its Eternal twin, "&lt;spell&gt;-eternal"): FNV-1a of the GUID Kiln derives from the name.</summary>

@@ -114,7 +114,7 @@ public static class SupportSpells
         Subscribe<PlayerLeftEvent>(OnLeft);
         DefineSignature();
         BuildEternals();
-        SubscribeCasts();
+        mod.Context.Scheduler.Post(SubscribeCasts);   // SpellEvents subscribes on the tick thread (not OnLoad's thread in a client)
         VeilPlayersStillVeiled();
     }
 
@@ -129,7 +129,7 @@ public static class SupportSpells
     {
         if (_signature is null) return;
         try { Subscriptions.Add(SpellEvents.OnCast(OnSpellCast, int.MinValue)); }
-        catch (KilnUnavailableException ex) { _log?.Warn($"more-spells: the Eternals' signatures are off, spell casts are not seen here: {ex.Message}"); }
+        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException) { _log?.Warn($"more-spells: the Eternals' signatures are off, spell casts are not seen here: {ex.Message}"); }
     }
 
     private static void Clear()
