@@ -26,7 +26,10 @@ public static class PrismaticSpray
 
     /// <summary>The hit's magical damage, all of it, on one random element out of fire, ice, lightning, poison and shroud.</summary>
     [ImpactNative("PrismaticRoll")]
-    public static bool Roll(in NativeContext ctx, EntityId target, ref DamageSetup damage)
+    public static bool Roll(in NativeContext ctx, EntityId target, ref DamageSetup damage) => RollFor(ctx.ImpactId, target, ref damage);
+
+    /// <summary><see cref="Roll"/> for one program instance: the lab tests call it with an instance of their own.</summary>
+    internal static bool RollFor(uint instance, EntityId target, ref DamageSetup damage)
     {
         var total = damage.Fire + damage.Ice + damage.Lightning + damage.Poison + damage.Fog;
         var pick = Random.Shared.Next(Elements);
@@ -38,7 +41,7 @@ public static class PrismaticSpray
         lock (Gate)
         {
             if (Picks.Count >= MaxPicks) Picks.Clear();   // what one cast reaches is far fewer; an older cast's picks are long used
-            Picks[(ctx.ImpactId, target)] = pick;
+            Picks[(instance, target)] = pick;
         }
         return true;
     }

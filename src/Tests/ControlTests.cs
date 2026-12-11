@@ -85,7 +85,7 @@ public sealed class ControlTests
     }
 
     [KilnTest]
-    public void Every_spell_is_made_at_the_Alchemist_twenty_at_a_time_from_what_its_tier_asks()
+    public void Every_spell_is_made_at_the_Alchemist_in_its_stack_from_what_its_tier_asks()
     {
         foreach (var spell in Spells)
         {
@@ -95,7 +95,8 @@ public sealed class ControlTests
             foreach (var (item, count) in spell.Needs)
                 Assert.True(recipe.Inputs.Contains(RecipeStack.Of(item, count)), $"{spell.Name}: {count} x {item}");
             Assert.Equal(1, recipe.Outputs.Count, $"{spell.Name}: one product");
-            Assert.Equal(RecipeStack.Of(G(spell.Name), 20), recipe.Outputs[0], $"{spell.Name}: twenty charges");
+            var makes = spell.Name == "goodberry" ? 4 : 20;   // ten berries a cast: four charges a craft, not two hundred berries
+            Assert.Equal(RecipeStack.Of(G(spell.Name), makes), recipe.Outputs[0], $"{spell.Name}: {makes} charges");
         }
     }
 

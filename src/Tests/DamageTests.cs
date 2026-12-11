@@ -134,21 +134,17 @@ public sealed class DamageTests
         var seen = new HashSet<int>();
         for (var i = 0; i < 200; i++)
         {
+            var instance = 0x7fff_0000u + (uint)i;   // a program instance of the test's own: the natives key their pick by it
             var damage = new DamageSetup(4, 0, 0, 170, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-            Assert.True(PrismaticSpray.Roll(default, target, ref damage), "the roll lets the hit through");
+            Assert.True(PrismaticSpray.RollFor(instance, target, ref damage), "the roll lets the hit through");
             float[] elements = [damage.Fire, damage.Ice, damage.Lightning, damage.Poison, damage.Fog];
             Assert.Equal(1, elements.Count(x => x != 0), $"one element of [{string.Join(", ", elements)}]");
             Assert.InRange(elements.Sum(), 169.999, 170.001, "the hit's total");
             Assert.Equal(4.0, (double)damage.Cut, "a physical share stays as it was");
             var pick = Array.FindIndex(elements, x => x != 0);
             seen.Add(pick);
-            bool[] checks =
-            [
-                PrismaticSpray.IsFire(default, target), PrismaticSpray.IsIce(default, target), PrismaticSpray.IsLightning(default, target),
-                PrismaticSpray.IsPoison(default, target), PrismaticSpray.IsShroud(default, target),
-            ];
-            Assert.Equal(1, checks.Count(c => c), "one status check passes");
-            Assert.True(checks[pick], $"the check that passes is the element's ({pick})");
+            Assert.Equal(pick, PrismaticSpray.PickOf(instance, target), "the status checks read the element the roll moved the hit onto");
+            Assert.Equal(-1, PrismaticSpray.PickOf(instance, new EntityId(0x7fff_ffefu)), "another target of the same cast has no pick yet");
         }
         Assert.Equal(PrismaticSpray.Elements, seen.Count, "200 rolls reach all five elements");
     }
