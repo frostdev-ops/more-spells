@@ -1,9 +1,59 @@
 {
-  // Conjuration: Web, Spike Growth, Stinking Cloud, Spiritual Weapon, Goodberry, Word of Recall.
+  // Conjuration: Web, Spike Growth, Stinking Cloud, Spiritual Weapon, Goodberry, Word of Recall, each with an Eternal twin.
   // Numbers are first-pass guesses from the game's spells of the same tier, not yet tried in game.
-  // Code: src/Impacts/ControlSpells.cs (Goodberry's berries, Word of Recall's jump); the blocks name its natives with "run".
+  // Code: src/Impacts/ControlSpells.cs (Word of Recall's countdown end and its refund); the rest is blocks.
+  //
+  // Every spell has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
+  // perks and a signature perk (the "perks" section). An Eternal casts exactly what its spell casts (same delivery, same statuses): Kiln has
+  // no Eternal-only cast yet, so a signature is a passive of the enhancement, which runs only while the Eternal is the selected spell and
+  // its slot is unlocked: stats, or what a hit you take does to whoever dealt it. Level, mana cost and perks are what an Eternal changes.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
+
+  "perks": {
+    // Eternal Web: whoever hits you sticks in the strands.
+    "web-sticky-hide": {
+      "name": "Sticky Hide",
+      "description": "While Eternal Web is your selected spell, whoever hits you is caught in sticky strands: 70% slower for 2 seconds.",
+      "value": "2s", "icon": "Perk_Skill_Level_Mage_SharedMisery_1",
+      "onHitTaken": [ { "applies": { "status": "web-stuck", "seconds": 2 } } ]
+    },
+    // Eternal Spike Growth: thorns for whoever hits you.
+    "spike-growth-thornmail": {
+      "name": "Thornmail",
+      "description": "While Eternal Spike Growth is your selected spell, whoever hits you takes 20 pierce damage and is snagged on thorns: 40% slower for 1.5 seconds.",
+      "value": "20", "icon": "Perk_Skill_Level_Mage_CounterStrike_1",
+      "onHitTaken": [ { "damage": { "pierce": 20, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ]
+    },
+    // Eternal Stinking Cloud: whoever hits you is sickened.
+    "stinking-cloud-foul-breath": {
+      "name": "Foul Breath",
+      "description": "While Eternal Stinking Cloud is your selected spell, whoever hits you is sickened for 4 seconds: 6 poison damage a second and 20% slower.",
+      "value": "4s", "icon": "Perk_Resistance_Poison_T2",
+      "onHitTaken": [ { "applies": { "status": "stinking-cloud-sickened", "seconds": 4 } } ]
+    },
+    // Eternal Spiritual Weapon: the spirit mends you.
+    "spiritual-weapon-guardian-spirit": {
+      "name": "Guardian Spirit",
+      "description": "While Eternal Spiritual Weapon is your selected spell, each hit you take is mended by 6 health.",
+      "value": "6", "icon": "Perk_Skill_Level_Mage_TotemMastery_1",
+      "onHitTaken": [ { "on": "caster", "heal": 6 } ]
+    },
+    // Eternal Goodberry: heals you get are stronger.
+    "goodberry-wild-bounty": {
+      "name": "Wild Bounty",
+      "description": "While Eternal Goodberry is your selected spell, every heal you receive is 25% stronger.",
+      "value": "25%", "icon": "Perk_Skill_Level_Mage_Healer_1",
+      "modifies": { "healing-received": 0.25 }
+    },
+    // Eternal Word of Recall: a traveller's feet.
+    "word-of-recall-travellers-stride": {
+      "name": "Traveller's Stride",
+      "description": "While Eternal Word of Recall is your selected spell, you move 10% faster.",
+      "value": "10%", "icon": "Perk_Skill_Level_Mage_ManaCurrents_1",
+      "modifies": { "move-speed": 0.1 }
+    }
+  },
 
   "statuses": {
     // Web: stuck in the strands. The zone puts it on for 1 s every half second, so it lasts as long as they stand in the web.
@@ -11,7 +61,7 @@
       "name": "Stuck in a Web", "description": "Sticky strands hold it. It moves 70% slower.",
       "kind": "debuff", "seconds": 1,
       "modifies": { "move-speed": -0.7 },
-      "vfx": { "name": "web-stuck-strands", "slot": "feet" }
+      "vfx": { "name": "game:Zone_Arrow_Rooting_1", "slot": "feet", "tint": "#eef3f6", "parameters": { "radius": 0.7 } }
     },
     // Spike Growth: the thorns catch at it while it is in them.
     "spike-growth-snagged": {
@@ -19,42 +69,31 @@
       "kind": "debuff", "seconds": 1.5,
       "modifies": { "move-speed": -0.4 }
     },
+    // Eternal Stinking Cloud's Foul Breath: poison for a few seconds.
+    "stinking-cloud-sickened": {
+      "name": "Sickened", "description": "A foul sickness. It takes 6 poison damage a second and moves 20% slower.",
+      "kind": "debuff", "seconds": 4, "look": "poison", "tickEvery": 1,
+      "modifies": { "move-speed": -0.2 },
+      "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
+    },
     // Goodberry: what eating one gives in the game's food slots. The instant heal is the berry's onEat.
     "goodberry-berry-fed": {
       "name": "Goodberry", "description": "A little health comes back each second for a while.",
       "kind": "buff", "seconds": 60, "tickEvery": 3,
       "onTick": [ { "heal": 1 } ]
     },
-    // Word of Recall: the cast time. Nothing happens for 5 s, then the jump (src/Impacts/ControlSpells.cs). The buff bar is the countdown.
-    // onExpire also runs when a death ends it early: the native checks for that and does not jump.
+    // Word of Recall: the countdown. Nothing happens for 5 s; the buff bar is the clock. When it runs out (not when a death or a cure ends it),
+    // src/Impacts/ControlSpells.cs puts word-of-recall-jump on the caster.
     "word-of-recall-channel": {
       "name": "Recalling", "description": "In a few seconds you will be carried back to where you last respawned.",
       "kind": "buff", "seconds": 5,
-      "vfx": { "name": "game:170b902c-e4bf-4820-896c-78683a612efe", "slot": "chest" },
-      "onExpire": [ { "run": "more-spells.RecallJump" } ]
-    }
-  },
-
-  "vfx": {
-    // Web: pale strands over the ground the zone covers, for the 12 s it lasts. No texture yet: plain white specks until it gets one.
-    "web-strands": {
-      "particles": [
-        { "rate": 18, "duration": 12, "maxCount": 256, "lifetime": [2, 4], "speed": [0, 0.05], "spread": "up",
-          "shape": { "disc": 4 },
-          "size": { "keys": [[0, 0], [0.2, 0.09], [1, 0.04]] },
-          "color": ["#ffffff", "#d8e4ec"], "alpha": { "keys": [[0, 0], [0.2, 0.7], [1, 0]] },
-          "intensity": 1.2, "emissive": 0.3, "blend": "alpha" }
-      ]
+      "vfx": { "name": "game:170b902c-e4bf-4820-896c-78683a612efe", "slot": "chest" }
     },
-    // Web: strands clinging to the feet of whoever is stuck.
-    "web-stuck-strands": {
-      "particles": [
-        { "rate": 8, "maxCount": 32, "lifetime": [0.6, 1.0], "speed": [0, 0.1], "spread": "up",
-          "shape": { "disc": 0.4 },
-          "size": { "linear": [0.06, 0.02] },
-          "color": ["#ffffff", "#d8e4ec"], "alpha": { "linear": [0.8, 0] },
-          "intensity": 1, "emissive": 0.3, "blend": "alpha" }
-      ]
+    // Word of Recall: the jump itself, the game's own teleport to where the player respawns (its Flame Altar or save point, else the start).
+    "word-of-recall-jump": {
+      "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "kind": "buff", "seconds": 2,
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ]
     }
   },
 
@@ -71,14 +110,23 @@
 
   "spells": {
     // T3, a zone 4 m in radius, 7 m ahead, for 12 s: whatever stands in it moves 70% slower. 22 mana.
+    // Its look is the game's rooting zone tinted pale; the VFX takes the zone's radius by itself (it has a tint).
     "web": {
       "name": "Web", "level": 16,
       "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
       "cast": { "manaCost": 22 },
-      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 0.5, "vfx": "web-strands",
+      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 0.5,
+        "vfx": { "name": "game:Zone_Arrow_Rooting_1", "tint": "#eef3f6" },
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T1_SpiderGland": 6, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } }
+        "needs": { "Material_T1_SpiderGland": 6, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
+      "eternal": {
+        "name": "Eternal Web", "level": 26, "manaCost": 18,
+        "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "web-sticky-hide" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
+      }
     },
 
     // T3, a zone 4 m in radius, 7 m ahead, for 12 s: 12 pierce a second and 40% slower while in it. 24 mana.
@@ -86,10 +134,18 @@
       "name": "Spike Growth", "level": 17,
       "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower.",
       "cast": { "manaCost": 24 },
-      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 1, "vfx": "game:Zone_Arrow_Rooting_1",
+      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 1,
+        "vfx": { "name": "game:Zone_Arrow_Rooting_1", "tint": "#8fb339" },
         "effects": [ { "damage": { "pierce": 12, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } }
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } },
+      "eternal": {
+        "name": "Eternal Spike Growth", "level": 27, "manaCost": 19,
+        "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4", "spike-growth-thornmail" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
+      }
     },
 
     // T4, a zone 6 m in radius, 8 m ahead, for 10 s: 14 poison a second and a light flinch each time. 34 mana.
@@ -97,42 +153,77 @@
       "name": "Stinking Cloud", "level": 22,
       "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger.",
       "cast": { "manaCost": 34 },
-      "delivery": { "type": "zone", "radius": 6, "ahead": 8, "seconds": 10, "tickEvery": 1, "vfx": "game:Zone_Enemy_Mushroom_Sporecloud",
+      "delivery": { "type": "zone", "radius": 6, "ahead": 8, "seconds": 10, "tickEvery": 1,
+        "vfx": { "name": "game:Zone_Enemy_Mushroom_Sporecloud", "tint": "#a8d35a" },
         "effects": [ { "damage": { "poison": 14, "flat": true }, "flinch": "veryLight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T4_Sulfur": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
+        "needs": { "Material_T4_Sulfur": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "name": "Eternal Stinking Cloud", "level": 32, "manaCost": 27,
+        "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "stinking-cloud-foul-breath" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
+      }
     },
 
-    // T4. The nearest the game allows: a player's lightning totem (the game's own template: its look, its shots and its damage are the
-    // game's, none of it ours) set down ahead for 30 s as the caster's child. A true restyle (a spectral weapon) is not possible in 32.36.
+    // T4. A player's lightning totem (the game's own template: its shots and its damage are the game's) set down ahead for 30 s as the
+    // caster's child, restyled with 32.37's SummonBlock.Style: a larger body (Scale 1.3), and a pale blue pulse where it appears (the game's
+    // shockwave VFX, tinted). A spectral tint on the totem itself is not possible: the totem's own VFX takes a model, which Kiln refuses to
+    // tint (KL321), and the game has no tintable looping VFX that fits. The bolts are still lightning (no shroud totem exists). The caster's
+    // side is the default, and the right one.
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
-      "description": "A spirit totem rises ahead and shoots lightning at your enemies for 30 seconds.",
+      "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
       "cast": { "manaCost": 36 },
-      "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30 },
+      "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
+        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#9fe3ff", "parameters": { "radius": 3 } },
+        "style": { "scale": 1.3 } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } }
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "name": "Eternal Spiritual Weapon", "level": 34, "manaCost": 29,
+        "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
+      }
     },
 
-    // T1, the caster. Ten Goodberries land in the bags (the native in src/Impacts/ControlSpells.cs gives them). 8 mana.
+    // T1, the caster. Ten Goodberries land in the bags (32.37's gives: what does not fit drops at the caster's feet). 8 mana.
     "goodberry": {
       "name": "Goodberry", "level": 5,
       "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
       "cast": { "manaCost": 8 },
-      "delivery": { "type": "self", "effects": [ { "run": "more-spells.GoodberryGive" } ] },
+      "delivery": { "type": "self", "effects": [ { "on": "caster", "gives": { "item": "goodberry-berry", "count": 10 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 4,
-        "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } }
+        "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
+      "eternal": {
+        "name": "Eternal Goodberry", "level": 15, "manaCost": 6,
+        "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten. It never runs out. Its last enhancement, Wild Bounty, makes every heal you receive stronger.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "goodberry-wild-bounty" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "goodberry": 20, "Material_T2_Amber": 8, "Material_T2_Glow_Dust": 6 } }
+      }
     },
 
-    // T4, the caster. A 5 s countdown (the status), then a jump to where the caster last respawned this session. 40 mana.
-    // The game has no "your spawn point" Kiln can read in 32.36: until the caster has respawned once, the charge comes back.
+    // T4, the caster. A 5 s countdown (the status), then the game's own teleport to where the caster respawns (Players.RespawnPointOf: the
+    // Flame Altar or save point they set, else the start location). Dying during the countdown stops it. 40 mana.
+    // src/Impacts/ControlSpells.cs: when the countdown runs out it checks the caster is alive and has a respawn point, then puts on word-of-recall-jump.
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
-      "description": "Five seconds after you cast it, you are carried back to where you last respawned. Dying stops it. If you haven't respawned since the server started, you get the spell back.",
+      "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",
       "cast": { "manaCost": 40 },
       "delivery": { "type": "self", "effects": [ { "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
-        "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } }
+        "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
+      "eternal": {
+        "name": "Eternal Word of Recall", "level": 36, "manaCost": 32,
+        "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. It never runs out. Its last enhancement, Traveller's Stride, makes you move faster.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "word-of-recall-travellers-stride" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "word-of-recall": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 8, "Material_T6_Aquamarine_Dust": 4 } }
+      }
     }
   }
 }

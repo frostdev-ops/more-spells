@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: MIT
-// What the conjuration and transmutation spells do that blocks can't say. Their blocks name these natives with "run".
+// What the conjuration and transmutation spells do that blocks can't say. Four things are left of it:
+//   - Word of Recall's countdown end: the block's status counts the 5 s, and only a countdown that RAN OUT jumps (a death or a cure that ends it
+//     early does not), and only to a respawn point that is known; otherwise the charge comes back. The jump itself is the block's own
+//     teleport to the respawn point (blocks/conjuration.json: word-of-recall-jump).
+//   - Fly's flight, which follows its status through the buff events: on when the status is gained, off when it ends however it ends.
+//   - Haste's swing speed (two natives named by the blocks with "run").
+//   - The fall rule behind Feather Fall and Fly.
+// The mod subscribes the handlers once:
+//     ControlSpells.Register(this);   // in MoreSpellsMod.OnLoad
+// Kiln drops the subscriptions when the mod unloads, ends its rule sets and action speeds, and a reload starts these statics afresh (the mod's
+// own load context).
 //
 // A native runs inside the effect program: no tick-thread API there. So each one only posts a ControlActionEvent (Events.Enqueue is for any
-// thread), and the handlers below do the work on the tick thread. The handlers are static, so the mod must subscribe them once:
-//     ControlSpells.Register(this);   // in MoreSpellsMod.OnLoad
-// Kiln drops the subscriptions and the tick handler when the mod unloads, ends its rule sets and action speeds, and a reload starts
-// these statics afresh (the mod's own load context).
-//
-// A status's onExpire is its program's shutdown: it runs however the status ends, by its time, a death or a cure. The handlers rely on it.
+// thread), and the handler does the work on the tick thread. A status's onExpire is its program's shutdown: it runs however the status ends.
 using Kiln;
 
 namespace MoreSpells;
@@ -15,23 +20,15 @@ namespace MoreSpells;
 /// <summary>What a spell asked for.</summary>
 internal enum ControlAction
 {
-    /// <summary>Goodberry: ten berries into the caster's bags.</summary>
-    Goodberry,
-    /// <summary>Word of Recall: the countdown ended, jump.</summary>
-    Recall,
     /// <summary>Haste began: quicker swings.</summary>
     HasteOn,
     /// <summary>Haste ended.</summary>
     HasteOff,
-    /// <summary>Fly began: flight on.</summary>
-    FlyOn,
-    /// <summary>Fly ended: flight off.</summary>
-    FlyOff,
 }
 
 /// <summary>A native posts this for the tick thread to handle.</summary>
 /// <param name="Action">What was asked.</param>
-/// <param name="Who">Whom it is for: the caster, or whoever has the status.</param>
+/// <param name="Who">Whom it is for: whoever has the status.</param>
 internal sealed class ControlActionEvent(ControlAction Action, EntityId Who) : KilnEvent
 {
     /// <summary>What was asked.</summary>
@@ -54,8 +51,8 @@ public static class ControlSpells
         _log = mod.Context.Log;
         Subscribe<ControlActionEvent>(OnAction);
         Subscribe<EntityFallEvent>(OnFall);
-        Subscribe<PlayerRespawnEvent>(OnRespawn);
-        mod.Context.Tick.Pre += CheckFlights;
+        Subscribe<BuffGainedEvent>(OnBuffGained);
+        Subscribe<BuffEndedEvent>(OnBuffEnded);
     }
 
     private static void Subscribe<T>(Action<T> handler) where T : KilnEvent
@@ -67,14 +64,6 @@ public static class ControlSpells
     // -------------------------------------------------------------------------------------------------- natives -----
     // Each answers true at once and leaves the work to OnAction, a step later.
 
-    /// <summary>Goodberry's effect on the caster.</summary>
-    [ImpactNative("GoodberryGive")]
-    public static bool GoodberryGive(EntityId caster) => Post(ControlAction.Goodberry, caster);
-
-    /// <summary>The end of Word of Recall's countdown; the status's owner is the target.</summary>
-    [ImpactNative("RecallJump")]
-    public static bool RecallJump(EntityId target) => Post(ControlAction.Recall, target);
-
     /// <summary>Haste's status began.</summary>
     [ImpactNative("HasteOn")]
     public static bool HasteOn(EntityId target) => Post(ControlAction.HasteOn, target);
@@ -82,14 +71,6 @@ public static class ControlSpells
     /// <summary>Haste's status ended.</summary>
     [ImpactNative("HasteOff")]
     public static bool HasteOff(EntityId target) => Post(ControlAction.HasteOff, target);
-
-    /// <summary>Fly's status began.</summary>
-    [ImpactNative("FlyOn")]
-    public static bool FlyOn(EntityId target) => Post(ControlAction.FlyOn, target);
-
-    /// <summary>Fly's status ended.</summary>
-    [ImpactNative("FlyOff")]
-    public static bool FlyOff(EntityId target) => Post(ControlAction.FlyOff, target);
 
     private static bool Post(ControlAction action, EntityId who)
     {
@@ -103,18 +84,14 @@ public static class ControlSpells
     /// <summary>The statuses under which a fall does no damage: Feather Fall, Fly itself, and Fly's soft landing.</summary>
     private static readonly string[] FallWards = ["feather-fall-ward", "fly-flight", "fly-landing"];
 
-    private const int GoodberryCount = 10;
     private const double HasteSwing = 1.3;
-    private static readonly TimeSpan FlightCheckEvery = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan JumpStatusLength = TimeSpan.FromSeconds(2);
 
-    // Flight lasts as long as the Fly status does, however long a recast stretches it: FlyOff ends it, and CheckFlights ends one whose
-    // status is gone without it. By entity: Kiln ends a player's rule set when they leave, and the check drops what is left.
+    // Flight lasts as long as the Fly status does, however long a recast stretches it: its end (any end) disposes the rule set. By entity:
+    // Kiln ends a player's rule set when they leave, and BuffEndedEvent says TargetGone for the status they had.
     private static readonly Dictionary<EntityId, RuleSet> Flights = new();
-    // Where each player last respawned this session: Word of Recall's goal. By SteamID64, so a slot's next player is not confused with the last.
-    private static readonly Dictionary<ulong, WorldPosition> Woke = new();
     private static HashSet<uint>? _wardIds;
-    private static uint _flightId;
-    private static TimeSpan _sinceFlightCheck;
+    private static uint _flightId, _channelId, _jumpId;
 
     private static void OnAction(ControlActionEvent e)
     {
@@ -122,12 +99,8 @@ public static class ControlSpells
         {
             switch (e.Action)
             {
-                case ControlAction.Goodberry: Goodberry(e.Who); break;
-                case ControlAction.Recall: Recall(e.Who); break;
                 case ControlAction.HasteOn: Haste(e.Who, true); break;
                 case ControlAction.HasteOff: Haste(e.Who, false); break;
-                case ControlAction.FlyOn: Fly(e.Who, true); break;
-                case ControlAction.FlyOff: Fly(e.Who, false); break;
             }
         }
         catch (Exception ex)
@@ -150,10 +123,40 @@ public static class ControlSpells
         }
     }
 
-    /// <summary>Remembers where a player respawned, for Word of Recall.</summary>
-    private static void OnRespawn(PlayerRespawnEvent e)
+    /// <summary>Fly's status was gained: the flight rule goes on.</summary>
+    private static void OnBuffGained(BuffGainedEvent e)
     {
-        if (FindPlayer(e.Player) is { SteamId: > 0 } player) Woke[player.SteamId] = e.Position;
+        try
+        {
+            if (e.Buff.Value != IdOf("fly-flight", ref _flightId)) return;
+            Fly(e.Target, true);
+        }
+        catch (Exception ex)
+        {
+            _log?.Warn($"more-spells: Fly gained on {e.Target}: {ex.Message}");
+        }
+    }
+
+    /// <summary>Fly's status ended, however: the flight rule goes off. Word of Recall's countdown ended: it jumps when it ran out.</summary>
+    private static void OnBuffEnded(BuffEndedEvent e)
+    {
+        try
+        {
+            var buff = e.Buff.Value;
+            if (buff == IdOf("fly-flight", ref _flightId)) Fly(e.Target, false);
+            else if (buff == IdOf("word-of-recall-channel", ref _channelId) && e.Reason == BuffEndReason.Expired) Recall(e.Target);
+        }
+        catch (Exception ex)
+        {
+            _log?.Warn($"more-spells: {e.Buff} ended on {e.Target}: {ex.Message}");
+        }
+    }
+
+    /// <summary>The id of one of the mod's status blocks, kept once found; 0 until the block is defined.</summary>
+    private static uint IdOf(string block, ref uint cache)
+    {
+        if (cache == 0 && Blocks.Find(block, ModId) is { } found) cache = found.Id;
+        return cache;
     }
 
     private static bool HasWard(EntityId entity)
@@ -171,37 +174,46 @@ public static class ControlSpells
         return false;
     }
 
-    private static void Goodberry(EntityId caster) => _ = GiveAsync(caster, "goodberry-berry", GoodberryCount);
+    // ----------------------------------------------------------------------------------------------- Word of Recall -----
 
+    /// <summary>The countdown ran out. A caster who died has no jump (death takes the status off before its end, and a death on the very step
+    /// is checked here). With no respawn point known the charge comes back; otherwise the jump status goes on and its own teleport does the rest.</summary>
     private static void Recall(EntityId who)
     {
         var player = FindPlayer(who);
-        if (player is { IsDead: true }) return;   // the countdown ended with a death: death stops it
-        if (player is not { SteamId: > 0 } || !Woke.TryGetValue(player.SteamId, out var where))
+        if (player is not { InGame: true } || player.IsDead) return;
+        RespawnPoint? home;
+        try { home = Players.RespawnPointOf(who); }
+        catch (KilnUnavailableException) { home = null; }
+        if (home is null)
         {
-            // Nothing known of where they respawned (a restart wipes it): hand the charge back rather than waste it.
-            _log?.Info($"more-spells: Word of Recall for {who}: no respawn place known yet, charge returned");
+            _log?.Info($"more-spells: Word of Recall for {who}: no respawn point known, charge returned");
             _ = GiveAsync(who, "word-of-recall", 1);
             return;
         }
-        _ = RecallAsync(who, where);
+        if (IdOf("word-of-recall-jump", ref _jumpId) == 0)
+        {
+            _log?.Warn("more-spells: Word of Recall: the jump status is not defined, charge returned");
+            _ = GiveAsync(who, "word-of-recall", 1);
+            return;
+        }
+        _ = ApplyJumpAsync(who);
     }
 
-    private static async Task RecallAsync(EntityId who, WorldPosition where)
+    private static async Task ApplyJumpAsync(EntityId who)
     {
         try
         {
-            // a respawn place is the game's own landing spot; the ground search still covers a base rebuilt since
-            var result = await Teleport.To(who, where, new TeleportOptions { FindGround = true, Checkpoint = true });
-            if (result.Moved) return;
-            _log?.Info($"more-spells: Word of Recall for {who} did not move them ({result.Reason}), charge returned");
-            await GiveAsync(who, "word-of-recall", 1);
+            await Abilities.ApplyBuffById(who, _jumpId, JumpStatusLength);
         }
         catch (Exception ex)
         {
-            _log?.Warn($"more-spells: Word of Recall for {who}: {ex.Message}");
+            _log?.Warn($"more-spells: Word of Recall for {who}: the jump did not start ({ex.Message}), charge returned");
+            await GiveAsync(who, "word-of-recall", 1);
         }
     }
+
+    // ------------------------------------------------------------------------------------------------------ Haste -----
 
     private static void Haste(EntityId who, bool on)
     {
@@ -215,6 +227,8 @@ public static class ControlSpells
         else ActionSpeed.Clear(who);
     }
 
+    // -------------------------------------------------------------------------------------------------------- Fly -----
+
     private static void Fly(EntityId who, bool on)
     {
         if (Flights.Remove(who, out var old)) old.Dispose();
@@ -224,47 +238,21 @@ public static class ControlSpells
         if (Rules.Of(who).CharacterFlight == CharacterFlightMode.Off)
         {
             flight.Dispose();
-            _log?.Info($"more-spells: Fly for {who}: this server does not allow flight, charge returned");
+            _log?.Info($"more-spells: Fly for {who}: this server does not allow flight, status taken back, charge returned");
+            _ = Abilities.RemoveBuff(who, _flightId);
             _ = GiveAsync(who, "fly", 1);
             return;
         }
         Flights[who] = flight;
     }
 
-    /// <summary>Once a second while anyone flies: a flight whose Fly status is gone ends, whether or not its FlyOff came.</summary>
-    private static void CheckFlights(in TickInfo tick)
-    {
-        if (Flights.Count == 0) return;
-        _sinceFlightCheck += tick.ClockDeltaTime;
-        if (_sinceFlightCheck < FlightCheckEvery) return;
-        _sinceFlightCheck = TimeSpan.Zero;
-        try
-        {
-            if (_flightId == 0)
-            {
-                if (Blocks.Find("fly-flight", ModId) is not { } status) return;
-                _flightId = status.Id;
-            }
-            foreach (var (who, flight) in Flights.ToArray())
-            {
-                if (flight.Active && Abilities.BuffsOf(who).Any(b => b.Id == _flightId)) continue;
-                flight.Dispose();
-                Flights.Remove(who);
-            }
-        }
-        catch (Exception ex)
-        {
-            _log?.Warn($"more-spells: checking flights: {ex.Message}");
-        }
-    }
-
     private static Player? FindPlayer(EntityId who)
     {
         try { return Players.Find(who); }
-        catch (KilnUnavailableException) { return null; }   // no players service here: Word of Recall then returns its charge
+        catch (KilnUnavailableException) { return null; }   // no players service here: Word of Recall then does nothing
     }
 
-    /// <summary>Gives a block's item (a berry, a spell's charge back) with the game's "+N" popup.</summary>
+    /// <summary>Gives a block's item (a spell's charge back) with the game's "+N" popup.</summary>
     private static async Task GiveAsync(EntityId who, string block, int count)
     {
         try
