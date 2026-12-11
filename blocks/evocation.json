@@ -158,7 +158,7 @@
         "description": "A thin, fast ray of cold, harder than the plain spell. It hurts and chills what it strikes, and a chilled target turns brittle and takes more ice damage. It never runs out.",
         "damage": { "ice": 45 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "ray-of-frost-deep-freeze" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "ray-of-frost": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ray-of-frost": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
     },
 
@@ -183,7 +183,7 @@
         "description": "A sharp crack of thunder around you, harder than the plain spell. It hits everything close and shoves it back a little, and a hit may give you mana back. It never runs out.",
         "damage": { "lightning": 68 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderclap-static-charge" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "thunderclap": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderclap": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -208,7 +208,7 @@
         "description": "A fan of flame from your open hands, hotter than the plain spell. It burns what it hits and sets it alight, and a kill spreads the fire to enemies near it. It never runs out.",
         "damage": { "fire": 78 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "burning-hands-spreading-fire" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "burning-hands": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.burning-hands": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -233,7 +233,7 @@
         "description": "A wave of thunder rolls out from you, harder than the plain spell, and throws everything near you back. What it hits is stunned for a second. It never runs out.",
         "damage": { "lightning": 78 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderwave-ringing-ears" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "thunderwave": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderwave": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -270,7 +270,7 @@
         "description": "A shard of ice that bursts where it lands, harder than the plain spell, hurting and chilling everything near. A hit may throw ice splinters. It never runs out.",
         "damage": { "ice": 72 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -294,7 +294,7 @@
       "eternal": {
         "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -317,7 +317,7 @@
         "description": "A deafening burst of sound a few metres ahead, harder than the plain spell. It hits hard and staggers everything in it, and what it hits takes more physical damage for a while. It never runs out.",
         "damage": { "lightning": 128 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
     },
 
@@ -343,7 +343,7 @@
         "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
         "damage": { "lightning": 143 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
     },
 
@@ -377,7 +377,7 @@
         "description": "A harder burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it, and the burst freezes what it catches for a moment. It never runs out.",
         "damage": { "ice": 90 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
     },
 
@@ -406,7 +406,7 @@
         "description": "A wide blast of killing cold, harder than the plain spell. It hurts and slows everything in front of you and may freeze it in place. A hit may also freeze a creature solid, and the ice shatters around it when it thaws. It never runs out.",
         "damage": { "ice": 173 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
       }
     },
 
@@ -442,7 +442,7 @@
         "description": "A fan of shifting colours, harder than the plain spell. Each enemy in it is struck by one element chosen at random, and then by lightning as well. It never runs out.",
         "damage": { "fire": 255 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
     },
 
@@ -474,7 +474,7 @@
         "description": "A burst of searing sunlight around you, harder than the plain spell. It burns everything it touches and stuns it for a moment, and each enemy it burns heals you. It never runs out.",
         "damage": { "fire": 210 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "sunburst": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.sunburst": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }
     }
   },

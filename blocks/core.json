@@ -90,7 +90,7 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_RangedCombat_Charge_Duration_10", "Perk_Mana_Cost_Mod_5", "Perk_Mana_Cost_Mod_10",
                    "blink-eternal-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "blink": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
+          "needs": { "more-spells.blink": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
       }
     }
   }

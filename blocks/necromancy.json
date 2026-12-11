@@ -67,7 +67,7 @@
         "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
         "damage": { "shroud": 48 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
     },
 
@@ -91,7 +91,7 @@
         "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
         "damage": { "fire": 38 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
     },
 
@@ -120,7 +120,7 @@
         "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
         "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
       }
     },
 
@@ -156,7 +156,7 @@
         "description": "A thin green-black ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "damage": { "shroud": 390 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
     },
 
@@ -182,7 +182,7 @@
         "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends. A kill sends a second, smaller wave out from the body. It never runs out.",
         "damage": { "shroud": 255 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
-        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }
     }
   },

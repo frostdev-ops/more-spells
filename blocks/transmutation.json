@@ -168,7 +168,7 @@
         "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you. It never runs out. Its last enhancement, Barbed Hide, roots whoever hits you for a moment.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "thorn-lash-barbed-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "thorn-lash": 20, "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 4 } }
+          "needs": { "more-spells.thorn-lash": 20, "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 4 } }
       }
     },
 
@@ -188,7 +188,7 @@
         "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage. It never runs out. Its last enhancement, Gale Ward, blows back whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3", "gust-of-wind-gale-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "gust-of-wind": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Feather": 6 } }
+          "needs": { "more-spells.gust-of-wind": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Feather": 6 } }
       }
     },
 
@@ -206,7 +206,7 @@
         "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move. It never runs out. Its last enhancement, Numbing Touch, sometimes holds whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4", "hold-person-numbing-touch" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "hold-person": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
+          "needs": { "more-spells.hold-person": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
       }
     },
 
@@ -226,7 +226,7 @@
         "description": "Time drags in a patch of ground ahead. Enemies caught in it move 50% slower for 15 seconds. It never runs out. Its last enhancement, Borrowed Time, makes your spells charge faster.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
+          "needs": { "more-spells.slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
       }
     },
 
@@ -243,7 +243,7 @@
         "description": "Your stride lengthens. You move 15% faster for 10 minutes. It never runs out. Its last enhancement, Easy Breath, makes sprinting cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2", "longstrider-easy-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "longstrider": 20, "Material_T2_Amber": 10, "Material_T2_Glow_Dust": 8 } }
+          "needs": { "more-spells.longstrider": 20, "Material_T2_Amber": 10, "Material_T2_Glow_Dust": 8 } }
       }
     },
 
@@ -261,7 +261,7 @@
         "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall. It never runs out. Its last enhancement, Light Step, makes climbing cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2", "feather-fall-light-step" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "feather-fall": 20, "Material_T2_Amber": 8, "Material_T2_CorruptedBoarTusk": 3 } }
+          "needs": { "more-spells.feather-fall": 20, "Material_T2_Amber": 8, "Material_T2_CorruptedBoarTusk": 3 } }
       }
     },
 
@@ -278,7 +278,7 @@
         "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds. It never runs out. Its last enhancement, Quick Feet, makes your sprint faster.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1", "haste-quick-feet" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "haste": 20, "Material_T4_Lapislazuli": 10, "Material_T4_Sulfur": 6, "Material_T4_Nitrate": 4 } }
+          "needs": { "more-spells.haste": 20, "Material_T4_Lapislazuli": 10, "Material_T4_Sulfur": 6, "Material_T4_Nitrate": 4 } }
       }
     },
 
@@ -296,7 +296,7 @@
         "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "fly-wind-rider" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "fly": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Aquamarine_Dust": 6, "Material_T6_Pearl": 4 } }
+          "needs": { "more-spells.fly": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Aquamarine_Dust": 6, "Material_T6_Pearl": 4 } }
       }
     },
 
@@ -313,7 +313,7 @@
         "description": "A mote of light follows over your shoulder for 10 minutes. It never runs out. Its last enhancement, Radiance, adds damage against the Fell.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2", "light-radiance" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "light": 20, "Material_T2_Glow_Dust": 10, "Material_T2_Amber": 6 } }
+          "needs": { "more-spells.light": 20, "Material_T2_Glow_Dust": 10, "Material_T2_Amber": 6 } }
       }
     }
   }

@@ -122,7 +122,7 @@
         "description": "A cloud of poison gas forms ahead of you and rolls forward for 15 seconds. Enemies in it take 16 poison damage a second and move 35% slower. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T2", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "cloudkill": 20, "Material_T7_Moonstone": 4, "Material_T7_Diamond_Dust": 4, "Material_T7_Sparkling_Dust": 3 } }
+          "needs": { "more-spells.cloudkill": 20, "Material_T7_Moonstone": 4, "Material_T7_Diamond_Dust": 4, "Material_T7_Sparkling_Dust": 3 } }
       }
     },
 
@@ -148,7 +148,7 @@
         "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
+          "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
       }
     },
 
@@ -172,7 +172,7 @@
         "description": "A ring of whirling blades circles you, 4 to 6 m out, for 15 seconds. Enemies in the ring take 12 cut damage every half second. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "blade-barrier": 20, "Material_T7_Moonstone": 3, "Material_T7_Celesthium_Bar": 3, "Material_T7_Sparkling_Dust": 3 } }
+          "needs": { "more-spells.blade-barrier": 20, "Material_T7_Moonstone": 3, "Material_T7_Celesthium_Bar": 3, "Material_T7_Sparkling_Dust": 3 } }
       }
     },
 
@@ -213,7 +213,7 @@
         "description": "Aim at a spot up to 60 m away. After a long cast you step out there. A wall in the way stops you short, but a door does not, and with no footing near the spot you may fall. Aim at open sky and you land on the ground below where your aim ends; with no ground there, the cast is wasted. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "dimension-door": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Sparkling_Dust": 4 } }
+          "needs": { "more-spells.dimension-door": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Sparkling_Dust": 4 } }
       }
     },
 
@@ -249,7 +249,7 @@
         "damage": { "blunt": 135 },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "earthquake": 20, "Material_T7_LavaPlant_Magma_Gel": 6, "Material_T7_Celesthium_Bar": 4, "Material_T7_Sparkling_Dust": 4 } }
+          "needs": { "more-spells.earthquake": 20, "Material_T7_LavaPlant_Magma_Gel": 6, "Material_T7_Celesthium_Bar": 4, "Material_T7_Sparkling_Dust": 4 } }
       }
     },
 
@@ -277,7 +277,7 @@
         "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "shape-earth": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 4, "Material_T3_Ammoniak_Gland": 3 } }
+          "needs": { "more-spells.shape-earth": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 4, "Material_T3_Ammoniak_Gland": 3 } }
       }
     }
   }

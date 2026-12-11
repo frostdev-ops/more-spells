@@ -170,7 +170,7 @@
         "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_MushroomDrop_ShroudLiquid": 5 } }
+          "needs": { "more-spells.mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_MushroomDrop_ShroudLiquid": 5 } }
       }
     },
 
@@ -189,7 +189,7 @@
         "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
         "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T1", "elemental-ward-siphon" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "elemental-ward": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+          "needs": { "more-spells.elemental-ward": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
       }
     },
 
@@ -211,7 +211,7 @@
         "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T2", "lesser-restoration-purity" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+          "needs": { "more-spells.lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
       }
     },
 
@@ -231,7 +231,7 @@
         "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "greater-invisibility": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+          "needs": { "more-spells.greater-invisibility": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
       }
     },
 
@@ -250,7 +250,7 @@
         "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+          "needs": { "more-spells.spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
       }
     }
   }

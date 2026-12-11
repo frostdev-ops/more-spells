@@ -120,7 +120,7 @@
         "description": "Three darts of shroud leave your staff and curve toward what you aim at. Each one hurts what it strikes. It never runs out.",
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "magic-missile-extra-dart" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "magic-missile": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
+          "needs": { "more-spells.magic-missile": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
       }
     },
 
@@ -141,7 +141,7 @@
         "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back. It never runs out.",
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "eldritch-blast-twin-bolt" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "eldritch-blast": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T5_Amethyst": 1 } }
+          "needs": { "more-spells.eldritch-blast": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T5_Amethyst": 1 } }
       }
     },
 
@@ -162,7 +162,7 @@
         "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "scorching-ray-extra-rays" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "scorching-ray": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 4 } }
+          "needs": { "more-spells.scorching-ray": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 4 } }
       }
     },
 
@@ -186,7 +186,7 @@
         "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "moonbeam-dazzling-moonlight" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "moonbeam": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
+          "needs": { "more-spells.moonbeam": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
       }
     },
 
@@ -212,7 +212,7 @@
         "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "flaming-sphere": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 5 } }
+          "needs": { "more-spells.flaming-sphere": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 5 } }
       }
     },
 
@@ -239,7 +239,7 @@
         "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe. It never runs out.",
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
+          "needs": { "more-spells.call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
       }
     },
 
@@ -264,7 +264,7 @@
         "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "wall-of-fire-roaring-wall" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "wall-of-fire": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 4, "Material_T6_Aquamarine_Dust": 3 } }
+          "needs": { "more-spells.wall-of-fire": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 4, "Material_T6_Aquamarine_Dust": 3 } }
       }
     },
 
@@ -289,7 +289,7 @@
         "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "meteor-swarm-fifth-meteor" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "meteor-swarm": 20, "Material_T7_LavaPlant_Magma_Gel": 10, "Material_T7_Celesthium_Bar": 2, "Material_T7_Sparkling_Dust": 3 } }
+          "needs": { "more-spells.meteor-swarm": 20, "Material_T7_LavaPlant_Magma_Gel": 10, "Material_T7_Celesthium_Bar": 2, "Material_T7_Sparkling_Dust": 3 } }
       }
     }
   }

@@ -115,7 +115,7 @@
         "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you. It never runs out. Its last enhancement, Safeguard, adds a shield.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "healing-word-safeguard" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "healing-word": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+          "needs": { "more-spells.healing-word": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
       }
     },
 
@@ -134,7 +134,7 @@
         "description": "A word heard by all your side within 15 m, you included: 90 health each. It never runs out. Its last enhancement, Quickening, makes them run faster for a moment.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Mana_T5", "Perk_Max_Adder_Health_T5", "mass-healing-word-quickening" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "mass-healing-word": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+          "needs": { "more-spells.mass-healing-word": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
       }
     },
 
@@ -154,7 +154,7 @@
         "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding. It never runs out. Its last enhancement, Purge, also cleanses poison and burning.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Health_T6", "Perk_Max_Adder_Health_T6", "mass-cure-wounds-purge" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "mass-cure-wounds": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+          "needs": { "more-spells.mass-cure-wounds": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
       }
     },
 
@@ -176,7 +176,7 @@
         "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second. It never runs out. Its last enhancement, Balm, also stops bleeding.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }
+          "needs": { "more-spells.healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }
       }
     },
 
@@ -195,7 +195,7 @@
         "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Increase_Crit_Chance_Magic_2", "bless-fortune" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+          "needs": { "more-spells.bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
       }
     }
   }

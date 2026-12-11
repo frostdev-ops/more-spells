@@ -127,7 +127,7 @@
         "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "web-sticky-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
+          "needs": { "more-spells.web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
       }
     },
 
@@ -146,7 +146,7 @@
         "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4", "spike-growth-thornmail" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
+          "needs": { "more-spells.spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
       }
     },
 
@@ -165,7 +165,7 @@
         "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "stinking-cloud-foul-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
+          "needs": { "more-spells.stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
       }
     },
 
@@ -188,7 +188,7 @@
         "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
+          "needs": { "more-spells.spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
       }
     },
 
@@ -205,7 +205,7 @@
         "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten. It never runs out. Its last enhancement, Wild Bounty, makes every heal you receive stronger.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "goodberry-wild-bounty" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "goodberry": 20, "Material_T2_Amber": 8, "Material_T2_Glow_Dust": 6 } }
+          "needs": { "more-spells.goodberry": 20, "Material_T2_Amber": 8, "Material_T2_Glow_Dust": 6 } }
       }
     },
 
@@ -225,7 +225,7 @@
         "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. It never runs out. Its last enhancement, Traveller's Stride, makes you move faster.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "word-of-recall-travellers-stride" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "word-of-recall": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 8, "Material_T6_Aquamarine_Dust": 4 } }
+          "needs": { "more-spells.word-of-recall": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 8, "Material_T6_Aquamarine_Dust": 4 } }
       }
     }
   }

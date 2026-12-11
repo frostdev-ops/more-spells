@@ -113,7 +113,7 @@
         "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana. It never runs out. Its last enhancement, Quarry, gives stamina back too.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "hunters-mark-quarry" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "hunters-mark": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+          "needs": { "more-spells.hunters-mark": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
       }
     },
 
@@ -132,7 +132,7 @@
         "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+          "needs": { "more-spells.searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
       }
     },
 
@@ -151,7 +151,7 @@
         "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+          "needs": { "more-spells.thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
       }
     }
   }

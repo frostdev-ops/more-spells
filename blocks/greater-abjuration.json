@@ -69,7 +69,7 @@
         "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "false-life": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 3 } }
+          "needs": { "more-spells.false-life": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 3 } }
       }
     },
 
@@ -91,7 +91,7 @@
         "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
-          "needs": { "armor-of-agathys": 20, "Material_T5_Amethyst": 4, "Material_T5_Obsidian": 3, "Material_T5_ChitinPowder": 3 } }
+          "needs": { "more-spells.armor-of-agathys": 20, "Material_T5_Amethyst": 4, "Material_T5_Obsidian": 3, "Material_T5_ChitinPowder": 3 } }
       }
     }
   }
