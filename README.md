@@ -125,7 +125,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Gust of Wind | T3 | A gust that knocks foes back, no damage. | Gale Ward: whoever hits you is blown back. |
 | Slow | T4 | Foes in a patch of ground ahead move 50% slower. | Borrowed Time: your spells charge 15% faster. |
 | Haste | T4 | You move, swing and shoot 30% faster for 30 seconds, then tire. | Quick Feet: you sprint 15% faster. |
-| Hold Person | T4 | Holds what it hits still for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
+| Hold Person | T4 | Seals what it hits in a cube of red crystal for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
 | Fly | T6 | You fly for 30 seconds, on servers that allow flying. | Wind Rider: gliding costs 30% less stamina. |
 
 Most signature perks work while the Eternal is your selected spell, as the game's own spell perks do.

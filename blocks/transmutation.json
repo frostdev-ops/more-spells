@@ -87,10 +87,13 @@
     // can still turn, attack and cast (the game has no hold for a player's input).
     // It takes the game's stunned icon.
     "hold-person-held": {
-      "name": "Held", "description": "Held fast in a box of red light: it can't move, and a creature can't act.",
+      "name": "Held", "description": "Sealed in a cube of red crystal: it can't move, and a creature can't act.",
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
-      // the box of red light it stands in (blocks/looks.json), on the body for as long as the hold lasts
-      "vfx": { "name": "hold-cage", "offset": [0, 1.15, 0] }
+      // the cube's glints and red light (blocks/looks.json), on the body for as long as the hold lasts; the cube's faces come from code
+      // (src/Impacts/HoldCube.cs), put up as the hold starts and taken down as it ends
+      "vfx": { "name": "hold-shimmer", "offset": [0, 1.1, 0] },
+      "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
+      "onExpire": [ { "run": "more-spells.HoldPersonOff" } ]
     },
     // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
     "slow-slowed": {

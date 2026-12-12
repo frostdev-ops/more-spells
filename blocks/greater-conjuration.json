@@ -18,38 +18,31 @@
   "format": 1,
 
   "vfx": {
-    // Blade Barrier's ring of whirling swords. Played on the caster from code (GreaterConjuration: Vfx.PlayOn at the root, 1 m up, about
-    // the waist, for the spell's 15 s), so it goes where they go. Kiln VFX can't draw a model yet, so the swords are drawn: a flat quad
-    // (quad-xz) 6 m across carrying six swords laid flat and pointing out (vfx/sword-ring.png, alpha: hilts 1.6 m out, tips 2.8 m out,
-    // gold guard, leather grip, steel blade, blue halo), spinning two turns a second. Three layers:
-    //  - the swords. Short-lived copies are spawned 12 times a second, each starting at roll 0, so the ring keeps up with a moving caster
-    //    whether or not a particle follows its effect: 720 degrees a second is 60 degrees (one sword) per copy, so every copy alive lines
-    //    up sword on sword and they read as one steady ring;
-    //  - the blur of the sweep (vfx/sword-ring-trail.png, additive), on the same copies, so it turns with the swords;
-    //  - glints thrown off the blades' edge.
-    // tools/sword-ring-texture.py draws both textures.
+    // Blade Barrier's ring of swords, circling the caster at the waist (src/Impacts/GreaterConjuration.cs plays it at the caster and moves
+    // it every tick, turned a little further about world up: one turn every 3 s). One flat card (quad-xz) 4.8 m across with six swords laid
+    // flat and pointing out (vfx/sword-ring.png, alpha: pommels 1.28 m out, tips 2.24 m out, swords about 1 m long; gold guard, leather
+    // grip, steel blade, blue halo). The cards never spin themselves: a card that doesn't face the camera is drawn with the effect's current
+    // rotation, so every card alive turns with the effect, all as one. They live 0.06 s with no fade (always two or three alive, so nothing
+    // blinks) and so keep up with a running caster. Three layers:
+    //  - the swords;
+    //  - a faint blur along each blade (vfx/sword-ring-trail.png, additive) on the same cards;
+    //  - a few glints off the tips.
+    // tools/sword-ring-texture.py draws both textures (for a 6 m card; this one draws them at 0.8 of that).
     "blade-barrier-whirl": {
       "particles": [
-        { "rate": 12, "duration": 15, "maxCount": 4, "lifetime": 0.25, "shape": "point", "speed": 0,
-          "mesh": "quad-xz", "size": 6, "roll": 0, "spin": 720,
-          "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.15, 1], [0.85, 1], [1, 0]] },
-          "intensity": 1.2, "emissive": 1, "blend": "alpha", "texture": "vfx/sword-ring.png" },
-        { "rate": 12, "duration": 15, "maxCount": 4, "lifetime": 0.25, "shape": "point", "speed": 0,
-          "mesh": "quad-xz", "size": 6, "roll": 0, "spin": 720,
-          "color": "#cfe0ff", "alpha": { "keys": [[0, 0], [0.15, 0.8], [0.85, 0.8], [1, 0]] },
-          "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/sword-ring-trail.png" },
-        { "rate": 18, "duration": 15, "maxCount": 10, "lifetime": [0.15, 0.3], "shape": { "ring": 2.6 }, "spread": "outward",
-          "speed": [0.4, 1.2], "drag": 2, "roll": [0, 360],
-          "size": { "linear": [0.12, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
+        { "rate": 50, "duration": 16, "maxCount": 6, "lifetime": 0.06, "shape": "point", "speed": 0,
+          "mesh": "quad-xz", "size": 4.8, "color": "#ffffff", "alpha": 1,
+          "intensity": 1.2, "emissive": 1, "blend": "alpha", "sampler": "clamp", "texture": "vfx/sword-ring.png" },
+        { "rate": 50, "duration": 16, "maxCount": 6, "lifetime": 0.06, "shape": "point", "speed": 0,
+          "mesh": "quad-xz", "size": 4.8, "color": "#cfe0ff", "alpha": 0.35,
+          "intensity": 1.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sword-ring-trail.png" },
+        { "rate": 8, "duration": 16, "maxCount": 6, "lifetime": [0.15, 0.3], "shape": { "ring": 2.2 }, "spread": "outward",
+          "speed": [0.2, 0.6], "drag": 2, "roll": [0, 360],
+          "size": { "linear": [0.1, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
           "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
       ],
-      "light": { "color": "#c8d8ff", "radius": 5, "brightness": 0.7, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
+      "light": { "color": "#c8d8ff", "radius": 4, "brightness": 0.6, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
     },
-    // Dimension Door's doorway, one at each end of the jump for 20 s (DimensionPortals plays it 1.3 m over each door's foot and stops
-    // it when the pair closes). A tall violet oval: vfx/portal-ring.png on a camera-facing quad 1.4 m wide, stretched upright to 2.5 m
-    // (it rises at 5 cm a second, and align velocity turns its +y up and adds 22 m of length per m/s), re-spawned three times a second
-    // with a crossfade so it shimmers; inside it two vortex layers (vfx/portal-swirl.png) turning opposite ways, motes drifting
-    // around it, and a violet light. tools/portal-texture.py draws both textures.
     "dimension-door-portal": {
       "cullDistance": [80, 120],
       "particles": [
@@ -207,8 +200,8 @@
     },
 
     // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.
-    // The swords sweep from 1.6 to 2.8 m out; the ring's cut reaches from 1.4 to 3 m, so a foe whose body the blades pass through is cut,
-    // and one hugging the caster inside 1.4 m is not. The ring is a zone that follows the caster. 150 mana.
+    // The swords sweep from 1.28 to 2.24 m out (GreaterConjuration.SwordsFrom/SwordsTo); the ring's cut reaches from 1.1 to 2.4 m, so a foe
+    // whose body the blades pass through is cut, and one hugging the caster inside 1.1 m is not. The ring is a zone that follows the caster. 150 mana.
     // Its look is the "blade-barrier-whirl" VFX above, played on the caster from code for the 15 s (the zone itself shows nothing,
     // since a following zone re-shows its VFX at every hit); each foe the blades cut flashes with a slash.
     // Eternal: the same ring, Legendary at level 47, four perks and Razor Ward.
@@ -217,7 +210,7 @@
       "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
       "cast": { "manaCost": 150 },
       "delivery": {
-        "type": "zone", "shape": "ring", "radius": 3, "inner": 1.4, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
+        "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
         "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": "game:Enemy_Skeleton_Elite_Melee_Attack_DoubleSlash" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
