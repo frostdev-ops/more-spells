@@ -15,5 +15,6 @@ public sealed class MoreSpellsMod : Mod
         GreaterEvocation.Register(this);
         GreaterConjuration.Register(this);
         DimensionPortals.Register(this);
+        SpellTrace.Register(this);
     }
 }
