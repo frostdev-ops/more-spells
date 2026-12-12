@@ -308,8 +308,10 @@ public sealed class GreaterConjurationTests
     {
         var zone = DeliveryOf<ZoneBlock>("blade-barrier");
         Assert.True(zone.Shape == AreaShape.Ring, "a ring");
-        Assert.InRange((double)zone.Radius, 2.999, 3.001, "out to 3 m, just past the sword tips (2.8 m)");
-        Assert.InRange((double)zone.Inner, 1.399, 1.401, "from 1.4 m, just inside the hilts (1.6 m)");
+        Assert.InRange((double)zone.Radius, 2.399, 2.401, "out to 2.4 m, just past the sword tips");
+        Assert.InRange((double)zone.Inner, 1.099, 1.101, "from 1.1 m, just inside the pommels");
+        Assert.True(zone.Radius > GreaterConjuration.SwordsTo && zone.Radius - GreaterConjuration.SwordsTo < 0.3f, "the cut ends just past the tips");
+        Assert.True(zone.Inner < GreaterConjuration.SwordsFrom && GreaterConjuration.SwordsFrom - zone.Inner < 0.3f, "and starts just inside the pommels");
         Assert.True(zone.FollowsCaster, "it follows the caster");
         Assert.True(zone.Moves == null && zone.At == PlaceAt.Here, "it neither drifts nor lands at the aim");
         Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
@@ -320,6 +322,25 @@ public sealed class GreaterConjurationTests
         var hit = Assert.NotNull(zone.Effects[0].Inline?.Damage, "cut damage");
         Assert.InRange(hit.Cut, 11.999, 12.001, "12 cut");
         Assert.True(hit.Flat, "a flat tick");
+    }
+
+    /// <summary>The ring turns about world up only, so the flat card stays level, at one turn every 3 s (a slow whirl, not the first ring's
+    /// two turns a second about the card's own axis, which tipped it into the sky).</summary>
+    [KilnTest]
+    public void Blade_Barriers_ring_turns_level_and_slowly()
+    {
+        Assert.InRange((double)GreaterConjuration.WhirlDegreesPerSecond, 119.9, 120.1, "one turn every 3 s");
+        foreach (var t in new[] { 0.0, 0.4, 1.5, 2.9, 7.25, 14.9 })
+        {
+            var q = GreaterConjuration.WhirlTurn(t);
+            var up = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitY, q);
+            Assert.True(System.Numerics.Vector3.Distance(up, System.Numerics.Vector3.UnitY) < 1e-4f, $"at {t} s the card is still level");
+            var x = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitX, q);
+            var turned = Math.Atan2(-x.Z, x.X) * 180 / Math.PI;
+            var want = t * 120 % 360;
+            var diff = Math.Abs(((turned - want) % 360 + 540) % 360 - 180);
+            Assert.True(diff < 0.05, $"at {t} s it has turned {want:0.##} degrees (got {turned:0.##})");
+        }
     }
 
     /// <summary>Dimension Door jumps with Blink's native (src/Impacts/CoreSpells.cs), not Kiln's teleport effect: no teleport and nothing at the

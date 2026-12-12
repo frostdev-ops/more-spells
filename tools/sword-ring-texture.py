@@ -1,8 +1,9 @@
-# More Spells, Blade Barrier: the whirling swords' textures, for a flat quad (quad-xz) 6 m across that spins about the caster.
+# More Spells, Blade Barrier: the whirling swords' textures, for a flat quad (quad-xz) 6 m across that turns about the caster. The VFX
+# (blocks/greater-conjuration.json "blade-barrier-whirl") draws it 4.8 m across, 0.8 of this: pommels 1.28 m out, swords about 1 m long.
 #  - vfx/sword-ring.png (RGBA, alpha blend): six swords laid flat, pointing out from the caster, hilts 1.6 m out and tips 2.8 m out:
 #    a gold pommel, a leather grip, a gold crossguard, a steel blade with bright edges and a darker fuller, and a faint blue halo.
-#  - vfx/sword-ring-trail.png (RGB, additive): the blur of each blade's sweep, the same on both sides of it, so it reads right
-#    whichever way the ring turns; brightest at the tips, which move fastest.
+#  - vfx/sword-ring-trail.png (RGB, additive): a faint blur of each blade's sweep, the same on both sides of it, so it reads right
+#    whichever way the ring turns; brightest at the tips, which move fastest. Narrow: the ring turns once every 3 s.
 # Run from anywhere: python3 tools/sword-ring-texture.py
 import math, os
 from PIL import Image, ImageDraw, ImageFilter
@@ -73,7 +74,7 @@ def trail(S):
     C = S / 2; px = S / QUAD
     img = Image.new('L', (S, S), 0)
     pix = img.load()
-    half = math.radians(14)     # how far each side the blur reaches
+    half = math.radians(6)      # how far each side the blur reaches
     for y in range(S):
         for x in range(S):
             dx, dy = (x - C) / px, (y - C) / px

@@ -133,7 +133,7 @@ public sealed class SupportTests
         foreach (var (status, look) in new[] { ("mage-armor-ward", "ward-aura"), ("elemental-ward-resist", "ward-aura"), ("false-life-ward", "ward-aura"),
                      ("armor-of-agathys-frost", "ward-aura"), ("bless-blessing", "ward-aura"), ("haste-quickened", "ward-aura"),
                      ("spirit-guardians-aura", "spirit-ring"), ("searing-strike-ready", "hand-charge"), ("thunder-strike-ready", "hand-charge"),
-                     ("hold-person-held", "hold-cage") })
+                     ("hold-person-held", "hold-shimmer") })
             Assert.Equal(look, Assert.NotNull(Model<StatusBlock>(status).Vfx, $"{status} has a look of its own").Name, status);
         foreach (var spell in new[] { "mage-armor", "elemental-ward", "false-life", "armor-of-agathys" })
         {
@@ -141,6 +141,34 @@ public sealed class SupportTests
             Assert.Null(delivery.Vfx, $"{spell}: nothing lasting left where it was cast");
             Assert.Equal("ward-flare", Assert.NotNull(FirstEffect(delivery.Effects, spell).Vfx, $"{spell}'s flash").Name, $"{spell}: a flash as it goes on");
         }
+    }
+
+    /// <summary>Hold Person's crystal: five opaque faces (four sides and the top) of a 2.2 m cube standing on the ground around the held one,
+    /// each card turned into its face's plane; the hold puts it up and takes it down, and its own look is the glints and the light.</summary>
+    [KilnTest]
+    public void Hold_Person_seals_its_target_in_a_cube_of_crystal()
+    {
+        var faces = HoldCube.Faces();
+        Assert.Equal(5, faces.Count, "four sides and a top");
+        const float h = HoldCube.Side / 2;
+        var middle = new System.Numerics.Vector3(0, h, 0);
+        var outs = new HashSet<(float, float, float)>();
+        foreach (var f in faces)
+        {
+            Assert.True(f.Rotation.HasValue, "each face is turned explicitly");
+            var q = f.Rotation!.Value;
+            var normal = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitZ, q);   // a face card lies in its XY plane
+            var outward = f.Local - middle;
+            Assert.InRange((double)outward.Length(), h - 0.001, h + 0.001, $"the face at {f.Local} is half a side from the middle");
+            Assert.True(Math.Abs(System.Numerics.Vector3.Dot(normal, outward / outward.Length())) > 0.999f, $"the face at {f.Local} lies across its side, not along it");
+            Assert.True(f.Local.Y >= h - 0.001f, "the cube stands on the ground: no face below the middle");
+            outs.Add((MathF.Round(outward.X / h), MathF.Round(outward.Y / h), MathF.Round(outward.Z / h)));
+        }
+        Assert.Equal(5, outs.Count, "five different faces");
+        Assert.True(HoldCube.MaxSeconds >= 4, "a cube outlasts Hold Person's 4 s hold");
+        var held = Model<StatusBlock>("hold-person-held");
+        Assert.True(held.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOn")) == true, "the cube goes up as the hold starts");
+        Assert.True(held.OnExpire?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOff")) == true, "and comes down as it ends");
     }
 
     /// <summary>Lesser Restoration takes debuffs off by their kind (buff tags), not by a list of the game's buff ids, and so do the other

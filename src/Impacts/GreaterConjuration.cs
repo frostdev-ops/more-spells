@@ -6,10 +6,16 @@
 // can't start either again until the wolves' minute is up: SpellEvents.OnCastStart is cancelled before anything is spent (no mana, no
 // charge), and the staff goes back to aiming as for a cast the game refuses. The timer starts at the release (OnCast), shared by both items.
 //
-// Blade Barrier: its ring of whirling blades (the "blade-barrier-whirl" VFX in blocks/greater-conjuration.json) is played on the caster
-// at each release of Blade Barrier or its Eternal, attached at the root 1 m up for the spell's 15 s, so it goes where the caster goes.
-// The zone can't show it: a zone that follows its caster re-shows its VFX at each hit, every half second. A look only: when the VFX
-// can't play (no kiln.vfx, an old client) the spell cuts the same, with one log line.
+// Blade Barrier: its ring of six swords (the "blade-barrier-whirl" VFX in blocks/greater-conjuration.json) circles the caster for the spell's
+// 15 s at each release of Blade Barrier or its Eternal. The ring is one flat card (quad-xz) that the particles never turn themselves: a
+// particle's spin turns its card about the card's own z, which for a flat card is a wheel, not a turntable (the first ring tipped up into
+// the sky), and short-lived spinning cards blink as they hand over. Instead the effect is played at the caster's waist with Vfx.PlayAt and
+// moved every tick (Vfx.Move) to where the caster is, turned a little further about world up: a card that doesn't face the camera is drawn
+// with the effect's current rotation, so every card alive turns together and the ring stays level, steady and on the caster. The cards
+// live 0.06 s with no fade, so the ring keeps up with a running caster. Where moves are off, the ring is attached at the root 1 m up
+// instead: still level, and it follows, but it doesn't turn. A newer cast by the same caster takes over the ring. The zone can't show
+// it: a zone that follows its caster re-shows its VFX at each hit, every half second. A look only: when the VFX can't play (no kiln.vfx,
+// an old client) the spell cuts the same, with one log line.
 // The handlers are static, so the mod must register this class once:
 //     GreaterConjuration.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the subscriptions when the mod unloads; Register clears the timers and starts again.
@@ -49,6 +55,21 @@ public static class GreaterConjuration
     // Where the ring sits on the caster: at the root (the feet), 1 m up, about the waist.
     private static readonly Offset BarrierHeight = new(new Vector3(0, 1.0f, 0));
 
+    /// <summary>How fast the ring turns, in degrees a second: one turn every 3 s.</summary>
+    public const float WhirlDegreesPerSecond = 120f;
+
+    /// <summary>The swords' reach, which the cut zone (blocks/greater-conjuration.json) must match: pommels 1.28 m out and tips 2.24 m out
+    /// (vfx/sword-ring.png is drawn for a 6 m card with hilts at 1.6 m and tips at 2.8 m; the VFX draws it 4.8 m across, 0.8 of that).</summary>
+    public const float SwordsFrom = 1.28f, SwordsTo = 2.24f;
+
+    // Tick thread only: each caster's newest ring, so a second cast takes over from the first instead of drawing two.
+    private static readonly Dictionary<EntityId, int> Whirls = new();
+    private static int _whirlCount;
+
+    /// <summary>The ring's turn <paramref name="seconds"/> after it started: about world up, so the flat card stays level.</summary>
+    internal static Quaternion WhirlTurn(double seconds) =>
+        Quaternion.CreateFromAxisAngle(Vector3.UnitY, (float)(seconds * WhirlDegreesPerSecond * Math.PI / 180.0 % (2 * Math.PI)));
+
     /// <summary>Subscribes the handlers. Call once from the mod's OnLoad (tick thread): <c>GreaterConjuration.Register(this);</c> A second call
     /// replaces the first, so no handler runs twice.</summary>
     public static void Register(Mod mod)
@@ -57,6 +78,7 @@ public static class GreaterConjuration
         foreach (var s in Subscriptions) s.Dispose();
         Subscriptions.Clear();
         lock (Gate) ReadyAt.Clear();
+        Whirls.Clear();
         _spell = _eternal = _barrier = _barrierEternal = 0;
         _whirlFailSaid = false;
         if (_mod != null) _mod.Context.Tick.Pre -= FindItems;
@@ -137,19 +159,52 @@ public static class GreaterConjuration
     private static void ShowWhirl(EntityId caster)
     {
         if (caster.IsNone || _scheduler is not { } scheduler) return;
-        scheduler.Post(() =>
+        scheduler.Post(() => _ = WhirlAsync(caster, scheduler));
+    }
+
+    // Tick thread. The ring at the caster's waist, moved to them and turned each tick for the spell's time; it goes out when they do,
+    // when a newer cast of theirs takes over, or when a move is refused.
+    private static async Task WhirlAsync(EntityId caster, Scheduler scheduler)
+    {
+        var mine = ++_whirlCount;
+        Whirls[caster] = mine;
+        VfxHandle ring = VfxHandle.None;
+        try
         {
-            try
+            if (!Vfx.Available || World.Position(caster) is not { } feet) return;
+            if (!Vfx.MoveAvailable)
             {
-                if (!Vfx.Available) return;
+                // no moves here: a still ring on the caster, level with the root, for the spell's time
                 Vfx.PlayOn(BarrierWhirl, caster, Slot.Root, BarrierHeight, lifetime: TimeSpan.FromSeconds(BarrierSeconds));
+                return;
             }
-            catch (Exception ex)
+            ring = Vfx.PlayAt(BarrierWhirl, Waist(feet), WhirlTurn(0), lifetime: TimeSpan.FromSeconds(BarrierSeconds + 1));
+            var t0 = Environment.TickCount64;
+            while (true)
             {
-                if (_whirlFailSaid) return;
+                await scheduler.NextTick();
+                if (!Whirls.TryGetValue(caster, out var now) || now != mine) return;
+                var seconds = (Environment.TickCount64 - t0) / 1000.0;
+                if (seconds >= BarrierSeconds || World.Position(caster) is not { } at) return;
+                if (Vfx.Move(ring, Waist(at), WhirlTurn(seconds)) is VfxMoveResult.NotFound or VfxMoveResult.Unavailable or VfxMoveResult.Invalid)
+                    return;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (!_whirlFailSaid)
+            {
                 _whirlFailSaid = true;
                 _log?.Warn($"more-spells: Blade Barrier's ring of blades can't be shown (the spell cuts the same): {ex.Message}");
             }
-        });
+        }
+        finally
+        {
+            if (!ring.IsNone)
+                try { Vfx.Stop(ring, immediate: true); } catch (Exception) { /* the ring goes with its lifetime */ }
+            if (Whirls.TryGetValue(caster, out var last) && last == mine) Whirls.Remove(caster);
+        }
     }
+
+    private static WorldPosition Waist(WorldPosition feet) => new(feet.X, feet.Y + BarrierHeight.Local.Y, feet.Z);
 }
