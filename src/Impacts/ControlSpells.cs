@@ -9,6 +9,9 @@
 //     tells them apart, and an Eternal never gives a charge back.
 //   - Haste's swing speed (two natives named by the blocks with "run").
 //   - The fall rule behind Feather Fall and Fly.
+//   - Heat Metal's disarm (heat-metal-disarmed, blocks/necromancy.json): a struck creature's Combat feature goes off while the status lasts
+//     (CreatureRef.Features, the mod's own layer) and comes back when it ends, however it ends. Its weapon stays in its hand: hiding or
+//     dropping a creature's weapon is no Kiln API yet. A player is never disarmed.
 // The mod subscribes the handlers once:
 //     ControlSpells.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the subscriptions when the mod unloads, ends its rule sets and action speeds, and a reload starts these statics afresh (the mod's
@@ -28,6 +31,10 @@ internal enum ControlAction
     HasteOn,
     /// <summary>Haste ended.</summary>
     HasteOff,
+    /// <summary>Heat Metal: the weapon is too hot to hold, no attacks.</summary>
+    DisarmOn,
+    /// <summary>Heat Metal's disarm ended.</summary>
+    DisarmOff,
 }
 
 /// <summary>A native posts this for the tick thread to handle.</summary>
@@ -100,6 +107,14 @@ public static class ControlSpells
     [ImpactNative("HasteOff")]
     public static bool HasteOff(EntityId target) => Post(ControlAction.HasteOff, target);
 
+    /// <summary>Heat Metal's disarm began.</summary>
+    [ImpactNative("HeatMetalDisarm")]
+    public static bool HeatMetalDisarm(EntityId target) => Post(ControlAction.DisarmOn, target);
+
+    /// <summary>Heat Metal's disarm ended.</summary>
+    [ImpactNative("HeatMetalRearm")]
+    public static bool HeatMetalRearm(EntityId target) => Post(ControlAction.DisarmOff, target);
+
     private static bool Post(ControlAction action, EntityId who)
     {
         if (who.IsNone) return false;
@@ -141,11 +156,32 @@ public static class ControlSpells
             {
                 case ControlAction.HasteOn: Haste(e.Who, true); break;
                 case ControlAction.HasteOff: Haste(e.Who, false); break;
+                case ControlAction.DisarmOn: Disarm(e.Who, true); break;
+                case ControlAction.DisarmOff: Disarm(e.Who, false); break;
             }
         }
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: {e.Action} for {e.Who}: {ex.Message}");
+        }
+    }
+
+    // Creatures this mod disarmed, so a rearm only gives back what a disarm took (a player, or a creature the service refused, was never
+    // touched). Tick thread.
+    private static readonly HashSet<EntityId> Disarmed = new();
+
+    /// <summary>Heat Metal: a creature's attacks off (<paramref name="on"/>) or back. Tick thread.</summary>
+    private static void Disarm(EntityId who, bool on)
+    {
+        if (on)
+        {
+            if (!Creatures.Available || Players.IsPlayer(who)) return;
+            Creatures.Of(who).Features.Disable(EnemyFeatures.Combat);
+            Disarmed.Add(who);
+        }
+        else if (Disarmed.Remove(who) && Creatures.Available)
+        {
+            Creatures.Of(who).Features.Reset();
         }
     }
 

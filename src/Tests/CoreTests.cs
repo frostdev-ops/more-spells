@@ -512,4 +512,16 @@ public sealed class CoreTests
             _ = await Abilities.RemoveBuff(player.Entity, freeze.Guid);
         }
     }
+
+    /// <summary>Drain Life's heal shows as the game's green glow on its caster, at most once every 0.6 s however often the beam hits.</summary>
+    [KilnTest]
+    public void Drain_Lifes_heal_glows_at_most_once_every_six_tenths_of_a_second()
+    {
+        var caster = new EntityId(0x7fff_ffd7u);
+        CoreSpells.Forget(caster);
+        Assert.True(CoreSpells.DrainGlowDue(caster, 10_000), "the first heal glows");
+        Assert.True(!CoreSpells.DrainGlowDue(caster, 10_300), "not again 0.3 s later");
+        Assert.True(CoreSpells.DrainGlowDue(caster, 10_000 + CoreSpells.DrainGlowMs), "again 0.6 s later");
+        CoreSpells.Forget(caster);
+    }
 }

@@ -74,6 +74,7 @@
     "bless-blessing": {
       "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 10% less damage taken.",
       "kind": "buff", "seconds": 60,
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#ffd77a", "parameters": { "count": 0.7 } },
       "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
                     "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
     },

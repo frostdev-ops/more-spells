@@ -87,8 +87,10 @@
     // can still turn, attack and cast (the game has no hold for a player's input).
     // It takes the game's stunned icon.
     "hold-person-held": {
-      "name": "Held", "description": "Held fast: it can't move, and a creature can't act.",
-      "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b"
+      "name": "Held", "description": "Held fast in a box of red light: it can't move, and a creature can't act.",
+      "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
+      // the box of red light it stands in (blocks/looks.json), on the body for as long as the hold lasts
+      "vfx": { "name": "hold-cage", "offset": [0, 1.15, 0] }
     },
     // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
     "slow-slowed": {
@@ -111,6 +113,7 @@
     "haste-quickened": {
       "name": "Haste", "description": "You move 30% faster and swing, shoot and work 30% faster. When it ends you are drained for a few seconds.",
       "kind": "buff", "seconds": 30,
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#ffe066", "parameters": { "speed": 3 } },
       "modifies": { "move-speed": 0.3 },
       "onApply": [ { "run": "more-spells.HasteOn" } ],
       "onExpire": [ { "run": "more-spells.HasteOff", "applies": "haste-lethargy" } ]

@@ -422,11 +422,13 @@
       "name": "Prismatic Spray",
       "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
       "level": 37,
-      // a flash of light in the hand, and on each foe the burst of the element it drew. Not the light burst at the caster: its own size is
-      // 6 m, all around, and a cone's VFX doesn't turn with the aim.
-      "cast": { "manaCost": 190, "vfx": "game:VFX_Ability_Casting_Light" },
+      // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
+      // blocks/looks.json), and on each foe the burst of the element it drew. The game's light flash in the hand alone showed next to
+      // nothing.
+      "cast": { "manaCost": 190, "vfx": "prismatic-flare" },
       "delivery": {
         "type": "cone", "range": 15, "angle": 70,
+        "vfx": "prismatic-fan", "vfxAhead": 7,
         "effects": [
           {
             "run": "more-spells.PrismaticRoll",

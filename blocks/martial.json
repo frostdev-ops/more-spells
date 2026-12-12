@@ -58,6 +58,7 @@
     "searing-strike-ready": {
       "name": "Searing Strike", "description": "Your next melee or ranged hit burns: extra fire damage, and the target is set alight.",
       "kind": "buff", "seconds": 30,
+      "vfx": { "name": "hand-charge", "slot": "rightHand", "tint": "#ff7a2a" },
       "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
         "effects": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none",
           "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" },
@@ -82,6 +83,7 @@
     "thunder-strike-ready": {
       "name": "Thunder Strike", "description": "Your next melee or ranged hit thunders: extra lightning damage, and a heavy knockback.",
       "kind": "buff", "seconds": 30,
+      "vfx": { "name": "hand-charge", "slot": "rightHand", "tint": "#9fd4ff" },
       "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
         "effects": [ { "damage": { "lightning": 45, "flat": true }, "knockback": "big", "flinch": "heavy",
           "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ] }

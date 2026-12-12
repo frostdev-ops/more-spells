@@ -75,6 +75,8 @@
     "mage-armor-ward": {
       "name": "Mage Armor", "description": "A faint shimmer of force turns blows aside: more physical and magical armor.",
       "kind": "buff", "seconds": 600,
+      // rides on the body for the 10 minutes: violet motes, turned down for so long a ward
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#9b7bff", "parameters": { "count": 0.5 } },
       "modifies": { "physical-armor": 15, "magical-armor": 15 }
     },
     // Eternal Mage Armor: a shield of 50, refilled by each cast. It ends with the ward, or when it is spent.
@@ -88,6 +90,9 @@
     "elemental-ward-resist": {
       "name": "Elemental Ward", "description": "The elements break on you: half the damage from fire, ice, lightning and poison.",
       "kind": "buff", "seconds": 6,
+      // on the body while it lasts: the mage's shield flash as it starts (onApply: the buff's onCreate, on its holder), then teal motes
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#7fe0c8", "parameters": { "count": 1.6 } },
+      "onApply": [ { "vfx": { "name": "game:VFX_Mage_Shield_Block", "slot": "chest" } } ],
       "modifies": { "resist-fire": 0.5, "resist-ice": 0.5, "resist-lightning": 0.5, "resist-poison": 0.5 }
     },
     // Eternal Elemental Ward: 60 more of those four soaked (after the half), and 6 health for each hit the shield takes part of.
@@ -124,6 +129,8 @@
     "spirit-guardians-aura": {
       "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 5 m.",
       "kind": "buff", "seconds": 30, "tickEvery": 1,
+      // a ring of spirit lights 2.5 m out, going wherever the caster goes
+      "vfx": { "name": "spirit-ring", "offset": [0, 0.3, 0] },
       "onTick": [
         { "area": { "radius": 5, "affects": "enemies",
             "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "parameters": { "radius": 5, "count": { "int": 150 } } },
@@ -160,8 +167,8 @@
       "name": "Mage Armor",
       "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
       "cast": { "manaCost": 20 },
-      "delivery": { "type": "self", "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#9fb8ff", "parameters": { "radius": 1.5 } },
-        "effects": [ { "applies": "mage-armor-ward" } ] },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#9b7bff" }, "applies": "mage-armor-ward" } ] },
       "level": 8,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } },
@@ -179,8 +186,8 @@
       "name": "Elemental Ward",
       "description": "For six seconds you take half damage from fire, ice, lightning and poison.",
       "cast": { "manaCost": 30 },
-      "delivery": { "type": "self", "vfx": "game:VFX_Mage_Shield_Block",
-        "effects": [ { "applies": "elemental-ward-resist" } ] },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#7fe0c8" }, "applies": "elemental-ward-resist" } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
