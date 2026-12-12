@@ -64,7 +64,7 @@ public sealed class DamageTests
     [
         ("faerie-fire-glow", 2.5), ("faerie-fire-exposed", 6),
         ("prismatic-spray-shock", 3), ("prismatic-spray-venom", 6), ("prismatic-spray-withering", 6),
-        ("heat-metal-scorch", 10), ("void-hunger-drag", 2),
+        ("heat-metal-scorch", 10), ("heat-metal-disarmed", 4), ("void-hunger-drag", 2),
         ("chill-touch-withered", 6), ("ray-of-frost-brittle", 4), ("thunderwave-stun", 1), ("shatter-cracked", 6), ("ice-storm-frozen", 1.5),
         ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2),
         ("thunderclap-static", 1), ("void-hunger-fed", 10),
@@ -370,6 +370,51 @@ public sealed class DamageTests
         {
             try { Directory.Delete(dir, true); } catch (IOException) { }
         }
+    }
+
+    /// <summary>Disintegrate's look: a red streak of a bolt, and where it stops the red ray drawn back to its caster in 2 m pieces that meet,
+    /// each turned so its up runs along the ray.</summary>
+    [KilnTest]
+    public void Disintegrate_is_a_red_ray_drawn_from_its_caster_to_where_it_stopped()
+    {
+        var bolt = (ProjectileBlock)Typed<SpellBlock>("disintegrate").Delivery;
+        Assert.Equal("#ff2a2a", Assert.NotNull(bolt.Vfx, "the bolt's look").Tint, "the bolt is tinted red");
+        Assert.True(bolt.OnImpact?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("DisintegrateRay")) == true,
+            "its stop draws the ray");
+        var start = new System.Numerics.Vector3(0, 1, 0);
+        var end = new System.Numerics.Vector3(9, 1, 0);
+        var pieces = DamageSpells.RayPieces(start, end);
+        Assert.Equal(5, pieces.Count, "9 m: five pieces, none over 2 m apart");
+        Assert.True(System.Numerics.Vector3.Distance(pieces[0].Mid, new System.Numerics.Vector3(0.9f, 1, 0)) < 0.01f, "the first piece's middle");
+        var up = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitY, pieces[0].Turn);
+        Assert.True(System.Numerics.Vector3.Distance(up, System.Numerics.Vector3.UnitX) < 0.01f, "each piece's up runs along the ray");
+        Assert.Equal(0, DamageSpells.RayPieces(start, start + new System.Numerics.Vector3(0.2f, 0, 0)).Count, "no ray under half a metre");
+        Assert.Equal(DamageSpells.MaxRayPieces, DamageSpells.RayPieces(start, new System.Numerics.Vector3(500, 1, 0)).Count, "at most 30 pieces");
+        var from = DamageSpells.RayStart(System.Numerics.Vector3.Zero, end);
+        Assert.True(MathF.Abs(from.Y - DamageSpells.RayStartHeight) < 0.01f && from.X > 0, "it leaves at staff height, toward the target");
+    }
+
+    /// <summary>Prismatic Spray shows its fan of colours 7 m out along the aim, not on the caster, and a burst of colours in the hand.</summary>
+    [KilnTest]
+    public void Prismatic_Spray_lays_its_fan_of_colours_out_along_the_aim()
+    {
+        var spell = Typed<SpellBlock>("prismatic-spray");
+        var cone = (ConeBlock)spell.Delivery;
+        Assert.Equal("prismatic-fan", Assert.NotNull(cone.Vfx, "the cone's look").Name, "the fan");
+        Assert.Equal(7f, cone.VfxAhead ?? 0f, "laid out 7 m along the aim, about half its 15 m");
+        Assert.Equal("prismatic-flare", Assert.NotNull(spell.Cast?.Vfx, "the hand's look").Name, "a burst of colours in the hand");
+    }
+
+    /// <summary>Heat Metal: one hit in four puts on Too Hot to Hold, whose start and end run the disarm natives.</summary>
+    [KilnTest]
+    public void Heat_Metal_disarms_one_hit_in_four_for_four_seconds()
+    {
+        var bolt = (ProjectileBlock)Typed<SpellBlock>("heat-metal").Delivery;
+        var disarm = Assert.NotNull(bolt.OnHit?.Select(r => r.Inline).FirstOrDefault(x => x?.Chance is not null), "a hit with a chance");
+        Assert.Equal(0.25, disarm!.Chance!.Value, "one in four");
+        var status = Typed<StatusBlock>("heat-metal-disarmed");
+        Assert.True(status.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HeatMetalDisarm")) == true, "its start disarms");
+        Assert.True(status.OnExpire?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HeatMetalRearm")) == true, "its end gives the attacks back");
     }
 
     /// <summary>The dig's base check: unknown bases never let it through, and a spot in a base, over or under it, or within the margin of

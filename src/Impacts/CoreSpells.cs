@@ -679,7 +679,11 @@ public static class CoreSpells
                     if (DrainCaster(cause, e.OwnerPlayer, e.Target) is not { } caster) return;
                     if (!Players.IsPlayer(caster) || Combat.GetHealth(caster) is not { Dead: false }) return;   // a heal would raise the dead
                     var heal = TakeHeal(caster, e.Amount);
-                    if (heal > 0) Combat.Heal(caster, heal);
+                    if (heal > 0)
+                    {
+                        Combat.Heal(caster, heal);
+                        ShowDrain(caster, Environment.TickCount64);
+                    }
                     return;
                 case var spell and not Spell.None:
                 {
@@ -713,6 +717,33 @@ public static class CoreSpells
     {
         try { await Abilities.ApplyBuff(target, freeze, Freeze, by); }
         catch (Exception ex) { _log?.Info($"more-spells: Ice Beam's freeze on {target}: {ex.Message}"); }
+    }
+
+    /// <summary>The game's green heal glow on the chest: Drain Life's heal, shown even at full health so a player can see the beam drinks.</summary>
+    internal const string DrainGlow = "VFX_Resource_Increase_Health_NoSound";
+    /// <summary>At most one glow a caster this often (the beam hits several times a second).</summary>
+    internal const long DrainGlowMs = 600;
+    // When each caster's last glow played. Under Gate.
+    private static readonly Dictionary<EntityId, long> DrainGlows = new();
+
+    /// <summary>Tick thread: the heal glow on <paramref name="caster"/>, at most once every <see cref="DrainGlowMs"/>.</summary>
+    private static void ShowDrain(EntityId caster, long now)
+    {
+        if (!DrainGlowDue(caster, now) || !Vfx.Available) return;
+        try { Vfx.PlayOn(VfxId.Game(DrainGlow), caster, Slot.Chest, lifetime: TimeSpan.FromSeconds(1.5)); }
+        catch (Exception ex) { _log?.Info($"more-spells: Drain Life's glow on {caster}: {ex.Message}"); }
+    }
+
+    /// <summary>Whether <paramref name="caster"/>'s heal glow may play at <paramref name="now"/> (a millisecond clock); notes it if so.</summary>
+    internal static bool DrainGlowDue(EntityId caster, long now)
+    {
+        lock (Gate)
+        {
+            if (DrainGlows.TryGetValue(caster, out var last) && now - last < DrainGlowMs) return false;
+            if (DrainGlows.Count >= 256) DrainGlows.Clear();
+            DrainGlows[caster] = now;
+            return true;
+        }
     }
 
     /// <summary>Whether a hit's item is one of Drain Life's.</summary>
@@ -749,6 +780,7 @@ public static class CoreSpells
         lock (Gate)
         {
             HealLeft.Remove(entity);
+            DrainGlows.Remove(entity);
             JumpCasts.Remove(entity);
             JumpStarts.Remove(entity);
             foreach (var k in Streaks.Keys.Where(k => k.Caster == entity || k.Target == entity).ToList()) Streaks.Remove(k);

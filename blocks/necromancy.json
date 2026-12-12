@@ -15,6 +15,14 @@
     },
 
     // Heat Metal: the metal glows and scorches, a hit of fire every second.
+    // Heat Metal, one hit in four: the metal grows too hot to hold. A creature can't attack while it lasts (its Combat feature off, given
+    // back at the end however it ends: src/Impacts/ControlSpells.cs). Its weapon stays in its hand: dropping it is no Kiln API yet.
+    "heat-metal-disarmed": {
+      "name": "Too Hot to Hold", "description": "Its weapon is too hot to hold: it can't attack.",
+      "kind": "debuff", "seconds": 4,
+      "onApply": [ { "run": "more-spells.HeatMetalDisarm" } ],
+      "onExpire": [ { "run": "more-spells.HeatMetalRearm" } ]
+    },
     "heat-metal-scorch": {
       "name": "Scorched",
       "description": "Red-hot metal: burned every second.",
@@ -74,13 +82,14 @@
     // T3: a bolt that heats the target's metal. Strong burning for ten seconds.
     "heat-metal": {
       "name": "Heat Metal",
-      "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second.",
+      "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
       "level": 16,
       "cast": { "manaCost": 72 },
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "look": "fireball",
         "onHit": [
-          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch" }
+          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch" },
+          { "chance": 0.25, "applies": "heat-metal-disarmed", "vfx": { "name": "heat-metal-clatter", "slot": "chest" } }
         ]
       },
       "recipe": {
@@ -88,7 +97,7 @@
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T3_Fossilized_Bone_Dust": 1 }
       },
       "eternal": {
-        "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
+        "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, one time in four the enemy can't attack for 4 seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
         "damage": { "fire": 38 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
@@ -134,17 +143,19 @@
     // only outside every base, by 4 m, and not at all while the bases can't be read.
     "disintegrate": {
       "name": "Disintegrate",
-      "description": "A thin green-black ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
+      "description": "A thin red ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
       "level": 38,
       "cast": { "manaCost": 215 },
       "delivery": {
-        "type": "projectile", "speed": 100, "gravity": 0, "range": 50,
-        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        // a bolt too quick to follow (50 m in a quarter second), the fire wand's piercing streak turned red; where it stops, the red ray is
+        // drawn back to the caster (DisintegrateRay) with a red flash
+        "type": "projectile", "speed": 200, "gravity": 0, "range": 50,
+        "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff2a2a" },
         "onHit": [
           { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 260 }, "flinch": "heavy" }
         ],
         "onImpact": [
-          { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" },
+          { "vfx": "disintegrate-impact", "run": "more-spells.DisintegrateRay" },
           { "run": "more-spells.DisintegrateDig", "dig": { "radius": 1, "strength": "soft" } }
         ]
       },
@@ -153,7 +164,7 @@
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 3, "Material_T6_Aquamarine_Dust": 1 }
       },
       "eternal": {
-        "description": "A thin green-black ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
+        "description": "A thin red ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "damage": { "shroud": 390 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }

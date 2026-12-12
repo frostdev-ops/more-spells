@@ -16,6 +16,7 @@
     "false-life-ward": {
       "name": "False Life", "description": "Borrowed vitality soaks the next 30 damage you take.",
       "kind": "buff", "seconds": 600, "refreshes": false,
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#f4eedc", "parameters": { "count": 0.6 } },
       "absorbs": { "color": "#f4eedcff", "amount": 30 }
     },
     // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s. It can't run
@@ -24,6 +25,7 @@
     "armor-of-agathys-frost": {
       "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
       "kind": "buff", "seconds": 600, "refreshes": false,
+      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#8fd3ff", "parameters": { "count": 0.6 } },
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
         "onAbsorb": [ { "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
@@ -59,7 +61,7 @@
       "cast": { "manaCost": 35 },
       "delivery": {
         "type": "self",
-        "effects": [ { "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#8f7bd6", "parameters": { "radius": 1.5 } }, "applies": "false-life-ward" } ]
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#f4eedc" }, "applies": "false-life-ward" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 } },
@@ -81,7 +83,7 @@
       "cast": { "manaCost": 45 },
       "delivery": {
         "type": "self",
-        "effects": [ { "vfx": { "name": "game:Zone_Spell_MagicShield_1", "tint": "#7fd4ff", "parameters": { "radius": 1.5 } }, "applies": "armor-of-agathys-frost" } ]
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#8fd3ff" }, "applies": "armor-of-agathys-frost" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T1_Salt": 4 } },

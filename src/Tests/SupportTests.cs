@@ -125,6 +125,24 @@ public sealed class SupportTests
     private static EffectBlock FirstEffect(IReadOnlyList<EffectRef> effects, string what) =>
         Assert.NotNull(effects.FirstOrDefault()?.Inline, $"{what}: its first effect");
 
+    /// <summary>A ward's look rides on its holder for as long as it lasts (the status's own VFX, the buff's whileApplied), not where it was
+    /// cast; only the flash of the cast is left at the spot.</summary>
+    [KilnTest]
+    public void The_wards_looks_ride_on_their_holder()
+    {
+        foreach (var (status, look) in new[] { ("mage-armor-ward", "ward-aura"), ("elemental-ward-resist", "ward-aura"), ("false-life-ward", "ward-aura"),
+                     ("armor-of-agathys-frost", "ward-aura"), ("bless-blessing", "ward-aura"), ("haste-quickened", "ward-aura"),
+                     ("spirit-guardians-aura", "spirit-ring"), ("searing-strike-ready", "hand-charge"), ("thunder-strike-ready", "hand-charge"),
+                     ("hold-person-held", "hold-cage") })
+            Assert.Equal(look, Assert.NotNull(Model<StatusBlock>(status).Vfx, $"{status} has a look of its own").Name, status);
+        foreach (var spell in new[] { "mage-armor", "elemental-ward", "false-life", "armor-of-agathys" })
+        {
+            var delivery = (SelfBlock)Model<SpellBlock>(spell).Delivery;
+            Assert.Null(delivery.Vfx, $"{spell}: nothing lasting left where it was cast");
+            Assert.Equal("ward-flare", Assert.NotNull(FirstEffect(delivery.Effects, spell).Vfx, $"{spell}'s flash").Name, $"{spell}: a flash as it goes on");
+        }
+    }
+
     /// <summary>Lesser Restoration takes debuffs off by their kind (buff tags), not by a list of the game's buff ids, and so do the other
     /// cleanses of this mod; what it cleanses carries the tags: the game's own by their ids (<c>buff-tags.json</c>), this mod's own by the tag
     /// the block names.</summary>

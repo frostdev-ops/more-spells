@@ -1,0 +1,178 @@
+{
+  // Our own looks for the buffs that ride on their holder, Hold Person's box, Disintegrate's ray, Prismatic Spray's fan and Heat Metal's
+  // sparks. Textured throughout: an untextured Kiln particle draws as a white square. Grey or white textures with the additive blend, so
+  // black is clear and a play's tint (the "tint" of a reference: the block's color parameter) colours particles and light alike.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "vfx": {
+    // A ward that stays on its holder for as long as its status lasts (the status's "vfx": the buff's whileApplied entry, on the body). A
+    // faint glow over the chest, motes drifting up through a shell around the body, and a soft light. White: each status tints it. A long
+    // ward (Mage Armor's 10 minutes) turns it down with "count".
+    "ward-aura": {
+      "particles": [
+        { "burst": 1, "rate": 1.6, "maxCount": 3, "lifetime": 1.5, "shape": "point",
+          "size": { "keys": [[0, 1.1], [0.5, 1.3], [1, 1.1]] },
+          "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.35, 0.14], [0.65, 0.14], [1, 0]] },
+          "intensity": 1.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 14, "maxCount": 40, "lifetime": [0.9, 1.6], "speed": [0.03, 0.12], "spread": "outward",
+          "shape": { "sphere": 0.75, "inner": 0.45 }, "gravity": 0.35, "spin": [-120, 120],
+          "size": { "keys": [[0, 0], [0.3, 0.07], [1, 0]] },
+          "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.25, 0.9], [1, 0]] },
+          "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffffff", "radius": 3.5, "brightness": 0.7, "flicker": 0.05, "fadeIn": 0.3, "fadeOut": 0.5 }
+    },
+
+    // The moment a ward goes on: a flash and a burst of motes out of the chest. A short look, so it may stay where it was cast. Tinted.
+    "ward-flare": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.45, "shape": "point",
+          "size": { "linear": [0.6, 1.9] }, "color": "#ffffff", "alpha": { "linear": [0.6, 0] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 36, "lifetime": [0.4, 0.8], "speed": [1.5, 3.2], "spread": "sphere", "drag": 3,
+          "shape": { "sphere": 0.3 }, "spin": [-200, 200],
+          "size": { "linear": [0.1, 0] }, "color": "#ffffff", "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffffff", "radius": 6, "brightness": 2.5, "lifetime": 0.5, "fadeOut": 0.4 }
+    },
+
+    // Spirit Guardians: a ring of spirit lights 2.5 m out, rising and fading all around the caster while the aura lasts. Gold-white.
+    "spirit-ring": {
+      "particles": [
+        { "rate": 36, "maxCount": 90, "lifetime": [1.0, 1.8], "speed": [0.05, 0.2], "spread": "up",
+          "shape": { "ring": 2.5 }, "gravity": 0.6, "spin": [-90, 90],
+          "size": { "keys": [[0, 0], [0.3, 0.16], [1, 0]] },
+          "color": ["#fffbe8", "#ffd26a"], "alpha": { "keys": [[0, 0], [0.25, 0.85], [1, 0]] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 18, "maxCount": 50, "lifetime": [0.6, 1.2], "speed": [0.1, 0.4], "spread": "sphere",
+          "shape": { "ring": 2.5 }, "gravity": 0.3,
+          "size": { "linear": [0.08, 0] }, "color": "#fff3c0", "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffe6a0", "radius": 6, "brightness": 0.8, "flicker": 0.08, "fadeIn": 0.4, "fadeOut": 0.6 }
+    },
+
+    // Searing Strike and Thunder Strike, ready: the next hit's power gathered in the weapon hand. White: Searing tints it fire, Thunder
+    // tints it pale blue.
+    "hand-charge": {
+      "particles": [
+        { "burst": 1, "rate": 3, "maxCount": 4, "lifetime": 0.7, "shape": "point",
+          "size": { "keys": [[0, 0.22], [0.5, 0.3], [1, 0.22]] }, "color": "#ffffff",
+          "alpha": { "keys": [[0, 0], [0.3, 0.7], [0.7, 0.7], [1, 0]] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 16, "maxCount": 30, "lifetime": [0.3, 0.7], "speed": [0.2, 0.7], "spread": "sphere",
+          "shape": { "sphere": 0.12 }, "gravity": 0.8, "spin": [-300, 300],
+          "size": { "linear": [0.07, 0] }, "color": "#ffffff", "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffffff", "radius": 2.5, "brightness": 0.8, "flicker": 0.2, "fadeIn": 0.2, "fadeOut": 0.3 }
+    },
+
+    // Hold Person: the held one stands in a box of red light. A camera-facing card with the box's edges (vfx/hold-cage.png,
+    // tools/hold-cage-texture.py), two at a time fading over each other so it shimmers, red glints all through the box, and a red light.
+    // Played on the root, 1.15 m up, so the 2.4 m box stands on the ground around a body.
+    "hold-cage": {
+      "particles": [
+        { "burst": 1, "rate": 2.2, "maxCount": 3, "lifetime": 1.0, "shape": "point", "sampler": "clamp",
+          "size": 2.6, "color": "#ff2a2a", "alpha": { "keys": [[0, 0], [0.25, 0.85], [0.75, 0.85], [1, 0]] },
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/hold-cage.png" },
+        { "rate": 44, "maxCount": 90, "lifetime": [0.4, 0.9], "speed": [0.02, 0.12], "spread": "sphere",
+          "shape": { "box": [1.3, 2.3, 1.3] }, "spin": [-200, 200],
+          "size": { "keys": [[0, 0], [0.4, 0.07], [1, 0]] },
+          "color": ["#ffd0d0", "#ff2020"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ff3030", "radius": 4, "brightness": 1.5, "flicker": 0.15, "fadeIn": 0.15, "fadeOut": 0.3 }
+    },
+
+    // Disintegrate's ray: one 2 m piece of it, laid along its up (src/Impacts/DamageSpells.cs plays a row of them from the caster to where
+    // the bolt stopped, each turned so its up runs along the ray, as the meteors' trails are). A white-hot core in a red sheath with a few sparks, gone in a moment.
+    "disintegrate-ray": {
+      "cullDistance": [80, 120],
+      "particles": [
+        { "burst": 20, "lifetime": [0.25, 0.4], "speed": 0, "shape": { "box": [0.03, 2.0, 0.03] },
+          "size": { "linear": [0.14, 0] }, "color": ["#ffffff", "#ff3a2a"], "alpha": { "linear": [1, 0] },
+          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 12, "lifetime": [0.3, 0.5], "speed": 0, "shape": { "box": [0.03, 2.0, 0.03] },
+          "size": { "linear": [0.4, 0.1] }, "color": "#ff1a10", "alpha": { "linear": [0.55, 0] },
+          "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 3, "lifetime": [0.3, 0.6], "speed": [0.4, 1.6], "spread": "sphere", "shape": { "box": [0.03, 2.0, 0.03] }, "gravity": -2,
+          "size": { "linear": [0.06, 0] }, "color": "#ff6040", "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    // Where Disintegrate's ray stops: a red flash, dust of light thrown out, and a red light.
+    "disintegrate-impact": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.35, "shape": "point",
+          "size": { "linear": [0.5, 2.2] }, "color": "#ff3020", "alpha": { "linear": [0.9, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 40, "lifetime": [0.4, 0.9], "speed": [2, 6], "spread": "sphere", "drag": 2, "gravity": -3,
+          "align": "velocity", "stretch": 0.04,
+          "size": { "linear": [0.08, 0] }, "color": ["#ffffff", "#ff2a1a"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.8, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ff2a1a", "radius": 7, "brightness": 3, "lifetime": 0.45, "fadeOut": 0.35 }
+    },
+
+    // Prismatic Spray: the fan, laid 7 m out along the aim (the cone's vfxAhead) across about 9 m, the cone's width there. One emitter a
+    // colour, each a burst over the same disc thrown outward with streaks, so every colour is everywhere in it; and a white light.
+    "prismatic-fan": {
+      "particles": [
+        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
+          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#ff3030", "alpha": { "linear": [1, 0] },
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
+          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#ffb020", "alpha": { "linear": [1, 0] },
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
+          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#40ff50", "alpha": { "linear": [1, 0] },
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
+          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#3a7bff", "alpha": { "linear": [1, 0] },
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
+          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#b04aff", "alpha": { "linear": [1, 0] },
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 60, "lifetime": [0.4, 0.8], "speed": [0.2, 1.2], "spread": "sphere", "shape": { "disc": 4.5 },
+          "size": { "linear": [0.1, 0] }, "color": ["#ffffff", "#ffe0ff"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffffff", "radius": 12, "brightness": 3, "lifetime": 0.5, "fadeOut": 0.4 }
+    },
+
+    // Prismatic Spray in the hand as it's cast: a burst of every colour.
+    "prismatic-flare": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.35, "shape": "point",
+          "size": { "linear": [0.3, 1.2] }, "color": "#ffffff", "alpha": { "linear": [0.8, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 40, "lifetime": [0.3, 0.6], "speed": [1, 3], "spread": "sphere", "drag": 3, "spin": [-200, 200],
+          "size": { "linear": [0.08, 0] },
+          "color": { "keys": [[0, "#ff3030"], [0.25, "#ffb020"], [0.5, "#40ff50"], [0.75, "#3a7bff"], [1, "#b04aff"]] },
+          "alpha": { "linear": [1, 0] }, "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffffff", "radius": 5, "brightness": 2, "lifetime": 0.35, "fadeOut": 0.3 }
+    },
+
+    // Heat Metal, when the metal grows too hot to hold: hot sparks thrown off the weapon hand and falling, with an orange flash.
+    "heat-metal-clatter": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.3, "shape": "point",
+          "size": { "linear": [0.3, 1.0] }, "color": "#ff8a2a", "alpha": { "linear": [0.9, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 34, "lifetime": [0.5, 1.1], "speed": [2, 5], "spread": { "cone": 70 }, "gravity": -9, "drag": 0.6,
+          "align": "velocity", "stretch": 0.05,
+          "size": { "linear": [0.06, 0.02] }, "color": ["#fff2c0", "#ff6a10"], "alpha": { "linear": [1, 0] },
+          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" },
+        { "burst": 6, "lifetime": [0.8, 1.4], "speed": [0.3, 0.8], "spread": "up", "gravity": 0.6,
+          "size": { "linear": [0.25, 0.6] }, "color": "#806050", "alpha": { "linear": [0.35, 0] },
+          "blend": "alpha", "texture": "vfx/smoke.png" }
+      ],
+      "light": { "color": "#ff7a20", "radius": 5, "brightness": 2.5, "lifetime": 0.5, "fadeOut": 0.4 }
+    }
+  }
+}

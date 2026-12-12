@@ -16,7 +16,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
-    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Ui;Testing</KilnServices>
+    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Ui;Creatures;Testing</KilnServices>
     <KilnGameIds>None</KilnGameIds>
     <Nullable>enable</Nullable>
     <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>

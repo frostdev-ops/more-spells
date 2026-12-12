@@ -14,6 +14,10 @@
 // across the ground (x and z: nothing under or over a base either). The native runs inside the effect's program, where no tick-thread
 // API works, so it reads a copy of the bases' boxes that the tick thread takes once a second (Bases.All). No copy yet, or bases that
 // can't be read here (stations.read off, no server world): no dig. A copy is at most a second old.
+//
+// Disintegrate's ray (its onImpact names the native DisintegrateRay with "run"): the bolt is too quick to see, so where it stops a red ray is
+// drawn back to the caster, a row of 2 m pieces (blocks/looks.json: disintegrate-ray) each turned along it. The native only posts the draw
+// to the tick thread (Vfx and World.Position are tick-thread APIs).
 using System.Numerics;
 using Kiln;
 
@@ -37,7 +41,17 @@ public static class DamageSpells
     /// <summary>A base's box across the ground (x and z), as the dig check reads it.</summary>
     internal readonly record struct BaseBox(double MinX, double MinZ, double MaxX, double MaxZ);
 
+    /// <summary>One 2 m piece of the ray (blocks/looks.json), laid along its up (+y) like the meteors' trails.</summary>
+    internal static readonly VfxId RayPiece = VfxId.Named("more-spells", "disintegrate-ray");
+    /// <summary>How long one piece of the ray is, in metres: the pieces are at most this far apart.</summary>
+    internal const float RayPieceLength = 2f;
+    /// <summary>The most pieces one ray gets: its 50 m reach and some.</summary>
+    internal const int MaxRayPieces = 30;
+    /// <summary>Where the ray starts: this far over the caster's feet (about the staff's height) and this far toward the target.</summary>
+    internal const float RayStartHeight = 1.45f, RayStartAhead = 0.6f;
+
     private static Logger? _log;
+    private static Scheduler? _scheduler;
     // The bases' boxes as of the last read; null while not known. Swapped whole, read from any thread.
     private static BaseBox[]? _bases;
     private static TimeSpan _sinceBases;
@@ -50,9 +64,11 @@ public static class DamageSpells
     public static void Register(Mod mod)
     {
         _log = mod.Context.Log;
+        _scheduler = mod.Context.Scheduler;
         foreach (var s in Subscriptions) s.Dispose();
         Subscriptions.Clear();
         lock (Gate) Marks.Clear();
+        LastRay.Clear();
         Volatile.Write(ref _bases, null);
         _sinceBases = BasesEvery;   // read at the first step
         try { Subscriptions.Add(Events.On<EntityDeathEvent>(OnDeath)); }
@@ -75,6 +91,8 @@ public static class DamageSpells
                 foreach (var stale in Marks.Where(m => now - m.Value.At > KillWindowMs).Select(m => m.Key).ToList()) Marks.Remove(stale);
             Marks[target] = (caster, now);
         }
+        // the ray to what it struck, should the bolt's stop not report (DisintegrateRay draws it there; one ray a cast either way)
+        if (!caster.IsNone && _scheduler is { } scheduler) scheduler.Post(() => DrawRayTo(caster, target));
         return true;
     }
 
@@ -91,6 +109,79 @@ public static class DamageSpells
     /// of every base. Runs inside the effect's program.</summary>
     [ImpactNative("DisintegrateDig")]
     public static bool DisintegrateDig(Vector3 position) => ClearOfBases(position.X, position.Z, Volatile.Read(ref _bases));
+
+    /// <summary>Disintegrate's bolt stopped at <paramref name="position"/>: draw its red ray back to <paramref name="caster"/>, a step later
+    /// on the tick thread. Always true: it changes nothing else.</summary>
+    [ImpactNative("DisintegrateRay")]
+    public static bool DisintegrateRay(EntityId caster, Vector3 position)
+    {
+        if (caster.IsNone || _scheduler is not { } scheduler) return true;
+        scheduler.Post(() => DrawRay(caster, position));
+        return true;
+    }
+
+    // Tick thread: when each caster's last ray was drawn (a millisecond clock). A bolt that strikes a creature reports both its hit and its
+    // stop, a step or two apart: one ray.
+    private static readonly Dictionary<EntityId, long> LastRay = new();
+    /// <summary>Rays of one caster closer together than this are one cast's.</summary>
+    internal const long RayApartMs = 300;
+
+    /// <summary>Tick thread: the ray to <paramref name="target"/>'s middle (1 m over its feet).</summary>
+    private static void DrawRayTo(EntityId caster, EntityId target)
+    {
+        try
+        {
+            if (World.Position(target) is { } at) DrawRay(caster, new Vector3((float)at.X, (float)at.Y + 1f, (float)at.Z));
+        }
+        catch (Exception ex)
+        {
+            _log?.Info($"more-spells: Disintegrate's ray for {caster}: {ex.Message}");
+        }
+    }
+
+    /// <summary>Tick thread: the ray's pieces, from the caster's staff height to <paramref name="end"/>; once a cast.</summary>
+    private static void DrawRay(EntityId caster, Vector3 end)
+    {
+        try
+        {
+            var now = Now;
+            if (LastRay.TryGetValue(caster, out var last) && now - last < RayApartMs) return;
+            if (LastRay.Count >= MaxMarks) LastRay.Clear();
+            LastRay[caster] = now;
+            if (!Vfx.Available || World.Position(caster) is not { } feet) return;
+            foreach (var (mid, turn) in RayPieces(RayStart(feet.ToVector3(), end), end))
+                Vfx.PlayAt(RayPiece, WorldPosition.From(mid), turn, lifetime: TimeSpan.FromSeconds(1));
+        }
+        catch (Exception ex)
+        {
+            _log?.Info($"more-spells: Disintegrate's ray for {caster}: {ex.Message}");
+        }
+    }
+
+    /// <summary>Where the ray leaves the caster standing at <paramref name="feet"/>: staff height, a little toward <paramref name="end"/>.</summary>
+    internal static Vector3 RayStart(Vector3 feet, Vector3 end)
+    {
+        var start = feet + new Vector3(0, RayStartHeight, 0);
+        var flat = new Vector3(end.X - start.X, 0, end.Z - start.Z);
+        return flat.LengthSquared() > 0.01f ? start + Vector3.Normalize(flat) * RayStartAhead : start;
+    }
+
+    /// <summary>The pieces of a ray from <paramref name="start"/> to <paramref name="end"/>: each one's middle and the turn that lays its
+    /// up along the ray, evenly spaced and at most <see cref="RayPieceLength"/> apart, so the 2 m pieces meet. None for a ray under half a
+    /// metre; at most <see cref="MaxRayPieces"/>.</summary>
+    internal static List<(Vector3 Mid, Quaternion Turn)> RayPieces(Vector3 start, Vector3 end)
+    {
+        var pieces = new List<(Vector3, Quaternion)>();
+        var along = end - start;
+        var length = along.Length();
+        if (!(length >= 0.5f) || !float.IsFinite(length)) return pieces;
+        var dir = along / length;
+        var turn = GreaterEvocation.UpTo(dir);
+        var count = Math.Min(MaxRayPieces, (int)MathF.Ceiling(length / RayPieceLength));
+        var step = length / count;
+        for (var i = 0; i < count; i++) pieces.Add((start + dir * (step * (i + 0.5f)), turn));
+        return pieces;
+    }
 
     /// <summary>Whether a dig at (<paramref name="x"/>, <paramref name="z"/>) is at least <see cref="BaseMargin"/> outside every box. Unknown
     /// bases (null) are never clear.</summary>
