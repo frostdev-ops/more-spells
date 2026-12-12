@@ -1,0 +1,665 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "icon",
+      "guid": "c4aaeaac-b629-5d40-94c1-af071d48ff9e",
+      "file": "icons/armor-of-agathys.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "430db3dd-9c9b-5ab2-a3c1-39a66e225f8e",
+      "file": "icons/armor-of-agathys-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "948703be-794a-5ec4-9af5-8b7aa5bf529b",
+      "file": "icons/blade-barrier.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "76eae99e-2744-5fff-a1f5-01b145f7296f",
+      "file": "icons/blade-barrier-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a963d048-e8bb-58cb-a137-07dee6a7a625",
+      "file": "icons/bless.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "2339976c-53b6-5433-802e-ffa3cddb7867",
+      "file": "icons/bless-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "36880123-b997-5ef1-ad27-ba87517c907e",
+      "file": "icons/blink.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "2c2ce84a-df3a-561f-a850-0edfec5b1ed1",
+      "file": "icons/blink-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a21c48e0-9e09-5cc7-8203-5415376a49a8",
+      "file": "icons/burning-hands.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "affe4611-478f-583a-be72-4a0227749323",
+      "file": "icons/burning-hands-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "47f31ec9-c7c8-5b92-bce7-9de599485c5b",
+      "file": "icons/call-lightning.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "680e28fb-09a7-5b06-b1c2-62b310d13d8e",
+      "file": "icons/call-lightning-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0c7e58d3-6bf8-53fb-bbf8-6d5eada92b19",
+      "file": "icons/chill-touch.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "dcae3c45-6fe9-5c0e-9552-4b56b19dc3f9",
+      "file": "icons/chill-touch-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c4077e12-f6c8-5ce7-9a20-de804e0e74be",
+      "file": "icons/circle-of-death.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "369bf8fe-9619-52fd-9491-8536781ae00e",
+      "file": "icons/circle-of-death-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "1a59b237-660d-5156-8564-80730344d033",
+      "file": "icons/cloudkill.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "1d9e51ec-1747-50b1-b9e0-b58ebae9173a",
+      "file": "icons/cloudkill-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "79b2ed05-1a39-58b4-bd29-0f1f2a33c12a",
+      "file": "icons/cone-of-cold.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c8574d32-e5b3-5b4d-b1c5-641b4fd2539f",
+      "file": "icons/cone-of-cold-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "422b7a28-bfa1-535c-aa57-bcd9e34e1773",
+      "file": "icons/conjure-animals.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "3ab8820c-c2b9-5b93-a858-f885292041e3",
+      "file": "icons/conjure-animals-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a6faae59-bb2f-50d9-8d27-bbe211ac5a6b",
+      "file": "icons/dimension-door.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "57f05e98-5d1e-5b49-8cec-1e831a5d3abc",
+      "file": "icons/dimension-door-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "71b390a1-1cd9-5df3-a28f-ecc045141204",
+      "file": "icons/disintegrate.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "51905b2d-b9da-5de8-840e-294ed40a4215",
+      "file": "icons/disintegrate-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e88cbc8c-edc4-55b7-9885-ab2b32f7b50b",
+      "file": "icons/drain-life.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "5e4d7518-c7bf-5952-b048-91392b7eb9d1",
+      "file": "icons/drain-life-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "427fa204-c5fe-546d-becc-4314f7d8f0d7",
+      "file": "icons/earthquake.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "415669b5-6eb4-5dec-be76-0e36e9b91901",
+      "file": "icons/earthquake-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d498b721-dfc8-5212-abf0-0c4dfb5895cd",
+      "file": "icons/eldritch-blast.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a2c2c9f6-301d-5044-9a42-a60fcb4c4a35",
+      "file": "icons/eldritch-blast-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "08df4d76-2f8c-5dbb-ae08-08b10dd2fd72",
+      "file": "icons/elemental-ward.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "37fd9c16-6945-5eeb-8af3-dfb4c1ad9cd3",
+      "file": "icons/elemental-ward-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "bf0378fc-50ff-590a-a6c9-eeb09af06d3a",
+      "file": "icons/faerie-fire.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "fd90b3c5-ea50-539c-9260-ad0863702bfe",
+      "file": "icons/faerie-fire-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "b0102ad4-e5d9-5a8d-9fe9-e9a6b269d6c2",
+      "file": "icons/false-life.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d3caa659-d8d1-5c98-856e-98a4285275e9",
+      "file": "icons/false-life-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a2343ac8-df1c-5879-ac20-6fe75f884895",
+      "file": "icons/feather-fall.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c022f294-ed7d-55c7-9a25-f7c9aeeec83e",
+      "file": "icons/feather-fall-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "1a149d95-e939-52d9-819b-86257c3441c5",
+      "file": "icons/fire-breath.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "b08fc089-f259-514e-8fea-0cf041831041",
+      "file": "icons/fire-breath-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "7c32ff10-ce29-5ef3-998b-896de191cb30",
+      "file": "icons/flaming-sphere.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "2de2747c-2833-5df8-99b8-24df5813cda9",
+      "file": "icons/flaming-sphere-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c8178421-bdd9-55b3-8912-393485b02be1",
+      "file": "icons/fly.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0da8f920-b2db-5afe-a179-096e5dcb846e",
+      "file": "icons/fly-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c4221907-a485-5b93-bfb3-d4eb863fcce9",
+      "file": "icons/frost-shard.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d15ea8f8-0e9e-5413-a24c-edd56fb5eb62",
+      "file": "icons/frost-shard-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "ac4a3015-0cf9-5b68-8366-f4861f7326cb",
+      "file": "icons/goodberry.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a7e4db72-1b97-5765-9a46-6447036703c7",
+      "file": "icons/goodberry-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e491d523-ce18-59cc-a927-c0bedee9e229",
+      "file": "icons/greater-invisibility.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "83610231-1552-549f-8c79-6c76956a9236",
+      "file": "icons/greater-invisibility-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "568c54b7-5f01-5e7d-88df-30d42e23ecd8",
+      "file": "icons/gust-of-wind.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "2f8a36b8-b85e-5ada-8c88-5dbb2ca3400b",
+      "file": "icons/gust-of-wind-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "64463d70-39f5-58d9-bc56-1dbdc2790e9d",
+      "file": "icons/haste.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "4a5a9b0d-0220-5962-a879-67949ade5106",
+      "file": "icons/haste-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "ba6e044d-d8cf-5eff-816f-47df759c2d2c",
+      "file": "icons/healing-grove.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "374c944c-0c88-5e5c-9d82-49e24230fd3f",
+      "file": "icons/healing-grove-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "65152010-e532-5f4d-912d-ff172d11a4c9",
+      "file": "icons/healing-word.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "fd24090d-08d6-594f-aef4-073afdd642ea",
+      "file": "icons/healing-word-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d6aad06b-7feb-56fc-926d-3963526485bb",
+      "file": "icons/heat-metal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "55fb5a28-de2c-5fd1-9f1b-46b1a34d285f",
+      "file": "icons/heat-metal-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "222eccf7-eac9-5091-8fbd-174350ca265c",
+      "file": "icons/hold-person.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "304381ce-28ed-5cc5-834f-291ca6a2c050",
+      "file": "icons/hold-person-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "57bcf5db-ff95-5698-9901-2b9bc7896a7d",
+      "file": "icons/hunters-mark.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "987da16b-2e47-58f8-9bcc-3ffca39eebd3",
+      "file": "icons/hunters-mark-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "fede6897-f312-5cc8-8b01-7c690e1e4637",
+      "file": "icons/ice-beam.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "f66f337f-69e2-57c5-9021-46d29912b42f",
+      "file": "icons/ice-beam-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0afacde5-a711-591f-86ce-26bd298004df",
+      "file": "icons/ice-storm.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "8ceb63d2-7488-5e8b-8c07-8801fd0550d5",
+      "file": "icons/ice-storm-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "13c0a141-971c-5466-96ba-0198cf345433",
+      "file": "icons/lesser-restoration.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0f2eca61-7e43-5bd5-a01b-64deaf54bcd6",
+      "file": "icons/lesser-restoration-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "cee2c4b6-e19c-5015-9771-8cc33917e5b7",
+      "file": "icons/light.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "be6aac5e-98b1-5482-87ad-ce10f4497963",
+      "file": "icons/light-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a57cadab-8e0e-5044-8ad9-9e9bfae93c7c",
+      "file": "icons/lightning-bolt.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d99b7d37-64f4-5bff-a617-d16ba2efa250",
+      "file": "icons/lightning-bolt-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "fd03506f-6c4e-5c77-8fcf-817d6341159b",
+      "file": "icons/longstrider.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "96aa4cb8-2d0a-5c33-aa82-6334f89c294d",
+      "file": "icons/longstrider-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "708ae144-0eb3-59c9-a76d-5d4d2e8b1fb6",
+      "file": "icons/mage-armor.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c356cd6d-d6f4-56c8-a75d-86cb43996a43",
+      "file": "icons/mage-armor-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "841e2e75-7a6a-5c7b-a7ba-46185f89e847",
+      "file": "icons/magic-missile.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "41393532-2652-58d5-b98d-4c5900090d01",
+      "file": "icons/magic-missile-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "8841bbd9-1211-524f-8da2-987d320acc5b",
+      "file": "icons/mass-cure-wounds.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "2bc65f53-9be5-5337-adc1-98328cce2354",
+      "file": "icons/mass-cure-wounds-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "06807fc4-d0f4-5604-8abd-7de38ffb6378",
+      "file": "icons/mass-healing-word.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "7c66709c-e63c-5da2-9ed1-36472e81619f",
+      "file": "icons/mass-healing-word-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "ee471fe8-a3fe-5671-9a45-57a3f2d9e710",
+      "file": "icons/meteor.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e4787300-c403-5569-b998-e0b9aadcc0fa",
+      "file": "icons/meteor-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "b9d95011-dc23-5d59-ac29-88a0f1537f18",
+      "file": "icons/meteor-swarm.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d27965ab-9e82-528e-bc90-0cb6b2ef2cd8",
+      "file": "icons/meteor-swarm-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "95e6ec8d-fec5-5f22-9d55-380bd6a3dc5c",
+      "file": "icons/moonbeam.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "3e82d124-686c-5d3a-8e74-0abe04f7884e",
+      "file": "icons/moonbeam-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "63b60e7e-9d35-5f25-aca6-d407e13eb18a",
+      "file": "icons/prismatic-spray.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e91e5feb-e05b-5752-b716-72d9b1783990",
+      "file": "icons/prismatic-spray-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "7a2c99f3-4190-5283-823c-b9720a22f314",
+      "file": "icons/ray-of-frost.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "7a552f78-ed79-580f-932d-719d4cfe89bd",
+      "file": "icons/ray-of-frost-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e208041e-ec01-5694-b843-4b320635ee1b",
+      "file": "icons/scorching-ray.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d88824dd-7e04-5f81-821b-84c535bc49a1",
+      "file": "icons/scorching-ray-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0796a433-0862-51f1-9b6e-92a7b70ad5ee",
+      "file": "icons/searing-strike.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "6a514c97-a96f-5cbb-8bf0-c6fbb774353a",
+      "file": "icons/searing-strike-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "e7479f2d-2950-580a-a19a-153c795451df",
+      "file": "icons/shape-earth.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "6031c968-175b-5fda-bf57-d9148727c0de",
+      "file": "icons/shape-earth-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0d185006-9bce-5df1-9476-de7888692a14",
+      "file": "icons/shatter.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0033b639-0f1c-54bc-9e96-f99c58279891",
+      "file": "icons/shatter-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c3db67a9-6f50-5220-ab05-9313584ad4af",
+      "file": "icons/slow.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d833d87f-cbf1-58d2-ad30-905c92a023cc",
+      "file": "icons/slow-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "84cf1eb3-7e9d-541b-93d5-9a4e4b0b92f6",
+      "file": "icons/spike-growth.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "cfbb8df3-dc74-5352-972d-8860d18e2f4c",
+      "file": "icons/spike-growth-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "0248f808-951c-5dfb-9603-0953303fc72c",
+      "file": "icons/spirit-guardians.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "25ae982d-01cf-563e-a255-b752efc52b70",
+      "file": "icons/spirit-guardians-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d0342642-6068-5984-9ed4-0388df24bc5b",
+      "file": "icons/spiritual-weapon.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "ad448c0a-0818-5ebd-80b6-6a20bd0623b8",
+      "file": "icons/spiritual-weapon-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d2bb45a0-1ebd-54d9-b319-2e5b4024be33",
+      "file": "icons/stinking-cloud.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "f81a4d62-b7ef-5f52-9d6a-89b6367e6446",
+      "file": "icons/stinking-cloud-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "131cfb70-ad17-5db0-813e-a369f3758c00",
+      "file": "icons/sunburst.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "307e9e08-31cc-526d-b5fc-ffaffd6ce11e",
+      "file": "icons/sunburst-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "36eaa988-a951-5fe1-923b-67ce1ba85f69",
+      "file": "icons/thorn-lash.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "933cb2a6-ea7b-5849-9c56-6904b8155d92",
+      "file": "icons/thorn-lash-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "5c74eefb-c4f8-555a-9cae-255c929d8b39",
+      "file": "icons/thunder-strike.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "b23a87f3-b6aa-5cd8-a979-ac0ff061a72e",
+      "file": "icons/thunder-strike-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a42bf628-a354-5736-9562-38cc84516df3",
+      "file": "icons/thunderclap.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "1e15fa7e-9d41-5429-aade-c77675341457",
+      "file": "icons/thunderclap-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "edbe76be-e3ad-590d-9d93-4f802434e618",
+      "file": "icons/thunderwave.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a33cbf18-fda4-511c-a2ac-c27890ec1da6",
+      "file": "icons/thunderwave-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a370221f-45f9-5e09-88a9-6e9942e003ed",
+      "file": "icons/void-hunger.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "391a5857-bfa0-51da-ab72-52b8ef924e7f",
+      "file": "icons/void-hunger-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "a06f0b49-d098-5509-894c-39692defa864",
+      "file": "icons/wall-of-fire.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "5e3058b8-dacb-54cf-bc1f-bf5a143af12d",
+      "file": "icons/wall-of-fire-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "467916c7-95bd-58ec-b578-e36522f18e10",
+      "file": "icons/web.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "fa6eed2f-ce71-5d0a-984f-a31b64dc703c",
+      "file": "icons/web-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "f52e4415-137f-579c-a01b-b4c49a6f22d2",
+      "file": "icons/word-of-recall.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "91f0ca02-4239-5c7a-b320-0d89724df63a",
+      "file": "icons/word-of-recall-eternal.png"
+    }
+  ]
+}

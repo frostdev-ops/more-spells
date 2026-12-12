@@ -1,0 +1,44 @@
+{
+  "generator": "OpenAI built-in image_gen",
+  "sources": [
+    {
+      "file": "hero.png",
+      "generated_size": [
+        1672,
+        941
+      ],
+      "transparent_background": false,
+      "prompt": "Create a single text-free landscape key art painting, 16:9 (ideally 2048x1152). Epic storybook fantasy game illustration for More Spells, a mod about collectible magic for crystal staves in the lush wilderness of Embervale. Exquisite, bold painterly strokes, tactile medieval field gear, believable weight and atmosphere, original fantasy art in the vivid stylized world of Enshrouded, highly readable at thumbnail scale. A lone adult spellcaster on a crag framed in a ruined, mossy stone arch at twilight. Asymmetrical layout: the left 38 percent of the entire painting is VERY dark, moody quiet petrol-blue shaded arch wall and hanging leaves with almost no detail, reserved for later typography. On the far RIGHT, a large, heroic mage seen from behind in three-quarter view, copper-trimmed indigo hood, layered leather spaulders and rust-red mantle blown to the right, leaning into the wind, holding up ONE ash-wood staff. One brilliant large cyan, diamond-shaped crystal floats between the carved bronze prongs at the staff crown near (62% across,40% down). A burst of prismatic magic from the crystal: three elegant, graphic, luminous arcs of magic unfurling above the staff toward the open valley with a white-hot blue glacial ray turning to sharp snow crystals, a curling ribbon of orange ember fire and thinner violet forked lightning. Colorful magic, crisp dramatic silhouettes, a few flame sparks. These vibrant spell effects are the main event and must remain on the middle and right of the frame. Far below, layers of turquoise mystical mist envelop pine-covered cliffs, broken viaducts and one needle-like stone spire. A slender amber sunset on the horizon backlighting the ruins. Subtle warm rim on hood and cape, reflective blue illumination on masonry. Dark vignette on bottom for a later caption. Achieve the striking clarity, sense of wonder and visible paint of a collectible fantasy book cover. Full bleed to all four canvas edges. No text, characters of writing, title, border, iconography, text box, HUD, labels, UI, watermark, logo, or panels. No second person. No fire dragon."
+    },
+    {
+      "file": "panorama.png",
+      "generated_size": [
+        2172,
+        724
+      ],
+      "transparent_background": false,
+      "prompt": "Single full-bleed textless ULTRAWIDE panoramic fantasy artwork, 3:1 aspect ratio (2304x768), specifically composed for cropping into an extremely horizontal 4:1 promotional header for an original fantasy magic mod. One cinematic moment. Painterly, tactile, bright illustrative action, the lush medieval fantasy landscape and luminous teal mist of Enshrouded's Embervale. A shadowed stone arch looking out at twilight across an epic gorge of firs and ruined viaducts fading into the turquoise shroud. Deep indigo and petrol blue cliff shadows with a narrow peach glow on the high mountain skyline. The leftmost 32% is quiet unlit shadowy cool-blue masonry, framing tree limbs and dark mist, readable as dark atmospheric NEGATIVE SPACE for a later title. The rightmost 30% of the painting is a very distinct dynamic heroic mage from behind in three-quarter view in a deep indigo hood, copper trim and rust-red cape flying out to the right. Large upper body only facing toward the LEFT, brandishing one carved long ashwood wizard's staff crowned with a single faceted cyan crystal in bronze prongs aimed up and left. The staff tip and crystal near 64% along the image are the source of a brilliant surging trio of elemental spells arcing leftward across the MIDDLE third of this scene toward the misty silhouetted spire across the valley: one broad curl of golden-orange flame lit with sparks and one sharp ray of gemlike blue frost with splinters of ice and a slender strand of forked violet lightning. Crisp, masterly strokes, strong readable shapes and stunning light cast by the three spells across the hood and archway, subtle misty brushwork in distant landscape. Keep the mage's hood, his staff crown and all important action in the middle 58% vertically (safe to crop away sky and bottom). Storybook action key art only. No text, no letters, no numbers, no border, no logos, no fake UI, no panels, no black bars or frames."
+    },
+    {
+      "file": "emblem.png",
+      "generated_size": [
+        1254,
+        1254
+      ],
+      "transparent_background": true,
+      "prompt": "A single cutout emblem for a collectible fantasy roleplaying game mod about spellcasting, on a completely transparent background. Square icon, only the emblem, no backing plate. Magnificent large faceted ice-blue diamond-shaped magic crystal, crowned with white cyan light, levitating between the two upward sweeping aged gold sculpted bronze prongs of a wizard's wooden staff head. Shown straight on upright at center, compact shape. Show only the ornate crown of the staff with a tiny short cut-off wrapped leather grip tapering to one gold point below. One bold, bright thick flame of golden orange magic curls up around the LEFT side of the crystal with a few ember sparks and one broad bright ribbon of luminous blue icy magic curls up around its RIGHT in a flowing open teardrop silhouette. Rich warm brass and shadows of dark indigo, clean, polished painterly fantasy inventory art in the aesthetic of Enshrouded, highly legible at 32px. Huge simple shapes with precise geometric facets and bright highlights on the cut gemstone. No granular details, no thin wires. Graphic, high contrast, rich saturated colors, appealing and punchy. No hands, no person, no floor, no drop shadow, no mist, no wash or aura, no scenery, no letters, no text, no logo, no border, no round badge. The entire object and effects float isolated within the central 80% of the square with transparent padding on all sides."
+    }
+  ],
+  "exports": {
+    "thumb_1920x1080.png": "hero.png",
+    "nexus_main_1280x720.png": "hero.png",
+    "nexus_banner_1920x480.png": "panorama.png",
+    "banner_1300x372.png": "panorama.png",
+    "github_social_1280x640.png": "hero.png",
+    "github_social_1280x640.jpg": "hero.png",
+    "discord_1200x630.png": "hero.png",
+    "thumb_512.png": "emblem.png",
+    "icon_256.png": "emblem.png",
+    "../mod-icon.png": "emblem.png (transparent 256x256, centered in 214x214)"
+  }
+}

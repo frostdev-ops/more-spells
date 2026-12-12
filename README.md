@@ -1,7 +1,10 @@
 # More Spells
 
-66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Every spell comes in two versions: an
-ammo spell, crafted 20 at a time at the Alchemist like the game's own, and an Eternal twin that is never used up.
+![A mage weaving fire, ice and lightning above the valley](art/banner_1300x372.png)
+
+66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). The Alchemist crafts each spell as
+ammunition or as an Eternal twin that never runs out. A batch makes 20 charges, except for Goodberry, which makes
+four charges of ten berries each.
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
 
@@ -9,11 +12,11 @@ Status: in development. Numbers are a first pass and will be tuned after play.
 
 ## Eternal spells
 Each spell has an Eternal twin, `Eternal <Spell>`, like the game's own Eternal spells:
-- **Legendary**, one per stack, and **never used up**. It has its own, higher level.
+- **Legendary**, one per stack, and **never used up**. Some Eternals have a higher level than their ammo spell.
 - **Five perks.** Four stat perks (the game's own: less mana, more mana, more health and so on), then the **signature perk**
   last: an extra effect only the Eternal has. The signature is listed for each spell below.
 - **Stronger:** where a spell has a main hit, the Eternal's hits about 1.5x harder, as the game's Eternals do.
-- **Recipe** at the Alchemist: 20 of the ammo spell plus rare materials of a higher tier.
+- **Crafting** an Eternal at the Alchemist takes 20 charges of its ammo spell plus rare materials.
 
 ## Spells
 Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
