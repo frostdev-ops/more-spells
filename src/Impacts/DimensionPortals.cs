@@ -106,7 +106,8 @@ public static class DimensionPortals
 
     /// <summary>Whether a player at <paramref name="feet"/> is clear of a door at <paramref name="door"/>: far enough that it may take them
     /// again once they come back. Pure.</summary>
-    internal static bool ClearOf(WorldPosition door, WorldPosition feet) => door.DistanceTo(feet) > Clear;
+    internal static bool ClearOf(WorldPosition door, WorldPosition feet) =>
+        !InDoor(door, feet) && door.DistanceTo(feet) > Clear;
 
     /// <summary>Where a door in <paramref name="pair"/> sends a player at <paramref name="feet"/>, if one does, and notes them as having to
     /// step out first next time. Null: no door takes them now. Updates who has stepped out. Pure but for the pair's set.</summary>

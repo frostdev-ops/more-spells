@@ -312,7 +312,7 @@ public sealed class ControlTests
     [KilnTest]
     public void Hold_Persons_stun_Thorn_Lashs_root_and_Word_of_Recalls_jump_are_statuses_with_programs()
     {
-        foreach (var name in new[] { "hold-person-held", "thorn-lash-rooted", "word-of-recall-jump" })
+        foreach (var name in new[] { "hold-person-held", "thorn-lash-rooted", "word-of-recall-jump", "word-of-recall-jump-ammo" })
         {
             var lowered = Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
             Assert.True(lowered.Contains("\"programs\"", StringComparison.Ordinal), $"{name}: a program of its own");

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 // What the greater-conjuration spells need that their blocks can't say (blocks/greater-conjuration.json).
 //
-// Conjure Animals: one pair of wolves per caster at a time. Kiln's summon has no cap and no "one at a time", so each cast would add two more
-// wolves for a minute and a caster with mana to spare could keep a pack of ten. Here a caster who released Conjure Animals or its Eternal
+// Conjure Animals: the summon caps live wolves at two even if the cast events are unavailable. A player who released either version
 // can't start either again until the wolves' minute is up: SpellEvents.OnCastStart is cancelled before anything is spent (no mana, no
 // charge), and the staff goes back to aiming as for a cast the game refuses. The timer starts at the release (OnCast), shared by both items.
 //
@@ -96,7 +95,7 @@ public static class GreaterConjuration
             }
             catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException)
             {
-                _log?.Warn($"more-spells: Conjure Animals can't be held to one pair of wolves here, spell casts are not reported: {ex.Message}");
+                _log?.Warn($"more-spells: Conjure Animals can't prevent spending a charge on an early recast here: {ex.Message}");
             }
         });
     }

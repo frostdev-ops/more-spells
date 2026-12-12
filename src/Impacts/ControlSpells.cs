@@ -2,7 +2,7 @@
 // What the conjuration and transmutation spells do that blocks can't say. Five things are left of it:
 //   - Word of Recall's countdown end: the block's status counts the 5 s, and only a countdown that started this session and RAN OUT jumps (a
 //     death, a leave or a cure that ends it early does not), and only to a respawn point that is known; otherwise the ammo version's charge
-//     comes back. The jump itself is the block's own teleport to the respawn point (blocks/conjuration.json: word-of-recall-jump).
+//     comes back. The ammo jump also refunds a later teleport refusal through its onFail block.
 //   - Fly's flight, which follows its status through the buff events: on when the status is gained, off when it ends however it ends. On a
 //     server that forbids flight the status is taken back and the ammo version's charge comes back.
 //   - Which version of Word of Recall and Fly a player cast (SpellEvents.OnCast): an Eternal shares its spell's statuses, so only the cast
@@ -134,7 +134,7 @@ public static class ControlSpells
     // Kiln ends a player's rule set when they leave, and BuffEndedEvent says TargetGone for the status they had.
     private static readonly Dictionary<EntityId, RuleSet> Flights = new();
     private static HashSet<uint>? _wardIds;
-    private static uint _flightId, _channelId, _jumpId;
+    private static uint _flightId, _channelId, _jumpId, _ammoJumpId;
 
     /// <summary>A spell's two items: the ammo version (a cast spends a charge) and its Eternal twin (never spent).</summary>
     internal sealed record SpellItems(uint Ammo, uint Eternal);
@@ -326,20 +326,21 @@ public static class ControlSpells
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
-        if (IdOf("word-of-recall-jump", ref _jumpId) == 0)
+        var jump = ammo ? IdOf("word-of-recall-jump-ammo", ref _ammoJumpId) : IdOf("word-of-recall-jump", ref _jumpId);
+        if (jump == 0)
         {
             _log?.Warn($"more-spells: Word of Recall: the jump status is not defined{(ammo ? ", charge returned" : "")}");
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
-        _ = ApplyJumpAsync(who, ammo);
+        _ = ApplyJumpAsync(who, jump, ammo);
     }
 
-    private static async Task ApplyJumpAsync(EntityId who, bool ammo)
+    private static async Task ApplyJumpAsync(EntityId who, uint jump, bool ammo)
     {
         try
         {
-            await Abilities.ApplyBuffById(who, _jumpId, JumpStatusLength, who);
+            await Abilities.ApplyBuffById(who, jump, JumpStatusLength, who);
         }
         catch (Exception ex)
         {

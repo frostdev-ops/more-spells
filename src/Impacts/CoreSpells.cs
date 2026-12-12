@@ -228,8 +228,8 @@ public static class CoreSpells
         {
             if (generation != Volatile.Read(ref _generation)) return;   // a later Register posts its own
             TintBeams();   // a world already loaded (a reload); ContentReady does it at each world load
-            Subscribe(() => SpellEvents.OnCast(OnCast), "jump casts are not reported: an eternal jumps as its ammo spell's ring says (else as Blink, 25 m) and no charge comes back");
-            Subscribe(() => SpellEvents.OnCastStart(OnCastStart), "jump cast starts are not reported: no ring, and the aim at the cast's end picks the spot");
+            Subscribe(() => SpellEvents.OnCast(OnCast, int.MinValue), "jump casts are not reported: an eternal jumps as its ammo spell's ring says (else as Blink, 25 m) and no charge comes back");
+            Subscribe(() => SpellEvents.OnCastStart(OnCastStart, int.MinValue), "jump cast starts are not reported: no ring, and the aim at the cast's end picks the spot");
             Subscribe(() => SpellEvents.OnImpact(OnImpact), "the copied spells' impacts are not reported: their Shroud debuff stays and no meteor bursts");
         });
     }
@@ -327,14 +327,14 @@ public static class CoreSpells
     /// <summary>A release of a jump spell (job thread): which one and which version, for the jump that follows.</summary>
     private static void OnCast(ref SpellCastEvent e)
     {
-        if (e.IsNpc || JumpOf(e.Spell) is not { } jump) return;
+        if (e.IsCanceled || e.IsNpc || JumpOf(e.Spell) is not { } jump) return;
         NoteJumpCast(e.Caster, jump.Spell, jump.Eternal, Environment.TickCount64);
     }
 
     /// <summary>A jump's cast starts (job thread): the spot and its ring, on the tick thread.</summary>
     private static void OnCastStart(ref SpellCastStartEvent e)
     {
-        if (!e.Caster.IsPlayer || JumpOf(e.Spell) is not { } jump || _scheduler is not { } scheduler) return;
+        if (e.IsCanceled || !e.Caster.IsPlayer || JumpOf(e.Spell) is not { } jump || _scheduler is not { } scheduler) return;
         var caster = e.Caster;
         scheduler.Post(() => Mark(caster, jump.Spell, jump.Eternal));
     }

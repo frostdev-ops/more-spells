@@ -32,7 +32,25 @@ Every spell is crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_
 | T5 | 28–30 | Amethyst, Obsidian, Chitin Powder, Shroud Adhesive |
 | T6 | 36–38 | Gold Bar, Green Vitriol Dust, Aquamarine Dust |
 | T7 | 45–47 | Moonstone, Diamond Dust, Magma Gel, Celesthium Bar |
-Check every item id against the catalog (`kiln lint` does). Stacks: `"makes": 20` like the game's spells.
+Check every item id against the catalog with `kiln lint`. A batch makes 20 charges, except Goodberry, which makes four.
+
+## Icons and verification
+Keep one transparent 256 × 256 PNG per item in `assets/icons/`, using the spell key and the suffix `-eternal` for its twin.
+Run `python3 tools/spell-icons.py --write` after adding or renaming spells. The manifest maps spell blocks by their
+stable Kiln item GUID and copied game spells by their explicit GUID in `content/core.json`. The SDK packs `assets/`,
+`vfx/` and `mod-icon.png`. Promotional images and their sources stay in `art/` outside the game package.
+
+Run the offline checks from the mod root. Use the directory containing `Kiln.Api.dll` from the same build as the
+SDK in `MoreSpells.csproj`. On the shared runners the local feed and matching host require local filesystem access.
+
+```sh
+/mnt/Dongus/kiln-wave/tools/run exec "$PWD" --dirty --need local-fs -- \
+  bash -ec 'python3 tools/spell-icons.py && dotnet run --project tests/Offline.csproj -c Release -p:KilnHost="$1"' \
+  bash /path/to/kiln/host
+```
+
+The offline suite checks item GUIDs against `Kiln.BlockIds`, recipes, signatures, portal and hold geometry and spell
+state. The server tests in `src/Tests/` also check the compiled blocks. Only the client can confirm the final appearance.
 
 ## Numbers
 Start from the game's own spell of the same tier and shape (read them with `./kiln-sdk/kiln catalog search <name>`):
@@ -46,25 +64,27 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-Kiln-built particle VFX are allowed but nobody has seen one in a client yet; keep them small (all mods share room for 473).
+Keep particle effects small. Hold Person's panes, seal and fragments come from `tools/hold-cube-texture.py`.
+Blade Barrier uses `tools/blade-cut.svg` for its impact and `tools/sword-ring-texture.py` for its orbiting swords.
 Burning, frost slow, stun, poison, bleeding: use the game's buffs (`GameBuffs`, JSON names as the schema lists) before a
 status of our own.
 
 ## Two versions of every spell (owner, 2026-12-11)
 Every spell ships as:
-- **`<spell>`, the ammo version.** A cast uses up a charge. Made 20 at a time at the Alchemist.
+- **`<spell>`, the ammo version.** A cast uses up a charge.
 - **`<spell>-eternal`, the Eternal.** Built with the spell builder's `eternal` (the four copied game spells in
   `content/core.json` copy the game's own Eternal items instead).
-  - **Legendary**, one item (stack 1), **never used up**, with its own, higher level.
+  - **Legendary**, one item (stack 1), **never used up**. It inherits the base level unless a higher level is specified.
   - **Five perks:** four stat perks (the game's perks by name are fine), then one **signature perk** last, an extra effect
     only the Eternal has.
-  - **Numbers:** a main hit about 1.5x the ammo version's (the game's Eternals hit about 1.5x harder). Ticking (flat) damage
-    and a delivery can't differ between the two today, so the signature is where an Eternal is more.
-  - **Recipe:** 20 of the ammo spell plus rare materials of a higher tier, at the Alchemist.
+  - **Main hits** generally do about 1.5x the ammo version's damage.
+  - **Recipes** use 20 charges of the ammo spell plus rare materials at the Alchemist.
   - **Text:** the ammo spell's text plus "It never runs out." Never promise what the Eternal doesn't do.
 
 ### How signatures work today
-The Eternal casts exactly what the ammo spell casts, so a signature is one of:
+Choose the hook that matches when the perk should apply.
+- **Eternal delivery overrides** can add effects to the Eternal alone. Greater Evocation uses `eternal.onCast` to read
+  the unlocked perk once for that zone. Switching spells before a foe enters cannot change its bonus.
 - **A plain perk block** (`perks`): `modifies` a stat, or `onHit` / `onHitTaken` / `onKill` effects. It acts while the Eternal is
   the selected spell, as the game's own spell perks do. A perk's `onHit` sees the game's hits and a Kiln spell's main hit, not
   zone ticks or a summon's bites.
@@ -74,15 +94,13 @@ The Eternal casts exactly what the ammo spell casts, so a signature is one of:
 - **The cast record**, where the code only needs to tell the two apart (Blink, Dimension Door, Word of Recall, Fly):
   `SpellEvents.OnCast` names the item that was cast.
 
-`TODO(32.37 eternal-overrides)`: once Kiln's eternal overrides land, each signature moves into the spell's own `eternal` block
-and the attributes and C# go.
-
 ## Jumps (Blink, Dimension Door)
 Both spells use the one native `more-spells.Blink` (`src/Impacts/CoreSpells.cs`); its table holds each spell's reach (Blink 25 m,
-Eternal Blink 35 m, Dimension Door 120 m), whether the aim must meet a surface, and the flash. Add a jump spell as a row there,
-never as a new `[ImpactNative]`: the game has 21 native slots shared by Kiln and every mod, and this mod uses 18. Don't use
-Kiln's `teleport` effect for a jump yet: it doesn't see doors, lets a jump through when its wall check can't run, can leave the
-caster in the air, jumps when aimed at the sky, and gives nothing back (`TODO(32.37 teleport-blink)`).
+Eternal Blink 35 m, Dimension Door 120 m), whether the aim must meet a surface, and the flash. Both use the landing
+ring of the original cast. Dimension Door also links the two endpoints. A traveler must leave the portal before reentry.
+
+Word of Recall uses the game's respawn teleport. Only the ammo jump has an `onFail` refund. ControlSpells handles
+failure before the jump starts, including a missing respawn point.
 
 ## Aim ranges
 Kiln's aim cache (blocks with `"at": "aim"`) keeps only the last four ranges asked for, across every mod. This mod's blocks ask
@@ -96,7 +114,6 @@ for 20, 30 and 40 m; reuse one of those before adding a new one. `Players.AimPoi
 - Spiritual Weapon is the game's totem at its own size.
 - `items.debuff` doesn't work: make a copied spell burn or slow from C# (`EntityDamagedEvent` + `Abilities.CauseOf`, or
   `SpellEvents.OnImpact`, then `Abilities.ApplyBuff`).
-- A held cast (`cast.channel`) can't combine with `like`, a game delivery, `cast.chargeSeconds` or `eternal`.
 - `leech` blocks don't cover a spell's own hits; a spell's leech stays in C#.
 - `Players.AimPoint` returns null in the Cinder Vault start area.
 - Not yet checked in a real client: "never used up" on an Eternal, and how VFX parameters look.

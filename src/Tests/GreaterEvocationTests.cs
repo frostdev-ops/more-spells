@@ -289,16 +289,30 @@ public sealed class GreaterEvocationTests
         }
     }
 
-    /// <summary>A zone keeps the signature it had at its first touch: a caster with no perk (the lab's entity has none) gets none, and an
-    /// old zone id seen again after a zone's life is a new zone.</summary>
     [KilnTest]
     public void A_zone_signature_is_decided_once_for_the_zone()
     {
         const uint zone = 0x5e_0001u;
-        var nobody = new EntityId(0x7fff_fe09u);
-        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 1_000), "no perk, no signature");
-        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 5_000), "the same zone keeps it");
-        Assert.True(!GreaterEvocation.ZoneHas("moonbeam", zone, nobody, 1_000 + GreaterEvocation.ZoneLifeMs + 1), "a zone id seen again later is asked afresh");
+        var caster = new EntityId(0x7fff_fe00u);
+        GreaterEvocation.RememberZone(zone, caster, true, 1_000);
+        Assert.True(GreaterEvocation.ZoneHas(zone, caster, 12_000), "the first foe can arrive eleven seconds later");
+        Assert.True(!GreaterEvocation.ZoneHas(zone + 1, caster, 12_000), "a different zone gets nothing");
+        Assert.True(!GreaterEvocation.ZoneHas(zone, new EntityId(2), 12_000), "a different caster gets nothing");
+        Assert.True(!GreaterEvocation.ZoneHas(zone, caster, 1_001 + GreaterEvocation.ZoneLifeMs), "the old cast expires");
+        GreaterEvocation.RememberZone(zone, caster, true, 30_000);
+        GreaterEvocation.RememberZone(zone, caster, false, 31_000);
+        Assert.True(!GreaterEvocation.ZoneHas(zone, caster, 32_000), "no stale bonus on reuse");
+    }
+
+    [KilnTest]
+    public void The_volley_bonus_preserves_cancellations_and_other_bonus_projectiles()
+    {
+        foreach (var volley in GreaterEvocation.Volleys)
+        {
+            Assert.Equal(0, volley.WithBonus(0), "a canceled release stays canceled");
+            Assert.Equal(volley.Base + 1 + volley.Extra, volley.WithBonus(volley.Base + 1), "another bonus stacks");
+            Assert.Equal(ReleaseEvent.MaxCount, volley.WithBonus(ReleaseEvent.MaxCount), "the game caps the count");
+        }
     }
 
     /// <summary>Call Lightning's zone reaches every foe each tick: the first tick strikes nobody (the pick needs a tick), then only the picked

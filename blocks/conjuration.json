@@ -4,11 +4,7 @@
   // Code: src/Impacts/ControlSpells.cs (Word of Recall's countdown end, and the ammo version's refund); the rest is blocks.
   //
   // Every spell has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
-  // perks and a signature perk (the "perks" section). An Eternal casts exactly what its spell casts (same delivery, same statuses): Kiln has
-  // no Eternal-only cast yet, so a signature is a passive of the enhancement, which runs only while the Eternal is the selected spell and
-  // its slot is unlocked: stats, or what a hit you take does to whoever dealt it. Level, mana cost and perks are what an Eternal changes.
-  // TODO(Kiln eternal overrides): when an Eternal can have a delivery of its own, Eternal Word of Recall gets its own, shorter countdown
-  // status as its signature, and ControlSpells stops telling the two casts apart by SpellEvents.OnCast.
+  // perks and a signature perk (the "perks" section). This school's signatures are passives while the Eternal is selected and unlocked.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
@@ -85,13 +81,19 @@
       "onTick": [ { "heal": 1 } ]
     },
     // Word of Recall: the countdown, the same for the spell and its Eternal. Nothing happens for 5 s; the buff bar is the clock. When it runs
-    // out (not when a death, a leave or a cure ends it), src/Impacts/ControlSpells.cs puts word-of-recall-jump on the caster.
+    // out (not when a death, a leave or a cure ends it), ControlSpells selects the jump for the cast that started it.
     "word-of-recall-channel": {
       "name": "Recalling", "description": "In a few seconds you will be carried back to where you respawn.",
       "kind": "buff", "seconds": 5,
       "vfx": { "name": "game:170b902c-e4bf-4820-896c-78683a612efe", "slot": "chest" }
     },
-    // Word of Recall: the jump itself, the game's own teleport to where the player respawns (its Flame Altar or save point, else the start).
+    // Only a known ammo release can refund an asynchronous refusal. An Eternal or unknown release uses the original jump.
+    "word-of-recall-jump-ammo": {
+      "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "kind": "buff", "seconds": 2,
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+        "onFail": [ { "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
+    },
     "word-of-recall-jump": {
       "name": "Carried Home", "description": "The word is spoken and you are carried home.",
       "kind": "buff", "seconds": 2,
@@ -211,8 +213,7 @@
 
     // T4, the caster. A 5 s countdown (the status), then the game's own teleport to where the caster respawns (Players.RespawnPointOf: the
     // Flame Altar or save point they set, else the start location). Dying during the countdown stops it. 40 mana.
-    // src/Impacts/ControlSpells.cs: when the countdown runs out it checks the caster is alive and has a respawn point, then puts on word-of-recall-jump.
-    // With no respawn point the ammo version's charge comes back; the Eternal's cast (told apart by SpellEvents.OnCast) gives nothing back.
+    // ControlSpells handles a missing respawn point before applying either jump. A later teleport refusal runs the ammo jump's onFail.
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
       "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",

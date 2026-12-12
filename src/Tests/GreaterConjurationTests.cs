@@ -280,6 +280,7 @@ public sealed class GreaterConjurationTests
         var summon = DeliveryOf<SummonBlock>("conjure-animals");
         Assert.Equal("Enemy_Wildbeast_wolf_earlygame", summon.Template.Value, "a wolf");
         Assert.Equal(2, summon.Count, "two");
+        Assert.True(summon.Max == 2 && summon.OnMax == SummonOverflow.ReplaceOldest, "the delivery itself cannot stack more wolves");
         Assert.InRange(summon.Seconds ?? 0, 59.999, 60.001, "60 seconds");
         // the faction type is the Creatures service's, which MoreSpells.csproj does not list: read by name
         Assert.Equal("PlayerAlly", summon.Side?.ToString(), "on the players' side");
@@ -391,6 +392,21 @@ public sealed class GreaterConjurationTests
         Assert.InRange(DimensionPortals.Seconds, 19.999, 20.001, "the doors stand 20 s");
         var text = SpellOf("dimension-door").Description ?? "";
         Assert.True(text.Contains("door") && text.Contains("20 seconds") && text.Contains("walks into one"), "the text tells of the doorway");
+    }
+
+    [KilnTest]
+    public void Jumping_inside_a_door_does_not_rearm_it()
+    {
+        var a = new WorldPosition(100, 50, 100);
+        var b = new WorldPosition(200, 60, 180);
+        var player = new EntityId(2);
+        var pair = new DimensionPortals.Pair(player, a, b, long.MaxValue);
+        Assert.True(DimensionPortals.Through(pair, player, a) == b, "walk into A");
+        var jump = b with { Y = b.Y + 2 };
+        Assert.True(DimensionPortals.Through(pair, player, jump) == null, "jump inside B");
+        Assert.True(DimensionPortals.Through(pair, player, b) == null, "land inside B without bouncing back");
+        DimensionPortals.Through(pair, player, b with { X = b.X + 2 });
+        Assert.True(DimensionPortals.Through(pair, player, b) == a, "walk out and back in");
     }
 
     /// <summary>Earthquake's crater: one soft-ground dig at the aim per cast (the spell's onCast), never one per foe, that fills back in at a restart

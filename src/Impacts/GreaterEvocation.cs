@@ -1,21 +1,10 @@
 // SPDX-License-Identifier: MIT
 // What the Greater Evocation spells do that their data can't say yet (blocks/greater-evocation.json).
 //
-// An Eternal casts what its ammo spell casts: one cast and one delivery program for both. So what only the Eternal may do needs a switch
-// that is the Eternal's alone: its signature perk. Each signature perk grants one hidden mod attribute ("more-spells:<spell>-signature", 1
-// while the Eternal is equipped and the perk is unlocked, else 0), and the code below reads it.
-// TODO(32.37 eternal-overrides): an Eternal's own count, onCast and onHit in its block replace the switches, the volleys and the meteor
-// bookkeeping below.
-//
-// Volleys. Kiln registers a projectile's Count and Spread for the ammo item only, so an Eternal's darts, bolts and rays are set here, from
-// SpellEvents.OnCast. That event is one release of one cast: it names its own caster and the item it fires, it runs on the server only, after
-// every Combat.OnRelease handler, and what it sets is that release's alone. So the ammo spell, other players' casts and creatures are never
-// touched, a spell swapped mid-cast ends the game's cast before any release, and the count is set, not added: nothing fires twice, also once
-// Kiln counts the Eternal itself. Wands raise no spell event. Magic Missile 3 darts (4 with the perk), Eldritch Blast 1 bolt (2), Scorching
-// Ray 3 rays (5).
-//
-// Zone signatures (Moonbeam, Flaming Sphere, Wall of Fire, Call Lightning's fork) are decided once per zone, at its first touch, and kept for
-// its life: swapping spells afterwards neither ends an Eternal's extra nor gives one to an ammo zone.
+// Each signature perk grants one hidden attribute while its Eternal is selected and the perk is unlocked.
+// Kiln supplies both items' base projectile counts. Add the unlocked bonus to the release so that another
+// handler's extra projectiles or cancellation survive. For a zone the Eternal's onCast runs in the same Impact
+// instance as its onHit, even if no enemy enters until long after the caster has switched spells.
 //
 // Call Lightning. The zone reaches every foe inside it every 2 s and calls LightningStrike for each; the natives only collect them. After that
 // step the tick thread keeps those under open sky (a voxel ray 30 m straight up: no strike through a roof or a cave) and picks one at random,
@@ -52,7 +41,10 @@ public static class GreaterEvocation
         ["magic-missile", "eldritch-blast", "scorching-ray", "moonbeam", "flaming-sphere", "call-lightning", "wall-of-fire", "meteor-swarm"];
 
     /// <summary>A volley: how many an Eternal fires without its perk, how many more with it, and the degrees between them (the ammo block's).</summary>
-    internal sealed record Volley(string Spell, int Base, int Extra, float Spread);
+    internal sealed record Volley(string Spell, int Base, int Extra, float Spread)
+    {
+        public int WithBonus(int count) => count == 0 ? 0 : Math.Min(ReleaseEvent.MaxCount, count + Extra);
+    }
 
     internal static readonly Volley[] Volleys =
     [
@@ -107,8 +99,7 @@ public static class GreaterEvocation
     private static readonly Dictionary<EntityId, bool> SwarmIsEternal = new();
     private static readonly Dictionary<EntityId, int> Swarms = new();
     private static int _swarmsInAll;
-    // Each zone's signature, decided at its first touch: by spell and zone instance, (caster, on, when).
-    private static readonly Dictionary<(string Spell, uint Zone), (EntityId Caster, bool On, long At)> ZoneSignatures = new();
+    private static readonly Dictionary<uint, (EntityId Caster, long At)> ZoneSignatures = new();
     private static readonly Dictionary<uint, Storm> Storms = new();
     private static bool _skyOffSaid, _meteorFailSaid, _meteorLookSaid;
 
@@ -191,23 +182,24 @@ public static class GreaterEvocation
     internal static bool Has(string spell, EntityId caster) =>
         !caster.IsNone && Volatile.Read(ref _signatures).TryGetValue(spell, out var attribute) && attribute.Get(caster) > 0.5;
 
-    /// <summary>A zone's signature: decided at its first touch (the caster's perk then) and kept for the zone's life. A zone id the game hands
-    /// out again (another caster, or after a zone's life) is a new zone.</summary>
-    internal static bool ZoneHas(string spell, uint zone, EntityId caster, long now) => ZoneHas([spell], zone, caster, now);
-
-    /// <summary>As <see cref="ZoneHas(string, uint, EntityId, long)"/>, on when the caster has any of <paramref name="spells"/>' signatures on.</summary>
-    internal static bool ZoneHas(string[] spells, uint zone, EntityId caster, long now)
+    // Only signed Eternal casts need an entry. Overwrite on reuse, including an unsigned recast.
+    internal static bool RememberZone(uint zone, EntityId caster, bool signed, long now)
     {
-        var name = string.Join('|', spells);
         lock (Gate)
         {
-            if (ZoneSignatures.TryGetValue((name, zone), out var known) && known.Caster == caster && now - known.At <= ZoneLifeMs) return known.On;
+            ZoneSignatures.Remove(zone);
+            if (!signed) return false;
             if (ZoneSignatures.Count >= MaxZones)
                 foreach (var key in ZoneSignatures.Where(z => now - z.Value.At > ZoneLifeMs).Select(z => z.Key).ToList()) ZoneSignatures.Remove(key);
-            var on = Array.Exists(spells, spell => Has(spell, caster));
-            if (ZoneSignatures.Count < MaxZones) ZoneSignatures[(name, zone)] = (caster, on, now);
-            return on;
+            if (ZoneSignatures.Count >= MaxZones) return false;
+            ZoneSignatures[zone] = (caster, now);
+            return true;
         }
+    }
+
+    internal static bool ZoneHas(uint zone, EntityId caster, long now)
+    {
+        lock (Gate) return ZoneSignatures.TryGetValue(zone, out var known) && known.Caster == caster && now - known.At <= ZoneLifeMs;
     }
 
     private static void OnLeft(PlayerLeftEvent e)
@@ -218,6 +210,7 @@ public static class GreaterEvocation
             lock (Gate)
             {
                 SwarmIsEternal.Remove(who);
+                foreach (var zone in ZoneSignatures.Where(z => z.Value.Caster == who).Select(z => z.Key).ToList()) ZoneSignatures.Remove(zone);
                 foreach (var zone in Storms.Where(s => s.Value.Caster == who).Select(s => s.Key).ToList()) Storms.Remove(zone);
             }
         }
@@ -230,7 +223,7 @@ public static class GreaterEvocation
 
     private static void OnCast(ref SpellCastEvent cast)
     {
-        if (cast.IsNpc || cast.Caster.IsNone) return;
+        if (cast.IsCanceled || cast.IsNpc || cast.Caster.IsNone) return;
         var spell = cast.Spell;
         if (spell.IsNone) return;
         NoteSwarm(cast.Caster, spell);
@@ -239,8 +232,9 @@ public static class GreaterEvocation
         foreach (var volley in Volleys)
         {
             if (!ids.TryGetValue(volley.Spell, out var pair) || spell != pair.Eternal) continue;
-            cast.Count = volley.Base + (Has(volley.Spell, cast.Caster) ? volley.Extra : 0);
-            cast.Spread = volley.Spread;
+            if (!Has(volley.Spell, cast.Caster)) return;
+            cast.Count = volley.WithBonus(cast.Count);
+            if (cast.Spread == 0) cast.Spread = volley.Spread;
             return;
         }
     }
@@ -255,16 +249,25 @@ public static class GreaterEvocation
 
     // ------------------------------------------------------------------------------------------- the signature switches -----
 
-    // The zone spells whose effect a signature switches on: Eternal Moonbeam's (the foe in the beam is dazzled), Eternal Flaming Sphere's (the
-    // foe it touches is scorched) and Eternal Wall of Fire's (the foe in the wall catches the fiercer fire). One native for the three: the
-    // game's registry has room for 21 natives of Kiln and every mod together, so this mod keeps its count low.
-    internal static readonly string[] SignatureZones = ["moonbeam", "flaming-sphere", "wall-of-fire"];
+    [ImpactNative("MoonbeamCast")]
+    public static bool MoonbeamCast(in NativeContext ctx, EntityId caster) =>
+        RememberZone(ctx.ImpactId, caster, Has("moonbeam", caster), Environment.TickCount64);
 
-    /// <summary>The signature of a Moonbeam, Flaming Sphere or Wall of Fire zone: on when its caster has one of those three signatures on.
-    /// A signature counts only while its Eternal is the selected spell, so at the zone's first touch, just after the cast, the one on is
-    /// the zone's own.</summary>
+    [ImpactNative("SphereCast")]
+    public static bool SphereCast(in NativeContext ctx, EntityId caster) =>
+        RememberZone(ctx.ImpactId, caster, Has("flaming-sphere", caster), Environment.TickCount64);
+
+    [ImpactNative("WallCast")]
+    public static bool WallCast(in NativeContext ctx, EntityId caster) =>
+        RememberZone(ctx.ImpactId, caster, Has("wall-of-fire", caster), Environment.TickCount64);
+
+    [ImpactNative("StormCast")]
+    public static bool StormCast(in NativeContext ctx, EntityId caster) =>
+        RememberZone(ctx.ImpactId, caster, Has("call-lightning", caster), Environment.TickCount64);
+
     [ImpactNative("ZoneSignature")]
-    public static bool ZoneSignature(in NativeContext ctx, EntityId caster) => ZoneHas(SignatureZones, ctx.ImpactId, caster, Environment.TickCount64);
+    public static bool ZoneSignature(in NativeContext ctx, EntityId caster) =>
+        ZoneHas(ctx.ImpactId, caster, Environment.TickCount64);
 
     // ------------------------------------------------------------------------------------------------------ lightning -----
 
@@ -291,7 +294,7 @@ public static class GreaterEvocation
                 if (Storms.Count >= MaxStorms)
                     foreach (var key in Storms.Where(s => now - s.Value.Born > ZoneLifeMs).Select(s => s.Key).ToList()) Storms.Remove(key);
                 if (Storms.Count >= MaxStorms) return false;
-                Storms[zone] = storm = new Storm(caster, ZoneHas("call-lightning", zone, caster, now), now);
+                Storms[zone] = storm = new Storm(caster, ZoneHas(zone, caster, now), now);
             }
             else if (now - storm.TickAt >= StrikeWindowMs)
             {

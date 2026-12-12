@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MoreSpells.csproj" />
+    <Reference Include="$(KilnHost)/Kiln.*.dll" Condition="'$(KilnHost)' != ''" />
+  </ItemGroup>
+  <Target Name="CheckKilnHost" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(KilnHost)/Kiln.Api.dll')" Text="Pass -p:KilnHost=/path/to/matching/kiln/host" />
+  </Target>
+</Project>
