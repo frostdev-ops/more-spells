@@ -90,9 +90,8 @@
     "elemental-ward-resist": {
       "name": "Elemental Ward", "description": "The elements break on you: half the damage from fire, ice, lightning and poison.",
       "kind": "buff", "seconds": 6,
-      // on the body while it lasts: the mage's shield flash as it starts (onApply: the buff's onCreate, on its holder), then teal motes
+      // on the body while it lasts: teal motes (the game's mage-shield flash drew a flat disc at the feet, owner 12-11)
       "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#7fe0c8", "parameters": { "count": 1.6 } },
-      "onApply": [ { "vfx": { "name": "game:VFX_Mage_Shield_Block", "slot": "chest" } } ],
       "modifies": { "resist-fire": 0.5, "resist-ice": 0.5, "resist-lightning": 0.5, "resist-poison": 0.5 }
     },
     // Eternal Elemental Ward: 60 more of those four soaked (after the half), and 6 health for each hit the shield takes part of.
