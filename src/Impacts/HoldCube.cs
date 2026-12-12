@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Hold Person's crystal cube: the held one is sealed in a solid cube of red crystal, 2.2 m on a side, standing on the ground around them.
+// Hold Person surrounds the target with five panes of red crystal, 2.2 m on a side.
 //
 // Kiln's particles are flat cards, and a card that doesn't face the camera lies in its effect's own XY plane, turned with the effect. So the
-// cube is five effects of one card each ("hold-cube-face" in blocks/looks.json): the four sides and the top, each played on the held one's
-// root with its own offset (Vfx.PlayOn's Offset: where, in the root's axes, and its own rotation). A camera-facing card can't do this: it
-// would cut through the body, and the half of the body in front of it would draw over the crystal. The cards are opaque, so what is inside
-// is hidden.
+// glass and its pulsing fractures share the same rotation. Each pane is anchored to the target's root. The buff
+// draws a seal at the feet, lights the target and scatters shards on release.
 //
 // The status "hold-person-held" (blocks/transmutation.json) runs HoldPersonOn as it starts and HoldPersonOff as it ends; each only posts a
 // HoldCubeEvent, and the faces are put up and taken down on the tick thread. A hold refreshed while its cube stands keeps it; a cube is
-// never kept past 6 s (the faces' own lifetime too), so one whose end was missed goes anyway. The hold's glints and red light are the
-// status's own look. A look only: where VFX can't play, the hold holds the same, with one log line.
+// never kept past 6 s (the faces' own lifetime too), so one whose end was missed goes anyway.
 //
 // The handlers are static, so the mod must register this class once:
 //     HoldCube.Register(this);   // in MoreSpellsMod.OnLoad
@@ -132,8 +129,19 @@ public static class HoldCube
             Release(who);
         }
         if (!Vfx.Available) return;
-        var faces = Faces().Select(o => Vfx.PlayOn(Face, who, Slot.Root, o, lifetime: TimeSpan.FromSeconds(MaxSeconds))).ToArray();
+        var offsets = Faces();
+        var faces = new VfxHandle[offsets.Count];
         Cubes[who] = (faces, now);
+        try
+        {
+            for (var i = 0; i < offsets.Count; i++)
+                faces[i] = Vfx.PlayOn(Face, who, Slot.Root, offsets[i], lifetime: TimeSpan.FromSeconds(MaxSeconds));
+        }
+        catch
+        {
+            Release(who);
+            throw;
+        }
     }
 
     private static void Release(EntityId who)

@@ -143,10 +143,9 @@ public sealed class SupportTests
         }
     }
 
-    /// <summary>Hold Person's crystal: five opaque faces (four sides and the top) of a 2.2 m cube standing on the ground around the held one,
-    /// each card turned into its face's plane; the hold puts it up and takes it down, and its own look is the glints and the light.</summary>
+    /// <summary>The glass and its lit edges share the five planes around the target.</summary>
     [KilnTest]
-    public void Hold_Person_seals_its_target_in_a_cube_of_crystal()
+    public void Hold_Person_places_five_panes_around_the_target()
     {
         var faces = HoldCube.Faces();
         Assert.Equal(5, faces.Count, "four sides and a top");
@@ -166,7 +165,13 @@ public sealed class SupportTests
         }
         Assert.Equal(5, outs.Count, "five different faces");
         Assert.True(HoldCube.MaxSeconds >= 4, "a cube outlasts Hold Person's 4 s hold");
+    }
+
+    [KilnTest]
+    public void Hold_Person_seals_its_target_in_a_cube_of_crystal()
+    {
         var held = Model<StatusBlock>("hold-person-held");
+        Assert.True(held.OnExpire?.Any(r => r.Inline?.Vfx?.Name == "hold-shatter") == true, "crystal shards mark release");
         Assert.True(held.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOn")) == true, "the cube goes up as the hold starts");
         Assert.True(held.OnExpire?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOff")) == true, "and comes down as it ends");
     }

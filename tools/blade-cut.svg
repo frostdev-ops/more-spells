@@ -1,0 +1,15 @@
+<!-- Original silver cut. rsvg-convert tools/blade-cut.svg -o vfx/blade-cut.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#071125"/><stop offset=".31" stop-color="#769dda"/>
+      <stop offset=".64" stop-color="#edfaff"/><stop offset=".86" stop-color="#5794df"/>
+      <stop offset="1" stop-color="#0d2540"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="black"/>
+  <path d="M4 331Q268 307 503 166Q293 367 4 331" fill="#143761"/>
+  <path d="M20 327Q290 284 507 160Q293 340 20 327" fill="url(#steel)"/>
+  <path d="M6 331Q235 324 482 179Q302 314 6 331" fill="#edfaff"/>
+  <path d="M73 302Q295 266 472 164Q284 282 73 302 M111 351Q311 317 410 260Q286 344 111 351" fill="url(#steel)"/>
+</svg>

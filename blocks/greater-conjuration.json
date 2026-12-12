@@ -43,6 +43,19 @@
       ],
       "light": { "color": "#c8d8ff", "radius": 4, "brightness": 0.6, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
     },
+    // A single short cut at the victim, with silver sparks that fade before the next half-second hit.
+    "blade-barrier-cut": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.18, "speed": 0, "roll": [-28, 7], "spin": -45,
+          "size": { "keys": [[0, 0.55], [0.32, 1.22], [1, 1.43]] },
+          "alpha": { "keys": [[0, 0.28], [0.15, 1], [0.5, 0.58], [1, 0]] },
+          "color": ["#fff9e6", "#bed9ff"], "intensity": 1.8, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/blade-cut.png" },
+        { "burst": 6, "lifetime": [0.12, 0.26], "speed": [1.5, 3.7], "spread": "sphere", "drag": 4, "gravity": -3,
+          "align": "velocity", "stretch": 0.05, "size": { "linear": [0.048, 0] }, "alpha": { "linear": [1, 0] },
+          "color": ["#fff1cc", "#aacfff"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
     "dimension-door-portal": {
       "cullDistance": [80, 120],
       "particles": [
@@ -211,7 +224,7 @@
       "cast": { "manaCost": 150 },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
-        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": "game:Enemy_Skeleton_Elite_Melee_Attack_DoubleSlash" } ]
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "blade-barrier-cut", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },

@@ -319,6 +319,7 @@ public sealed class GreaterConjurationTests
             "the ring of blades shows for as long as the zone lasts");
         Assert.True(zone.Vfx == null, "the zone shows nothing itself: the ring of blades is played on the caster");
         Assert.InRange(zone.TickEvery, 0.499, 0.501, "every half second");
+        Assert.Equal("blade-barrier-cut", zone.Effects[0].Inline?.Vfx?.Name, "the victim gets the short silver cut");
         var hit = Assert.NotNull(zone.Effects[0].Inline?.Damage, "cut damage");
         Assert.InRange(hit.Cut, 11.999, 12.001, "12 cut");
         Assert.True(hit.Flat, "a flat tick");
