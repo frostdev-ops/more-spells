@@ -18,31 +18,56 @@
   "format": 1,
 
   "vfx": {
-    // Blade Barrier's ring of whirling blades. Played on the caster from code (GreaterConjuration: Vfx.PlayOn at the root, 1 m up, for
-    // the spell's 15 s), so it goes where they go. Three layers:
-    //  - the ring: vfx/blade-ring.png (eight sickle blades with whirl trails, 4 to 6 m out on a 12 m quad) lying flat and turning.
-    //    Short-lived copies are spawned six times a second, each starting at roll 0, so the ring keeps up with a moving caster
-    //    whether or not a particle follows its effect; 270 degrees a second is 45 degrees (one blade) per copy, so the copies
-    //    line up blade on blade and crossfade into one steady ring.
-    //  - small blades flashing and spinning along the ring;
-    //  - a few sparks thrown off it.
+    // Blade Barrier's ring of whirling swords. Played on the caster from code (GreaterConjuration: Vfx.PlayOn at the root, 1 m up, about
+    // the waist, for the spell's 15 s), so it goes where they go. Kiln VFX can't draw a model yet, so the swords are drawn: a flat quad
+    // (quad-xz) 6 m across carrying six swords laid flat and pointing out (vfx/sword-ring.png, alpha: hilts 1.6 m out, tips 2.8 m out,
+    // gold guard, leather grip, steel blade, blue halo), spinning two turns a second. Three layers:
+    //  - the swords. Short-lived copies are spawned 12 times a second, each starting at roll 0, so the ring keeps up with a moving caster
+    //    whether or not a particle follows its effect: 720 degrees a second is 60 degrees (one sword) per copy, so every copy alive lines
+    //    up sword on sword and they read as one steady ring;
+    //  - the blur of the sweep (vfx/sword-ring-trail.png, additive), on the same copies, so it turns with the swords;
+    //  - glints thrown off the blades' edge.
+    // tools/sword-ring-texture.py draws both textures.
     "blade-barrier-whirl": {
       "particles": [
-        { "rate": 6, "duration": 15, "maxCount": 6, "lifetime": 0.5, "shape": "point", "speed": 0,
-          "mesh": "quad-xz", "size": 12, "roll": 0, "spin": 270,
-          "color": "#dce8ff", "alpha": { "keys": [[0, 0], [0.2, 0.55], [0.8, 0.55], [1, 0]] },
-          "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/blade-ring.png" },
-        { "rate": 14, "duration": 15, "maxCount": 16, "lifetime": [0.4, 0.7], "shape": { "ring": 5 }, "speed": [0, 0.2],
-          "roll": [0, 360], "spin": [-900, 900],
-          "size": { "keys": [[0, 0.5], [0.3, 0.8], [1, 0.6]] },
-          "color": ["#ffffff", "#bcd2ff"], "alpha": { "keys": [[0, 0], [0.25, 0.9], [1, 0]] },
-          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/blade.png" },
-        { "rate": 10, "duration": 15, "maxCount": 12, "lifetime": [0.3, 0.5], "shape": { "ring": 5 }, "spread": "outward",
-          "speed": [0.6, 1.6], "drag": 2, "roll": [0, 360],
-          "size": { "linear": [0.14, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
+        { "rate": 12, "duration": 15, "maxCount": 4, "lifetime": 0.25, "shape": "point", "speed": 0,
+          "mesh": "quad-xz", "size": 6, "roll": 0, "spin": 720,
+          "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.15, 1], [0.85, 1], [1, 0]] },
+          "intensity": 1.2, "emissive": 1, "blend": "alpha", "texture": "vfx/sword-ring.png" },
+        { "rate": 12, "duration": 15, "maxCount": 4, "lifetime": 0.25, "shape": "point", "speed": 0,
+          "mesh": "quad-xz", "size": 6, "roll": 0, "spin": 720,
+          "color": "#cfe0ff", "alpha": { "keys": [[0, 0], [0.15, 0.8], [0.85, 0.8], [1, 0]] },
+          "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/sword-ring-trail.png" },
+        { "rate": 18, "duration": 15, "maxCount": 10, "lifetime": [0.15, 0.3], "shape": { "ring": 2.6 }, "spread": "outward",
+          "speed": [0.4, 1.2], "drag": 2, "roll": [0, 360],
+          "size": { "linear": [0.12, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
+          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#c8d8ff", "radius": 5, "brightness": 0.7, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
+    },
+    // Dimension Door's doorway, one at each end of the jump for 20 s (DimensionPortals plays it 1.3 m over each door's foot and stops
+    // it when the pair closes). A tall violet oval: vfx/portal-ring.png on a camera-facing quad 1.4 m wide, stretched upright to 2.5 m
+    // (it rises at 5 cm a second, and align velocity turns its +y up and adds 22 m of length per m/s), re-spawned three times a second
+    // with a crossfade so it shimmers; inside it two vortex layers (vfx/portal-swirl.png) turning opposite ways, motes drifting
+    // around it, and a violet light. tools/portal-texture.py draws both textures.
+    "dimension-door-portal": {
+      "cullDistance": [80, 120],
+      "particles": [
+        { "rate": 3, "duration": 20, "maxCount": 4, "lifetime": 1, "shape": "point", "speed": 0.05, "align": "velocity", "stretch": 22,
+          "size": 1.4, "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.3, 0.75], [0.7, 0.75], [1, 0]] },
+          "intensity": 2.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-ring.png" },
+        { "rate": 2, "duration": 20, "maxCount": 4, "lifetime": 1.2, "shape": "point", "speed": 0, "roll": [0, 360], "spin": 220,
+          "size": 1.15, "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.3, 0.8], [0.7, 0.8], [1, 0]] },
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-swirl.png" },
+        { "rate": 2, "duration": 20, "maxCount": 4, "lifetime": 1.2, "shape": "point", "speed": 0, "roll": [0, 360], "spin": -140,
+          "size": 1.35, "color": "#c9a0ff", "alpha": { "keys": [[0, 0], [0.3, 0.5], [0.7, 0.5], [1, 0]] },
+          "intensity": 1.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-swirl.png" },
+        { "rate": 14, "duration": 20, "maxCount": 32, "lifetime": [1, 1.8], "shape": { "sphere": 0.9 }, "spread": "sphere",
+          "speed": [0.05, 0.25], "gravity": 0.25,
+          "size": { "keys": [[0, 0], [0.3, 0.07], [1, 0]] }, "color": ["#ffffff", "#c49bff"], "alpha": { "linear": [1, 0] },
           "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
       ],
-      "light": { "color": "#c8d8ff", "radius": 7, "brightness": 0.8, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
+      "light": { "color": "#a06bff", "radius": 6, "brightness": 1.6, "lifetime": 20, "fadeIn": 0.3, "fadeOut": 0.8, "flicker": 0.1, "fog": 0.4 }
     }
   },
 
@@ -181,17 +206,18 @@
       }
     },
 
-    // T6, [Blade Barrier]. A ring of whirling blades, 4 to 6 m from the caster, goes with them for 15 s: 12 cut every half second to each enemy in it.
-    // The ring is a zone that follows the caster, so it turns as they do and enemies inside 4 m of them are not touched. 150 mana.
+    // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.
+    // The swords sweep from 1.6 to 2.8 m out; the ring's cut reaches from 1.4 to 3 m, so a foe whose body the blades pass through is cut,
+    // and one hugging the caster inside 1.4 m is not. The ring is a zone that follows the caster. 150 mana.
     // Its look is the "blade-barrier-whirl" VFX above, played on the caster from code for the 15 s (the zone itself shows nothing,
     // since a following zone re-shows its VFX at every hit); each foe the blades cut flashes with a slash.
     // Eternal: the same ring, Legendary at level 47, four perks and Razor Ward.
     "blade-barrier": {
       "name": "Blade Barrier", "level": 37,
-      "description": "A ring of whirling blades circles you, 4 to 6 m out, for 15 seconds. Enemies in the ring take 12 cut damage every half second.",
+      "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
       "cast": { "manaCost": 150 },
       "delivery": {
-        "type": "zone", "shape": "ring", "radius": 6, "inner": 4, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
+        "type": "zone", "shape": "ring", "radius": 3, "inner": 1.4, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
         "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": "game:Enemy_Skeleton_Elite_Melee_Attack_DoubleSlash" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -199,7 +225,7 @@
       "eternal": {
         "level": 47,
         "manaCost": 120,
-        "description": "A ring of whirling blades circles you, 4 to 6 m out, for 15 seconds. Enemies in the ring take 12 cut damage every half second. It never runs out.",
+        "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.blade-barrier": 20, "Material_T7_Moonstone": 3, "Material_T7_Celesthium_Bar": 3, "Material_T7_Sparkling_Dust": 3 } }
@@ -217,10 +243,13 @@
     // land (the native). The aim ray is the native's own (not Kiln's aim cache), so this spell takes none of the cache's four ranges.
     // TODO(32.37 teleport-blink): back to the block's `teleport` once it has door-aware `sight`, fails closed, `findGround: false` and
     // `onFail` (a refund). 110 mana.
+    // After a jump that moved them, a doorway stands for 20 s where they left and where they landed (src/Impacts/DimensionPortals.cs): any
+    // player walking into one is moved to the other (the game's teleport, no ground search), once they have stepped out of both since
+    // their last trip, so nobody is bounced back. One pair per caster.
     // Eternal: the same door, Legendary at level 46, four perks and Slipstream (a shorter cast).
     "dimension-door": {
       "name": "Dimension Door", "level": 38,
-      "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
+      "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, and a glowing door stands where you left and where you landed for 20 seconds: anyone who walks into one comes out of the other. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
       "cast": { "manaCost": 110, "chargeSeconds": 2.5, "aim": "ground", "aimRange": 120, "aimRadius": 2 },
       "delivery": {
         "type": "self",
@@ -234,7 +263,7 @@
       "eternal": {
         "level": 46,
         "manaCost": 85,
-        "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, unless a wall or a closed door is in the way or there is no room to stand. It never runs out.",
+        "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, unless a wall or a closed door is in the way or there is no room to stand, and a glowing door stands at both ends for 20 seconds: anyone who walks into one comes out of the other. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.dimension-door": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Sparkling_Dust": 4 } }

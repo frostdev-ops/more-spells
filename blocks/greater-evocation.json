@@ -154,6 +154,64 @@
           "blend": "alpha", "texture": "vfx/smoke.png" }
       ],
       "light": { "color": "#ff9040", "radius": 16, "brightness": 8, "lifetime": 0.9, "fadeOut": 0.7, "fog": 0.6 }
+    },
+    // Call Lightning's strike, played on the struck foe's feet: a bolt down from the sky, then a second, thinner one a moment later, a
+    // white-blue flash, a ring running out over the ground, sparks thrown up, and a flash of light 4 m up. The bolt is
+    // vfx/lightning-bolt.png (a 2x2 flipbook of jagged bolts, run at 24 frames a second so it crackles) on a camera-facing quad 4 m wide
+    // that rises at 0.5 m/s: align velocity turns its +y up and stretch adds 100 m per m/s, so it stands about 54 m tall on its middle,
+    // half under the ground (hidden there) and half reaching 27 m into the sky. tools/lightning-bolt-texture.py draws it.
+    "call-lightning-strike": {
+      "cullDistance": [150, 200],
+      "particles": [
+        { "burst": 1, "lifetime": 0.32, "shape": "point", "speed": 0.5, "align": "velocity", "stretch": 100,
+          "size": 4, "color": ["#ffffff", "#cfe0ff"], "alpha": { "keys": [[0, 1], [0.3, 0.95], [0.45, 0.25], [0.6, 1], [1, 0]] },
+          "flipbook": { "columns": 2, "rows": 2, "fps": 24 },
+          "intensity": 4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/lightning-bolt.png" },
+        { "burst": 1, "delay": 0.14, "lifetime": 0.2, "shape": "point", "speed": 0.45, "align": "velocity", "stretch": 100,
+          "size": 3, "color": "#dfe8ff", "alpha": { "keys": [[0, 1], [0.5, 0.8], [1, 0]] },
+          "flipbook": { "columns": 2, "rows": 2, "fps": 30 },
+          "intensity": 3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/lightning-bolt.png" },
+        { "burst": 1, "lifetime": 0.3, "shape": "point", "speed": 0,
+          "size": { "keys": [[0, 1.5], [0.2, 4], [1, 4.5]] }, "color": ["#ffffff", "#bcd4ff"], "alpha": { "linear": [1, 0] },
+          "intensity": 3.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 1, "lifetime": 0.4, "shape": "point", "speed": 0, "mesh": "quad-xz",
+          "size": { "linear": [0.5, 6] }, "color": "#a8c8ff", "alpha": { "linear": [0.9, 0] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 30, "lifetime": [0.3, 0.6], "shape": "point", "spread": { "cone": 70 }, "speed": [4, 9],
+          "gravity": -9, "drag": 1, "align": "velocity", "stretch": 0.04,
+          "size": { "linear": [0.08, 0.02] }, "color": ["#ffffff", "#9cc8ff"], "alpha": { "linear": [1, 0] },
+          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#cfe0ff", "radius": 16, "brightness": 8, "lifetime": 0.35, "fadeOut": 0.3, "flicker": 0.6, "offset": [0, 4, 0], "fog": 0.6 }
+    },
+    // Flaming Sphere's orb of fire, about 1.5 m across. The zone moves a step at each hit and shows its VFX again where it is then (every
+    // quarter second, 1 m a step at 4 m/s), so each play is one short look of the orb that fades out as the next fades in: a white-hot
+    // core that turns as it rolls, flames licking round and up, a few left behind as a trail, embers, a wisp of smoke, and its light.
+    // The zone plays it 0.8 m over its spot, so the orb sits on the ground.
+    "flaming-sphere-orb": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.4, "shape": "point", "speed": 0, "roll": [0, 360], "spin": [-240, 240],
+          "size": { "keys": [[0, 1.3], [0.5, 1.5], [1, 1.4]] }, "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.15, 1], [0.65, 1], [1, 0]] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/meteor-core.png" },
+        { "burst": 10, "lifetime": [0.35, 0.55], "shape": { "sphere": 0.45 }, "spread": "sphere", "speed": [0.2, 0.8], "gravity": 1.5,
+          "roll": [0, 360], "spin": [-180, 180],
+          "size": { "keys": [[0, 0.9], [0.5, 0.7], [1, 0.2]] },
+          "color": { "keys": [[0, "#fff2c0"], [0.3, "#ffa030"], [0.7, "#ff4a10"], [1, "#5a1206"]] }, "alpha": { "keys": [[0, 0], [0.2, 1], [1, 0]] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png" },
+        { "burst": 5, "lifetime": [0.5, 0.8], "shape": { "sphere": 0.6 }, "spread": "sphere", "speed": [0.3, 1], "gravity": 2.5,
+          "roll": [0, 360], "spin": [-120, 120],
+          "size": { "linear": [0.7, 0.1] },
+          "color": { "keys": [[0, "#ffd080"], [0.4, "#ff6a1a"], [1, "#4a1006"]] }, "alpha": { "linear": [0.9, 0] },
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png" },
+        { "burst": 4, "lifetime": [0.5, 0.9], "shape": { "sphere": 0.6 }, "spread": "sphere", "speed": [1, 3], "gravity": -3,
+          "drag": 0.5, "align": "velocity", "stretch": 0.03,
+          "size": { "linear": [0.08, 0] }, "color": ["#ffe6a0", "#ff6a1a"], "alpha": { "linear": [1, 0] },
+          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" },
+        { "burst": 1, "lifetime": [0.9, 1.3], "shape": { "sphere": 0.4 }, "speed": [0.4, 0.8], "roll": [0, 360], "spin": [-20, 20],
+          "size": { "linear": [0.8, 2] }, "color": ["#3a2a22", "#1a1512"], "alpha": { "keys": [[0, 0], [0.3, 0.35], [1, 0]] },
+          "blend": "alpha", "texture": "vfx/smoke.png" }
+      ],
+      "light": { "color": "#ff8a3a", "radius": 7, "brightness": 2.5, "lifetime": 0.4, "fadeIn": 0.05, "fadeOut": 0.15, "flicker": 0.2, "fog": 0.4 }
     }
   },
 
@@ -253,25 +311,26 @@
       }
     },
 
-    // T3: an orb of fire that appears where you aim and rolls toward the nearest foe (within 20 m of it) for 15 seconds, 2 m every half
-    // second, and stops on them. Like every moving zone it passes through walls. 7 every half second plus Burning: at most 210, Moonbeam's band.
+    // T3: an orb of fire that appears where you aim and rolls toward the nearest foe (within 20 m of it) for 15 seconds, 1 m every quarter
+    // second, and stops on them. Like every moving zone it passes through walls. 4 every quarter second plus Burning: at most 240, Moonbeam's
+    // band. Its look is the "flaming-sphere-orb" VFX above, shown again at each step (the short steps keep the orb rolling, not jumping).
     "flaming-sphere": {
       "name": "Flaming Sphere", "level": 17,
       "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
       "cast": { "manaCost": 100, "animation": "lob", "aim": "ground" },
       "delivery": {
-        "type": "zone", "at": "aim", "aimRange": 30, "radius": 1.6, "seconds": 15, "tickEvery": 0.5,
+        "type": "zone", "at": "aim", "aimRange": 30, "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
-        "vfx": { "name": "game:Enemy_VFX_Fire", "tint": "#ff8a2aff" },
+        "vfx": { "name": "flaming-sphere-orb", "offset": [0, 0.8, 0] },
         "effects": [
-          { "damage": { "fire": 7 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } },
+          { "damage": { "fire": 4 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } },
           { "run": "more-spells.ZoneSignature", "applies": "flaming-sphere-scorch" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 3 } },
       "eternal": {
-        "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 130, "damage": { "fire": 11 },
+        "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 130, "damage": { "fire": 6 },
         "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -287,14 +346,13 @@
       "cast": { "manaCost": 160, "animation": "lob", "aim": "ground" },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
-        // spell); a bolt lands on the spot as it is cast, so the player sees where, and then each strike shows on its foe.
+        // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
+        // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
         "type": "zone", "at": "aim", "aimRange": 40, "radius": 5, "seconds": 20, "tickEvery": 2,
-        "vfx": "game:VFX_Enemy_Vukah_Shaman_Lightning_Sky_Explosion",
+        "vfx": "call-lightning-strike",
         "effects": [
-          { "run": "more-spells.LightningStrike", "damage": { "lightning": 60 }, "flinch": "heavy",
-            "vfx": "game:VFX_Enemy_Vukah_Shaman_Lightning_Sky_Explosion" },
-          { "run": "more-spells.LightningFork", "damage": { "lightning": 60 }, "flinch": "light",
-            "vfx": "game:VFX_Enemy_Vukah_Shaman_Lightning_Sky_Explosion" }
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 60 }, "flinch": "heavy", "vfx": "call-lightning-strike" },
+          { "run": "more-spells.LightningFork", "damage": { "lightning": 60 }, "flinch": "light", "vfx": "call-lightning-strike" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
