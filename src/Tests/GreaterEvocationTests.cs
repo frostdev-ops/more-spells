@@ -63,7 +63,7 @@ public sealed class GreaterEvocationTests
             [Fire10, ManaCost5, MagicCrit5, Fire5, "moonbeam-dazzling-moonlight"], "08e64850-81b4-568a-b6ef-a7df0df121d4",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Ammoniak_Gland", 1)],
             [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T4_FellMist", 2)]),
-        new("flaming-sphere", 17, 100, 7, "magicalFireDamage", 32, 130, 11,
+        new("flaming-sphere", 17, 100, 4, "magicalFireDamage", 32, 130, 6,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "flaming-sphere-clinging-flame"], "9bf638c9-df5b-50e9-b92a-f70a9642538c",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 1), ("Material_T3_Ammoniak_Gland", 3)],
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T4_Sulfur", 5)]),
@@ -215,7 +215,7 @@ public sealed class GreaterEvocationTests
         Assert.Equal(ZoneToward.NearestEnemy, moves.Toward, "Flaming Sphere: toward the nearest foe");
         Assert.InRange(moves.Speed, 2.0, 6.0, "Flaming Sphere: rolls, no faster than a running player");
         Assert.InRange(moves.SeekRange, 10.0, 30.0, "Flaming Sphere: seeks foes near it");
-        Assert.Equal(0.5, sphere.TickEvery, "Flaming Sphere: a step and a hit every half second");
+        Assert.Equal(0.25, sphere.TickEvery, "Flaming Sphere: a step and a hit every quarter second (short steps: the orb rolls)");
         var wall = Assert.NotNull(Handle("wall-of-fire").Block.Delivery as ZoneBlock, "Wall of Fire is a zone");
         Assert.Equal(AreaShape.Line, wall.Shape, "Wall of Fire: a line");
         Assert.Equal(15.0, wall.Length, "Wall of Fire: fifteen metres");

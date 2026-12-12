@@ -51,7 +51,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Scorching Ray | T3 | Three rays of fire that fan out and set foes burning. | Fanned Rays: five rays, not three. |
 | Moonbeam | T3 | A column of light where you aim that burns foes in it for 10 seconds. | Dazzling Moonlight: foes in it move 35% slower. |
 | Flaming Sphere | T3 | An orb of fire where you aim that rolls after the nearest foe. | Clinging Flame: foes it touches keep burning for 6 seconds. |
-| Call Lightning | T5 | A storm where you aim; lightning strikes a foe under it every 2 seconds. | Forked Strike: each bolt forks to a second foe. |
+| Call Lightning | T5 | A storm where you aim; a bolt from the sky strikes a foe under it every 2 seconds. | Forked Strike: each bolt forks to a second foe. |
 | Wall of Fire | T5 | A 15 m line of fire ahead of you for 15 seconds. | Roaring Wall: foes keep burning after they leave it. |
 | Meteor Swarm | T7 | Four meteors fall where you aim and around it. | Fifth Meteor: five meteors, not four. |
 
@@ -71,8 +71,8 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Shape Earth | T1 | Digs a 1 m ball of soft ground where you aim. | Stone Skin: +20 physical armor. |
 | Conjure Animals | T5 | Two wolves fight for you for 60 seconds. | Pack Tactics: whoever hits you is marked and takes more damage. |
 | Cloudkill | T5 | A cloud of poison rolls forward for 15 seconds. | Miasma: whoever hits you is poisoned and slowed. |
-| Blade Barrier | T6 | A ring of blades circles you for 15 seconds. | Razor Ward: whoever hits you bleeds for 5 seconds. |
-| Dimension Door | T6 | After a long cast, jump to the ground you aim at, up to 120 m away. A wall or closed door in the way stops it and you keep the charge. | Slipstream: the cast takes 35% less time. |
+| Blade Barrier | T6 | A ring of whirling swords circles you for 15 seconds, cutting foes the blades pass through. | Razor Ward: whoever hits you bleeds for 5 seconds. |
+| Dimension Door | T6 | After a long cast, jump to the ground you aim at, up to 120 m away, leaving a glowing door at both ends for 20 seconds that anyone can walk through. A wall or closed door in the way stops it and you keep the charge. | Slipstream: the cast takes 35% less time. |
 | Earthquake | T7 | The ground shakes where you aim, knocking foes down and opening a crater. | Tremor: a foe the first shock kills sends out a tremor. |
 
 ### Abjuration

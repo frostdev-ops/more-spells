@@ -308,8 +308,8 @@ public sealed class GreaterConjurationTests
     {
         var zone = DeliveryOf<ZoneBlock>("blade-barrier");
         Assert.True(zone.Shape == AreaShape.Ring, "a ring");
-        Assert.InRange((double)zone.Radius, 5.999, 6.001, "out to 6 m");
-        Assert.InRange((double)zone.Inner, 3.999, 4.001, "from 4 m");
+        Assert.InRange((double)zone.Radius, 2.999, 3.001, "out to 3 m, just past the sword tips (2.8 m)");
+        Assert.InRange((double)zone.Inner, 1.399, 1.401, "from 1.4 m, just inside the hilts (1.6 m)");
         Assert.True(zone.FollowsCaster, "it follows the caster");
         Assert.True(zone.Moves == null && zone.At == PlaceAt.Here, "it neither drifts nor lands at the aim");
         Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
@@ -345,6 +345,30 @@ public sealed class GreaterConjurationTests
             "the text gives the reach, says a closed door stops it, and that a failed jump keeps the charge");
         var twin = Assert.NotNull(Assert.NotNull(Blocks.Find("dimension-door", Mod) as SpellHandle, "the spell").Eternal, "an eternal twin");
         Assert.True(CoreSpells.JumpOf(new ItemId(twin.Id)) is { Eternal: true } j && j.Spell == CoreSpells.DoorJump, "the twin jumps as Eternal Dimension Door");
+    }
+
+    /// <summary>Dimension Door's doorway (src/Impacts/DimensionPortals.cs): a player walking into one door comes out of the other, and no
+    /// door takes them again until they have stepped out of both, so the one who came through (or the caster, who lands in the far door)
+    /// is never bounced back; a player jumping through counts, one far off or deep below does not. The text says the doors are there.</summary>
+    [KilnTest]
+    public void Dimension_Doors_doorway_takes_a_player_through_once_until_they_step_out()
+    {
+        var a = new WorldPosition(100, 50, 100);
+        var b = new WorldPosition(200, 60, 180);
+        var pair = new DimensionPortals.Pair(new EntityId(1), a, b, long.MaxValue);
+        pair.MustLeave.Add(new EntityId(1));
+        var friend = new EntityId(2);
+        Assert.True(DimensionPortals.Through(pair, friend, a with { X = 103 }) == null, "3 m away: no door");
+        Assert.True(DimensionPortals.Through(pair, friend, a with { Y = 52 }) is { } to && to == b, "in door A (a jump through it): out of B");
+        Assert.True(DimensionPortals.Through(pair, friend, b) == null, "standing in B on arrival: not sent back");
+        Assert.True(DimensionPortals.Through(pair, friend, b with { X = 201 }) == null, "1 m from B: still not clear of it");
+        Assert.True(DimensionPortals.Through(pair, friend, b with { X = 203 }) == null, "3 m from B: clear of both");
+        Assert.True(DimensionPortals.Through(pair, friend, b with { X = 200.5 }) is { } back && back == a, "back into B: out of A");
+        Assert.True(DimensionPortals.Through(pair, new EntityId(1), b) == null, "the caster, who landed in B, isn't sent back");
+        Assert.True(!DimensionPortals.InDoor(a, a with { Y = 49 }), "a metre below the door's foot: not in it");
+        Assert.InRange(DimensionPortals.Seconds, 19.999, 20.001, "the doors stand 20 s");
+        var text = SpellOf("dimension-door").Description ?? "";
+        Assert.True(text.Contains("door") && text.Contains("20 seconds") && text.Contains("walks into one"), "the text tells of the doorway");
     }
 
     /// <summary>Earthquake's crater: one soft-ground dig at the aim per cast (the spell's onCast), never one per foe, that fills back in at a restart

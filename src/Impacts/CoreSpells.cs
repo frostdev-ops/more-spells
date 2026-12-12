@@ -529,6 +529,11 @@ public static class CoreSpells
     private static async Task MoveAsync(EntityId caster, JumpSpell spell, WorldPosition landing, string? refund)
     {
         TeleportResult result;
+        // Dimension Door leaves a doorway where they stood (DimensionPortals)
+        WorldPosition? from = null;
+        if (ReferenceEquals(spell, DoorJump))
+            try { from = Players.PositionOf(caster); }
+            catch (Exception ex) { _log?.Info($"more-spells: {spell.Name} for {caster}: no doorway, their place can't be read: {ex.Message}"); }
         try
         {
             result = await Teleport.To(caster, landing, new TeleportOptions { FindGround = false });
@@ -557,6 +562,7 @@ public static class CoreSpells
         {
             _log?.Warn($"more-spells: {spell.Name}'s flash for {caster}: {ex.Message}");
         }
+        if (from is { } left && _scheduler is { } scheduler) scheduler.Post(() => DimensionPortals.Open(caster, left, result.Position));
     }
 
     /// <summary>Whether a landing at <paramref name="to"/> is within <paramref name="range"/> (and the slope's slack) of
