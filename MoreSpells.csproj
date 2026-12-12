@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.local.20261212.707">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.local.20261212.2737">
   <!-- More Spells: new staff spells for Enshrouded, from Kiln building blocks (blocks/*.json) plus a little C# (src/).
        Spells are ammunition for any staff, crafted at the Alchemist like the game's own.
          dotnet build -m:2 -nodeReuse:false
