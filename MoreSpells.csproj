@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.local.20261212.44016">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.37">
   <!-- More Spells: new staff spells for Enshrouded, from Kiln building blocks (blocks/*.json) plus a little C# (src/).
        Spells are ammunition for any staff, crafted at the Alchemist like the game's own.
          dotnet build -m:2 -nodeReuse:false
@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>more-spells</KilnModId>
     <KilnModName>More Spells</KilnModName>
-    <Version>0.1.0</Version>
+    <Version>0.1.0-preview.1</Version>
     <Description>Discover 66 staff spells in treasure chests and caster loot across Embervale. Craft charges at the Alchemist and turn 20 charges plus rare materials into an Eternal spell. Type /spells for recipes and locations.</Description>
     <Authors>Frostdev</Authors>
     <AssemblyName>MoreSpells</AssemblyName>
@@ -27,7 +27,6 @@
     <None Remove="art/**" />
     <None Remove="docs/**" />
     <None Remove="dist/**" />
-    <!-- dev: the local 32.37 integration build reports 0.2.0-dev; set >=0.2.0-dev.32.37 before release -->
-    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev" />
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.32.37" />
   </ItemGroup>
 </Project>

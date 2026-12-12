@@ -13,7 +13,7 @@ namespace MoreSpells;
 // can't flood the log. Turn Enabled off before release.
 internal static class SpellTrace
 {
-    private static readonly bool Enabled = true;
+    private static readonly bool Enabled = false;
     private const int MaxLines = 1500;
 
     private static readonly List<IDisposable> Subscriptions = new();
