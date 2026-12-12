@@ -2,106 +2,75 @@
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
   "vfx": {
-    // At T+0 the engraved outer stroke marks the crater rim, even while the first wave expands.
-    // Radius = 42 2/3 m x 480 / 1024 = 20 m. Free-standing sparks trace the rim on broken terrain.
+    // Drawing in dust under the breach. Terrain contact markers are sampled separately.
     "orbital-target": {
-      "cullDistance": [170, 220],
+      "cullDistance": [180, 245],
       "particles": [
-        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad-xz", "size": 42.666667,
-          "alpha": [0.48, 1, 0.75, 0.97, 0.86, 0.78, 1, 0], "intensity": 1.8, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-seal.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 0.93, "speed": 0.16, "mesh": "quad-xz",
-          "size": [2, 14, 25, 34, 40, 43, 44, 44], "alpha": [0.2, 0.68, 0.87, 0.8, 0.67, 0.4, 0.18, 0],
-          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 1.75, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" },
-        { "burst": 38, "rate": 38, "duration": 3.15, "maxCount": 64, "lifetime": [0.54, 1.05],
-          "shape": { "ring": 20 }, "speed": [1.8, 5], "spread": "up", "align": "velocity", "stretch": 0.42,
-          "size": [0.13, 0.42, 0.32, 0.13], "alpha": [0.37, 0.92, 0.84, 0.61, 0],
-          "color": ["#fff9df", "#ffb53a", "#eb4916"], "intensity": 2.5, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" },
-        { "burst": 12, "rate": 17, "duration": 3.2, "maxCount": 24, "lifetime": [0.45, 0.89],
-          "shape": { "disc": 19.6, "inner": 12 }, "speed": [0.65, 3], "gravity": 3, "spin": 44,
-          "size": [0.13, 0.55, 0.18, 0.03], "alpha": [0.26, 0.85, 0.65, 0],
-          "color": ["#abfaff", "#4aebff", "#9257ef"], "intensity": 2.6, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png" }
-      ]
+        {"burst": 150, "maxCount": 150, "lifetime": 1.4, "speed": 0, "size": 0.18, "alpha": [0, 0.62, 0.74, 0.87, 0.93, 1, 0.86, 0], "align": "velocity", "stretch": 0.84,
+          "color": ["#a780ff", "#459aff", "#6ef1ff", "#fffdee"], "intensity": 2.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [2, 12, 2.9, 0.69, 1.6, 0, 0, 0]} },
+        {"burst": 44, "maxCount": 44, "lifetime": 1.55, "speed": 0, "size": [0.42, 1.45, 1.9], "alpha": [0, 0.21, 0.31, 0],
+          "color": ["#8b83b8", "#9ec8fd"], "intensity": 1, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [2, 10, 2.5, 0.7, 2.3, 0, 0, 0]} }
+      ],
+      "light": {"color": "#81adff", "offset": [0, 1.6, 0], "radius": 15, "brightness": 4, "fog": 0.12, "lifetime": 1.55, "fadeIn": 0.92, "fadeOut": 0.21, "flicker": 0.04}
     },
-
-    // At T+0, 85 m above the seal. The cast rotates local -Z onto world -Y (a -90 degree turn
-    // around X). Local roll then counter-rotates the two dials in the horizontal plane.
+    // A seven-armed aperture and opposite rotating return, centred 85 m overhead.
     "orbital-gate": {
-      "cullDistance": [170, 220],
+      "cullDistance": [180, 245],
       "particles": [
-        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad", "faceCamera": false, "spin": -19,
-          "size": [9, 54, 64, 64, 64, 64, 64, 46], "alpha": [0, 0.87, 1, 0.89, 1, 0.84, 0.94, 0],
-          "intensity": 2.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-zenith.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad", "faceCamera": false, "spin": 41,
-          "size": [1, 12, 33, 35, 32, 36, 32, 2], "alpha": [0.1, 0.69, 1, 0.82, 1, 0.8, 0.75, 0],
-          "intensity": 2.25, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-iris.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0,
-          "size": [1, 15, 44, 31, 58, 35, 29, 1], "alpha": [0, 0.46, 0.93, 0.52, 1, 0.63, 0.45, 0],
-          "intensity": 1.65, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
-        // Foreshadow the falling sun inside the iris. It reaches the pulse diameter just as it detaches.
-        { "burst": 1, "maxCount": 1, "lifetime": 1.15, "delay": 1.4, "speed": 0, "spin": 72,
-          "size": [1, 7, 11, 14, 18, 24, 30, 32], "alpha": [0.33, 0.75, 0.96, 1, 1, 1, 1, 0],
-          "intensity": 1.55, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-sun.png" },
-        { "burst": 22, "rate": 20, "duration": 2.95, "maxCount": 43, "lifetime": [0.7, 1.25],
-          "shape": { "shell": 11 }, "speed": [0.6, 2.5], "spread": "outward", "gravity": -16, "align": "velocity", "stretch": 0.31,
-          "size": [0.35, 0.78, 0.57, 0.2], "alpha": [0, 0.84, 0.69, 0],
-          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 2.6, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
-      ]
+        {"burst": 490, "maxCount": 490, "lifetime": 3.82, "speed": 0, "size": [0.21, 0.62, 0.43, 0.17], "alpha": [0, 0.62, 0.74, 0.87, 0.93, 1, 0.86, 0], "align": "velocity", "stretch": 1.44,
+          "color": ["#a780ff", "#459aff", "#6ef1ff", "#fffdee"], "intensity": 2.7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [0, 24, 4.3, 1.1, 1.65, 0, 3.15, 0.59]} },
+        {"burst": 255, "maxCount": 255, "lifetime": 3.8, "speed": 0, "size": [0.13, 0.48, 0.32], "alpha": [0, 0.62, 0.74, 0.87, 0.93, 1, 0.86, 0], "align": "velocity", "stretch": 1.09,
+          "color": ["#7853ff", "#dafaff", "#fff3b4"], "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [0, 16, 2.6, -1.5, 1.1, 0.25, -3.7, 0.74]} },
+        {"burst": 84, "maxCount": 84, "lifetime": 3.82, "speed": 0, "size": [1.2, 4.8, 3.6], "alpha": [0, 0.17, 0.13, 0.19, 0],
+          "color": ["#7564ea", "#52bdff", "#884bdf"], "intensity": 1.85, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-billow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [0, 21, 5.4, 1.1, 3.2, 0, 3.15, 0.59]} }
+      ],
+      "light": {"color": "#7895ff", "offset": [0, -2, 0], "radius": 42, "brightness": 8, "fog": 0.27, "lifetime": 3.94, "fadeIn": 0.85, "fadeOut": 0.61, "flicker": 0.04}
     },
-
-    // T+1.4 at the beam foot. Heat fractures the inner compass first, then the cracks spread to the wings.
+    // Hot spray thrown up through the cold light while the first cavity opens.
     "orbital-scorch": {
-      "cullDistance": [170, 220],
+      "cullDistance": [180, 245],
       "particles": [
-        { "burst": 1, "maxCount": 1, "lifetime": 2.8, "speed": 0, "mesh": "quad-xz",
-          "size": [4, 13, 16, 21, 24, 28, 36, 38], "alpha": [0.55, 1, 0.92, 0.85, 0.91, 1, 1, 0],
-          "intensity": 2.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-seams.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 0.8, "speed": 0.42, "mesh": "quad-xz",
-          "size": [2, 11, 17, 21, 25, 28, 31, 34], "alpha": [0.92, 1, 0.77, 0.64, 0.37, 0.2, 0.08, 0],
-          "color": ["#fffbd7", "#ffae31", "#ff4c0f"], "intensity": 1.9, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 2.65, "speed": 0.21,
-          "size": [18, 8, 10, 12, 13, 15, 20, 24], "alpha": [1, 0.7, 0.79, 0.9, 1, 0],
-          "color": "#ffab4b", "intensity": 1.95, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
-        { "burst": 26, "rate": 27, "duration": 1.95, "maxCount": 42, "lifetime": [0.41, 0.85],
-          "shape": { "disc": 4.8, "inner": 1.5 }, "speed": [5, 14], "spread": { "cone": 52 }, "gravity": -13, "drag": 0.41,
-          "align": "velocity", "stretch": 0.14, "size": [0.19, 0.35, 0.28, 0.04], "alpha": [0.9, 1, 0.85, 0],
-          "color": ["#fff9df", "#ffae31", "#e43a19"], "intensity": 2.75, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
+        {"burst": 250, "maxCount": 250, "lifetime": [1.26, 2.46], "speed": 0, "size": 0.22, "alpha": [0.95, 0.79, 0.66, 0.54, 0.4, 0.2, 0], "align": "velocity", "stretch": 1.12,
+          "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 3.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 15, 11, 0, 0, 0, 0, 0]} },
+        {"burst": 148, "maxCount": 148, "lifetime": 2.43, "speed": 0, "size": 0.29, "alpha": [0.84, 0.86, 0.8, 0.94, 0.72, 0], "align": "velocity", "stretch": 0.9,
+          "color": ["#ffe296", "#a2fcff"], "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [2, 12, 6, 0.84, 1.5, 0, 0, 0]} },
+        {"burst": 70, "maxCount": 70, "lifetime": 2.45, "speed": 0, "size": [1, 3.85, 2], "alpha": [0, 0.34, 0.25, 0],
+          "color": ["#fff2c6", "#f59239", "#876781"], "intensity": 1.3, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [2, 10, 5, 0.57, 1.3, 0, 0, 0]} }
       ],
-      "light": { "color": "#ffac4f", "offset": [0, 2.2, 0], "radius": 19, "brightness": 6, "fog": 0.16,
-                 "flicker": 0.09, "lifetime": 2.75, "fadeIn": 0.08, "fadeOut": 0.44 }
+      "light": {"color": "#ffa243", "offset": [0, 2.8, 0], "radius": 32, "brightness": 9, "fog": 0.16, "lifetime": 2.48, "fadeIn": 0.035, "fadeOut": 0.45, "flicker": 0.12}
     },
-
-    // T+2.45 through T+3.8. Only the short exposures follow Vfx.Move. The hot wake and violet
-    // sparks stay behind in world space and die on their own after contact.
+    // An accelerating toroid with a trailing white core, descending from the aperture.
     "orbital-pulse": {
-      "cullDistance": [170, 220],
+      "cullDistance": [180, 245],
       "particles": [
-        { "burst": 1, "rate": 60, "duration": 1.35, "maxCount": 6, "lifetime": 0.048, "speed": 0,
-          "size": 32, "alpha": [0.93, 0.89, 0.72, 0.64, 0.55, 0.43, 0.19, 0],
-          "intensity": 1.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-sun.png" },
-        { "burst": 1, "rate": 60, "duration": 1.35, "maxCount": 6, "lifetime": 0.048, "speed": 0,
-          "size": 56, "alpha": { "linear": [0.76, 0] }, "intensity": 1.5, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
-        { "burst": 2, "rate": 27, "duration": 1.35, "maxCount": 32, "lifetime": [0.61, 0.96],
-          "shape": { "sphere": 2.65 }, "speed": [1, 5], "spread": "outward", "roll": [-180, 180], "spin": [-85, 85],
-          "size": [16, 15, 13, 11, 8, 7, 5, 3], "alpha": [0.86, 0.79, 0.68, 0.57, 0.45, 0.3, 0.14, 0],
-          "color": ["#fff9df", "#ffae31", "#e43a19", "#9257ef"], "intensity": 1.55, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png" },
-        { "burst": 10, "rate": 45, "duration": 1.35, "maxCount": 61, "lifetime": [0.61, 1.15],
-          "shape": { "shell": 6.8 }, "speed": [5, 15], "spread": { "cone": 39 }, "drag": 1.21,
-          "align": "velocity", "stretch": 0.26, "size": [0.52, 0.43, 0.22, 0.09], "alpha": [0.96, 1, 0.68, 0],
-          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 2.4, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
+        {"burst": 280, "maxCount": 280, "lifetime": 1.37, "speed": 0, "size": [0.52, 1.04, 1.23], "alpha": [0.68, 0.92, 0.99, 1], "align": "velocity", "stretch": 0.72,
+          "color": ["#ffcc66", "#fff29c", "#fffafa"], "intensity": 2.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [3, 5, 85, 1.35, 1.6, 3.4, 0, 0]} },
+        {"burst": 182, "maxCount": 182, "lifetime": 1.37, "speed": 0, "size": [0.3, 0.52, 0.75], "alpha": [0.48, 0.68, 1], "align": "velocity", "stretch": 0.55,
+          "color": ["#e9feff", "#79ccff", "#ffe2bd"], "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [3, 7.1, 85, 1.35, 0.9, -4.5, 3, 0]} },
+        {"burst": 160, "maxCount": 160, "lifetime": 1.37, "speed": 0, "size": [0.75, 1.85, 2.18], "alpha": [0.22, 0.45, 0.69], "align": "velocity", "stretch": 0.65,
+          "color": "#fffddd", "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [3, 2.1, 85, 1.35, 1.9, 3, 9, 0]} }
       ],
-      "light": { "color": "#ffd877", "radius": 27, "brightness": 8.5, "fog": 0.18,
-                 "lifetime": 1.4, "fadeIn": 0.1, "fadeOut": 0.14 }
+      "light": {"color": "#b09eff", "offset": [0, 4, 0], "radius": 19, "brightness": 4, "fog": 0.12, "lifetime": 1.36, "fadeIn": 1.08, "fadeOut": 0.23, "flicker": 0.04}
+    },
+    // Travelling light and a thin wake. The collar itself never waits on a position packet.
+    "orbital-wake": {
+      "cullDistance": [180, 245],
+      "particles": [
+        {"burst": 6, "maxCount": 25, "lifetime": 0.19, "speed": 0, "size": 0.24, "alpha": [1, 0.67, 0], "rate": 80, "duration": 1.32, "shape": {"sphere": 3.1}, "spread": "outward",
+          "color": "#ffe8a5", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"}
+      ],
+      "light": {"color": "#ffe19c", "offset": [0, 0, 0], "radius": 31, "brightness": 13, "fog": 0.22, "lifetime": 1.38, "fadeIn": 0.08, "fadeOut": 0.1, "flicker": 0.04}
     }
   }
 }

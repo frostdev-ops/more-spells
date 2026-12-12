@@ -113,58 +113,58 @@
   },
 
   "spells": {
-    // T3, a zone 4 m in radius, 7 m ahead, for 12 s: whatever stands in it moves 70% slower. 22 mana.
+    // T3, a zone 4 m in radius at the cursor, for 12 s: whatever stands in it moves 70% slower. 22 mana.
     // The web unfurls once. Refreshing Stuck keeps the snare from flashing on each tick.
     "web": {
       "name": "Web", "level": 16,
-      "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
-      "cast": { "manaCost": 22 },
-      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 0.5,
+      "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
+      "cast": { "aim": "ground", "manaCost": 22, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
         "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_SpiderGland": 6, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {
         "name": "Eternal Web", "level": 26, "manaCost": 18,
-        "description": "Sticky strands cover the ground ahead for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
+        "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "web-sticky-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
       }
     },
 
-    // T3, a zone 4 m in radius, 7 m ahead, for 12 s: 12 pierce a second and 40% slower while in it. 24 mana.
+    // T3, a zone 4 m in radius at the cursor, for 12 s: 12 pierce a second and 40% slower while in it. 24 mana.
     "spike-growth": {
       "name": "Spike Growth", "level": 17,
-      "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower.",
-      "cast": { "manaCost": 24 },
-      "delivery": { "type": "zone", "radius": 4, "ahead": 7, "seconds": 12, "tickEvery": 1,
+      "description": "Raise a patch of thorns on the chosen ground for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower.",
+      "cast": { "aim": "ground", "manaCost": 24, "vfx": { "name": "cast-splinters", "tint": "#70cc3d" } },
+      "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
         "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
         "effects": [ { "damage": { "pierce": 12, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } },
       "eternal": {
         "name": "Eternal Spike Growth", "level": 27, "manaCost": 19,
-        "description": "Thorns burst up from the ground ahead for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
+        "description": "Raise a patch of thorns on the chosen ground for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4", "spike-growth-thornmail" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
       }
     },
 
-    // T4, a zone 6 m in radius, 8 m ahead, for 10 s: 14 poison a second and a light flinch each time. 34 mana.
+    // T4, a zone 6 m in radius at the cursor, for 10 s: 14 poison a second and a light flinch each time. 34 mana.
     "stinking-cloud": {
       "name": "Stinking Cloud", "level": 22,
-      "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger.",
-      "cast": { "manaCost": 34 },
-      "delivery": { "type": "zone", "radius": 6, "ahead": 8, "seconds": 10, "tickEvery": 1,
+      "description": "A foul cloud hangs over the chosen ground for 10 seconds. Enemies in it take 14 poison damage a second and stagger.",
+      "cast": { "aim": "ground", "manaCost": 34, "vfx": "spore-release" },
+      "delivery": { "type": "zone", "radius": 6, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
         "effects": [ { "damage": { "poison": 14, "flat": true }, "flinch": "veryLight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Sulfur": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
       "eternal": {
         "name": "Eternal Stinking Cloud", "level": 32, "manaCost": 27,
-        "description": "A foul cloud hangs ahead for 10 seconds. Enemies in it take 14 poison damage a second and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
+        "description": "A foul cloud hangs over the chosen ground for 10 seconds. Enemies in it take 14 poison damage a second and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "stinking-cloud-foul-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
@@ -180,7 +180,7 @@
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
       "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
-      "cast": { "manaCost": 36 },
+      "cast": { "manaCost": 36, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
         "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -198,7 +198,7 @@
     "goodberry": {
       "name": "Goodberry", "level": 5,
       "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
-      "cast": { "manaCost": 8 },
+      "cast": { "manaCost": 8, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0.4] }, "gives": { "item": "goodberry-berry", "count": 10 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 4,
         "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
@@ -217,7 +217,7 @@
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
       "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",
-      "cast": { "manaCost": 40 },
+      "cast": { "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "tint": "#ffbc79", "offset": [0, 0.13, 0] }, "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },

@@ -4,25 +4,30 @@
   "vfx": {
     "spirit-arrival": {
       "particles": [
-        { "burst": 1, "lifetime": 0.68, "mesh": "quad-xz", "speed": 0.25, "size": { "keys": [[0, 1.4], [0.65, 10.4], [1, 10.6]] },
+        { "burst": 36, "lifetime": [0.54, 0.76], "shape": { "hemisphere": 0.42 }, "spread": "outward",
+          "speed": [4, 8], "drag": 0.84, "gravity": -4.5, "size": { "linear": [0.23, 0.05] },
+          "align": "velocity", "stretch": 0.092, "color": ["#fff4ab", "#ffb351", "#8aebff"],
           "alpha": { "keys": [[0, 0], [0.16, 0.87], [0.65, 0.75], [1, 0]] }, "intensity": 1.6, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/spirit-nimbus.png" },
+          "blend": "additive", "texture": "vfx/glow.png" },
         { "burst": 48, "shape": { "ring": 0.72 }, "lifetime": [0.48, 0.82], "speed": [3, 7], "spread": "outward", "gravity": 5,
           "size": { "linear": [0.15, 0.02] }, "alpha": { "linear": [1, 0] }, "color": ["#fff7b1", "#8aebff"],
           "texture": "vfx/sparkle.png", "blend": "additive", "emissive": 1, "intensity": 2.5 }
       ],
       "light": { "color": "#ffe3a0", "radius": 5, "brightness": 2, "lifetime": 0.7, "fadeOut": 0.6 }
     },
-    // Three golden wisps share one clock on the player. A broken rim marks the five-metre reach.
+    // Three golden wisps share one clock on the player. Each has a second, cooler ribbon nearer the limit of its reach.
     "spirit-halo": {
       "cullDistance": [30, 48],
       "particles": [
-        {"burst": 46, "maxCount": 46, "lifetime": 12, "speed": 0, "size": 0.079, "alpha": 0.39, "align": "velocity", "stretch": 0.48,
+        {"burst": 17, "maxCount": 17, "lifetime": 12, "speed": 0, "size": 0.11, "alpha": 0.64, "align": "velocity", "stretch": 0.38,
           "color": "#79d9ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 4.97, 0.06, 0.532, 0, 6.283185, 0.075, 6]} },
-        {"burst": 22, "maxCount": 22, "lifetime": 12, "speed": 0, "size": 0.114, "alpha": 0.75,
-          "color": "#ffe6a9", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 4.95, 0.19, -0.532, 0, 6.283185, 0.21, 4]} },
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 4.38, 0.48, 0.887456, 0, 0.89, 1.03, 0.46]} },
+        {"burst": 17, "maxCount": 17, "lifetime": 12, "speed": 0, "size": 0.11, "alpha": 0.64, "align": "velocity", "stretch": 0.38,
+          "color": "#79d9ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 4.38, 0.48, 0.887456, 2.094395, 0.89, 1.03, 0.46]} },
+        {"burst": 17, "maxCount": 17, "lifetime": 12, "speed": 0, "size": 0.11, "alpha": 0.64, "align": "velocity", "stretch": 0.38,
+          "color": "#79d9ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 4.38, 0.48, 0.887456, 4.18879, 0.89, 1.03, 0.46]} },
         {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.54, "alpha": 1, "align": "velocity", "stretch": 0.22,
           "color": "#fff1bc", "intensity": 3.4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
           "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 0.0, 0, 1.1, 0]} },
@@ -72,13 +77,13 @@
           "intensity": 2, "emissive": 1, "texture": "vfx/glow.png", "blend": "additive" }
       ]
     },
-    // A small echo of the outer boundary cinches around the victim's feet as Hindered lands.
+    // Wisps reach up and draw together around the victim's ankles as Hindered lands.
     "spirit-fetter": {
       "particles": [
-        { "burst": 1, "mesh": "quad-xz", "lifetime": 0.68, "speed": 0.44,
-          "size": { "keys": [[0, 1.7], [0.46, 0.88], [1, 0.74]] },
+        { "burst": 12, "maxCount": 12, "lifetime": 0.68, "speed": 0, "size": 0.11, "align": "velocity", "stretch": 0.29,
           "alpha": { "keys": [[0, 0], [0.24, 0.85], [0.62, 0.76], [1, 0]] },
-          "texture": "vfx/spirit-nimbus.png", "blend": "additive", "sampler": "clamp", "emissive": 1, "intensity": 2.3 }
+          "color": ["#fff7b1", "#8aebff"], "texture": "vfx/glow.png", "blend": "additive", "emissive": 1, "intensity": 2,
+          "shader": { "file": "shaders/build/field.spv", "constants": [2, 0.81, 0.68, 1.2, 2.4, 0, 0, 0] } }
       ]
     },
     "spirit-mercy": {

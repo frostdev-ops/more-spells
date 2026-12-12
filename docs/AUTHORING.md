@@ -78,8 +78,8 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-The two hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
-Commit the two verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
+The six hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
+Commit the six verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
 out of the package. Run `kiln-vfxcook check --mod <unpacked directory>` on the final archive. Kiln requires
 `KilnAdvanced` for these hooks. The CPU check `python3 tests/particle_motion.py <Kiln checkout> <kiln-vfxcook>`
 links the shipped modules and compares a stationary emitter with a moving one. It needs Kiln’s shader test harness.
@@ -90,8 +90,22 @@ Use the same load-balanced runner as for the other tests.
   thirds of a turn. The three positions repeat as a set.
 - `field.hlsl` places cones along the delivery transform, scatters hail and thorns, and animates the vortex and short
   projectile traces. Retune cone angle, range and origin with the corresponding spell. Field radii are in metres.
-- The remaining Hold Person seal and fragments come from `tools/hold-cube-texture.py`. The silver cut uses
-  `tools/blade-cut.svg`. The bands and blades themselves use spatial particle paths.
+- `weather.hlsl` and `grove.hlsl` animate the stationary fields. The server samples the edge of each area in
+  `GroundRim.cs`. Register new stationary spell keys there before the first block lookup on hosts with
+  `Blocks.UseGroundAim`. Give both the caster and the zone the same range, and preserve the empty failure list.
+- `meteor.hlsl` uses the cloned Meteor template’s half-second wait. Run `tests/meteor_motion.py` with the same
+  arguments as the other motion checks. The mod’s private cast sequences clear the borrowed fatigue effect on
+  the sequence and on each item.
+- `orbital.hlsl` uses the same 85 m, 1.35 second descent as `OrbitalStrike.PulseAt`. Only the travelling light
+  needs network position updates. The camera requests are visual only and have a short, fixed duration.
+
+## Sound
+
+`python3 tools/orbital-audio.py` recreates the original mono 48 kHz WAV files using NumPy. An optional output
+path writes a reference mix. Keep the two leading transients under one second for inline playback. When changing
+the recipe, run Kiln’s soundcook with `recipe assets/cook.json --update-manifest --cross-check`, then
+`python3 tools/spell-icons.py --write`. Verify an extracted package by cooking the sources again in isolation.
+Commit the WAVs, recipe and manifest. Leave `assets/cooked/` to each player’s local installation.
 
 Burning, frost slow, stun, poison, bleeding: use the game's buffs (`GameBuffs`, JSON names as the schema lists) before a
 status of our own.

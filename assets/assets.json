@@ -2,6 +2,158 @@
   "format": 1,
   "entries": [
     {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-focus.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "cd9c9c0c-a8e2-50f8-9dae-7c034ea465e2",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-focus.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-focus.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "df959ee1-f838-5813-a16a-2d9d528ef918",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-focus.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b69f512d-8365-530d-b4c1-895b7df52405",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-fire.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9d404f34-aacc-5a55-ae84-afe3a0e13f92",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-fire.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-lance.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "28693190-0ee9-535b-a7c7-c619985095c4",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-lance.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-lance.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "14285b5f-4ab8-5b8c-b81f-98457bc130b0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-lance.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-fall.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d3b6a55a-bdae-56ec-9a11-0c30cf51c7bb",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-fall.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-fall.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "c185a25b-8097-5a41-992a-0ec91a4da05b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-fall.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c3ead546-8680-58b7-a780-1e00cb991626",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-break.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5763a242-8a45-597a-8e71-14987431d61b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-break.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-rolling.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4e39342a-016a-5794-81bc-232a186286c2",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-rolling.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-rolling.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "552fe584-fe8b-5487-b020-2e50947c3a51",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-rolling.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
       "kind": "icon",
       "guid": "c4aaeaac-b629-5d40-94c1-af071d48ff9e",
       "file": "icons/armor-of-agathys.png"

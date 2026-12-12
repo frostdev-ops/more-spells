@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // One small pool of colour at each verified terrain contact. GroundRim sets its tint and remaining lifetime.
+    "ground-rim": {
+      "cullDistance": [110, 145],
+      "particles": [
+        { "burst": 1, "rate": 5, "maxCount": 3, "lifetime": 0.4, "speed": 0,
+          "size": 0.62, "alpha": [0, 0.92, 0], "intensity": 1.45, "emissive": 1,
+          "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 2, "rate": 5, "maxCount": 4, "lifetime": [0.19, 0.38], "speed": [0.28, 0.65],
+          "shape": { "disc": 0.09 }, "size": [0.11, 0.08, 0.015], "alpha": [0.95, 0.78, 0],
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    }
+  }
+}

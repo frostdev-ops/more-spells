@@ -90,17 +90,20 @@
       ]
     },
     "dimension-door-portal": {
-      "cullDistance": [80, 120],
+      "cullDistance": [130, 165],
       "particles": [
-        { "rate": 3, "duration": 20, "maxCount": 4, "lifetime": 1, "shape": "point", "speed": 0.05, "align": "velocity", "stretch": 22,
-          "size": 1.4, "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.3, 0.75], [0.7, 0.75], [1, 0]] },
-          "intensity": 2.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-ring.png" },
-        { "rate": 2, "duration": 20, "maxCount": 4, "lifetime": 1.2, "shape": "point", "speed": 0, "roll": [0, 360], "spin": 220,
-          "size": 1.15, "color": "#ffffff", "alpha": { "keys": [[0, 0], [0.3, 0.8], [0.7, 0.8], [1, 0]] },
-          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-swirl.png" },
-        { "rate": 2, "duration": 20, "maxCount": 4, "lifetime": 1.2, "shape": "point", "speed": 0, "roll": [0, 360], "spin": -140,
-          "size": 1.35, "color": "#c9a0ff", "alpha": { "keys": [[0, 0], [0.3, 0.5], [0.7, 0.5], [1, 0]] },
-          "intensity": 1.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-swirl.png" },
+        { "burst": 88, "maxCount": 88, "lifetime": 20, "speed": 0, "align": "velocity", "stretch": 0.35,
+          "size": 0.092, "color": "#9971ff", "alpha": { "keys": [[0, 0], [0.018, 0.91], [0.96, 0.91], [1, 0]] },
+          "intensity": 2.16, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [5, 0.87, 1.29, 1.17, 0, 6.283185, 0, 0.145] } },
+        { "burst": 72, "maxCount": 72, "lifetime": 20, "speed": 0, "align": "velocity", "stretch": 0.26,
+          "size": 0.069, "color": "#74eaff", "alpha": { "keys": [[0, 0], [0.018, 0.88], [0.96, 0.88], [1, 0]] },
+          "intensity": 2.7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [5, 0.87, 1.29, -1.56, 3.141593, 6.283185, 0, 0.145] } },
+        { "rate": 41, "duration": 19.25, "burst": 15, "maxCount": 48, "lifetime": 0.75, "speed": 0,
+          "size": [0.03, 0.105, 0.02], "color": ["#e4c4ff", "#9176ff"], "alpha": [0, 0.86, 0],
+          "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [5, 0.63, 0.93, 2.1, 1.57, 6.283185, 0, 0.49] } },
         { "rate": 14, "duration": 20, "maxCount": 32, "lifetime": [1, 1.8], "shape": { "sphere": 0.9 }, "spread": "sphere",
           "speed": [0.05, 0.25], "gravity": 0.25,
           "size": { "keys": [[0, 0], [0.3, 0.07], [1, 0]] }, "color": ["#ffffff", "#c49bff"], "alpha": { "linear": [1, 0] },
@@ -226,7 +229,7 @@
     "conjure-animals": {
       "name": "Conjure Animals", "level": 28,
       "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up.",
-      "cast": { "manaCost": 100 },
+      "cast": { "manaCost": 100, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
@@ -254,7 +257,7 @@
     "blade-barrier": {
       "name": "Blade Barrier", "level": 37,
       "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
-      "cast": { "manaCost": 150 },
+      "cast": { "manaCost": 150, "vfx": { "name": "cast-splinters", "tint": "#d0e0ff" } },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
         "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "blade-barrier-cut", "slot": "chest" } } ]
@@ -289,7 +292,7 @@
     "dimension-door": {
       "name": "Dimension Door", "level": 38,
       "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, and a glowing door stands where you left and where you landed for 20 seconds: anyone who walks into one comes out of the other. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
-      "cast": { "manaCost": 110, "chargeSeconds": 2.5, "aim": "ground", "aimRange": 120, "aimRadius": 2 },
+      "cast": { "manaCost": 110, "chargeSeconds": 2.5, "aim": "ground", "aimRange": 120, "aimRadius": 2, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
       "delivery": {
         "type": "self",
         "effects": [
@@ -317,16 +320,15 @@
     // One crater where it lands (the spell's onCast, at the same aim point): 2 m of soft ground (the game's softest blast: dirt, sand, snow; 100 to
     // rough wood, under its 150, so a wall only cracks), as the caster, so protection zones and the game's right to terraform and to build in a
     // base hold (a player may dig under their own base, as with a shovel). `keep: false`: it fills back in at the next restart outside a base, as
-    // the game's bomb craters do. One blast a cast, never one per foe. Aim at nothing (no ground in reach) and the quake, and its crater, are
-    // where you stand.
+    // the game's bomb craters do. One blast a cast, never one per foe. If the aim is missing, neither the quake nor the crater fires.
     // Eternal: a first shock of 135 (1.5x), Legendary at level 50, four perks and Tremor.
     "earthquake": {
       "name": "Earthquake", "level": 46,
       "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
       "cast": { "manaCost": 300, "animation": "lob", "aim": "ground" },
-      "onCast": [ { "at": "aim", "aimRange": 40, "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
-        "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "seconds": 10, "tickEvery": 2,
+        "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
         "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
         "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
         "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium",
@@ -355,7 +357,7 @@
     "shape-earth": {
       "name": "Shape Earth", "level": 6,
       "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
-      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5 },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-splinters", "tint": "#dcb478" } },
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },

@@ -9,3 +9,5 @@ reference/
 TestResults/
 *.kiln-tmp
 shaders/build/*.linked.spv
+
+assets/cooked/

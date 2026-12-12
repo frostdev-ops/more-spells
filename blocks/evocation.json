@@ -141,7 +141,7 @@
       "name": "Ray of Frost",
       "description": "A thin, fast ray of cold. It hurts and chills what it strikes.",
       "level": 6,
-      "cast": { "manaCost": 36 },
+      "cast": { "manaCost": 36, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
       "delivery": {
         "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
         "vfx": "game:Projectile_Player_Wand_Ice_Heavy_Piercing",
@@ -169,7 +169,7 @@
       "name": "Thunderclap",
       "description": "A sharp crack of thunder around you. It hits everything close and shoves it back a little.",
       "level": 12,
-      "cast": { "manaCost": 58 },
+      "cast": { "manaCost": 58, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
       "onCast": [
         { "vfx": { "name": "impact-clap", "offset": [0, 0.16, 0] } }
       ],
@@ -220,7 +220,7 @@
       "name": "Thunderwave",
       "description": "A wave of thunder rolls out from you and throws everything near you back.",
       "level": 14,
-      "cast": { "manaCost": 78 },
+      "cast": { "manaCost": 78, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
       "onCast": [
         { "vfx": { "name": "impact-wave", "offset": [0, 0.16, 0] } }
       ],
@@ -245,7 +245,7 @@
       "name": "Frost Shard",
       "description": "A shard of ice that bursts where it lands, hurting and chilling everything near.",
       "level": 12,
-      "cast": { "manaCost": 66 },
+      "cast": { "manaCost": 66, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
       "delivery": {
         "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
         "vfx": "game:Projectile_Player_Staff_IceBolt_1_NoExplosion",
@@ -281,12 +281,12 @@
     // T2: a patch of light on the ground. Whoever stands in it glows and takes more damage while it lasts.
     "faerie-fire": {
       "name": "Faerie Fire",
-      "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it.",
+      "description": "Light marks enemies on the ground where you aim. They take more damage while they stand in it.",
       "level": 14,
-      "cast": { "manaCost": 70 },
+      "cast": { "aim": "ground", "manaCost": 70, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
       "delivery": {
-        // A floor marking and drifting lights leave sight lines through the zone open. The marked foes glow instead.
-        "type": "zone", "radius": 5, "ahead": 6, "seconds": 20, "tickEvery": 1,
+        // Drifting lights leave sight lines through the zone open. The marked foes glow.
+        "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
         "vfx": { "name": "impact-faerie-glade", "offset": [0, 0.12, 0] },
         "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
       },
@@ -297,20 +297,20 @@
       // No damage to make bigger: the twin's mark is stronger (resist -0.25, not -0.15) and goes on whoever hits you, besides the zone's own.
       // It deals no damage, so its stat perks are mana, health and stamina, not damage or crits.
       "eternal": {
-        "description": "Outlines everything in a patch of ground in light. Those it marks take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
+        "description": "Light marks enemies on the ground where you aim. They take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
-    // T3: one hard burst of sound a few metres ahead.
+    // T3: one hard burst of sound where you aim.
     "shatter": {
       "name": "Shatter",
-      "description": "A deafening burst of sound a few metres ahead. It hits hard and staggers everything in it.",
+      "description": "A deafening burst of sound hits and staggers enemies on the ground where you aim.",
       "level": 16,
-      "cast": { "manaCost": 85 },
+      "cast": { "aim": "ground", "manaCost": 85, "vfx": { "name": "cast-splinters", "tint": "#b2a9ff" } },
       "delivery": {
-        "type": "zone", "radius": 3, "ahead": 4, "seconds": 0.5, "tickEvery": 0.5,
+        "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
         "effects": [ { "damage": { "lightning": 85 }, "knockback": "small", "flinch": "heavy" } ]
       },
@@ -319,7 +319,7 @@
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 }
       },
       "eternal": {
-        "description": "A deafening burst of sound a few metres ahead, harder than the plain spell. It hits hard and staggers everything in it, and what it hits takes more physical damage for a while. It never runs out.",
+        "description": "A stronger burst of sound hits and staggers enemies on the ground where you aim. They take more physical damage for a while. It never runs out.",
         "damage": { "lightning": 128 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
@@ -331,7 +331,7 @@
       "name": "Lightning Bolt",
       "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
       "level": 22,
-      "cast": { "manaCost": 105 },
+      "cast": { "manaCost": 105, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
         "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
@@ -352,17 +352,17 @@
       }
     },
 
-    // T4: a storm of hail on the ground ahead. An opening burst of ice (onStart: once, at the zone's first hit, on everything in it then),
+    // T4: a storm of hail at the ground cursor. An opening burst of ice (onStart: once, at the zone's first hit, on everything in it then),
     // then hail on the ground that hurts and keeps everything in it slowed. The burst is the spell's main hit (scaled by the item's power,
     // and the only hit perks see); the ticks are flat and perks never see them, so the eternal's Flash Freeze stuns once per cast, not at
     // every tick. Pure ice: a hit with any blunt in it is a physical hit, scaled by the caster's physical damage.
     "ice-storm": {
       "name": "Ice Storm",
-      "description": "A burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it.",
+      "description": "Ice bursts from the ground where you aim. Hail falls for four seconds, hurting and slowing enemies in the storm.",
       "level": 24,
-      "cast": { "manaCost": 125, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 125, "animation": "lob" },
       "delivery": {
-        "type": "zone", "radius": 5, "ahead": 6, "seconds": 4, "tickEvery": 0.5,
+        "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": "field-hail",
         "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
         "effects": [
@@ -379,7 +379,7 @@
       // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's storm follows the nearest enemy (zone
       // "moves" toward nearestEnemy), beside or in place of Flash Freeze.
       "eternal": {
-        "description": "A harder burst of ice, then hail on a patch of ground ahead for four seconds. It hurts and slows everything in it, and the burst freezes what it catches for a moment. It never runs out.",
+        "description": "Ice bursts from the ground where you aim, briefly freezing enemies. Hail falls for four seconds, hurting and slowing enemies in the storm. It never runs out.",
         "damage": { "ice": 90 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
@@ -467,7 +467,7 @@
       "name": "Sunburst",
       "description": "A burst of searing sunlight around you. It burns everything it touches and stuns it for a moment.",
       "level": 46,
-      "cast": { "manaCost": 280 },
+      "cast": { "manaCost": 280, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "onCast": [
         { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 15 } } }
       ],

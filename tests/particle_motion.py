@@ -23,13 +23,13 @@ def linked(name):
         return Sim(out.read_bytes())
 
 
-def scene(module, params):
+def scene(module, params, life=1, dt=0.1):
     return World([
         Entry(emitter, depth=0, child=1, state_size=P['KE_STATE_SIZE'],
               params=emitter_block(duration=0.001, burst=4)),
         Entry(module, depth=1, parent=0, max_count=8, state_size=P['KS_STATE_SIZE'],
-              params=sprite_block(life=(1, 1), speed=(0, 0), user=params))
-    ], position=(0, 0, 0), dt=0.1)
+              params=sprite_block(life=(life, life), speed=(0, 0), user=params))
+    ], position=(0, 0, 0), dt=dt)
 
 
 emitter = Sim((shaders / 'build/kiln_emitter.spv').read_bytes())
@@ -38,7 +38,7 @@ for file in Path('blocks').glob('*.json'):
     data = json.loads(re.sub(r'^\s*//.*|\s+//.*', '', file.read_text(), flags=re.M))
     effects.update(data.get('vfx', {}))
 
-for name, modes in [('aura', 5), ('field', 6)]:
+for name, modes in [('aura', 6), ('field', 6)]:
     module = linked(name)
     paths = {}
     for effect in effects.values():
@@ -64,3 +64,48 @@ for name, modes in [('aura', 5), ('field', 6)]:
                 assert math.dist(q['position'], expected) < .0001, (name, mode, i, q['position'], expected)
                 assert all(map(math.isfinite, (*q['scale'], *q['color'], q['alpha'])))
         print(f'{name} path {mode}: all four particles followed the emitter across nine updates')
+
+# Exercise each authored orbital layer with its own lifetime. In particular a lost
+# Vfx.Move packet should not stall the falling sheath. The simulated origin is fixed.
+module = linked('orbital')
+seen = set()
+for name, effect in effects.items():
+    if not name.startswith('orbital-'):
+        continue
+    assert effect['cullDistance'][0] >= 135 and 0 < effect['light']['radius'] <= 64
+    for particle in effect['particles']:
+        assert particle.get('mesh') != 'quad-xz'
+        assert particle['texture'] in ('vfx/glow.png', 'vfx/orbital-impact-billow.png',
+                                       'vfx/orbital-impact-plasma.png', 'vfx/orbital-impact-coal.png')
+        if 'shader' not in particle:
+            continue
+        args = particle['shader']['constants']
+        mode = args[0]
+        life = particle['lifetime']
+        if isinstance(life, list):
+            life = max(life)
+        dt = .05 if mode == 3 else min(life / 12, .1)
+        world = scene(module, args, life, dt)
+        last = None
+        for step in range(1, math.ceil(life / dt) + 2):
+            world.tick(shuffle=False)
+            world.check()
+            draws = world.draws()
+            if step * dt > life + .001:
+                assert not draws, (name, mode, step)
+            for item in draws:
+                seen.add(mode)
+                assert all(map(math.isfinite, (*item['position'], *item['scale'], *item['color'], item['alpha'])))
+                x, y, z = item['position']
+                assert math.hypot(x, z) < 56 and -6 < y < 96, (mode, x, y, z)
+            if mode == 3 and step <= 27:
+                assert len(draws) == 4 and args[2:4] == [85, 1.35]
+                u = step * dt / 1.35
+                center = 85 * (1 - u * (.32 + .68 * u))
+                for d in draws:
+                    assert abs(d['position'][1] - center) < args[4] + args[6] + .01
+                if last:
+                    assert all(d['position'][1] < old['position'][1] for old, d in zip(last, draws))
+                last = draws
+assert seen == set(range(9)), seen
+print('Orbital Strike: all nine paths visible and finite, descent within the timed sheath and clean expiry')

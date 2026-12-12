@@ -4,8 +4,8 @@
   // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power.
   //
   // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
-  // perks and a signature perk (the "perks" section) that makes the spell do one more thing. How a signature works: see the top of
-  // blocks/abjuration.json (the perk carries the spell's code; src/Impacts/SupportSpells.cs casts the spell's "abilities" block).
+  // perks and a signature perk (the "perks" section) that makes the spell do one more thing. SupportSpells.cs uses the perk code
+  // to activate the signature ability or, for Balm, to enable cleansing on the original zone.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
@@ -56,12 +56,6 @@
     "mass-cure-wounds-purge-cast": {
       "name": "Purge", "aim": "self",
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "cleanses": [ "poison", "fire" ] } ] }
-    },
-    // The same place as the spell's own zone: 2 m ahead, 5 m in radius, 12 s.
-    "healing-grove-balm-cast": {
-      "name": "Balm",
-      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
-        "effects": [ { "cleanses": [ "bleed" ] } ] }
     },
     "bless-fortune-cast": {
       "name": "Fortune", "aim": "self",
@@ -158,13 +152,13 @@
       }
     },
 
-    // T4, Healing Grove: a zone of radius 5 m, 2 m in front of you, for 12 s: 12 health a second to your side inside it (144 in all).
-    // The wreath sits just above the ground. Its outer stroke marks the zone's radius.
+    // T4, Healing Grove: a zone of radius 5 m at the ground cursor for 12 s: 12 health a second to your side inside it (144 in all).
+    // Balm uses the same friends and ticks as the heal. A second cast would read the cursor again after the player moved.
     "healing-grove": {
       "name": "Healing Grove",
-      "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second.",
-      "cast": { "manaCost": 55, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
-      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
+      "description": "Grow a healing grove on the chosen ground for 12 seconds. You and your allies recover 12 health each second inside it.",
+      "cast": { "aim": "ground", "manaCost": 55, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
+      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
         "effects": [ { "heal": 12, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
       "level": 23,
@@ -172,7 +166,9 @@
         "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
       "eternal": {
         "level": 27, "manaCost": 44,
-        "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second. It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "description": "Grow a healing grove on the chosen ground for 12 seconds. You and your allies recover 12 health each second inside it. It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "onCast": [ { "run": "more-spells.GroveCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "bleed" ] } ],
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }

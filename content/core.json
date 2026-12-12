@@ -1,5 +1,5 @@
 {
-  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost and the cast; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 82, 62 mana) of their Eternals. Shroud Meteor (level 27, power 197, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana: the game's own Eternal costs that much more) of Meteor. The game's Shroud Beam and Shroud Meteor show a Time in the Shroud row of -240 s (config 0xbc3567e0, FogResistance_MaxAdder; the items registry's bonus.shroudTime). Per Kiln 32.37 no program applies that number to the player (docs/kiln/modding/spells.md), so it is not a cost; but a copy shows the row unless it is 0, and these are no Shroud spells, so every copy sets it to 0: kept for the tooltip only. Colours: a beam is the game's follow-beam Attack_Player_ShroudBeam_Follow, which the channel's sequence places by name, so each beam spell has a copy of that sequence (sequences.add) that places a copy of the beam (templates.add), and its two items cast that sequence (items: sequences[0].sequence; the game's plain and Eternal Shroud Beam share one sequence). CoreSpells tints each copy through Kiln's VFX catalog (VfxCarried.Tint: the beam VFX f1e95f07's colour parameter, wherever the running game data build has it): fire orange #ff6414, ice blue #78d2ff, blood red #b40a14. On a game data build Kiln has no catalog for, the tint is refused with a log line and the beam keeps the game's colour. What the data can't say is C# (src/Impacts/CoreSpells.cs): Burning on Fire Breath and Meteor hits and the frost slow on Ice Beam hits (items.debuff is refused on 32.37), Ice Beam's freeze after about 3 s on one foe (the ice-beam-freeze stun status, blocks/core.json), Drain Life's heal, the Shroud debuff the copied programs still give their caster (each such buff impact is ignored), and a fire burst where each meteor lands (the meteor itself keeps the game's look: its templates are not tinted). Blink is a spell block (blocks/core.json).",
+  "comment": "More Spells core: Fire Breath, Ice Beam, Meteor and Drain Life, each as an ammo spell (20 per craft at the Alchemist) and an Eternal one (Legendary, one item, never used up, five upgrade perks). Each item is a copy of the game's own spell (items.add: the texts and the GUID that saves keep), so it casts, channels, aims and hits walls as the game's does; its numbers are rules on the mod's own added items (items: the mana cost and the cast; gear: level, power, damage kind, rarity), which stay data pack rules in a mod built for the Gate (docs/kiln/modding/data-packs.md); an Eternal's five perks are in its definition: four of the game's and, last, its signature perk block (blocks/core.json, by the block's GUID). Shroud Beam (Ammo_T5_Spell_Fog_Beam_Channel_lvl30, power 59 at level 30, 42 mana) is the base of Fire Breath, Ice Beam and Drain Life; Eternal Shroud Beam (level 45, power 82, 62 mana) of their Eternals. Shroud Meteor (level 27, power 197, 182 mana) and Eternal Shroud Meteor (level 45, power 304, 389 mana: the game's own Eternal costs that much more) of Meteor. The game's Shroud Beam and Shroud Meteor show a Time in the Shroud row of -240 s (config 0xbc3567e0, FogResistance_MaxAdder; the items registry's bonus.shroudTime). Per Kiln 32.37 no program applies that number to the player (docs/kiln/modding/spells.md), so it is not a cost; but a copy shows the row unless it is 0, and these are no Shroud spells, so every copy sets it to 0: kept for the tooltip only. Colours: a beam is the game's follow-beam Attack_Player_ShroudBeam_Follow, which the channel's sequence places by name, so each beam spell has a copy of that sequence (sequences.add) that places a copy of the beam (templates.add), and its two items cast that sequence (items: sequences[0].sequence; the game's plain and Eternal Shroud Beam share one sequence). CoreSpells tints each copy through Kiln's VFX catalog (VfxCarried.Tint: the beam VFX f1e95f07's colour parameter, wherever the running game data build has it): fire orange #ff6414, ice blue #78d2ff, blood red #b40a14. On a game data build Kiln has no catalog for, the tint is refused with a log line and the beam keeps the game's colour. What the data can't say is C# (src/Impacts/CoreSpells.cs): Burning on Fire Breath and Meteor hits and the frost slow on Ice Beam hits (items.debuff is refused on 32.37), Ice Beam's freeze after about 3 s on one foe (the ice-beam-freeze stun status, blocks/core.json), Drain Life's heal, and no added hit on Meteor. The caster’s Shroud Fatigue comes from the cast sequence’s ApplyBuffEvent. The four private casts clear buffTypeOverride and all eight items clear equipment.appliedBuff, the game’s fallback. Both Meteor items place the mod’s own clone of the delayed explosion. The three effects in blocks/meteor.json kindle the staff, draw the falling star and break it into cinders. The clone keeps its damage, sound and terrain logic. Blink is a spell block (blocks/core.json).",
   "format": 1,
   "items": {
     "add": [
@@ -50,6 +50,7 @@
         "name": "more-spells.meteor",
         "base": "Ammo_T4_Spell_Fog_Meteor_lvl27",
         "displayName": "Meteor",
+        "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
         "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning."
       },
       {
@@ -57,6 +58,7 @@
         "name": "more-spells.meteor-eternal",
         "base": "Ammo_T7_Spell_Fog_Meteor_lvl45_Eternal",
         "displayName": "Eternal Meteor",
+        "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
         "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning. It never runs out.",
         "perks": [
           "db477c9e-d600-4b05-a0bc-7aa0855a9ed2",
@@ -91,44 +93,64 @@
     "more-spells.fire-breath": {
       "impactValues.ManaCost": 42,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.fire-breath.cast"
     },
     "more-spells.fire-breath-eternal": {
       "impactValues.ManaCost": 62,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.fire-breath.cast"
     },
     "more-spells.ice-beam": {
       "impactValues.ManaCost": 42,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.ice-beam.cast"
     },
     "more-spells.ice-beam-eternal": {
       "impactValues.ManaCost": 62,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.ice-beam.cast"
     },
     "more-spells.meteor": {
       "impactValues.ManaCost": 182,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
+      "sequences[0].sequence": "more-spells.meteor.cast"
     },
     "more-spells.meteor-eternal": {
       "impactValues.ManaCost": 389,
-      "impactValues.0xbc3567e0": 0
+      "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
+      "sequences[0].sequence": "more-spells.meteor.cast"
     },
     "more-spells.drain-life": {
       "impactValues.ManaCost": 36,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.drain-life.cast"
     },
     "more-spells.drain-life-eternal": {
       "impactValues.ManaCost": 52,
       "impactValues.0xbc3567e0": 0,
+      "equipment.appliedBuff": "none",
       "sequences[0].sequence": "more-spells.drain-life.cast"
     }
   },
   "templates": {
     "add": [
+      {
+        "guid": "a214e845-242d-51e5-80a0-dc8e3f61a392",
+        "name": "more-spells.meteor.impact",
+        "base": "Explosion_Player_Spell_Meteor_Explosion",
+        "fields": {
+          "VfxComponentResource.vfx": "4b6c92e3-6506-536b-8bc7-54e28219d279",
+          "OnDestroy.vfx": "5d057105-0a9a-59e3-b70b-be53e7d03ce2",
+          "OnDestroy.cameraShake.trauma": 0.03
+        }
+      },
       {
         "guid": "1b9ad88d-5295-578a-bc7e-43df4887c396",
         "name": "more-spells.fire-breath.beam",
@@ -153,6 +175,7 @@
         "name": "more-spells.fire-breath.cast",
         "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
         "fields": {
+          "events[ApplyBuffEvent#0].buffTypeOverride": "none",
           "events[SpawnEntityEvent#0].templateReference": "more-spells.fire-breath.beam"
         }
       },
@@ -161,6 +184,7 @@
         "name": "more-spells.ice-beam.cast",
         "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
         "fields": {
+          "events[ApplyBuffEvent#0].buffTypeOverride": "none",
           "events[SpawnEntityEvent#0].templateReference": "more-spells.ice-beam.beam"
         }
       },
@@ -169,7 +193,19 @@
         "name": "more-spells.drain-life.cast",
         "base": "Attack_Player_Staff_Overlay_Channel_ShroudBeam",
         "fields": {
+          "events[ApplyBuffEvent#0].buffTypeOverride": "none",
           "events[SpawnEntityEvent#0].templateReference": "more-spells.drain-life.beam"
+        }
+      },
+      {
+        "guid": "d9198c4b-1dc3-51d2-b715-9a9648b18cb9",
+        "name": "more-spells.meteor.cast",
+        "base": "Attack_Player_Staff_FixedAnim_Meteor_AOE",
+        "fields": {
+          "events[ApplyBuffEvent#0].buffTypeOverride": "none",
+          "events[VfxNotifierEvent#0].vfx": "1979783f-4246-5c10-a8d4-a580f62db600",
+          "events[VfxNotifierEvent#0].hasVfxParameters": false,
+          "events[CameraShakeEvent#0].trauma": 0.07
         }
       }
     ]

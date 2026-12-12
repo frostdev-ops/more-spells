@@ -1,11 +1,58 @@
 {
-  // Our own looks for the buffs that ride on their holder, Hold Person's box, Disintegrate's ray, Prismatic Spray's fan and Heat Metal's
-  // sparks. Textured throughout: an untextured Kiln particle draws as a white square. Grey or white textures with the additive blend, so
-  // black is clear and a play's tint (the "tint" of a reference: the block's color parameter) colours particles and light alike.
+  // Buffs, Hold Person's restraints, Disintegrate's ray, Prismatic Spray's fan and Heat Metal's sparks.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
 
   "vfx": {
+    // Hand-scale releases. These replace the shared Ice Bolt notifier just before staff release.
+    "cast-filament": {
+      "particles": [
+        { "burst": 13, "maxCount": 13, "lifetime": 0.29, "speed": 0, "size": 0.055, "align": "velocity", "stretch": 0.125,
+          "alpha": { "keys": [[0, 0.1], [0.24, 0.88], [1, 0]] }, "color": "#ffffff",
+          "intensity": 1.68, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.16, 0.46, 6.2, 0, 6.48, 0.11, 1.54] } },
+        { "burst": 5, "lifetime": [0.17, 0.35], "shape": { "sphere": 0.085 }, "spread": "outward", "speed": [0.42, 1.29],
+          "drag": 2.3, "size": { "linear": [0.075, 0.01] }, "alpha": { "linear": [0.81, 0] }, "color": "#ffffff",
+          "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+    "cast-splinters": {
+      "particles": [
+        { "burst": 10, "lifetime": [0.16, 0.25], "shape": { "sphere": 0.056 }, "spread": "outward", "speed": [0.94, 2.26],
+          "drag": 2.14, "align": "velocity", "stretch": 0.094, "size": { "linear": [0.06, 0.015] }, "alpha": { "linear": [0.91, 0] },
+          "color": "#ffffff", "intensity": 1.86, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 4, "lifetime": [0.19, 0.32], "shape": { "sphere": 0.08 }, "speed": [0.44, 0.95], "spread": "outward",
+          "gravity": -4, "spin": [-180, 180], "size": { "linear": [0.12, 0.01] }, "alpha": { "linear": [0.8, 0] },
+          "color": "#ffffff", "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/impact-ice.png" }
+      ]
+    },
+    "blink-thread": {
+      "particles": [
+        { "burst": 13, "maxCount": 13, "lifetime": 0.22, "speed": 0, "size": 0.054, "align": "velocity", "stretch": 0.1,
+          "alpha": { "keys": [[0, 0], [0.23, 0.74], [0.78, 0.6], [1, 0]] }, "color": ["#7dabff", "#cb94ff"],
+          "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/field.spv", "constants": [2, 0.32, 0.24, 1.1, 1.5, 0, 0, 0] } }
+      ]
+    },
+    "gust-thread": {
+      "particles": [
+        { "burst": 12, "maxCount": 12, "lifetime": 0.32, "speed": 0, "align": "velocity", "stretch": 0.15,
+          "size": 0.053, "color": ["#71e9d8", "#b2d4ff"], "alpha": { "keys": [[0, 0], [0.18, 0.77], [1, 0]] },
+          "intensity": 1.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.18, 0.67, 4.5, 0, 4.6, 0.19, 1.5] } }
+      ]
+    },
+    "spore-release": {
+      "particles": [
+        { "burst": 9, "lifetime": [0.19, 0.43], "shape": { "sphere": 0.085 }, "speed": [0.42, 1.32], "spread": "outward",
+          "gravity": 1.08, "drag": 2.4, "size": { "linear": [0.085, 0.015] }, "alpha": { "linear": [0.91, 0] },
+          "color": ["#dffd71", "#84d445"], "intensity": 1.45, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 3, "lifetime": [0.26, 0.39], "shape": { "sphere": 0.12 }, "speed": 0.58, "roll": [0, 360], "spin": [-95, 95],
+          "size": { "linear": [0.18, 0.46] }, "alpha": { "linear": [0.26, 0] }, "color": "#9cab41",
+          "emissive": 0.5, "blend": "alpha", "texture": "vfx/smoke.png" }
+      ]
+    },
+
     // The moment a ward goes on: a flash and a burst of motes out of the chest. A short look, so it may stay where it was cast. Tinted.
     "ward-flare": {
       "particles": [
@@ -23,10 +70,11 @@
     // The veil folds inward once at the cast point. Nothing rides the invisible caster.
     "veil-fold": {
       "particles": [
-        { "burst": 1, "lifetime": 0.43, "speed": 0,
-          "size": { "keys": [[0, 2.95], [0.68, 1.74], [1, 0.08]] }, "color": ["#658bff", "#cdb3ff", "#e9ffff"],
-          "alpha": { "keys": [[0, 0], [0.23, 0.81], [0.87, 0.9], [1, 0]] }, "spin": 97,
-          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/portal-swirl.png" },
+        { "burst": 27, "maxCount": 27, "lifetime": 0.43, "speed": 0, "align": "velocity", "stretch": 0.44,
+          "size": { "linear": [0.19, 0.05] }, "color": ["#658bff", "#cdb3ff", "#e9ffff"],
+          "alpha": { "keys": [[0, 0], [0.23, 0.81], [0.87, 0.9], [1, 0]] },
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/field.spv", "constants": [2, 1.42, 1.37, 2.1, 1.4, 0, 0, 0] } },
         { "burst": 15, "lifetime": [0.24, 0.57], "speed": [0.72, 1.8], "shape": { "ring": 0.4 },
           "spread": "up", "spin": [-165, 165], "roll": [0, 360], "size": { "linear": [0.18, 0] },
           "alpha": { "linear": [0.94, 0] }, "color": ["#b1e5ff", "#956aca"],
@@ -37,10 +85,11 @@
     // A spiral of water and clean white leaves marks everyone in the wash.
     "cleanse-rise": {
       "particles": [
-        { "burst": 2, "lifetime": 0.74, "speed": [1.1, 2.3], "mesh": "quad-xz",
-          "size": { "keys": [[0, 0.42], [0.28, 1.42], [0.72, 1.25], [1, 0.4]] }, "color": ["#4bf1ed", "#e1ffff"],
+        { "burst": 30, "maxCount": 30, "lifetime": 0.74, "speed": 0, "align": "velocity", "stretch": 0.37,
+          "size": { "linear": [0.18, 0.06] }, "color": ["#4bf1ed", "#e1ffff"],
           "alpha": { "keys": [[0, 0], [0.16, 0.92], [0.82, 0.62], [1, 0]] },
-          "intensity": 1.64, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" },
+          "intensity": 1.64, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.66, 2.15, 4.12, 0, 7.4, 0.96, 0.87] } },
         { "burst": 10, "lifetime": [0.61, 0.95], "speed": [1.6, 2.6], "shape": { "ring": 0.53 },
           "spread": "up", "spin": [-150, 150], "roll": [0, 360], "size": { "keys": [[0, 0], [0.34, 0.18], [1, 0]] },
           "alpha": { "linear": [0.98, 0] }, "color": ["#70ffff", "#ffffff"],
@@ -73,18 +122,19 @@
       "light": { "color": "#59c9ff", "radius": 1.4, "brightness": 0.8, "flicker": 0.21 }
     },
 
-    // Hold Person. The binding circle and rising motes belong to the buff, including for late joiners.
+    // Hold Person. Both streams stay attached to the affected character, including for late joiners.
     "hold-shimmer": {
       "particles": [
-        { "burst": 1, "duration": 1.2, "loop": true, "maxCount": 2, "lifetime": 1.2, "speed": 0,
-          "mesh": "quad-xz", "faceCamera": false, "size": 2.08, "color": "#fff4df",
-          "alpha": { "keys": [[0, 0.28], [0.5, 0.5], [1, 0.28]] },
-          "intensity": 1.45, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/hold-seal.png" },
-        { "rate": 18, "maxCount": 32, "lifetime": [0.8, 1.5], "speed": [1.1, 1.9], "spread": "up",
-          "shape": { "ring": 0.83 }, "roll": [0, 360], "spin": [-100, 100],
+        { "burst": 12, "rate": 15, "maxCount": 25, "lifetime": 1.24, "speed": 0,
+          "align": "velocity", "stretch": 0.22, "size": 0.074, "color": ["#ff7165", "#fff4df", "#ff375c"],
+          "alpha": { "keys": [[0, 0], [0.22, 0.82], [0.76, 0.7], [1, 0]] },
+          "intensity": 1.45, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.66, 1.84, 0, 0, 6.8, 0.92, 0.42] } },
+        { "rate": 14, "maxCount": 24, "lifetime": [0.8, 1.5], "speed": 0, "roll": [0, 360], "spin": [-100, 100],
           "size": { "keys": [[0, 0], [0.24, 0.09], [1, 0.01]] },
           "color": ["#ff5740", "#ffd5a9", "#ff3048"], "alpha": { "keys": [[0, 0], [0.22, 1], [1, 0]] },
-          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.83, 1.98, 0, 3.14, 6.8, 1.02, 0.71] } }
       ],
       "light": { "offset": [0, 1, 0], "color": "#ff2743", "radius": 3.3, "brightness": 0.85, "flicker": 0.06, "fadeIn": 0.1, "fadeOut": 0.2, "fog": 0.15 }
     },

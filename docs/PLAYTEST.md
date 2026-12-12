@@ -6,6 +6,16 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## Preview 5 retest
+
+Record game audio. Let each effect finish before casting the next so its shape and sound are easy to identify.
+
+1. Hold Magic Missile on a dummy for five seconds, then on bare ground. Repeat with the Eternal. Check for shake at both release and impact. Compare the volleys from Eldritch Blast and Scorching Ray.
+2. Put Ice Storm behind a dummy, on a slope, and at a cliff edge. The hail should fall from above the selected patch. The small edge lights should sit on solid ground and leave gaps over empty space. Check Slow, Web, Void Hunger and Earthquake the same way.
+3. Aim Healing Grove across the room. Walk around the sprouting plants and through the edge. Check healing on both sides of the boundary. With Balm unlocked, check a bleeding ally inside the grove while aiming elsewhere.
+4. Start outside the Shroud without an active fatigue timer. Cast Fire Breath, Ice Beam, Drain Life and Meteor separately. Check both versions for a new fatigue timer. An existing timer should count down normally.
+5. Record Meteor alone. Frame the charge, falling stones, ground flashes and embers. Compare with Meteor Swarm. Use Gust of Wind and Blink to check the view stays clear at release.
+
 ## Quick pass
 
 1. Stand behind a practice target and aim Blink at empty ground several metres beyond it. Compare the ring and landing. Repeat with a closed door blocking the route. Try Dimension Door from a safe distance.
@@ -88,4 +98,4 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 ## Bonus • Orbital Strike
 
-Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Stay on the same point through the beam, falling pulse, expanding ring and rising cloud. Keep recording for about 15 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.
+Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Keep the same framing through the charge, beam, falling pulse, outward dust front and rising cloud. Watch nearby cliffs for blue and amber light. Listen for a sharp firing sound followed by a sustained hum, a falling pitch, a crack and rolling thunder. Compare the short first kick with the stronger impact shake. Repeat farther away to check the falloff. Keep recording for about 15 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.

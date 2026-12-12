@@ -99,6 +99,31 @@
   },
 
   "vfx": {
+    // A steady pearl bound to the homing projectile. Only its short violet wake stays behind as it turns.
+    "missile-dart": {
+      "particles": [
+        { "burst": 1, "rate": 30, "maxCount": 5, "lifetime": 0.12, "speed": 0, "size": 0.23, "alpha": 0.65,
+          "color": "#ffeaff", "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [0, 0, 0, 0, 0, 0, 0, 0] } },
+        { "burst": 4, "rate": 64, "maxCount": 12, "lifetime": 0.13, "speed": 0, "size": 0.135, "alpha": 0.76,
+          "align": "velocity", "stretch": 0.15, "color": "#b37aff", "intensity": 1.6, "emissive": 1,
+          "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [4, 0.1, 0.09, 8, 0, 6.283185, 0, 0.65] } },
+        { "burst": 1, "rate": 100, "maxCount": 16, "lifetime": 0.13, "speed": 0.18, "spread": "sphere",
+          "size": { "linear": [0.35, 0.025] }, "alpha": { "linear": [0.85, 0] }, "color": ["#ca8eff", "#7847ff"],
+          "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+    "missile-contact": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.14, "speed": 0, "size": { "linear": [0.37, 0.69] }, "alpha": { "linear": [0.78, 0] },
+          "color": ["#f8dfff", "#b359f6"], "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 9, "lifetime": [0.16, 0.28], "speed": [1.6, 3.3], "spread": "sphere", "drag": 2.6,
+          "align": "velocity", "stretch": 0.055, "size": { "linear": [0.07, 0.01] }, "alpha": { "linear": [1, 0] },
+          "color": ["#faf0ff", "#c988ff", "#6031ff"], "intensity": 1.9, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+
     // Meteor Swarm's own meteors (the game's only meteor look is the Shroud Meteor's purple, and no explosion look takes a colour).
     // GreaterEvocation plays "meteor-fall" high in the sky, turned so its up points back along the path, moves it to the landing spot
     // over 0.7 s (Vfx.Move each tick), stops it there and plays "meteor-impact" as the blast lands. The head is re-spawned many times a
@@ -126,22 +151,23 @@
       ],
       "light": { "color": "#ff8a3a", "radius": 14, "brightness": 6, "flicker": 0.15, "fadeIn": 0.05, "fadeOut": 0.2, "fog": 0.6 }
     },
-    // Where a meteor lands, sized to its 3 m blast: a white-hot flash, fireballs rolling up, a ring running out flat to about 3.5 m,
+    // Where a meteor lands, sized to its 3 m blast: a white-hot flash, fireballs rolling up, a low spray of hot grit,
     // embers thrown out and falling, a column of smoke, and a flash of orange light.
     "meteor-impact": {
       "cullDistance": [150, 200],
       "particles": [
         { "burst": 1, "lifetime": 0.25, "shape": "point", "speed": 0,
-          "size": { "linear": [7, 9] }, "color": ["#ffffff", "#ffb050"], "alpha": { "linear": [1, 0] },
-          "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+          "size": { "linear": [1.7, 3.8] }, "color": ["#fff4c4", "#ffb050"], "alpha": { "linear": [0.86, 0] },
+          "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
         { "burst": 24, "lifetime": [0.4, 0.8], "shape": { "sphere": 0.8 }, "spread": "sphere", "speed": [3, 8], "drag": 3, "gravity": 1,
           "roll": [0, 360], "spin": [-90, 90],
           "size": { "linear": [1.5, 3] },
           "color": { "keys": [[0, "#fff2c0"], [0.3, "#ffa030"], [0.7, "#ff4a10"], [1, "#5a1206"]] }, "alpha": { "linear": [1, 0] },
           "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png" },
-        { "burst": 1, "lifetime": 0.45, "shape": "point", "speed": 0, "mesh": "quad-xz",
-          "size": { "keys": [[0, 1], [1, 7]] }, "color": "#ffb060", "alpha": { "linear": [1, 0] },
-          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 23, "lifetime": [0.32, 0.57], "shape": { "hemisphere": 0.5, "inner": 0.38 }, "spread": "outward",
+          "speed": [5, 8.4], "drag": 1.38, "gravity": -8, "align": "velocity", "stretch": 0.084,
+          "size": { "linear": [0.21, 0.04] }, "color": ["#ffda87", "#ff6921"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
         { "burst": 60, "lifetime": [0.6, 1.4], "shape": { "sphere": 0.5 }, "spread": { "cone": 70 }, "speed": [6, 16],
           "gravity": -12, "drag": 0.5, "align": "velocity", "stretch": 0.04,
           "size": { "linear": [0.14, 0] }, "color": ["#ffe2a0", "#ff6a1a"], "alpha": { "linear": [1, 0] },
@@ -153,34 +179,36 @@
       ],
       "light": { "color": "#ff9040", "radius": 16, "brightness": 8, "lifetime": 0.9, "fadeOut": 0.7, "fog": 0.6 }
     },
-    // Call Lightning's strike, played on the struck foe's feet: a bolt down from the sky, then a second, thinner one a moment later, a
-    // white-blue flash, a ring running out over the ground, sparks thrown up, and a flash of light 4 m up. The bolt is
-    // vfx/lightning-bolt.png (a 2x2 flipbook of jagged bolts, run at 24 frames a second so it crackles) on a camera-facing quad 4 m wide
-    // that rises at 0.5 m/s: align velocity turns its +y up and stretch adds 100 m per m/s, so it stands about 54 m tall on its middle,
-    // half under the ground (hidden there) and half reaching 27 m into the sky. tools/lightning-bolt-texture.py draws it.
+    // Call Lightning. A narrow, almost vertical core with two wider, offset leaders.
+    // Every strand follows the world vertical even if the caster aims down a slope.
     "call-lightning-strike": {
       "cullDistance": [150, 200],
       "particles": [
-        { "burst": 1, "lifetime": 0.32, "shape": "point", "speed": 0.5, "align": "velocity", "stretch": 100,
-          "size": 4, "color": ["#ffffff", "#cfe0ff"], "alpha": { "keys": [[0, 1], [0.3, 0.95], [0.45, 0.25], [0.6, 1], [1, 0]] },
-          "flipbook": { "columns": 2, "rows": 2, "fps": 24 },
-          "intensity": 4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/lightning-bolt.png" },
-        { "burst": 1, "delay": 0.14, "lifetime": 0.2, "shape": "point", "speed": 0.45, "align": "velocity", "stretch": 100,
-          "size": 3, "color": "#dfe8ff", "alpha": { "keys": [[0, 1], [0.5, 0.8], [1, 0]] },
-          "flipbook": { "columns": 2, "rows": 2, "fps": 30 },
-          "intensity": 3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/lightning-bolt.png" },
-        { "burst": 1, "lifetime": 0.3, "shape": "point", "speed": 0,
-          "size": { "keys": [[0, 1.5], [0.2, 4], [1, 4.5]] }, "color": ["#ffffff", "#bcd4ff"], "alpha": { "linear": [1, 0] },
-          "intensity": 3.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 1, "lifetime": 0.4, "shape": "point", "speed": 0, "mesh": "quad-xz",
-          "size": { "linear": [0.5, 6] }, "color": "#a8c8ff", "alpha": { "linear": [0.9, 0] },
-          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 91, "maxCount": 91, "lifetime": 0.29, "speed": 0, "align": "velocity", "stretch": 2.38,
+          "size": 0.28, "color": ["#f6ffff", "#b5d8ff"], "alpha": { "keys": [[0, 1], [0.29, 0.97], [0.51, 0.4], [0.71, 0.87], [1, 0]] },
+          "intensity": 3.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.17, 29, 1.3, 0, 21, 12.8, -0.018] } },
+        { "burst": 59, "maxCount": 59, "lifetime": 0.21, "speed": 0, "align": "velocity", "stretch": 1.83,
+          "size": 0.15, "color": ["#bcf9ff", "#659dfa"], "alpha": { "linear": [0.93, 0] },
+          "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.86, 18, -2.4, 2.53, 8.1, 8.3, 0.11] } },
+        { "burst": 44, "maxCount": 44, "delay": 0.105, "lifetime": 0.23, "speed": 0, "align": "velocity", "stretch": 1.27,
+          "size": 0.16, "color": ["#ffffff", "#a6bdff"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.52, 11, 3, 0.65, 9.8, 4.7, -0.07] } },
+        { "burst": 1, "lifetime": 0.22, "speed": 0,
+          "size": { "linear": [0.54, 2.1] }, "color": ["#ffffff", "#bcd4ff"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 24, "lifetime": [0.21, 0.39], "shape": { "hemisphere": 0.3 }, "spread": "outward", "speed": [4.5, 9],
+          "gravity": -8.5, "drag": 1.45, "align": "velocity", "stretch": 0.094,
+          "size": { "linear": [0.13, 0.03] }, "color": ["#ccfaff", "#a692ff"], "alpha": { "linear": [0.9, 0] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
         { "burst": 30, "lifetime": [0.3, 0.6], "shape": "point", "spread": { "cone": 70 }, "speed": [4, 9],
           "gravity": -9, "drag": 1, "align": "velocity", "stretch": 0.04,
           "size": { "linear": [0.08, 0.02] }, "color": ["#ffffff", "#9cc8ff"], "alpha": { "linear": [1, 0] },
           "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
       ],
-      "light": { "color": "#cfe0ff", "radius": 16, "brightness": 8, "lifetime": 0.35, "fadeOut": 0.3, "flicker": 0.6, "offset": [0, 4, 0], "fog": 0.6 }
+      "light": { "color": "#cfe0ff", "radius": 13, "brightness": 5.2, "lifetime": 0.35, "fadeOut": 0.3, "offset": [0, 4, 0], "fog": 0.27 }
     },
     // Flaming Sphere's orb of fire, about 1.5 m across. The zone moves a step at each hit and shows its VFX again where it is then (every
     // quarter second, 1 m a step at 4 m/s), so each play is one short look of the orb that fades out as the next fades in: a hot
@@ -231,10 +259,10 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        // the game's own magic missile (the Hollow Wisp's), in arcane violet, and its burst on each hit
-        "vfx": { "name": "game:Projectile_Enemy_HollowWisp_MagicMissile", "tint": "#a46bffff" },
-        "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight",
-          "vfx": { "name": "game:Explosion_Enemy_HollowWisp_MagicMissile", "tint": "#a46bffff" } } ]
+        // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
+        "vfx": "missile-dart",
+        "onImpact": [ { "vfx": "missile-contact" } ],
+        "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
@@ -251,7 +279,7 @@
     "eldritch-blast": {
       "name": "Eldritch Blast", "level": 13,
       "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back.",
-      "cast": { "manaCost": 70 },
+      "cast": { "manaCost": 70, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
@@ -273,7 +301,7 @@
     "scorching-ray": {
       "name": "Scorching Ray", "level": 16,
       "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning.",
-      "cast": { "manaCost": 85 },
+      "cast": { "manaCost": 85, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
         "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
@@ -297,7 +325,7 @@
       "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it.",
       "cast": { "manaCost": 95, "animation": "lob", "aim": "ground" },
       "delivery": {
-        "type": "zone", "at": "aim", "aimRange": 40, "radius": 2.5, "seconds": 10, "tickEvery": 1,
+        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
         "vfx": { "name": "impact-moonbeam", "offset": [0, 0.12, 0] },
         "effects": [
@@ -325,7 +353,7 @@
       "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
       "cast": { "manaCost": 100, "animation": "lob", "aim": "ground" },
       "delivery": {
-        "type": "zone", "at": "aim", "aimRange": 30, "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
+        "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
         "vfx": { "name": "flaming-sphere-orb", "offset": [0, 0.8, 0] },
         "effects": [
@@ -355,7 +383,7 @@
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
         // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
-        "type": "zone", "at": "aim", "aimRange": 40, "radius": 5, "seconds": 20, "tickEvery": 2,
+        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 20, "tickEvery": 2,
         "vfx": "call-lightning-strike",
         "effects": [
           { "run": "more-spells.LightningStrike", "damage": { "lightning": 60 }, "flinch": "heavy", "vfx": "call-lightning-strike" }
@@ -407,7 +435,7 @@
     "meteor-swarm": {
       "name": "Meteor Swarm", "level": 46,
       "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",
-      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5 },
+      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
       "delivery": {
         "type": "self",
         "effects": [

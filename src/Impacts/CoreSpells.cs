@@ -32,11 +32,10 @@
 //    whoever casts, so a beam's four hits a second (or two players' beams) refresh the buff instead of stacking impacts.
 //  - Ice Beam's freeze: a foe hit by one caster's Ice Beam for about 3 s without a break gets ice-beam-freeze (blocks/core.json, Kiln's
 //    stun control) for 1.5 s; the next needs another 3 s after it ends.
-//  - The Shroud debuff the copied programs still give their caster (the game's Shroud Beam and Shroud Meteor "result in a debuff that
-//    reduces your Time in the Shroud"): each buff impact of these four spells of a buff Kiln tags Shroud is ignored (SpellEvents.OnImpact,
-//    BuffTags). Only that one impact: a Shroud debuff from anything else, the game's own Shroud too, is never touched.
-//  - A fire burst where each meteor comes down (its landing, or its first hit when the game reports no landing): a look only (Vfx.PlayAt
-//    of the Fireball explosion's VFX), no damage and no crater, so it adds nothing to Meteor's numbers and no protection zone is asked.
+//  - Shroud Fatigue is a caster-side sequence event. The private sequence and item copies clear both buff
+//    references in content/core.json before the cast runs. No buff on the player is removed.
+//  - Each Meteor release uses the mod's explosion clone in content/core.json. The clone owns the fall and the burst, even
+//    when no enemies are hit. Playing another effect per target here would duplicate those strikes.
 //  - Drain Life: a hit of the beam itself heals its caster a quarter of the health the target really lost (EntityDamagedEvent's Amount:
 //    after armour, never more than the target had). The hit is Drain Life's when Kiln's hit cause names one of its items and is a direct
 //    hit: a perk's proc, a damage-over-time tick or any other spell heals nothing (leech blocks don't cover a spell's own hits). A dead
@@ -53,7 +52,7 @@ using Kiln;
 namespace MoreSpells;
 
 /// <summary>Blink's and Dimension Door's jump and ring; the beams' colours; Burning, the frost slow and the freeze on the copied spells' hits; Drain Life's
-/// heal; Meteor's fire bursts.</summary>
+/// heal.</summary>
 public static class CoreSpells
 {
     private const string ModId = "more-spells";
@@ -89,8 +88,6 @@ public static class CoreSpells
     internal static readonly JumpSpell DoorJump = new("dimension-door", "Dimension Door", DoorRange, DoorRange, NeedsSurface: true, BlinkFlash);
     /// <summary>Every spell that jumps here.</summary>
     internal static readonly JumpSpell[] Jumps = [BlinkJump, DoorJump];
-    /// <summary>The burst where a meteor comes down: the VFX the game's Fireball explosion carries (a look, not the explosion).</summary>
-    internal const string MeteorBurst = "Explosion_Player_Spell_Fireball_1";
     /// <summary>The share of the health Drain Life takes that heals its caster.</summary>
     internal const double DrainShare = 0.25;
 
@@ -146,9 +143,6 @@ public static class CoreSpells
     private const double MinBlink = 1;
     // How far from the ring Kiln clients are sent it: more than the farthest reach, so the caster sees it (Vfx.PlayAt's default is 120 m).
     private const double RingRelayMargin = 30, DefaultRelay = 120;
-    // A meteor's burst: one in this many metres and milliseconds (an explosion reports a hit for each foe in it).
-    private const double BurstApart = 3;
-    private const long BurstMs = 500;
     // How long a jump's cast record waits for its jump.
     private const long CastRecordMs = 3000;
     // How long the ringed spot of a jump's cast waits for its jump (the cast's charge, 2.5 s for Dimension Door, and a held release).
@@ -183,8 +177,6 @@ public static class CoreSpells
     private static readonly Dictionary<EntityId, (JumpSpell Spell, bool Eternal, long At)> JumpCasts = new();
     // Each caster's last jump cast start and its ringed spot.
     private static readonly Dictionary<EntityId, JumpStart> JumpStarts = new();
-    // Where meteors burst lately.
-    private static readonly List<(WorldPosition At, long When)> Bursts = [];
     // The items, by id; set once per Register, read on any thread.
     private static volatile Dictionary<ItemId, Spell> _spells = new();
     private static volatile CoreBlocks _blocks = CoreBlocks.None;
@@ -207,7 +199,6 @@ public static class CoreSpells
             Streaks.Clear();
             JumpCasts.Clear();
             JumpStarts.Clear();
-            Bursts.Clear();
         }
         _doorsOffSaid = _castsOffSaid = false;
         _blocksMissingSaid = 0;
@@ -230,7 +221,6 @@ public static class CoreSpells
             TintBeams();   // a world already loaded (a reload); ContentReady does it at each world load
             Subscribe(() => SpellEvents.OnCast(OnCast, int.MinValue), "jump casts are not reported: an eternal jumps as its ammo spell's ring says (else as Blink, 25 m) and no charge comes back");
             Subscribe(() => SpellEvents.OnCastStart(OnCastStart, int.MinValue), "jump cast starts are not reported: no ring, and the aim at the cast's end picks the spot");
-            Subscribe(() => SpellEvents.OnImpact(OnImpact), "the copied spells' impacts are not reported: their Shroud debuff stays and no meteor bursts");
         });
     }
 
@@ -624,50 +614,6 @@ public static class CoreSpells
             if (Streaks.Count > PruneAbove)
                 foreach (var k in Streaks.Where(kv => nowMs - kv.Value.Last > StreakGapMs).Select(kv => kv.Key).ToList()) Streaks.Remove(k);
             return freeze;
-        }
-    }
-
-    /// <summary>A spell's impact (job thread). Only the four copies' own impacts: a buff impact of a buff Kiln tags Shroud (the debuff the
-    /// game's Shroud spells give) is ignored, that one only; a meteor's landing or first hit bursts into flame (a look).</summary>
-    private static void OnImpact(ref SpellImpactEvent e)
-    {
-        if (e.IsNpc) return;
-        var spell = SpellOf(e.Spell);
-        if (spell == Spell.None) return;
-        if (e.Kind == SpellImpactKind.Buff)
-        {
-            if (e.Buff != Guid.Empty && IsShroudDebuff(BuffId.Of(e.Buff))) e.Cancel();
-            return;
-        }
-        if (spell != Spell.Meteor || e.Kind is not (SpellImpactKind.Landed or SpellImpactKind.Hit) || _scheduler is not { } scheduler) return;
-        var at = e.Position;
-        if (!TakeBurst(at, Environment.TickCount64)) return;
-        scheduler.Post(() =>
-        {
-            try
-            {
-                if (Vfx.Available) Vfx.PlayAt(VfxId.Game(MeteorBurst), at);
-            }
-            catch (Exception ex)
-            {
-                _log?.Info($"more-spells: a meteor's burst: {ex.Message}");
-            }
-        });
-    }
-
-    /// <summary>Whether a buff is one of the Shroud's debuffs, which none of the copies may give (any thread).</summary>
-    internal static bool IsShroudDebuff(BuffId buff) => !buff.IsNone && BuffTags.Has(buff, BuffTag.Shroud);
-
-    /// <summary>Whether a meteor bursts at <paramref name="at"/> now: none within <see cref="BurstApart"/> m in the last
-    /// <see cref="BurstMs"/> ms (an explosion reports a hit for each foe in it).</summary>
-    internal static bool TakeBurst(WorldPosition at, long nowMs)
-    {
-        lock (Gate)
-        {
-            Bursts.RemoveAll(b => nowMs - b.When > BurstMs);
-            if (Bursts.Any(b => b.At.DistanceTo(at) < BurstApart)) return false;
-            Bursts.Add((at, nowMs));
-            return true;
         }
     }
 

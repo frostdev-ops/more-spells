@@ -3,101 +3,127 @@
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
   "vfx": {
-    // A bud at the casting hand. The same petals open over the recipient.
+    // The hand opens first, then the same curved leaves unfold around each recipient.
     "mending-bud": {
       "particles": [
-        { "burst": 1, "lifetime": 0.44, "speed": 0,
-          "size": { "keys": [[0, 0.11], [0.55, 0.48], [1, 0.27]] },
-          "alpha": { "keys": [[0, 0], [0.31, 0.9], [1, 0]] },
-          "intensity": 1.5, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-bloom.png" },
-        { "burst": 4, "lifetime": [0.24, 0.42], "shape": { "sphere": 0.12 }, "spread": "outward",
-          "speed": [0.44, 0.95], "drag": 3, "roll": [0, 360], "spin": 110,
-          "size": { "linear": [0.082, 0] }, "alpha": { "linear": [0.84, 0] },
-          "intensity": 1.35, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+        { "burst": 8, "lifetime": 0.44, "speed": 0, "size": 0.12,
+          "alpha": [0, 0.92, 0.74, 0], "align": "velocity", "stretch": 0.09,
+          "color": ["#fffede", "#cefff9"], "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.22, 0.23, 3.2, 0, 0, 0.23, 1] } },
+        { "burst": 1, "lifetime": 0.44, "speed": 0, "size": [0.03, 0.41, 0.29, 0.06],
+          "alpha": [0, 0.8, 0.52, 0], "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0, 0, 0, 0, 0, 0, 1] } }
       ]
     },
     "mending-bloom": {
       "particles": [
-        { "burst": 1, "lifetime": 0.71, "speed": 0.37, "spread": "up",
-          "size": { "keys": [[0, 0.16], [0.24, 0.73], [0.55, 0.66], [1, 0.8]] },
-          "alpha": { "keys": [[0, 0], [0.18, 0.92], [0.55, 0.75], [1, 0]] },
-          "intensity": 1.55, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-bloom.png" },
-        { "burst": 6, "lifetime": [0.45, 0.82], "shape": { "ring": 0.36 }, "spread": "up",
-          "speed": [0.33, 0.82], "gravity": 0.65, "roll": [-40, 40], "spin": [-115, 115],
-          "size": { "keys": [[0, 0], [0.31, 0.09], [1, 0]] }, "alpha": { "linear": [1, 0] },
-          "intensity": 1.75, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
-      ]
+        { "burst": 12, "lifetime": 0.77, "speed": 0, "size": 0.18,
+          "alpha": [0, 0.93, 0.76, 0.44, 0], "align": "velocity", "stretch": 0.16,
+          "color": ["#ffffdc", "#e3fff9"], "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.65, 0.65, 2.4, 0, -0.12, 0.68, 1] } },
+        { "burst": 18, "lifetime": 0.86, "speed": 0, "size": [0.03, 0.11, 0.07, 0.01],
+          "alpha": [0, 1, 0.75, 0], "color": "#fff6ca", "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.73, 0.85, -1.8, 0, -0.2, 0.74, 1] } }
+      ],
+      "light": { "color": "#caffcc", "radius": 1.7, "brightness": 0.59, "lifetime": 0.7, "fadeIn": 0.1, "fadeOut": 0.51, "fog": 0.04 }
     },
-    // The outer stroke is at 480 / 1024. A 32 m card therefore reaches 15 m. The other chants scale it to 10 m.
+    // The chants scale the whole spray from 15 m to 10 or 8 m with VfxRef.Size.
     "mending-wave": {
       "particles": [
-        { "burst": 1, "lifetime": 0.93, "mesh": "quad-xz", "faceCamera": false, "speed": 0.22,
-          "size": { "keys": [[0, 0.5], [0.28, 10], [0.68, 27], [0.83, 32], [1, 32]] },
-          "alpha": { "keys": [[0, 0], [0.11, 0.77], [0.78, 0.52], [1, 0]] },
-          "intensity": 1.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-grove.png" },
-        { "burst": 12, "lifetime": [0.5, 0.95], "shape": { "ring": 0.75 }, "spread": "outward",
-          "speed": [3, 6.5], "gravity": 1.9, "roll": [0, 360], "spin": [-125, 125],
-          "size": { "linear": [0.18, 0.03] }, "alpha": { "linear": [0.83, 0] },
-          "intensity": 1.65, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+        { "burst": 66, "lifetime": 0.96, "speed": 0, "size": 0.125, "align": "velocity", "stretch": 0.67,
+          "alpha": [0, 0.73, 0.89, 0.79, 0.49, 0], "color": ["#fff7d0", "#f2ffff"],
+          "intensity": 1.85, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 15, 1.68, 0.32, 0, 0.32, 0.2, 1] } },
+        { "burst": 37, "lifetime": 1.12, "speed": 0, "size": [0.06, 0.29, 0.22, 0.13], "roll": [0, 360], "spin": [-165, 165],
+          "alpha": [0, 0.9, 0.87, 0.57, 0], "intensity": 1.72, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 15, 2.2, -0.45, 0, 0.45, 0.34, 1] } }
       ]
     },
-    // A single wreath on the ground for all twelve seconds. Leaves rise from the rim to trace it over rough ground.
+    // Six staggered shoots. Stem, leaves and flower tips share growth constants.
+    // The ground contour is separate so none of these need a horizontal card.
     "mending-grove": {
       "particles": [
-        { "burst": 1, "lifetime": 12, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
-          "size": { "keys": [[0, 2], [0.032, 10.667], [1, 10.667]] },
-          "alpha": { "keys": [[0, 0], [0.025, 1], [0.09, 0.67], [0.95, 0.67], [1, 0]] },
-          "intensity": 1.5, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-grove.png" },
-        { "rate": 11, "duration": 10.6, "maxCount": 18, "lifetime": [0.86, 1.4], "shape": { "ring": 4.9 },
-          "speed": [0.39, 0.88], "spread": "up", "roll": [-55, 55], "spin": [-95, 95],
-          "size": { "keys": [[0, 0], [0.26, 0.175], [1, 0.03]] },
-          "color": ["#81eab7", "#ffecad"], "alpha": { "keys": [[0, 0], [0.35, 0.88], [1, 0]] },
-          "intensity": 1.65, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" },
-        { "rate": 5, "duration": 11, "maxCount": 6, "lifetime": [0.65, 1], "shape": { "disc": 4.5 },
-          "speed": [0.6, 1.2], "size": { "keys": [[0, 0], [0.38, 0.115], [1, 0]] },
-          "color": "#ffebaa", "alpha": { "linear": [1, 0] },
-          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+        { "burst": 148, "maxCount": 148, "lifetime": 12, "speed": 0,
+          "size": 0.076, "align": "velocity", "stretch": 0.42,
+          "alpha": { "keys": [[0, 0], [0.065, 0.7], [0.91, 0.61], [1, 0]] },
+          "color": ["#7effb8", "#46e7a6", "#c8fc9d"], "intensity": 1.56, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [0, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
+        { "burst": 60, "maxCount": 60, "lifetime": 12, "speed": 0,
+          "size": 0.23, "align": "velocity", "stretch": 0.08,
+          "alpha": { "keys": [[0, 0], [0.075, 0.78], [0.93, 0.69], [1, 0]] },
+          "color": ["#7bd999", "#acff86", "#65fba3", "#ffdf75"], "intensity": 1.38, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [1, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
+        { "burst": 33, "maxCount": 33, "lifetime": 12, "speed": 0,
+          "size": 0.17, "align": "velocity", "stretch": 0.17,
+          "alpha": { "keys": [[0, 0], [0.046, 0], [0.11, 0.79], [0.93, 0.74], [1, 0]] },
+          "color": ["#ffe485", "#fff5be", "#ffa951"], "intensity": 1.73, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [2, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
+        { "burst": 41, "maxCount": 41, "lifetime": 12, "speed": 0, "size": 0.127,
+          "alpha": { "keys": [[0, 0], [0.12, 0.87], [0.94, 0.9], [1, 0]] },
+          "color": ["#fff5b4", "#ffe17f", "#fffcc6"], "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 5, 2.45, 0.82, 0, 0.45, 0.34, 1] } },
+        { "burst": 23, "maxCount": 23, "lifetime": 12, "speed": 0, "size": 0.091, "spin": [-45, 55],
+          "alpha": { "keys": [[0, 0], [0.12, 0.96], [0.95, 0.88], [1, 0]] },
+          "color": "#a5ffe1", "intensity": 2.05, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 5, 1.73, -0.64, 0, 0.35, 0.23, 1] } },
+        { "burst": 32, "lifetime": 1.37, "speed": 0, "size": [0.02, 0.22, 0.12, 0.02], "roll": [0, 360], "spin": [-140, 140],
+          "alpha": [0, 0.72, 0.76, 0], "color": ["#b0ffdf", "#fdffa8"],
+          "intensity": 1.67, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 5, 1.34, 0.47, 0, 0.2, 0.4, 1] } }
       ],
-      "light": { "offset": [0, 0.7, 0], "color": "#98e9c2", "radius": 4.9, "brightness": 0.48, "lifetime": 12, "fadeIn": 0.42, "fadeOut": 0.66, "fog": 0.06 }
+      "light": { "offset": [0, 1.16, 0], "color": "#a6ffbd", "radius": 5.7, "brightness": 1.16, "lifetime": 12,
+        "fadeIn": 0.69, "fadeOut": 1.1, "flicker": 0.034, "fog": 0.12 }
     },
-    // Each tick only lifts a pair of leaves from the people actually receiving the heal.
+    // A modest spiral on each recipient for the first three quarters of each second.
     "mending-sprout": {
       "particles": [
-        { "burst": 2, "lifetime": [0.53, 0.75], "shape": { "ring": 0.34 }, "spread": "up", "speed": [1.05, 1.55],
-          "roll": [-70, 45], "spin": 96, "size": { "keys": [[0, 0.02], [0.26, 0.13], [1, 0]] },
-          "alpha": { "linear": [0.94, 0] }, "color": ["#a6ffda", "#ffecaa"],
-          "intensity": 1.75, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+        { "burst": 5, "lifetime": 0.75, "speed": 0, "size": 0.13, "alpha": [0, 0.83, 0.72, 0],
+          "color": ["#a6ffda", "#ffecaa"], "intensity": 1.68, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.47, 0.8, 4.8, 0, 0.17, 1.3, 1] } }
       ]
     },
-    // Short, overlapping cards keep up with the head attachment. Fade over the same fraction at each end.
+    // A gold spark in a moving pair of amber wisps. The mark follows the head
+    // throughout the status, even as the creature turns or runs.
     "mending-quarry": {
       "particles": [
-        { "rate": 20, "maxCount": 4, "lifetime": 0.1, "speed": 0, "size": 0.73, "color": "#ffb657",
-          "alpha": { "keys": [[0, 0], [0.5, 1], [1, 0]] }, "intensity": 1.7, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-quarry.png" }
+        { "burst": 1, "rate": 3, "maxCount": 3, "lifetime": 0.61, "speed": 0, "size": 0.29,
+          "color": "#ffcf69", "alpha": [0, 0.98, 0.83, 0], "intensity": 2.3, "emissive": 1,
+          "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [0, 0, 0, 0, 0, 0, 0.2, 0] } },
+        { "burst": 4, "rate": 15, "maxCount": 12, "lifetime": 0.67, "speed": 0, "size": 0.065,
+          "align": "velocity", "stretch": 0.126, "color": "#ffb342", "alpha": [0, 0.93, 0.72, 0],
+          "intensity": 1.9, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.14, 0.34, 2.9, 0, 2.1, 0.23, 0.84] } },
+        { "burst": 4, "rate": 15, "maxCount": 12, "lifetime": 0.67, "speed": 0, "size": 0.065,
+          "align": "velocity", "stretch": 0.126, "color": "#fff4af", "alpha": [0, 0.93, 0.72, 0],
+          "intensity": 1.9, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.14, 0.34, 2.9, 3.141593, 2.1, 0.23, 0.84] } }
       ]
     },
     "mending-sear": {
       "particles": [
-        { "burst": 1, "lifetime": 0.29, "speed": 0.5, "roll": [-12, 12], "spin": -54,
-          "size": { "keys": [[0, 0.61], [0.24, 1.65], [1, 1.93]] },
-          "color": ["#fff4a3", "#ff7e39", "#f44419"], "alpha": { "keys": [[0, 0.65], [0.14, 1], [1, 0]] },
-          "intensity": 2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-flare.png" },
-        { "burst": 9, "lifetime": [0.19, 0.48], "speed": [1.75, 4.2], "spread": "sphere", "drag": 3.6, "gravity": 1.8,
+        { "burst": 20, "lifetime": 0.38, "speed": 0, "size": [0.14, 0.27, 0.18, 0.04], "align": "velocity", "stretch": 0.38,
+          "color": ["#fff4a3", "#ff7e39", "#f44419"], "alpha": [0.55, 1, 0.54, 0],
+          "intensity": 1.87, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.48, 0.65, 3, 0, -0.12, 0.76, 1] } },
+        { "burst": 11, "lifetime": [0.19, 0.48], "speed": [1.75, 4.2], "spread": "sphere", "drag": 3.6, "gravity": 1.8,
           "size": { "linear": [0.065, 0] }, "align": "velocity", "stretch": 0.048, "alpha": { "linear": [1, 0] },
           "color": ["#ffe297", "#ff5b18"], "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
-      ]
+      ],
+      "light": { "color": "#ff954c", "radius": 1.85, "brightness": 1.1, "lifetime": 0.4, "fadeOut": 0.36, "fog": 0.05 }
     },
     "mending-thunder": {
       "particles": [
-        { "burst": 1, "lifetime": 0.21, "speed": 0, "roll": [-24, 24],
-          "size": { "linear": [1.17, 1.85] }, "alpha": { "keys": [[0, 1], [0.32, 0.86], [1, 0]] },
-          "color": ["#def6ff", "#6f9dff"], "intensity": 2.1, "emissive": 1,
-          "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-fork.png" },
-        { "burst": 1, "delay": 0.045, "lifetime": 0.25, "speed": 0, "size": { "linear": [0.3, 2.05] },
-          "color": ["#aff4ff", "#7686fa"], "alpha": { "linear": [0.83, 0] },
-          "intensity": 1.6, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" }
-      ]
+        { "burst": 28, "lifetime": 0.22, "speed": 0, "size": 0.072, "align": "velocity", "stretch": 0.46,
+          "color": ["#def6ff", "#6f9dff"], "alpha": [0.85, 1, 0.53, 0],
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.94, 1.15, 1.6, 0, -0.24, 0, 1] } },
+        { "burst": 16, "delay": 0.045, "lifetime": 0.27, "speed": 0, "size": 0.095, "align": "velocity", "stretch": 0.25,
+          "color": ["#bdf8ff", "#868cff"], "alpha": [0.76, 0.97, 0.55, 0],
+          "intensity": 1.96, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 0.78, 0.86, -3.7, 0, -0.17, 0.22, 1] } }
+      ],
+      "light": { "color": "#84adff", "radius": 2.1, "brightness": 1.28, "lifetime": 0.28, "fadeOut": 0.23, "fog": 0.05 }
     }
   }
 }

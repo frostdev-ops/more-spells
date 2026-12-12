@@ -13,6 +13,7 @@ void seed(inout KilnSprite s, KilnContext c)
 // Path 0: inclined arcs, or a single fixed light when the radius is zero.
 // Path 1: rising or falling helix. Path 2: guardian with a tapering, twisting tail.
 // Path 3: pitched radial blade. Path 4: drifting points on a spherical shell.
+// Path 5: doorway. Its frame faces the other end of the passage.
 void follow(inout KilnSprite s, KilnContext c)
 {
     float4 p = c.user0, q = c.user1;
@@ -21,6 +22,18 @@ void follow(inout KilnSprite s, KilnContext c)
     float r = p.y;
     float h = q.z;
     float3 tangent = float3(-sin(a), 0.0f, cos(a));
+    if (p.x == 5.0f) {
+        // Two ropes twist around a vertical ellipse, with a narrower throat in
+        // between. Follow the actual doorway yaw, including from the side.
+        float phase = a * 5.0f - s.age * 2.7f + q.x;
+        float depth = q.w * sin(phase);
+        float width = r + 0.045f * cos(phase);
+        float3 doorway = float3(width * cos(a), h + p.z * sin(a), depth);
+        tangent = float3(-width * sin(a), p.z * cos(a), 5.0f * q.w * cos(phase));
+        s.position = c.origin + kiln_rotate(c.rotation, doorway * c.scale);
+        s.velocity = kiln_rotate(c.rotation, normalize(tangent) * c.scale);
+        return;
+    }
     if (p.x < 0.5f) {
         h += p.z * sin(a * q.w);
         tangent.y = p.z * q.w * cos(a * q.w) / max(r, 0.05f);

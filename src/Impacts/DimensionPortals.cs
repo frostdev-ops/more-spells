@@ -8,6 +8,7 @@
 // The handler is static, so the mod must register this class once:
 //     DimensionPortals.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the tick handler with the mod; Register closes every pair and starts again.
+using System.Numerics;
 using Kiln;
 
 namespace MoreSpells;
@@ -184,6 +185,9 @@ public static class DimensionPortals
     }
 
     // The doorways stand upright over each foot; Kiln clients as far off as the door's reach see them (the caster arrives 120 m away).
+    internal static Quaternion Facing(WorldPosition from, WorldPosition to) =>
+        Quaternion.CreateFromAxisAngle(Vector3.UnitY, (float)Math.Atan2(to.X - from.X, to.Z - from.Z));
+
     private static void Show(Pair p)
     {
         try
@@ -191,8 +195,8 @@ public static class DimensionPortals
             if (!Vfx.Available) return;
             var life = TimeSpan.FromSeconds(Seconds);
             var relay = (float)(CoreSpells.DoorRange + 80);
-            p.LookA = Vfx.PlayAt(PortalVfx, Middle(p.A), lifetime: life, radius: relay);
-            p.LookB = Vfx.PlayAt(PortalVfx, Middle(p.B), lifetime: life, radius: relay);
+            p.LookA = Vfx.PlayAt(PortalVfx, Middle(p.A), Facing(p.A, p.B), lifetime: life, radius: relay);
+            p.LookB = Vfx.PlayAt(PortalVfx, Middle(p.B), Facing(p.B, p.A), lifetime: life, radius: relay);
         }
         catch (Exception ex)
         {
@@ -204,8 +208,8 @@ public static class DimensionPortals
     {
         try
         {
-            if (p.LookA is { } a) Vfx.Stop(a);
-            if (p.LookB is { } b) Vfx.Stop(b);
+            if (p.LookA is { } a) Vfx.Stop(a, immediate: true);
+            if (p.LookB is { } b) Vfx.Stop(b, immediate: true);
         }
         catch (Exception ex)
         {

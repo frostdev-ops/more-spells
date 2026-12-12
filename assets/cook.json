@@ -1,0 +1,18 @@
+{
+  "format": 1, "tool": "soundcook", "out": "cooked",
+  "guidNamespace": "28a4d63e-cfbf-462f-a569-7fd0fd430bd0",
+  "steps": [
+    { "op": "sound", "name": "orbital-focus", "src": "../audio/orbital-focus.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 80, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-fire", "src": "../audio/orbital-fire.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 68, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-lance", "src": "../audio/orbital-lance.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 72, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-fall", "src": "../audio/orbital-fall.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 78, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-break", "src": "../audio/orbital-break.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 80, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-rolling", "src": "../audio/orbital-rolling.wav", "channels": "mono",
+      "cue": { "scene": "Sfx", "positional": { "min": 85, "max": 220 }, "volume": 0.88, "maxCount": 1 } }
+  ]
+}

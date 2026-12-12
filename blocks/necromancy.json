@@ -57,7 +57,7 @@
       "name": "Chill Touch",
       "description": "A ghostly hand of shroud strikes what you aim at. For six seconds, heals on the target do half as much.",
       "level": 8,
-      "cast": { "manaCost": 34 },
+      "cast": { "manaCost": 34, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
         "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
@@ -84,7 +84,7 @@
       "name": "Heat Metal",
       "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
       "level": 16,
-      "cast": { "manaCost": 72 },
+      "cast": { "manaCost": 72, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": "game:Projectile_Player_Wand_Fire_Heavy_Piercing",
         "onHit": [
@@ -105,14 +105,14 @@
       }
     },
 
-    // T5: [Hunger of Hadar] a patch of darkness ahead that rots and drags everything in it.
+    // T5: [Hunger of Hadar] a patch of darkness at the cursor that rots and drags everything in it.
     "void-hunger": {
       "name": "Void Hunger",
-      "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
+      "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
       "level": 30,
-      "cast": { "manaCost": 155, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob" },
       "delivery": {
-        "type": "zone", "radius": 4.5, "ahead": 6, "seconds": 10, "tickEvery": 1,
+        "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "vfx": "field-void",
         "effects": [
           {
@@ -127,7 +127,7 @@
       },
       // Its ticks are flat, so the twin's strength is the bonus (shroud and ice magic) and its perks, not a bigger number on the zone.
       "eternal": {
-        "description": "A patch of starving darkness opens ahead for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
+        "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
         "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
@@ -146,7 +146,7 @@
       "name": "Disintegrate",
       "description": "A thin red ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
       "level": 38,
-      "cast": { "manaCost": 215 },
+      "cast": { "manaCost": 215, "vfx": { "name": "cast-splinters", "tint": "#ff4838" } },
       "delivery": {
         // a bolt too quick to follow (50 m in a quarter second), the fire wand's piercing streak turned red; where it stops, the red ray is
         // drawn back to the caster (DisintegrateRay) with a red flash
@@ -178,7 +178,7 @@
       "name": "Circle of Death",
       "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends.",
       "level": 47,
-      "cast": { "manaCost": 290 },
+      "cast": { "manaCost": 290, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "onCast": [
         { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 18, "color": "#7a3cffff" } } }
       ],

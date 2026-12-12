@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 // What the abjuration, healing and martial spells do that blocks can't say. Their blocks name the natives with "run".
 //
-// A native runs inside the effect program: no tick-thread API there. So each one only posts a SupportActionEvent (Events.Enqueue is for any
-// thread), and the handlers below do the work on the tick thread. The handlers are static, so the mod must register this class once:
+// A native runs inside the effect program. GroveCast remembers the perk on the zone. Other natives post a SupportActionEvent
+// and the handlers below do the work on the tick thread. The handlers are static, so the mod must register this class once:
 //     SupportSpells.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the subscriptions and the Shelter holds when the mod unloads; Register starts from empty state again.
 //
@@ -10,10 +10,8 @@
 // The two Strikes need none: their "ready" status runs its hit itself (blocks/martial.json, onHitDealt).
 //
 // The Eternals' signatures: each Eternal's fifth enhancement (blocks, "perks") grants this mod's attribute "support-signature" the number of its
-// spell, and a cast of the Eternal then casts the spell's signature ability (an "abilities" block named <spell>-<perk>-cast). Nothing else
-// is needed for the ones a block can say; Hunter's Mark's signature (stamina back from a kill) is paid here, from the mark.
-// TODO(32.37 eternal-overrides): this whole mechanism (the attribute, the perks' numbers, OnSpellCast, the "-cast" abilities) becomes plain
-// "eternal": { "onCast": [...] } on each spell once Kiln's eternal overrides land; the perks then keep only their text.
+// spell. Most signatures cast a separate ability. Hunter's Mark pays stamina from the mark. Healing Grove checks the perk once
+// inside its Eternal's delivery and cleanses on the same zone ticks as the heal.
 using Kiln;
 
 namespace MoreSpells;
@@ -68,6 +66,7 @@ public static class SupportSpells
 
     /// <summary>The key of the mod attribute the signature perks grant, as Kiln writes it: <c>more-spells:support-signature</c>.</summary>
     public const string SignatureKey = Mod + ":support-signature";
+    internal const int BalmCode = 9;
     /// <summary>The GUID Kiln makes of <see cref="SignatureKey"/>: what the blocks' <c>modifies</c> name (the lint schema of 0.2.0-dev.32.37 takes no
     /// <c>mod:name</c> key there, and takes a GUID). A test holds the two together.</summary>
     public static readonly Guid SignatureGuid = new("0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f");
@@ -76,7 +75,7 @@ public static class SupportSpells
     /// <param name="Code">The number the perk's <c>modifies</c> carries.</param>
     /// <param name="Spell">The spell's block name; its Eternal is the spell's <c>-eternal</c> twin.</param>
     /// <param name="Perk">The perk's block name.</param>
-    /// <param name="Ability">The ability block cast with the Eternal; null for Hunter's Mark, whose signature is paid by <see cref="OnDeath"/>.</param>
+    /// <param name="Ability">The ability block cast with the Eternal, or null for Hunter's Mark and Healing Grove.</param>
     public sealed record Signature(int Code, string Spell, string Perk, string? Ability);
 
     /// <summary>All thirteen. The code of a spell is the number in its perk's comment in the blocks; change them together.</summary>
@@ -90,7 +89,7 @@ public static class SupportSpells
         new(6, "healing-word", "healing-word-safeguard", "healing-word-safeguard-cast"),
         new(7, "mass-healing-word", "mass-healing-word-quickening", "mass-healing-word-quickening-cast"),
         new(8, "mass-cure-wounds", "mass-cure-wounds-purge", "mass-cure-wounds-purge-cast"),
-        new(9, "healing-grove", "healing-grove-balm", "healing-grove-balm-cast"),
+        new(BalmCode, "healing-grove", "healing-grove-balm", null),
         new(10, "bless", "bless-fortune", "bless-fortune-cast"),
         new(11, "hunters-mark", "hunters-mark-quarry", null),
         new(12, "searing-strike", "searing-strike-spread", "searing-strike-spread-cast"),
@@ -145,7 +144,14 @@ public static class SupportSpells
     }
 
     // -------------------------------------------------------------------------------------------------- natives -----
-    // Each answers at once and leaves the work to the handlers, a step later.
+
+    // Read the enhancement once per delivery. Swapping spells after release cannot add or remove Balm during the grove.
+    [ImpactNative("GroveCast")]
+    public static bool GroveCast(in NativeContext ctx, EntityId caster) =>
+        RememberBalm(ctx.ImpactId, caster, caster.IsNone ? 0 : _signature?.Get(caster) ?? 0, Environment.TickCount64);
+
+    internal static bool RememberBalm(uint zone, EntityId caster, double signature, long now) =>
+        GreaterEvocation.RememberZone(zone, caster, InForce(signature, BalmCode), now);
 
     /// <summary>The "greater-invisibility-veil" status began; its owner is the target.</summary>
     [ImpactNative("GreaterInvisibilityOn")]
@@ -351,18 +357,23 @@ public static class SupportSpells
         }
     }
 
-    // item id of each Eternal twin -> its signature. Built when the mod loads, or, if the blocks are not in yet, by the first cast after.
+    // Only signatures which need a separate release handler belong in the map. Balm already runs in the grove's delivery.
     private static Dictionary<uint, Signature>? BuildEternals()
     {
         var map = new Dictionary<uint, Signature>();
+        int missing = 0;
         foreach (var s in Signatures)
+        {
+            if (s.Code == BalmCode) continue;
             if (Blocks.Find(s.Spell, Mod) is SpellHandle { Eternal: { } twin }) map[twin.Id] = s;
+            else missing++;
+        }
         if (map.Count == 0)
         {
             Volatile.Write(ref _retryAt, Environment.TickCount64 + 5000);
             return null;
         }
-        if (map.Count < Signatures.Count) _log?.Warn($"more-spells: {Signatures.Count - map.Count} of {Signatures.Count} Eternals have no item, their signatures are off");
+        if (missing != 0) _log?.Warn($"more-spells: {missing} Eternals have no item, their signatures are off");
         return _eternals = map;
     }
 

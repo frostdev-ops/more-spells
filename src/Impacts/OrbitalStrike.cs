@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-using System.Numerics;
 using Kiln;
 
 namespace MoreSpells;
@@ -30,6 +29,7 @@ public sealed class OrbitalStrike
         public readonly EntityId Caster = caster;
         public readonly WorldPosition Center = center;
         public readonly List<VfxHandle> Windup = [];
+        public readonly List<SoundHandle> Charging = [];
         public BuildJob? Job;
     }
 
@@ -146,12 +146,12 @@ public sealed class OrbitalStrike
         return Above(target, Height * (1 - u * (0.32 + 0.68 * u)));
     }
 
-    private VfxHandle Play(string name, WorldPosition at, Quaternion? turn = null, Strike? windup = null)
+    private VfxHandle Play(string name, WorldPosition at, Strike? windup = null)
     {
         try
         {
             if (!Vfx.Available) return default;
-            var h = Vfx.PlayAt(VfxId.Named("more-spells", name), at, turn,
+            var h = Vfx.PlayAt(VfxId.Named("more-spells", name), at,
                 lifetime: windup == null ? null : TimeSpan.FromSeconds(5), radius: RelayRange);
             if (!h.IsNone) windup?.Windup.Add(h);
             return h;
@@ -161,7 +161,7 @@ public sealed class OrbitalStrike
 
     private void Warn(Exception e)
     {
-        if (!_warned) _log.Warn($"Orbital Strike visual unavailable: {e.Message}");
+        if (!_warned) _log.Warn($"Orbital Strike presentation unavailable: {e.Message}");
         _warned = true;
     }
 
@@ -178,20 +178,69 @@ public sealed class OrbitalStrike
         s.Job?.Cancel();
         foreach (var handle in s.Windup) Stop(handle, true);
         s.Windup.Clear();
+        foreach (var h in s.Charging)
+        {
+            try { Sound.Stop(h, TimeSpan.FromMilliseconds(75)); }
+            catch (Exception e) { Warn(e); }
+        }
+        s.Charging.Clear();
+    }
+
+    // Each cue starts at its server beat. A canceled cast never gets as far as the blast mix.
+    private void Cue(string name, WorldPosition at, Strike? windup = null)
+    {
+        try
+        {
+            if (!Sound.Available) return;
+            var h = Sound.PlayAt(SoundId.Named("more-spells", "orbital-" + name), at, radius: RelayRange);
+            if (!h.IsNone) windup?.Charging.Add(h);
+        }
+        catch (Exception e) { Warn(e); }
+    }
+
+    // Visual displacement only. It never steers the camera or interrupts a normal-priority lease.
+    internal static CameraOverride? Tremor(double metres, bool impact)
+    {
+        if (!double.IsFinite(metres) || metres < 0 || metres >= 145) return null;
+        double u = Math.Clamp((metres - 22) / 123, 0, 1);
+        var strength = (float)(1 - u * u * (3 - 2 * u));
+        var duration = TimeSpan.FromMilliseconds(impact ? 1120 : 360);
+        return new CameraOverride(Shake: new CameraShake((impact ? 0.19f : 0.048f) * strength,
+            impact ? 8.5f : 15, TimeSpan.FromMilliseconds(impact ? 960 : 300), impact ? 3817u : 1451u),
+            Duration: duration, Priority: -100);
+    }
+
+    private void Shake(WorldPosition center, bool impact)
+    {
+        try
+        {
+            foreach (var p in Players.All)
+                if (p.InGame && !p.IsDead && Players.PositionOf(p.Entity) is { } feet &&
+                    Tremor(feet.DistanceTo(center), impact) is { } request)
+                    _ = ShakeOne(p.Entity, request);
+        }
+        catch (Exception e) { Warn(e); }
+    }
+
+    private async Task ShakeOne(EntityId player, CameraOverride request)
+    {
+        try
+        {
+            var result = await Camera.Set(player, request);
+            if (!result.Ok && result.ReasonCode is not (CameraReason.Busy or CameraReason.AlreadyOwned))
+                _log.Info($"Orbital Strike camera shake skipped for {player} ({result.ReasonCode}).");
+        }
+        catch (Exception e) { Warn(e); }
     }
 
     private void Beam(Strike s)
     {
-        // Each 30 m segment overlaps its neighbours by 1.67 m. Three planes keep the core in view
-        // regardless of camera azimuth. Yaw the next segment's filaments midway between the last.
-        for (int i = 0; i < 3; ++i)
-        {
-            var at = Above(s.Center, (i + 0.5) * Height / 3);
-            for (int j = 0; j < 3; ++j)
-                Play("orbital-column", at, Quaternion.CreateFromAxisAngle(Vector3.UnitY, (j + i * 0.5f) * MathF.PI / 3), s);
-            Play("orbital-current", at, windup: s);
-        }
-        Play("orbital-scorch", Above(s.Center, 0.3), windup: s);
+        Play("orbital-column", s.Center, s);
+        Play("orbital-current", Above(s.Center, Height / 2), s);
+        Play("orbital-scorch", Above(s.Center, 0.3), s);
+        Cue("fire", Above(s.Center, 8), s);
+        Cue("lance", Above(s.Center, 31), s);
+        Shake(s.Center, false);
     }
 
     private async Task Contact(Strike s, bool final)
@@ -203,14 +252,6 @@ public sealed class OrbitalStrike
             // Use the original surface before excavation. The zone does its own enemy filter.
             var hit = await Abilities.RunImpact(template, at, new ImpactOptions { Root = s.Caster, Tag = "more-spells" });
             if (hit.IsNone) _log.Warn($"Orbital Strike could not start {template}");
-            if (_active != s || !Allowed(s.Caster)) return;
-            // The game's sound and flash only. No second hit, terrain edit or push.
-            var flash = await Explosions.Explode(at, new ExplosionSpec
-            {
-                Owner = s.Caster, Radius = final ? 8 : 3, Targets = ExplosionTargets.NotFriends,
-                Damage = default, PushBack = PushBack.None, Look = final ? ExplosionLook.BombCrate : ExplosionLook.Fireball
-            });
-            if (!flash.Exploded) _log.Warn($"Orbital Strike flash refused: {flash.Reason}");
         }
         catch (Exception e) { _log.Warn($"Orbital Strike contact failed: {e.Message}"); }
     }
@@ -228,12 +269,11 @@ public sealed class OrbitalStrike
         var at = Above(s.Center, 0.8);
         var beam = false;
         var descending = false;
-        var movePulse = true;
-        long nextFlash = PulseMs;
+        long nextLight = PulseMs;
         var exploded = false;
         var wave = false;
         var crown = false;
-        VfxHandle pulse = default;
+        VfxHandle light = default;
         try
         {
             // Long collision rays can report NotLoaded even with a loaded tile. Read the actual
@@ -252,7 +292,9 @@ public sealed class OrbitalStrike
             var start = Environment.TickCount64;
             _ready = start + RecoveryMs;
             Play("orbital-target", Above(s.Center, 0.15), windup: s);
-            Play("orbital-gate", Above(s.Center, Height), Quaternion.CreateFromAxisAngle(Vector3.UnitX, -MathF.PI / 2), s);
+            using var rim = GroundRim.Orbital(s.Center, TimeSpan.FromMilliseconds(ImpactMs));
+            Play("orbital-gate", top, s);
+            Cue("focus", Above(s.Center, 40), s);
             while (_active == s)
             {
                 await _scheduler.NextTick();
@@ -292,20 +334,17 @@ public sealed class OrbitalStrike
                     if (!descending)
                     {
                         descending = true;
-                        pulse = Play("orbital-pulse", point, windup: s);
+                        // The collar runs continuously on the GPU. Only its small pool of moving
+                        // light needs position updates from the server. No emitter restart on a lost packet.
+                        Play("orbital-pulse", s.Center, s);
+                        light = Play("orbital-wake", point, s);
+                        Cue("fall", Above(s.Center, 27), s);
                     }
-                    if (movePulse && !pulse.IsNone)
+                    if (!light.IsNone && elapsed >= nextLight)
                     {
-                        try { movePulse = Vfx.Move(pulse, point) is VfxMoveResult.Moved or VfxMoveResult.Sent; }
-                        catch (Exception e) { Warn(e); movePulse = false; }
-                    }
-                    // Without a working move channel, step the same emitter down the beam. Limit
-                    // the restart rate and retire each old play so no lights remain in the sky.
-                    if (!movePulse && elapsed >= nextFlash)
-                    {
-                        Stop(pulse, true);
-                        pulse = Play("orbital-pulse", point, windup: s);
-                        nextFlash = elapsed + 150;
+                        nextLight = elapsed + 50;
+                        try { Vfx.Move(light, point); }
+                        catch (Exception e) { Warn(e); light = default; }
                     }
                 }
                 if (!exploded && elapsed >= ImpactMs && s.Job == null)
@@ -313,9 +352,13 @@ public sealed class OrbitalStrike
                     if (!OrbitalCrater.TryStart(s.Caster, s.Center, true, out s.Job, out var reason))
                     { Tell(s.Caster, reason); return; }
                     exploded = true;
-                    Stop(pulse, false);
+                    Stop(light, true);
                     s.Windup.Clear(); // all remaining emitters are finite
+                    s.Charging.Clear();
                     Play("orbital-detonation", at);
+                    Cue("break", at);
+                    Cue("rolling", Above(s.Center, 6));
+                    Shake(s.Center, true);
                     _ = Contact(s, true);
                 }
                 if (exploded && !wave && elapsed >= ImpactMs + 320) { wave = true; Play("orbital-aftershock", at); }

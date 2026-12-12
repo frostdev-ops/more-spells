@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Kiln;
 using Kiln.Testing;
 using Assert = Kiln.Testing.Assert;
@@ -387,6 +388,20 @@ public sealed class GreaterConjurationTests
         Assert.InRange(DimensionPortals.Seconds, 19.999, 20.001, "the doors stand 20 s");
         var text = SpellOf("dimension-door").Description ?? "";
         Assert.True(text.Contains("door") && text.Contains("20 seconds") && text.Contains("walks into one"), "the text tells of the doorway");
+    }
+
+    [KilnTest]
+    public void Portal_openings_face_each_other_and_stay_upright()
+    {
+        var start = new WorldPosition(21, 800, 30);
+        var end = new WorldPosition(24, 830, 26);
+        var rotation = DimensionPortals.Facing(start, end);
+        var back = DimensionPortals.Facing(end, start);
+        var normal = Vector3.Transform(Vector3.UnitZ, rotation);
+        Assert.True(Vector3.Distance(normal, new Vector3(0.6f, 0, -0.8f)) < 0.0001f);
+        Assert.True(Vector3.Distance(Vector3.Transform(Vector3.UnitZ, back), -normal) < 0.0001f);
+        Assert.True(Vector3.Distance(Vector3.Transform(Vector3.UnitY, rotation), Vector3.UnitY) < 0.0001f);
+        Assert.True(float.IsFinite(DimensionPortals.Facing(start, start with { Y = 845 }).W));
     }
 
     [KilnTest]

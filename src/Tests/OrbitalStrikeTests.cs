@@ -8,6 +8,30 @@ namespace MoreSpells;
 public sealed class OrbitalStrikeTests
 {
     [KilnTest]
+    public void Tremor_fades_with_distance_and_preserves_player_input()
+    {
+        foreach (var distance in new[] { double.NaN, double.PositiveInfinity, -1, 145, 200 })
+            Assert.Null(OrbitalStrike.Tremor(distance, true));
+        foreach (var impact in new[] { false, true })
+        {
+            float last = 1;
+            foreach (double metres in new[] { 0, 25, 65, 90, 120, 144 })
+            {
+                var request = Assert.NotNull(OrbitalStrike.Tremor(metres, impact));
+                var shake = request.Shake!;
+                Assert.True(request.InputPolicy == CameraInputPolicy.VisualOnly && request.Priority < 0);
+                Assert.True(request.Mode == null && request.Lens == null && request.Profile == null && request.Path == null);
+                Assert.True(shake.AmplitudeMetres > 0 && shake.AmplitudeMetres < last);
+                Assert.True(shake.Falloff <= request.Duration && request.Duration.TotalSeconds <= 1.2);
+                last = shake.AmplitudeMetres;
+            }
+        }
+        var beam = OrbitalStrike.Tremor(75, false)!.Shake!;
+        var blast = OrbitalStrike.Tremor(75, true)!.Shake!;
+        Assert.True(blast.AmplitudeMetres > 3 * beam.AmplitudeMetres && blast.FrequencyHz < beam.FrequencyHz);
+    }
+
+    [KilnTest]
     public void Sky_requires_every_in_world_cell_to_be_loaded_and_clear()
     {
         // A clear 85 m beam at the lab target, where the collision ray reported NotLoaded.
@@ -64,7 +88,7 @@ public sealed class OrbitalStrikeTests
         Assert.True((item.Get("flags").Name ?? "").Contains("HasPIDE"), "one persistent item like the native Eternal");
         Assert.True(Content.Recipes.Get("more-spells.orbital-strike.recipe") == null);
         Assert.True(Content.Recipes.Get("more-spells.orbital-strike-eternal.recipe") == null);
-        foreach (var suffix in new[] { "target", "gate", "column", "current", "scorch", "pulse", "detonation", "aftershock", "crown" })
+        foreach (var suffix in new[] { "target", "gate", "column", "current", "scorch", "pulse", "wake", "detonation", "aftershock", "crown" })
             Assert.NotNull(Blocks.Find("orbital-" + suffix, "more-spells"), suffix);
         foreach (var (name, radius) in new[] { ("orbital-ignition", OrbitalCrater.SearRadius), ("orbital-blast", OrbitalStrike.BlastRadius) })
         {

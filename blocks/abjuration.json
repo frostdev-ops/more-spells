@@ -161,7 +161,7 @@
     "mage-armor": {
       "name": "Mage Armor",
       "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
-      "cast": { "manaCost": 20 },
+      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#9b7bff" }, "applies": "mage-armor-ward" } ] },
       "level": 8,
@@ -180,7 +180,7 @@
     "elemental-ward": {
       "name": "Elemental Ward",
       "description": "For six seconds you take half damage from fire, ice, lightning and poison.",
-      "cast": { "manaCost": 30 },
+      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#59d6ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#7fe0c8" }, "applies": "elemental-ward-resist" } ] },
       "level": 13,
@@ -200,7 +200,7 @@
     "lesser-restoration": {
       "name": "Lesser Restoration",
       "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding.",
-      "cast": { "manaCost": 35 },
+      "cast": { "manaCost": 35, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "mending-wave", "size": 0.53333, "tint": "#79f8ff", "offset": [0, 0.09, 0] },
         "effects": [ {
           "vfx": { "name": "cleanse-rise", "offset": [0, 0.14, 0] },
@@ -221,7 +221,7 @@
     "greater-invisibility": {
       "name": "Greater Invisibility",
       "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
-      "cast": { "manaCost": 90 },
+      "cast": { "manaCost": 90, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "veil-fold", "offset": [0, 1.02, 0] }, "applies": "greater-invisibility-veil" } ] },
       "level": 37,
@@ -240,7 +240,7 @@
     "spirit-guardians": {
       "name": "Spirit Guardians",
       "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m.",
-      "cast": { "manaCost": 80 },
+      "cast": { "manaCost": 80, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
       "level": 29,

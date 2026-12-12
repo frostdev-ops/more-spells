@@ -57,7 +57,7 @@
     "false-life": {
       "name": "False Life", "level": 13,
       "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it.",
-      "cast": { "manaCost": 35 },
+      "cast": { "manaCost": 35, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
         "type": "self",
         "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#f4eedc" }, "applies": "false-life-ward" } ]
@@ -79,7 +79,7 @@
     "armor-of-agathys": {
       "name": "Armor of Agathys", "level": 17,
       "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it.",
-      "cast": { "manaCost": 45 },
+      "cast": { "manaCost": 45, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
       "delivery": {
         "type": "self",
         "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#8fd3ff" }, "applies": "armor-of-agathys-frost" } ]

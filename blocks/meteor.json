@@ -1,0 +1,85 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // The staff's HandR notifier lights up once when the volley starts. Both
+    // helices track the hand every frame as the caster completes the swing.
+    "meteor-kindling": {
+      "particles": [
+        { "burst": 22, "maxCount": 22, "lifetime": 0.52, "speed": 0, "size": [0.055, 0.107, 0.061, 0.01],
+          "align": "velocity", "stretch": 0.13, "alpha": [0.3, 1, 0.77, 0], "color": ["#fff4b4", "#ffb134", "#ff6422"],
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.18, 0.69, 14, 0, 7.5, 0.16, 1.5] } },
+        { "burst": 16, "maxCount": 16, "lifetime": 0.57, "speed": 0, "size": [0.05, 0.084, 0.041, 0.012],
+          "align": "velocity", "stretch": 0.11, "alpha": [0.25, 0.95, 0.64, 0], "color": ["#ffb935", "#ff641b", "#cf2310"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/aura.spv", "constants": [1, 0.23, 0.88, 14, 3.141593, 7.5, 0.16, 1.5] } }
+      ],
+      "light": { "color": "#ff9a4a", "radius": 2.15, "brightness": 0.82, "lifetime": 0.56, "fadeIn": 0.07, "fadeOut": 0.37, "fog": 0.04 }
+    },
+    // The clone in content/core.json plays this on creation. Each stone has its
+    // own clock and landing point. Counts and light strength are per volley member.
+    "meteor-descent": {
+      "cullDistance": [85, 120],
+      "particles": [
+        // A hot core, rotating basalt crust and molten seams at different depths.
+        { "burst": 9, "maxCount": 9, "lifetime": 0.52, "speed": 0, "size": [0.62, 0.84, 0.83, 1.04],
+          "alpha": [0.21, 0.94, 0.95, 0.92, 1], "color": ["#ff6729", "#ffb650", "#fff8c7"],
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.22, 24, 0.5, 0, 0, 0, 0] } },
+        { "burst": 32, "maxCount": 32, "lifetime": 0.5, "speed": 0, "size": [0.28, 0.39, 0.42, 0.36],
+          "alpha": [0.6, 1, 1, 1], "spin": [-410, 410], "color": ["#5c2620", "#3e2926", "#a2421c"],
+          "intensity": 0.83, "emissive": 0.56, "blend": "alpha", "texture": "vfx/hold-shard.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.45, 24, 0.5, 0, 0, 0, 0] } },
+        { "burst": 22, "maxCount": 22, "lifetime": 0.51, "speed": 0, "size": [0.13, 0.22, 0.22, 0.38],
+          "alpha": [0.36, 1, 0.77, 1], "color": ["#ff4816", "#ff7828", "#ffce5c"],
+          "intensity": 2.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.52, 24, 0.5, 0, 0, 0, 0] } },
+        // The wake is sampled from earlier points on the accelerating trajectory.
+        { "burst": 40, "maxCount": 40, "lifetime": 0.63, "speed": 0, "size": 0.48,
+          "align": "velocity", "stretch": 1.68, "alpha": [0.4, 0.82, 0.84, 0.86, 0.89, 0.6, 0],
+          "color": "#ff9d47", "intensity": 1.55, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 0.83, 24, 0.5, 0.13, 0, 0, 0] } },
+        { "burst": 19, "maxCount": 19, "lifetime": 0.65, "speed": 0, "size": 0.083,
+          "align": "velocity", "stretch": 1.32, "alpha": [0.57, 1, 1, 0.8, 0.5, 0],
+          "color": "#ffe59c", "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 1.52, 24, 0.5, 0.15, 0, 0, 0] } },
+        { "burst": 13, "maxCount": 13, "lifetime": 0.65, "speed": 0, "size": 1.1,
+          "spin": [-105, 115], "alpha": [0.12, 0.33, 0.33, 0.27, 0.22, 0],
+          "color": "#996a53", "intensity": 0.9, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 1.3, 24, 0.5, 0.15, 0, 0, 0] } },
+        // Contact at the native explosion program's WaitTime, including misses.
+        { "burst": 17, "maxCount": 17, "delay": 0.5, "lifetime": 0.38, "speed": 0,
+          "size": [0.78, 1.65, 1.01, 0.3], "alpha": [1, 0.9, 0.5, 0], "color": ["#ffffdb", "#ff8821", "#f63714"],
+          "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 2.37, 1.6, 0, 0, 0, 0, 0] } }
+      ],
+      "light": { "color": "#ff973b", "radius": 5.8, "brightness": 1.26, "lifetime": 0.65, "fadeIn": 0.5, "fadeOut": 0.15, "fog": 0.08 }
+    },
+    // Played at the actual entity's OnDestroy after its post-hit wait. Decay on a
+    // separate effect so the dying carrier cannot cut off the cinders.
+    "meteor-aftermath": {
+      "cullDistance": [75, 115],
+      "particles": [
+        { "burst": 26, "maxCount": 26, "lifetime": [0.56, 1.22], "speed": 0, "size": [0.13, 0.1, 0.02],
+          "align": "velocity", "stretch": 0.085, "alpha": [1, 1, 0.82, 0.67, 0], "color": ["#fff1a2", "#ffb349", "#ef4514"],
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 3.18, 2.93, 0, 0, 0, 0, 0] } },
+        { "burst": 11, "maxCount": 11, "lifetime": [0.64, 1.03], "speed": 0, "spin": [-570, 460],
+          "size": [0.24, 0.15, 0.085], "alpha": [1, 1, 1, 0], "color": ["#ffc782", "#733322", "#31201c"],
+          "intensity": 1.1, "emissive": 0.69, "blend": "alpha", "texture": "vfx/hold-shard.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 2.75, 1.84, 0, 0, 0, 0, 0] } },
+        { "burst": 11, "maxCount": 11, "lifetime": [1.15, 2.56], "speed": 0, "spin": [-87, 78],
+          "size": [0.64, 1.13, 1.67, 1.92], "alpha": [0.13, 0.47, 0.26, 0.17, 0],
+          "color": ["#ff923d", "#a54d22", "#503b37", "#392c25"], "intensity": 0.96, "emissive": 0.42,
+          "blend": "alpha", "texture": "vfx/orbital-impact-billow.png", "depthFade": 0.12,
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [3, 1.73, 3.64, 0, 0, 0, 0, 0] } },
+        { "burst": 17, "maxCount": 17, "lifetime": [1.45, 2.87], "speed": 0, "size": [0.16, 0.078, 0.037],
+          "alpha": [0.9, 1, 0.67, 0.7, 0], "color": ["#ffef9d", "#ff7d2b", "#e8310f"],
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": { "file": "shaders/build/meteor.spv", "constants": [3, 1.93, 3.13, 0, 0, 0, 0, 0] } }
+      ],
+      "light": { "color": "#ff6a26", "radius": 4.4, "brightness": 0.81, "lifetime": 2.29, "fadeIn": 0.02, "fadeOut": 2.25, "flicker": 0.14, "fog": 0.08 }
+    }
+  }
+}

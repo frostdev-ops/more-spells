@@ -8,7 +8,11 @@ public sealed class MoreSpellsMod : Mod
 {
     public override void OnLoad()
     {
+        // Kiln 32.38 shares one projected floor between hits, visuals and the opening effects.
+        // Automatic JSON can compile on first lookup, so opt in before any registration touches it.
+        GroundRim.SelectGroundZones(this);
         SpellLoot.Register(this);
+        GroundRim.Register(this);
         SpellGuide.Register(this);
         OrbitalStrike.Register(this);
         WardHud.Register();

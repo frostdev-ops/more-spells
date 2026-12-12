@@ -10,9 +10,19 @@ Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell boo
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
 
-Preview 4 uses two particle shaders for attached effects and spell volumes. Kiln flags the mod as
-**advanced** for these shaders. The package still uses the 32.37 SDK and contains no extra runtime DLL.
-Install the same build on the server and on each player’s client.
+Preview 5 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
+the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
+sounds on each client before play.
+
+## Placing a spell
+
+Hold the staff on a patch of ground to preview the area. Healing Grove, Ice Storm, Faerie Fire, Shatter,
+Web, Spike Growth, Stinking Cloud, Slow and Void Hunger now reach 30 m. Small points of light trace each
+area after release. They follow the terrain independently and leave gaps at drop-offs.
+
+Kiln 32.37 can still stop an aimed area on a creature. On hosts with the 32.38 ground placement feature,
+stationary areas aim past creatures and use the same floor position for hits and effects. If there’s no
+valid ground in range, the area fizzles. Movement spells and travelling clouds use their own rules.
 
 ## Getting your first spell
 
@@ -70,7 +80,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 |---|---|---|---|
 | Fire Breath | T5 | A held beam of fire that sets foes burning. | Wildfire: a foe you kill bursts into flame and sets those near it burning. |
 | Ice Beam | T5 | A held beam of ice that slows, and freezes a foe held in it for 3 seconds. | Shatter: a foe you kill shatters, hurting and slowing those near it. |
-| Meteor | T4 | A meteor falls where you aim and sets foes burning. | Aftershock: your hits have a 20% chance to stun for 2 seconds. |
+| Meteor | T4 | A volley of molten stones breaks into cinders at the cursor and sets foes burning. | Aftershock: your hits have a 20% chance to stun for 2 seconds. |
 | Drain Life | T4 | A held beam of shroud that heals you a quarter of the damage it does. | Soul Harvest: each foe you kill gives you 30 mana. |
 | Blink | T3 | Jump to the ground you aim at, up to 25 m away (Eternal: 35 m). A wall or closed door in the way stops it and you keep the charge. | Slipstream: when you are hit, a 20% chance to move 30% faster for 4 seconds. |
 
@@ -83,9 +93,9 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Burning Hands | T2 | A fan of flame that sets foes alight. | Spreading Fire: a kill sets foes within 4 m alight. |
 | Thunderwave | T2 | A wave of thunder that throws everything near you back. | Ringing Ears: everything it hits is stunned for 1 second. |
 | Faerie Fire | T2 | Lights up a patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |
-| Shatter | T3 | A loud burst a few metres ahead that hits hard and staggers. | Crack: foes it hits take more physical damage for 6 seconds. |
+| Shatter | T3 | A burst of sound at the cursor hits hard and staggers foes. | Crack: foes it hits take more physical damage for 6 seconds. |
 | Lightning Bolt | T4 | A bolt along a line, through up to eight foes. | Fork: a 35% chance to fork to foes near each one it hits. |
-| Ice Storm | T4 | A burst of ice, then hail on a patch of ground. | Flash Freeze: the first burst freezes foes for 1.5 seconds. |
+| Ice Storm | T4 | A burst of ice at the cursor, then four seconds of wind-driven hail. | Flash Freeze: the first burst freezes foes for 1.5 seconds. |
 | Cone of Cold | T5 | A blast of cold in front of you that hurts, slows and may freeze. | Shatter: frozen foes may shatter and hurt those near them. |
 | Prismatic Spray | T6 | A fan of colours; each foe is struck by a random element. | Second Colour: every foe is also struck by lightning and slowed. |
 | Sunburst | T7 | A burst of sunlight around you that burns and stuns. | Healing Light: each foe it burns heals you 20 health. |
@@ -106,9 +116,9 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Spell | Tier | What it does | Eternal's signature |
 |---|---|---|---|
 | Goodberry | T1 | Ten berries that feed and heal. | Wild Bounty: heals you receive are 25% stronger. |
-| Web | T3 | Sticky strands on the ground ahead slow foes by 70%. | Sticky Hide: whoever hits you is slowed. |
-| Spike Growth | T3 | Thorns on the ground ahead hurt and slow foes. | Thornmail: whoever hits you takes pierce damage and is slowed. |
-| Stinking Cloud | T4 | A foul cloud ahead poisons and staggers foes. | Foul Breath: whoever hits you is poisoned and slowed. |
+| Web | T3 | Sticky strands where you aim slow foes by 70%. | Sticky Hide: whoever hits you is slowed. |
+| Spike Growth | T3 | Thorns where you aim hurt and slow foes. | Thornmail: whoever hits you takes pierce damage and is slowed. |
+| Stinking Cloud | T4 | A foul cloud at the cursor poisons and staggers foes. | Foul Breath: whoever hits you is poisoned and slowed. |
 | Spiritual Weapon | T4 | A spirit totem ahead shoots lightning at foes for 30 seconds. | Guardian Spirit: you heal 6 health each time you are hit. |
 | Word of Recall | T4 | After 5 seconds, you are carried home to where you respawn. | Traveller's Stride: you move 10% faster. |
 
@@ -142,7 +152,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 |---|---|---|---|
 | Healing Word | T2 | Heals the ally you face for 60, or you. | Safeguard: also a shield that soaks 40 damage. |
 | Bless | T2 | Your side within 10 m deals more and takes less damage for a minute. | Fortune: 5% more critical chance too. |
-| Healing Grove | T4 | A glade ahead heals your side inside it for 12 seconds. | Balm: it also stops bleeding. |
+| Healing Grove | T4 | A glade grows where you aim and heals allies inside for 12 seconds. | Balm: it also stops bleeding. |
 | Mass Healing Word | T5 | Heals your side within 15 m for 90 each. | Quickening: everyone it reaches runs 40% faster for 3 seconds. |
 | Mass Cure Wounds | T6 | Heals your side within 10 m for 180 each and stops bleeding. | Purge: also cleanses poison and burning. |
 
@@ -158,7 +168,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 |---|---|---|---|
 | Chill Touch | T1 | A shroud hand; heals on the target do half for 6 seconds. | Life Taken: a kill heals you 30. |
 | Heat Metal | T3 | Sets the target burning hard for 10 seconds. | Spreading Heat: the heat jumps to foes near it. |
-| Void Hunger | T5 | A patch of darkness ahead hurts and slows foes for 10 seconds. | Feast: a kill gives you 40 mana. |
+| Void Hunger | T5 | A patch of darkness where you aim hurts and slows foes for 10 seconds. | Feast: a kill gives you 40 mana. |
 | Disintegrate | T6 | A ray that does huge shroud damage and digs a small hole in soft ground. | Reclaimed: a kill gives you 108 mana. |
 | Circle of Death | T7 | A wave of death around you that spares your friends. | Last Breath: a kill sends out a second wave. |
 
@@ -170,7 +180,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Feather Fall | T1 | You and friends near you take no fall damage for a minute. | Light Step: climbing costs 25% less stamina. |
 | Thorn Lash | T1 | A whip of thorns that hurts and pulls the target to you. | Barbed Hide: whoever hits you is rooted for 1 second. |
 | Gust of Wind | T3 | A gust that knocks foes back, no damage. | Gale Ward: whoever hits you is blown back. |
-| Slow | T4 | Foes in a patch of ground ahead move 50% slower. | Borrowed Time: your spells charge 15% faster. |
+| Slow | T4 | Foes in the targeted area move 50% slower. | Borrowed Time: your spells charge 15% faster. |
 | Haste | T4 | You move, swing and shoot 30% faster for 30 seconds, then tire. | Quick Feet: you sprint 15% faster. |
 | Hold Person | T4 | Crossed bands of crimson and gold bind the target for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
 | Fly | T6 | You fly for 30 seconds, on servers that allow flying. | Wind Rider: gliding costs 30% less stamina. |
@@ -186,7 +196,9 @@ With creative mode enabled (`/creative on` for admins), type `/orbital` with a f
 and select Orbital Strike. Aim at open ground within 100 m. For a wide view of the whole beam, cast from 60–90 m
 away. The spell needs world-edit permission and clear ground away from bases and protected areas.
 
-An 85 m column sears a 6 m radius, then a pulse accelerates down it. The impact sends a wave through enemies within
+Watch the sky open and listen for a rising pitch. After 1.4 seconds an 85 m column sears a 6 m radius
+with a brief camera kick. A collar of energy descends and hits at 3.8 seconds, sending up a rolling cloud.
+The second shock shakes nearby cameras more strongly and fades with distance. It hits enemies within
 35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
 across the world. There is no loot drop, recipe or separate Eternal version. Switching creative mode off disables
 the spell even if you still have the item.

@@ -31,12 +31,12 @@ internal static class SpellVisuals
                 Check(spells.Add(entry.Name) && references.Count > 0, $"{entry.Name} needs a cast, delivery or hit visual");
         }
 
-        // The four native spell pairs borrow the game's meteor or use separate, tintable copies of the beam.
+        // The four native spell pairs each need a private cast. Both the sequence event and its item
+        // fallback can give the caster Shroud Fatigue before anything lands.
         var core = Read("content/core.json");
         var items = core.GetProperty("items");
         var sequences = core.GetProperty("sequences").GetProperty("add").EnumerateArray()
-            .ToDictionary(s => s.GetProperty("name").GetString(), s =>
-                s.GetProperty("fields").GetProperty("events[SpawnEntityEvent#0].templateReference").GetString());
+            .ToDictionary(s => s.GetProperty("name").GetString(), s => s.GetProperty("fields"));
         var templates = core.GetProperty("templates").GetProperty("add").EnumerateArray()
             .Select(t => t.GetProperty("name").GetString()).ToHashSet();
         foreach (var item in items.GetProperty("add").EnumerateArray())
@@ -44,12 +44,20 @@ internal static class SpellVisuals
             var name = item.GetProperty("name").GetString();
             var key = name.Replace("-eternal", "");
             spells.Add(key["more-spells.".Length..]);
+            var data = items.GetProperty(name);
+            var sequence = data.GetProperty("sequences[0].sequence").GetString();
+            Check(sequence == key + ".cast" && sequences.ContainsKey(sequence), $"{name} lost its private cast");
+            var fields = sequences[sequence];
+            Check(fields.TryGetProperty("events[ApplyBuffEvent#0].buffTypeOverride", out var buff) &&
+                buff.GetString() == "none", $"{name} inherited Shroud Fatigue from its cast");
+            Check(data.TryGetProperty("equipment.appliedBuff", out var fallback) && fallback.GetString() == "none",
+                $"{name} inherited Shroud Fatigue from its item");
             if (key == "more-spells.meteor")
                 Check(item.GetProperty("base").GetString().Contains("_Meteor_"), $"{name} lost its meteor");
             else
             {
-                var sequence = items.GetProperty(name).GetProperty("sequences[0].sequence").GetString();
-                Check(sequences[sequence] == key + ".beam" && templates.Contains(key + ".beam"),
+                Check(fields.GetProperty("events[SpawnEntityEvent#0].templateReference").GetString() == key + ".beam" &&
+                    templates.Contains(key + ".beam"),
                     $"{name} lost its individually coloured beam");
             }
         }
@@ -80,6 +88,9 @@ internal static class SpellVisuals
                     Math.Abs(360 * args[2].GetDouble() / Math.PI - spell.GetProperty("angle").GetDouble()) < .001, name);
             }
         }
+        var door = fx["dimension-door-portal"].EnumerateArray().Where(p => p.TryGetProperty("shader", out _)).ToList();
+        Check(door.Count == 3 && door.All(p => p.GetProperty("shader").GetProperty("constants")[0].GetInt32() == 5),
+            "Dimension Door needs a world-facing opening and a passage with depth");
         Check(fx["hold-bonds"].EnumerateArray().All(p => p.GetProperty("lifetime").GetInt32() == 6
             && p.GetProperty("shader").GetProperty("file").GetString() == "shaders/build/aura.spv"), "Hold Person");
     }

@@ -166,6 +166,30 @@ public sealed class CoreTests
         }
     }
 
+    // The actor checks the sequence first and falls back to the item, even on a miss.
+    [KilnTest]
+    public void No_copy_can_give_the_caster_Shroud_Fatigue()
+    {
+        const string apply = "events[ApplyBuffEvent#0].buffTypeOverride";
+        const string fallback = "equipment.appliedBuff";
+        const string cast = "sequences[0].sequence";
+        var fatigue = Guid.Parse("366d398b-14b8-4f36-b5db-2d8d9dec8d4a");
+        foreach (var name in new[] { "Attack_Player_Staff_Overlay_Channel_ShroudBeam", "Attack_Player_Staff_FixedAnim_Meteor_AOE" })
+            Assert.Equal(fatigue, Assert.NotNull(Content.Sequences.Get(name), name).Get(apply).Guid, $"{name}: vanilla cast preserved");
+        var meteor = Assert.NotNull(Content.ItemData.Get("Ammo_T4_Spell_Fog_Meteor_lvl27"));
+        Assert.Equal(fatigue, meteor.Get(fallback).Guid, "vanilla Meteor keeps the fallback too");
+
+        foreach (var copy in Copies)
+        {
+            var item = Assert.NotNull(Content.ItemData.Get(G(copy.Name)), copy.Name);
+            var name = G(copy.Name.Replace("-eternal", "")) + ".cast";
+            var sequence = Assert.NotNull(Content.Sequences.Get(name), name);
+            Assert.Equal(sequence.Guid, item.Get(cast).Guid, $"{copy.Name}: private cast");
+            Assert.Equal(Guid.Empty, sequence.Get(apply).Guid, $"{name}: no caster buff override");
+            Assert.Equal(Guid.Empty, item.Get(fallback).Guid, $"{copy.Name}: no item fallback");
+        }
+    }
+
     [KilnTest]
     public void Every_Eternal_is_one_Legendary_item_with_four_stat_perks_and_its_signature_perk_last()
     {
@@ -477,12 +501,6 @@ public sealed class CoreTests
         Assert.Equal(CoreSpells.FrostSlow, CoreSpells.StatusOf(CoreSpells.Spell.IceBeam)?.Buff, "Ice Beam slows");
         Assert.Null(CoreSpells.StatusOf(CoreSpells.Spell.DrainLife), "Drain Life puts nothing on");
         Assert.Null(CoreSpells.StatusOf(CoreSpells.Spell.None), "nothing else either");
-        // the copies' shroud debuffs are dropped (by Kiln's buff tags); their own Burning and slow are not
-        Assert.True(CoreSpells.IsShroudDebuff(0x51098401u), "Shroud Fatigue is a shroud debuff");
-        Assert.True(CoreSpells.IsShroudDebuff(0x72335558u), "In Deadly Shroud is a shroud debuff");
-        Assert.True(!CoreSpells.IsShroudDebuff(CoreSpells.Burning), "Burning is not");
-        Assert.True(!CoreSpells.IsShroudDebuff(CoreSpells.FrostSlow), "the frost slow is not");
-
         var foe = new EntityId(0x7fff_ff10u);
         try
         {
