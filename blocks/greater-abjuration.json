@@ -16,7 +16,7 @@
     "false-life-ward": {
       "name": "False Life", "description": "Borrowed vitality soaks the next 30 damage you take.",
       "kind": "buff", "seconds": 600, "refreshes": false,
-      "absorbs": { "amount": 30 }
+      "absorbs": { "color": "#f4eedcff", "amount": 30 }
     },
     // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s. It can't run
     // away: onAbsorb runs a step after the hit, never inside it, so two holders hitting each other back stop when their pools are spent (40 a
@@ -24,7 +24,7 @@
     "armor-of-agathys-frost": {
       "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
       "kind": "buff", "seconds": 600, "refreshes": false,
-      "absorbs": {
+      "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
         "onAbsorb": [ { "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }

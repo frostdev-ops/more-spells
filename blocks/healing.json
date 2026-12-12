@@ -88,7 +88,7 @@
     "healing-word-safeguard-shield": {
       "name": "Safeguard", "description": "A shield soaks the next 40 damage you take.",
       "kind": "buff", "seconds": 5, "refreshes": false,
-      "absorbs": { "amount": 40 }
+      "absorbs": { "color": "#9dffb0ff", "amount": 40 }
     },
 
     // Eternal Mass Healing Word: 40% faster for 3 s.

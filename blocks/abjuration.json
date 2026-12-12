@@ -81,7 +81,7 @@
     "mage-armor-bulwark-shield": {
       "name": "Bulwark", "description": "A shield of force soaks the next 50 damage you take.",
       "kind": "buff", "seconds": 600, "refreshes": false,
-      "absorbs": { "amount": 50 }
+      "absorbs": { "color": "#9b7bffff", "amount": 50 }
     },
 
     // Absorb Elements: half damage from fire, ice, lightning and poison for 6 s.
@@ -94,7 +94,7 @@
     "elemental-ward-siphon-shield": {
       "name": "Siphon", "description": "A shield soaks the next 60 fire, ice, lightning and poison damage you take, and each hit it soaks heals you 6.",
       "kind": "buff", "seconds": 6, "refreshes": false,
-      "absorbs": { "amount": 60, "types": [ "fire", "ice", "lightning", "poison" ],
+      "absorbs": { "color": "#7fe0c8ff", "amount": 60, "types": [ "fire", "ice", "lightning", "poison" ],
         "onAbsorb": [ { "on": "caster", "heal": 6, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] }
     },
 
@@ -105,7 +105,7 @@
     // src/Impacts/SupportSpells.cs.
     "greater-invisibility-veil": {
       "name": "Greater Invisibility", "description": "Enemies can't see you: they lose track of you, and their attacks can't hurt you.",
-      "kind": "buff", "seconds": 6,
+      "kind": "buff", "seconds": 6, "invisible": true,
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
       "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
     },

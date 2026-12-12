@@ -315,7 +315,7 @@
       "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it.",
       "cast": { "manaCost": 150, "animation": "lob" },
       "delivery": {
-        "type": "zone", "shape": "line", "length": 15, "width": 2, "ahead": 2, "seconds": 15, "tickEvery": 1,
+        "type": "zone", "shape": "line", "length": 15, "width": 2, "ahead": 2, "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
         "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
         "effects": [
           { "damage": { "fire": 18 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } },
