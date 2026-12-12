@@ -202,18 +202,19 @@ public static class GreaterEvocation
         lock (Gate) return ZoneSignatures.TryGetValue(zone, out var known) && known.Caster == caster && now - known.At <= ZoneLifeMs;
     }
 
+    internal static void Forget(EntityId who)
+    {
+        lock (Gate)
+        {
+            SwarmIsEternal.Remove(who);
+            foreach (var zone in ZoneSignatures.Where(z => z.Value.Caster == who).Select(z => z.Key).ToList()) ZoneSignatures.Remove(zone);
+            foreach (var zone in Storms.Where(s => s.Value.Caster == who).Select(s => s.Key).ToList()) Storms.Remove(zone);
+        }
+    }
+
     private static void OnLeft(PlayerLeftEvent e)
     {
-        try
-        {
-            var who = e.Player.Entity;
-            lock (Gate)
-            {
-                SwarmIsEternal.Remove(who);
-                foreach (var zone in ZoneSignatures.Where(z => z.Value.Caster == who).Select(z => z.Key).ToList()) ZoneSignatures.Remove(zone);
-                foreach (var zone in Storms.Where(s => s.Value.Caster == who).Select(s => s.Key).ToList()) Storms.Remove(zone);
-            }
-        }
+        try { Forget(e.Player.Entity); }
         catch (Exception ex) { _log?.Warn($"more-spells: a player left: {ex.Message}"); }
     }
 

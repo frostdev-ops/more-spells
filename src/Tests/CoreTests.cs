@@ -457,10 +457,14 @@ public sealed class CoreTests
         Assert.True(!CoreSpells.IsShroudDebuff(CoreSpells.FrostSlow), "the frost slow is not");
 
         var foe = new EntityId(0x7fff_ff10u);
-        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_000), "the first hit burns");
-        Assert.True(!CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_250), "the next beam hit a quarter second later does not apply it again");
-        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.FrostSlow, 50_250), "another buff is its own count");
-        Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 51_000), "a second on, it is refreshed");
+        try
+        {
+            Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_000), "the first hit burns");
+            Assert.True(!CoreSpells.TakeApply(foe, CoreSpells.Burning, 50_250), "the next beam hit a quarter second later does not apply it again");
+            Assert.True(CoreSpells.TakeApply(foe, CoreSpells.FrostSlow, 50_250), "another buff is its own count");
+            Assert.True(CoreSpells.TakeApply(foe, CoreSpells.Burning, 51_000), "a second on, it is refreshed");
+        }
+        finally { CoreSpells.Forget(foe); }
     }
 
     /// <summary>Ice Beam freezes a foe after about 3 s of hits without a break; a break starts the count again; after a freeze the next

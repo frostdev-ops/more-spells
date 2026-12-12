@@ -326,18 +326,22 @@ public sealed class GreaterEvocationTests
         var b = new EntityId(0x7fff_fe02u);
         var c = new EntityId(0x7fff_fe03u);
         var at = Vector3.Zero;
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 1_000, fork: false, pick: false), "the first tick: no bolt picked yet");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 1_000, fork: false, pick: false), "nor for the second foe");
-        GreaterEvocation.SetNext(zone, a, b);
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: false, pick: false), "the next tick: not the foe that was not picked");
-        Assert.True(GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "the picked foe takes the bolt");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "once a tick");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: true, pick: false), "the fork never goes to the foe it did not pick");
-        Assert.True(GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "the fork goes to the second foe");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "one fork a tick");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 4_000, fork: false, pick: false), "a second later is still the same tick");
-        Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 5_000, fork: false, pick: false), "a tick with no pick strikes nobody");
-        Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 5_000, fork: false, pick: false), "another storm counts for itself");
+        try
+        {
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 1_000, fork: false, pick: false), "the first tick: no bolt picked yet");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 1_000, fork: false, pick: false), "nor for the second foe");
+            GreaterEvocation.SetNext(zone, a, b);
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: false, pick: false), "the next tick: not the foe that was not picked");
+            Assert.True(GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "the picked foe takes the bolt");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "once a tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: true, pick: false), "the fork never goes to the foe it did not pick");
+            Assert.True(GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "the fork goes to the second foe");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "one fork a tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 4_000, fork: false, pick: false), "a second later is still the same tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 5_000, fork: false, pick: false), "a tick with no pick strikes nobody");
+            Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 5_000, fork: false, pick: false), "another storm counts for itself");
+        }
+        finally { GreaterEvocation.Forget(caster); }
     }
 
     /// <summary>The pick: one foe at random for the bolt, another for the fork, never the same one twice, none when none is under the sky.</summary>

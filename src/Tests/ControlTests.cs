@@ -341,18 +341,26 @@ public sealed class ControlTests
         var player = Players.All.FirstOrDefault(p => p.InGame && !p.Entity.IsNone);
         if (player == null) { Assert.Skip("no player in the game"); return; }
         var ward = Assert.NotNull(Blocks.Find("feather-fall-ward", Mod), "the ward's block");
-        await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);
-        await t.Ticks(3);
-        Assert.True(Abilities.BuffsOf(player.Entity).Any(b => b.Id == ward.Id), "the ward is among the player's buffs");
-
         var home = Players.RespawnPointOf(player.Entity);
         Assert.NotNull(home, "Word of Recall's teleport to respawn resolves: the player's respawn point is known");
         Assert.True(!home!.SpawnPoint.IsNone, "it names a spawn point entity to land on");
 
         var held = Assert.NotNull(Blocks.Find("hold-person-held", Mod), "Held's block");
-        await Abilities.ApplyBuff(player.Entity, held.Guid, TimeSpan.FromSeconds(2), player.Entity);
-        await t.Ticks(3);
-        var hold = Assert.NotNull(Blocks.StatusOn(player.Entity, held), "Kiln tracks the stun while it runs");
-        Assert.False(hold.Held, "a player is rooted, not held as a creature is");
+        try
+        {
+            await Abilities.ApplyBuff(player.Entity, ward.Guid, TimeSpan.FromSeconds(5), player.Entity);
+            await t.Until(() => Abilities.BuffsOf(player.Entity).Any(b => b.Id == ward.Id),
+                TimeSpan.FromSeconds(2), "the ward is among the player's buffs");
+            await Abilities.ApplyBuff(player.Entity, held.Guid, TimeSpan.FromSeconds(2), player.Entity);
+            await t.Until(() => Blocks.StatusOn(player.Entity, held) != null,
+                TimeSpan.FromSeconds(2), "Kiln tracks the stun while it runs");
+            var hold = Assert.NotNull(Blocks.StatusOn(player.Entity, held), "the stun is active");
+            Assert.False(hold.Held, "a player is rooted, not held as a creature is");
+        }
+        finally
+        {
+            _ = await Abilities.RemoveBuff(player.Entity, held.Guid);
+            _ = await Abilities.RemoveBuff(player.Entity, ward.Guid);
+        }
     }
 }
