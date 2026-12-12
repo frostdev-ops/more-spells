@@ -1,0 +1,85 @@
+using System.Text.Json;
+
+internal static class SpellVisuals
+{
+    public static void AllSpellsHaveEffects()
+    {
+        var files = Directory.EnumerateFiles("blocks", "*.json").Select(Read).ToArray();
+        var effects = files.SelectMany(f => Entries(f, "vfx")).ToDictionary(p => p.Name, p => p.Value);
+        foreach (var (name, effect) in effects)
+        {
+            var particles = effect.GetProperty("particles");
+            Check(particles.GetArrayLength() > 0, $"{name} is empty");
+            foreach (var particle in particles.EnumerateArray())
+            {
+                var path = particle.GetProperty("texture").GetString();
+                Check(path?.StartsWith("vfx/", StringComparison.Ordinal) == true && File.Exists(path),
+                    $"{name} has a missing particle texture {path}");
+            }
+        }
+
+        var spells = new HashSet<string>();
+        foreach (var root in files)
+        foreach (var section in root.EnumerateObject().Where(p => p.Name != "vfx"))
+        foreach (var entry in Entries(root, section.Name))
+        {
+            var references = References(entry.Value).ToList();
+            foreach (var id in references)
+                Check(!string.IsNullOrEmpty(id) && (id.StartsWith("game:") || effects.ContainsKey(id)),
+                    $"{entry.Name} uses unknown visual {id}");
+            if (section.Name == "spells")
+                Check(spells.Add(entry.Name) && references.Count > 0, $"{entry.Name} needs a cast, delivery or hit visual");
+        }
+
+        // The four native spell pairs borrow the game's meteor or use separate, tintable copies of the beam.
+        var core = Read("content/core.json");
+        var items = core.GetProperty("items");
+        var sequences = core.GetProperty("sequences").GetProperty("add").EnumerateArray()
+            .ToDictionary(s => s.GetProperty("name").GetString(), s =>
+                s.GetProperty("fields").GetProperty("events[SpawnEntityEvent#0].templateReference").GetString());
+        var templates = core.GetProperty("templates").GetProperty("add").EnumerateArray()
+            .Select(t => t.GetProperty("name").GetString()).ToHashSet();
+        foreach (var item in items.GetProperty("add").EnumerateArray())
+        {
+            var name = item.GetProperty("name").GetString();
+            var key = name.Replace("-eternal", "");
+            spells.Add(key["more-spells.".Length..]);
+            if (key == "more-spells.meteor")
+                Check(item.GetProperty("base").GetString().Contains("_Meteor_"), $"{name} lost its meteor");
+            else
+            {
+                var sequence = items.GetProperty(name).GetProperty("sequences[0].sequence").GetString();
+                Check(sequences[sequence] == key + ".beam" && templates.Contains(key + ".beam"),
+                    $"{name} lost its individually coloured beam");
+            }
+        }
+        Check(spells.Remove("orbital-strike"), "The creative spell must include VFX");
+        Check(spells.Count == 66, $"Checked only {spells.Count} distinct spells");
+    }
+
+    private static IEnumerable<JsonProperty> Entries(JsonElement o, string key) =>
+        o.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Object ? value.EnumerateObject() : [];
+
+    private static IEnumerable<string> References(JsonElement o)
+    {
+        if (o.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var p in o.EnumerateObject())
+                if (p.Name == "vfx")
+                    yield return (p.Value.ValueKind == JsonValueKind.String ? p.Value : p.Value.GetProperty("name")).GetString();
+                else
+                    foreach (var id in References(p.Value)) yield return id;
+        }
+        else if (o.ValueKind == JsonValueKind.Array)
+            foreach (var v in o.EnumerateArray())
+                foreach (var id in References(v)) yield return id;
+    }
+
+    private static JsonElement Read(string path) => JsonSerializer.Deserialize<JsonElement>(
+        File.ReadAllText(path), new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip });
+
+    private static void Check(bool ok, string message)
+    {
+        if (!ok) throw new InvalidDataException(message);
+    }
+}

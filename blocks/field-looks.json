@@ -1,0 +1,240 @@
+{
+  // Cast and field art for Conjuration and Transmutation. Each particle uses a textured mask.
+  // Ground seals have a small transparent margin. Their outermost ink lands at the spell boundary.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+
+  "vfx": {
+    // Pale web with a 4 m reach. One continuous field, plus moving beads at the rim.
+    "field-web": {
+      "particles": [
+        {"burst": 1, "lifetime": 12, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,1.9044],[0.035,8.28],[1,8.28]]}, "color": ["#f7ffff","#95ccf5","#b9deff"], "alpha": {"keys": [[0,0],[0.032,0.78],[0.1,0.53],[0.87,0.45],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-silk.png"},
+        {"burst": 16, "rate": 13, "duration": 11, "maxCount": 31, "shape": {"ring": 3.9}, "speed": [0.1,0.54], "lifetime": [0.65,1.12],
+          "size": {"keys": [[0,0.04],[0.3,0.13],[1,0]]}, "color": "#c4eaff", "alpha": {"keys": [[0,0],[0.15,0.86],[0.62,0.6192],[1,0]]}, "spin": [-100,100],
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"},
+        {"burst": 36, "shape": {"ring": 0.38}, "spread": "outward", "speed": [5,8], "drag": 1.65, "lifetime": [0.53,0.88], "align": "velocity", "stretch": 0.072,
+          "size": {"linear": [0.092,0.018]}, "alpha": {"linear": [0.95,0]}, "color": ["#edfcff","#9ad1ff"],
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    },
+
+    // Foot-level strands on an enemy as the web catches them.
+    "field-snare": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.48, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,0.368],[0.18,1.6],[1,1.6]]}, "color": "#c9eeff", "alpha": {"keys": [[0,0],[0.15,0.66],[0.62,0.4752],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-silk.png"},
+        {"burst": 5, "lifetime": [0.25,0.47], "shape": {"ring": 0.44}, "speed": [0.42,1.3], "color": "#dceeff",
+          "size": {"linear": [0.1,0]}, "alpha": {"linear": [1,0]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // Spike Growth. A perimeter of recurved thorns and staggered, shorter shoots across the 4 m patch.
+    "field-briars": {
+      "particles": [
+        {"burst": 25, "rate": 13, "maxCount": 55, "duration": 10.6, "lifetime": [1.5,2.3], "shape": {"ring": 3.82}, "speed": [0.14,0.29], "roll": [-20,20],
+          "size": {"keys": [[0,0.18],[0.17,1.03],[0.66,0.89],[1,0.37]]}, "alpha": {"keys": [[0,0],[0.15,0.83],[0.62,0.5976],[1,0]]}, "color": ["#dfffaf","#9dd744","#6ba52a"],
+          "intensity": 1.35, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-briar.png"},
+        {"burst": 21, "rate": 11, "maxCount": 47, "duration": 10.6, "lifetime": [1.5,2.3], "shape": {"disc": 3.56}, "speed": [0.14,0.29], "roll": [-20,20],
+          "size": {"keys": [[0,0.18],[0.17,1.03],[0.66,0.89],[1,0.37]]}, "alpha": {"keys": [[0,0],[0.15,0.83],[0.62,0.5976],[1,0]]}, "color": ["#dfffaf","#9dd744","#6ba52a"],
+          "intensity": 1.35, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-briar.png"},
+        {"burst": 1, "lifetime": 12, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,1.8975],[0.05,8.25],[1,8.25]]}, "color": ["#ddff80","#6fbd44"], "alpha": {"keys": [[0,0],[0.04,0.77],[0.18,0.39],[0.9,0.34],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-fracture.png"}
+      ]
+    },
+
+    // Brief green barbs kick up on the struck enemy, below the crosshair.
+    "field-barbs": {
+      "particles": [
+        {"burst": 6, "lifetime": [0.27,0.53], "shape": {"ring": 0.37}, "speed": [0.8,2.2], "gravity": -2, "roll": [-30,30],
+          "size": {"keys": [[0,0.12],[0.22,0.72],[1,0.2]]}, "alpha": {"keys": [[0,0],[0.15,0.8],[0.62,0.576],[1,0]]}, "color": ["#efffa1","#6fc745"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-briar.png"},
+        {"burst": 9, "shape": {"ring": 0.15}, "spread": "outward", "speed": [1,3], "drag": 3, "lifetime": [0.19,0.42], "align": "velocity", "stretch": 0.072,
+          "size": {"linear": [0.092,0.018]}, "alpha": {"linear": [0.95,0]}, "color": "#c2e777",
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    },
+
+    // Stinking Cloud. Low sulphurous billows and isolated rising spores mark the static 6 m patch.
+    "field-sporeshroud": {
+      "particles": [
+        {"burst": 18, "rate": 12, "duration": 8.8, "maxCount": 44, "lifetime": [1.25,2.1], "shape": {"disc": 5.2}, "speed": [0.3,0.95], "roll": [0,360], "spin": [-35,35],
+          "size": {"linear": [1.6,3.5]}, "alpha": {"keys": [[0,0],[0.15,0.36],[0.62,0.2592],[1,0]]}, "color": ["#adbc39","#dcbb44","#b39326"],
+          "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"},
+        {"burst": 24, "rate": 22, "duration": 9, "maxCount": 49, "shape": {"ring": 5.95}, "speed": [0.1,0.54], "lifetime": [0.65,1.12],
+          "size": {"keys": [[0,0.04],[0.3,0.13],[1,0]]}, "color": "#d0df63", "alpha": {"keys": [[0,0],[0.15,0.86],[0.62,0.6192],[1,0]]}, "spin": [-100,100],
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"},
+        {"burst": 14, "rate": 17, "duration": 9, "maxCount": 52, "shape": {"disc": 5.74}, "lifetime": [0.65,1.9], "speed": [0.43,1.52], "spin": [-55,55],
+          "size": {"linear": [0.17,0.052]}, "alpha": {"keys": [[0,0],[0.15,0.9],[0.62,0.648],[1,0]]}, "color": ["#ffec8c","#beed46"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    },
+
+    // Cloudkill moves each second. A fresh, short-lived green plume forms on the new centre at each step.
+    "field-cloudkill": {
+      "particles": [
+        {"burst": 17, "rate": 8, "duration": 0.55, "maxCount": 27, "lifetime": [0.67,1.14], "shape": {"disc": 4.16}, "speed": [0.62,1.76], "roll": [0,360], "spin": [-35,35],
+          "size": {"linear": [1.84,3.7]}, "alpha": {"keys": [[0,0],[0.15,0.49],[0.62,0.3528],[1,0]]}, "color": ["#7bdd50","#55ce7c","#25a65d"],
+          "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"},
+        {"burst": 12, "rate": 4, "duration": 0.52, "maxCount": 16, "lifetime": [0.62,0.92], "shape": {"ring": 4.5}, "speed": [0.64,1.55], "roll": [0,360], "spin": [-35,35],
+          "size": {"linear": [1.25,2.2]}, "alpha": {"keys": [[0,0],[0.15,0.4],[0.62,0.288],[1,0]]}, "color": ["#c6fb57","#68b941"],
+          "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"},
+        {"burst": 22, "lifetime": [0.42,0.96], "shape": {"ring": 4.94}, "speed": [0.4,2],
+          "size": {"linear": [0.2,0.04]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": ["#edff8f","#8dda42"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    },
+
+    // Slow. A broken silver-violet timepiece and hanging sparks spanning the 5 m circle.
+    "field-dial": {
+      "particles": [
+        {"burst": 1, "lifetime": 3, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,2.415],[0.11,10.5],[1,10.5]]}, "color": ["#ebebff","#9777ff","#6685ff"], "alpha": {"keys": [[0,0],[0.1,0.84],[0.82,0.55],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-dial.png"},
+        {"burst": 20, "rate": 24, "duration": 1.95, "maxCount": 47, "shape": {"ring": 4.91}, "speed": [0.1,0.54], "lifetime": [0.65,1.12],
+          "size": {"keys": [[0,0.04],[0.3,0.13],[1,0]]}, "color": "#c4a6ff", "alpha": {"keys": [[0,0],[0.15,0.86],[0.62,0.6192],[1,0]]}, "spin": [-100,100],
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"},
+        {"burst": 25, "lifetime": [1.8,2.96], "shape": {"disc": 4.8}, "speed": [0.05,0.37], "spin": [-30,30],
+          "size": {"linear": [0.16,0.035]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": "#c6cbff",
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // A moving fault front, dust, and a broken glowing plate. The fracture follows the 15 m shock radius.
+    "field-quake": {
+      "particles": [
+        {"burst": 1, "lifetime": 10, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,7.13],[0.084,31],[1,31]]}, "color": ["#ffebaf","#ff9d4c","#cc6332"], "alpha": {"keys": [[0,0],[0.06,0.9],[0.19,0.32],[0.4,0.66],[0.63,0.41],[0.82,0.57],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-fracture.png"},
+        {"burst": 1, "lifetime": 0.94, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,7.13],[0.84,31],[1,31]]}, "color": "#ffcb7b", "alpha": {"keys": [[0,0],[0.2,0.85],[0.75,0.47],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 32, "rate": 14, "duration": 8.8, "maxCount": 53, "lifetime": [0.68,1.5], "shape": {"disc": 14.4}, "speed": [0.4,1.15], "roll": [0,360], "spin": [-35,35],
+          "size": {"linear": [1.1,2.6]}, "alpha": {"keys": [[0,0],[0.15,0.41],[0.62,0.2952],[1,0]]}, "color": ["#ce9353","#9e7552"],
+          "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"},
+        {"burst": 56, "rate": 26, "duration": 9, "maxCount": 89, "lifetime": [0.47,1.21], "shape": {"ring": 14.77}, "speed": [1,3.6], "gravity": -4.8, "align": "velocity", "stretch": 0.043,
+          "size": {"linear": [0.123,0.03]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": ["#ffdc86","#ff6825"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ],
+      "light": {"color": "#ffaa58", "radius": 9, "brightness": 2.2, "lifetime": 0.81, "fadeIn": 0.06, "fadeOut": 0.648, "fog": 0.12}
+    },
+
+    // A moonlit paw seal beneath the pair. One pulse at arrival, no ongoing forest-green cloud.
+    "field-pack": {
+      "particles": [
+        {"burst": 1, "lifetime": 1.24, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,0.7728],[0.26,3.36],[1,3.36]]}, "color": ["#f8ffdf","#77dfbb"], "alpha": {"keys": [[0,0],[0.15,0.87],[0.62,0.6264],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-pack.png"},
+        {"burst": 1, "lifetime": 0.71, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,1.104],[0.84,4.8],[1,4.8]]}, "color": "#82e8bf", "alpha": {"keys": [[0,0],[0.2,0.85],[0.75,0.47],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 32, "shape": {"disc": 1.7}, "speed": [0.83,2.88], "drag": 1.4, "lifetime": [0.57,1.28],
+          "size": {"linear": [0.14,0]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": ["#fff4c6","#75ebc6"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#9ff1be", "radius": 3, "brightness": 1.6, "lifetime": 0.75, "fadeIn": 0.06, "fadeOut": 0.6, "fog": 0.12}
+    },
+
+    // Silver-blue summoning ripple and an upward fan of electrical filaments.
+    "field-totem": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.78, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,1.15],[0.84,5],[1,5]]}, "color": "#a8e3ff", "alpha": {"keys": [[0,0],[0.2,0.85],[0.75,0.47],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 28, "shape": {"ring": 0.82}, "lifetime": [0.34,0.82], "speed": [2,5], "drag": 1.6, "align": "velocity", "stretch": 0.12,
+          "size": {"linear": [0.095,0.016]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": ["#dcf8ff","#6396ff"],
+          "intensity": 2.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ],
+      "light": {"color": "#91c4ff", "radius": 4, "brightness": 1.8, "lifetime": 0.6, "fadeIn": 0.06, "fadeOut": 0.48, "fog": 0.12}
+    },
+
+    // Goodberry. A cluster of ruby fruit grows into view among bright leaf-green motes.
+    "field-harvest": {
+      "particles": [
+        {"burst": 3, "shape": {"disc": 0.33}, "lifetime": [0.62,1.05], "spin": [-25,25], "speed": [0.6,1.45], "gravity": -1.5, "roll": [-22,22],
+          "size": {"keys": [[0,0.075],[0.41,0.34],[1,0.16]]}, "color": ["#ffdeb1","#ff5955"], "alpha": {"keys": [[0,0],[0.15,0.95],[0.62,0.684],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-fruit.png"},
+        {"burst": 14, "shape": {"sphere": 0.21}, "spread": "outward", "lifetime": [0.35,0.79], "drag": 2, "speed": [0.83,2.34],
+          "size": {"linear": [0.128,0.043]}, "color": ["#f6ffc2","#8ae887"], "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#cee686", "radius": 2, "brightness": 1.3, "lifetime": 0.54, "fadeIn": 0.06, "fadeOut": 0.432, "fog": 0.12}
+    },
+
+    // A column of warm embers and a rune at the caster’s feet during the five-second recall.
+    "field-recall": {
+      "particles": [
+        {"burst": 1, "rate": 12.5, "maxCount": 4, "lifetime": 0.16, "mesh": "quad-xz", "speed": 0,
+          "size": 2.18, "color": "#ffe499", "alpha": {"keys": [[0,0],[0.5,0.65],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-dial.png"},
+        {"burst": 11, "rate": 24, "maxCount": 42, "shape": {"ring": 0.91}, "lifetime": [0.59,1.12], "speed": [0.8,2.2], "gravity": 0.7, "align": "velocity", "stretch": 0.093,
+          "size": {"linear": [0.08,0.027]}, "color": ["#ffb657","#ffecc0"], "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"rate": 9, "maxCount": 14, "lifetime": [0.62,1.3], "shape": {"disc": 0.98}, "spin": [-117,113], "speed": [0.5,1.22], "color": "#fff0a0",
+          "size": {"linear": [0.16,0.04]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // The fall ward sheds a brief veil of bright pinions around each ally on application.
+    "field-feathers": {
+      "particles": [
+        {"burst": 11, "shape": {"ring": 0.61}, "spread": {"cone": 36}, "speed": [0.3,0.9], "gravity": -1.67, "lifetime": [0.93,1.43], "spin": [-118,118], "roll": [-125,125],
+          "size": {"linear": [0.4,0.17]}, "color": ["#fffeec","#a7dfff","#67b2fa"], "alpha": {"keys": [[0,0],[0.15,0.94],[0.62,0.6768],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-plume.png"},
+        {"burst": 13, "lifetime": [0.45,0.98], "shape": {"ring": 0.6}, "speed": [0.26,1.26], "gravity": -1.24,
+          "size": {"linear": [0.11,0]}, "color": "#c0f2ff", "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // An updraft at lift-off. Long feathers accelerate upwards above the departing ring.
+    "field-lift": {
+      "particles": [
+        {"burst": 17, "shape": {"ring": 0.87}, "spread": {"cone": 36}, "speed": [1.3,3.5], "gravity": 1.2, "lifetime": [0.52,1.08], "spin": [-118,118], "roll": [-125,125],
+          "size": {"linear": [0.52,0.12]}, "color": ["#fffeec","#a7dfff","#67b2fa"], "alpha": {"keys": [[0,0],[0.15,0.94],[0.62,0.6768],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-plume.png"},
+        {"burst": 1, "lifetime": 0.7, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,0.851],[0.84,3.7],[1,3.7]]}, "color": "#83dcff", "alpha": {"keys": [[0,0],[0.2,0.85],[0.75,0.47],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 15, "shape": {"ring": 0.66}, "lifetime": [0.25,0.69], "align": "velocity", "stretch": 0.14, "speed": [2,5],
+          "size": {"linear": [0.074,0.024]}, "alpha": {"keys": [[0,0],[0.15,1],[0.62,0.72],[1,0]]}, "color": "#e7faff",
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    },
+
+    // Longstrider comes on with a quick mint-coloured sweep low on the legs.
+    "field-stride": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.52, "mesh": "quad-xz", "speed": 0,
+          "size": {"keys": [[0,0.5842],[0.84,2.54],[1,2.54]]}, "color": "#8cffe3", "alpha": {"keys": [[0,0],[0.2,0.85],[0.75,0.47],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 17, "shape": {"ring": 0.24}, "spread": "outward", "speed": [1.24,3.63], "drag": 3, "lifetime": [0.25,0.69], "align": "velocity", "stretch": 0.072,
+          "size": {"linear": [0.092,0.018]}, "alpha": {"linear": [0.95,0]}, "color": ["#e4ffce","#64ddbc"],
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"burst": 4, "lifetime": [0.47,0.81], "shape": {"ring": 0.45}, "roll": [-16,16], "speed": [0.55,1.3],
+          "size": {"linear": [0.47,0.17]}, "alpha": {"keys": [[0,0],[0.15,0.8],[0.62,0.576],[1,0]]}, "color": "#91f5d3",
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-gale.png"}
+      ]
+    },
+
+    // A pale vortex in the cone and a smaller one where each foe is thrown.
+    "field-gust": {
+      "particles": [
+        {"burst": 6, "shape": {"sphere": 0.64}, "speed": [0.24,0.97], "lifetime": [0.24,0.51], "roll": [-24,24],
+          "size": {"linear": [0.75,1.27]}, "color": ["#eaffff","#b8e5ff"], "alpha": {"keys": [[0,0],[0.15,0.67],[0.62,0.4824],[1,0]]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/field-gale.png"},
+        {"burst": 8, "rate": 5, "duration": 0.1, "maxCount": 11, "lifetime": [0.23,0.53], "shape": {"sphere": 0.8}, "speed": [0.17,1.14], "roll": [0,360], "spin": [-35,35],
+          "size": {"linear": [0.58,2.12]}, "alpha": {"keys": [[0,0],[0.15,0.56],[0.62,0.4032],[1,0]]}, "color": ["#d5ecfa","#84aaca"],
+          "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"},
+        {"burst": 17, "shape": {"ring": 0.17}, "spread": "outward", "speed": [2,5], "drag": 3, "lifetime": [0.2,0.41], "align": "velocity", "stretch": 0.072,
+          "size": {"linear": [0.092,0.018]}, "alpha": {"linear": [0.95,0]}, "color": "#b0eaff",
+          "intensity": 2.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ]
+    }
+  }
+}

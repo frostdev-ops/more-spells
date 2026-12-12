@@ -365,12 +365,21 @@ public static class ControlSpells
 
     // -------------------------------------------------------------------------------------------------------- Fly -----
 
+    // The game still handles aim, staff charge and casting. Only choose a body pose while this rule
+    // owns flight. Resolve by name so the same mod can use the upright hover on Kiln 32.37.
+    internal static PlayerRules FlightRules(bool levitateAvailable) => new()
+    {
+        CharacterFlight = CharacterFlightMode.Unlimited,
+        FlightPose = levitateAvailable && Enum.TryParse<FlightPose>("Levitate", out var pose) ? pose : FlightPose.Hover
+    };
+
     private static void Fly(EntityId who, bool on)
     {
         if (Flights.Remove(who, out var old)) old.Dispose();
         if (!on) return;
         // Needs "allowCharacterFlight": true in the server's rules.json (off by default) and the flight hooks in the build.
-        var flight = Rules.Apply(who, new PlayerRules { CharacterFlight = CharacterFlightMode.Unlimited }, null, "more-spells:fly");
+        var pose = FlightRules(Capabilities.Is("rules.flight_levitate"));
+        var flight = Rules.Apply(who, pose, null, "more-spells:fly");
         if (Rules.Of(who).CharacterFlight == CharacterFlightMode.Off)
         {
             flight.Dispose();

@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: MIT
+using Kiln;
+using Kiln.Testing;
+using Assert = Kiln.Testing.Assert;
+
+namespace MoreSpells;
+
+public sealed class SpiritGuardianTests
+{
+    [KilnTest]
+    public void Three_distinct_spirits_circle_within_the_protected_radius()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            var start = SpiritGuardians.OffsetAt(i, 0);
+            var across = SpiritGuardians.OffsetAt(i, 3.5);
+            var other = SpiritGuardians.OffsetAt((i + 1) % 3, 0);
+            Assert.InRange(start.Length(), 3, 4);
+            Assert.InRange(start.Y, 0.8, 1.6);
+            Assert.True((start - across).Length() > 6 && (start - other).Length() > 5);
+        }
+    }
+
+    [KilnTest]
+    public void Guardians_and_Grace_use_one_mobile_pulse_each()
+    {
+        foreach (var (status, target, look) in new[]
+        {
+            ("aura", AreaAffects.Enemies, "spirit-verdict"),
+            ("grace-aura", AreaAffects.Friends, "spirit-mercy")
+        })
+        {
+            var buff = Assert.NotNull((Blocks.Find("spirit-guardians-" + status, "more-spells") as BlockHandle<StatusBlock>)?.Block);
+            Assert.True(buff.Refreshes && buff.Seconds == 30 && buff.TickEvery == 1);
+            var pulse = Assert.NotNull(buff.OnTick?.Single().Inline?.Area);
+            Assert.True(pulse.Radius == 5 && pulse.Affects == target);
+            Assert.Equal(look, pulse.Effects.Single().Inline?.Vfx?.Name ?? "");
+        }
+        foreach (var name in new[] { "spirit-arrival", "spirit-halo", "spirit-sentinel", "spirit-verdict", "spirit-fetter", "spirit-mercy" })
+            Assert.NotNull(Blocks.Find(name, "more-spells"), name);
+    }
+
+    [KilnTest(TimeoutSeconds = 40)]
+    public async Task Guardians_hurt_and_hinder_an_enemy_but_spare_their_holder(TestContext t)
+    {
+        var ward = Assert.NotNull(Blocks.Find("spirit-guardians-aura", "more-spells"));
+        var slow = Assert.NotNull(Blocks.Find("spirit-guardians-slow", "more-spells"));
+        // This plateau is near the lab bot. Far outside the loaded region an actor can fall for
+        // several seconds and take unrelated damage just as the Hindered status expires.
+        var place = new WorldPosition(3718.8, 843.2, 1445.3);
+        var opts = new SpawnOptions { Tag = "more-spells-test", Flags = SpawnFlags.Transient };
+        var holder = await Spawn.Entity("Enemy_Scavenger_Melee03", place, 0, opts);
+        EntityId target = default;
+        try
+        {
+            target = await Spawn.Entity("Enemy_Scavenger_Melee03", place with { X = place.X + 2 }, 0, opts);
+            await t.Ticks(5);
+            var caster = Creatures.Of(holder);
+            var enemy = Creatures.Of(target);
+            caster.AiEnabled = false;
+            enemy.AiEnabled = false;
+            caster.Faction = Faction.PlayerAlly;
+            await t.Ticks(3);
+            var before = Assert.NotNull(enemy.Inspect()).Health;
+            var own = Assert.NotNull(caster.Inspect()).Health;
+            await Abilities.RunImpact("more-spells.spirit-guardians.delivery", place,
+                new ImpactOptions { Root = holder, Tag = "more-spells-test" });
+            await t.Until(() => Abilities.BuffsOf(target).Any(b => b.Id == slow.Id), TimeSpan.FromSeconds(5),
+                "first spirit pulse places Hindered on a nearby enemy");
+            await t.Ticks(4);
+            var looks = new CharacterEffects.Bindings();
+            Assert.True(looks.VisibleOn(holder).Any(l => l.Fx == "spirit-halo"), "the cast starts the orbit");
+            var first = Assert.NotNull(enemy.Inspect()).Health;
+            Assert.True(first < before, "the pulse reduced enemy health");
+            Assert.Equal(own, Assert.NotNull(caster.Inspect()).Health);
+            await Abilities.RunImpact("more-spells.spirit-guardians.delivery", place,
+                new ImpactOptions { Root = holder, Tag = "more-spells-test" });
+            await t.Ticks(4);
+            Assert.Equal(1, Abilities.BuffsOf(holder).Count(b => b.Id == ward.Id));
+            Assert.Equal(first, Assert.NotNull(enemy.Inspect()).Health, "a recast does not give a free damage pulse");
+            await t.Until(() => enemy.Inspect()?.Health < first, TimeSpan.FromSeconds(5), "the next pulse hurts the same enemy");
+            Assert.True((await Abilities.RemoveBuff(holder, ward.Guid)).Ok, "the aura can be dispelled");
+            var after = Assert.NotNull(enemy.Inspect()).Health;
+            await t.Until(() => !Abilities.BuffsOf(target).Any(b => b.Id == slow.Id), TimeSpan.FromSeconds(5),
+                "the slow wears off after dispelling the aura");
+            Assert.True(!looks.VisibleOn(holder).Any(), "the orbit stops with the aura");
+            Assert.True(Assert.NotNull(enemy.Inspect()).Health >= after, "the spirits stopped dealing damage");
+        }
+        finally
+        {
+            if (!target.IsNone) Spawn.Destroy(target);
+            Spawn.Destroy(holder);
+        }
+    }
+}

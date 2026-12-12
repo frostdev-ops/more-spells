@@ -169,7 +169,7 @@
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 4, "seconds": 15, "tickEvery": 1,
         "moves": { "speed": 1, "toward": "forward" },
-        "vfx": { "name": "game:Zone_Enemy_Mushroom_Sporecloud", "tint": "#7bd43a" },
+        "vfx": { "name": "field-cloudkill", "offset": [0, 0.23, 0] },
         "effects": [ { "damage": { "poison": 16, "flat": true }, "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -195,7 +195,8 @@
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
-        "vfx": { "name": "game:Zone_Arrow_Rooting_1", "tint": "#7fcf5a", "parameters": { "radius": 1.5 } }
+        // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
+        "vfx": { "name": "field-pack", "offset": [0.75, 0.14, 0] }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
@@ -291,7 +292,7 @@
       "onCast": [ { "at": "aim", "aimRange": 40, "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "seconds": 10, "tickEvery": 2,
-        "vfx": { "name": "game:Explosion_Enemy_Scavenger_Desert_Heavy_EarthCracker_ThrowIntoAir", "tint": "#9a7b4f" },
+        "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
         "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
         "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium",
                        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 2.5 } } } ]

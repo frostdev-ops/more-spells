@@ -5,13 +5,12 @@
   "format": 1,
 
   "statuses": {
-    // Chill Touch: the grave cold stops wounds closing. Heals the target receives are halved for 6 s (the healing-received stat, 32.37).
+    // HealingModifiers binds the healing penalty to this buff for its entire lifetime, including refreshes and cleanses.
     "chill-touch-withered": {
       "name": "Withered",
       "description": "A grave chill: heals it receives are halved.",
       "kind": "debuff",
-      "seconds": 6,
-      "modifies": { "healing-received": -0.5 }
+      "seconds": 6
     },
 
     // Heat Metal: the metal glows and scorches, a hit of fire every second.
@@ -52,7 +51,7 @@
   },
 
   "spells": {
-    // T1: a ghostly hand of shroud. Heals on what it strikes do half as much for 6 s (healing-received -0.5, a status; natural
+    // T1: a ghostly hand of shroud. Heals on what it strikes do half as much for 6 s (Withered, -50%; natural
     // regeneration is HealthRegen's and stays as it is, so the text speaks of heals).
     "chill-touch": {
       "name": "Chill Touch",
@@ -63,7 +62,8 @@
         "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
         "onHit": [
-          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-withered" }
+          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-withered",
+            "vfx": { "name": "impact-grasp", "slot": "chest" } }
         ],
         "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
       },
@@ -88,7 +88,8 @@
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "look": "fireball",
         "onHit": [
-          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch" },
+          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch",
+            "vfx": { "name": "impact-forge", "slot": "chest" } },
           { "chance": 0.25, "applies": "heat-metal-disarmed", "vfx": { "name": "heat-metal-clatter", "slot": "chest" } }
         ]
       },
@@ -183,7 +184,7 @@
       ],
       "delivery": {
         "type": "around", "radius": 18, "affects": "enemies",
-        "effects": [ { "damage": { "shroud": 170 }, "flinch": "heavy" } ]
+        "effects": [ { "damage": { "shroud": 170 }, "flinch": "heavy", "vfx": { "name": "impact-soul", "slot": "chest" } } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,

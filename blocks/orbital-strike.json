@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "spells": {
+    // Single reusable item from a native Eternal. Never make a charge, twin, recipe or loot entry.
+    "orbital-strike": {
+      "name": "Orbital Strike", "level": 55, "maxCharges": 1,
+      "like": "Ammo_T7_Spell_Fire_Ball_lvl45_Eternal",
+      "description": "Creative only. A celestial lance sears the ground. A second pulse descends and erupts, tearing a crater 40 metres across. Aim outdoors, away from bases. Removes terrain.",
+      "cast": { "animation": "lob", "chargeSeconds": 1.25, "vfx": { "name": "ward-flare", "tint": "#ffce66" }, "manaCost": 0, "aim": "ground", "aimRange": 100, "aimRadius": 20 },
+      "delivery": { "type": "self", "effects": [ { "run": "more-spells.OrbitalStrike" } ] }
+    }
+  },
+  "abilities": {
+    // RunImpact spawns these at the locked position with the original caster as root.
+    // A stationary zone starts at its spawn transform. Tick interval exceeds its life, so each enemy is hit once.
+    "orbital-ignition": {
+      "name": "Orbital Strike · Solar lance", "aim": "self",
+      "delivery": { "type": "zone", "radius": 6, "ahead": 0, "seconds": 0.1, "tickEvery": 0.5, "affects": "enemies",
+        "effects": [ { "damage": { "fire": 450, "flat": true }, "flinch": "heavy", "vfx": "impact-spark" } ] }
+    },
+    "orbital-blast": {
+      "name": "Orbital Strike · Starfall", "aim": "self",
+      "delivery": { "type": "zone", "radius": 35, "ahead": 0, "seconds": 0.1, "tickEvery": 0.5, "affects": "enemies",
+        "effects": [ { "damage": { "fire": 3500, "lightning": 1500, "flat": true }, "flinch": "heavy",
+          "vfx": { "name": "impact-voltage", "size": 1.3, "tint": "#ffe2ac" } } ] }
+    }
+  },
+  "vfx": {
+    // Light sheets stand vertically. Spin around world Y in code between successive planes, never around a card's Z.
+    "orbital-column": {
+      "cullDistance": [165, 220],
+      "particles": [
+        { "mesh": "quad", "faceCamera": false, "burst": 1, "speed": 0, "lifetime": 2.67, "size": 30,
+          "alpha": { "keys": [[0, 0.22], [0.035, 0.97], [0.21, 0.76], [0.55, 0.65], [0.87, 0.82], [0.92, 1], [1, 0]] },
+          "intensity": 1.25, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-beam.png" }
+      ]
+    },
+    "orbital-current": {
+      "cullDistance": [155, 215],
+      "particles": [
+        { "burst": 53, "rate": 42, "duration": 2.3, "lifetime": [0.19, 0.41], "maxCount": 95,
+          "shape": { "box": [6.6, 26, 6.6] }, "spread": "up", "speed": [9, 19], "align": "velocity", "stretch": 0.21,
+          "size": { "keys": [[0, 0.02], [0.27, 0.24], [1, 0]] }, "alpha": { "linear": [0.92, 0.16] },
+          "color": ["#ffe2b0", "#fffefa", "#6efbff"], "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 1, "rate": 3, "duration": 2.2, "lifetime": 0.6, "maxCount": 4,
+          "mesh": "quad-xz", "speed": 12, "size": { "keys": [[0, 5.2], [0.35, 10.4], [1, 15.7]] },
+          "alpha": { "keys": [[0, 0], [0.19, 0.89], [1, 0]] }, "color": ["#fff2ab", "#66faff", "#8156fa"],
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" }
+      ],
+      "light": { "color": "#83deff", "radius": 17, "brightness": 2.4, "lifetime": 2.75, "fadeIn": 0.09, "fadeOut": 0.4, "fog": 0.18 }
+    }
+  }
+}

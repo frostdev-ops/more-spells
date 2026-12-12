@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: MIT
+using Kiln;
+using Kiln.Testing;
+using Assert = Kiln.Testing.Assert;
+
+namespace MoreSpells;
+
+public sealed class OrbitalStrikeTests
+{
+    [KilnTest]
+    public void Pulse_accelerates_down_the_fixed_beam_and_stops_at_the_surface()
+    {
+        var target = new WorldPosition(25, 300, 17);
+        var top = target with { Y = target.Y + OrbitalStrike.Height };
+        Assert.True(OrbitalStrike.BeamMs > 0 && OrbitalStrike.BeamMs < OrbitalStrike.PulseMs);
+        Assert.True(OrbitalStrike.PulseMs < OrbitalStrike.ImpactMs);
+        Assert.True(OrbitalStrike.PulseAt(target, 0) == top && OrbitalStrike.PulseAt(target, OrbitalStrike.PulseMs) == top);
+        var last = top;
+        double step = 0;
+        for (int i = 1; i <= 10; ++i)
+        {
+            var point = OrbitalStrike.PulseAt(target,
+                OrbitalStrike.PulseMs + (OrbitalStrike.ImpactMs - OrbitalStrike.PulseMs) * i / 10);
+            Assert.True(point.X == target.X && point.Z == target.Z && point.Y >= target.Y);
+            Assert.True(last.Y - point.Y > step);
+            step = last.Y - point.Y;
+            last = point;
+        }
+        Assert.True(last == target && OrbitalStrike.PulseAt(target, 5000) == target);
+    }
+
+    [KilnTest]
+    public void Orbital_Strike_has_a_single_item_no_recipe_and_both_impact_stages()
+    {
+        var spell = Assert.NotNull(Blocks.Find("orbital-strike", "more-spells") as SpellHandle);
+        Assert.True(spell.Eternal == null && spell.Block.Recipe == null);
+        Assert.True(spell.Block.Level == 55 && spell.Block.MaxCharges == 1 && spell.Block.Like == EternalSpell.DefaultStarter);
+        Assert.True(spell.Block.Cast.AimRange == OrbitalStrike.Reach && spell.Block.Cast.AimRadius == OrbitalCrater.Radius);
+        var item = Assert.NotNull(Content.ItemData.Get("more-spells.orbital-strike"));
+        Assert.Equal(1.0, item.Get("maxStackSize").Number);
+        Assert.True((item.Get("flags").Name ?? "").Contains("HasPIDE"), "one persistent item like the native Eternal");
+        Assert.True(Content.Recipes.Get("more-spells.orbital-strike.recipe") == null);
+        Assert.True(Content.Recipes.Get("more-spells.orbital-strike-eternal.recipe") == null);
+        foreach (var suffix in new[] { "target", "gate", "column", "current", "scorch", "pulse", "detonation", "aftershock", "crown" })
+            Assert.NotNull(Blocks.Find("orbital-" + suffix, "more-spells"), suffix);
+        foreach (var (name, radius) in new[] { ("orbital-ignition", OrbitalCrater.SearRadius), ("orbital-blast", OrbitalStrike.BlastRadius) })
+        {
+            var stage = Assert.NotNull(Blocks.Find(name, "more-spells") as BlockHandle<AbilityBlock>);
+            var zone = Assert.NotNull(stage.Block.Delivery as ZoneBlock);
+            Assert.True(zone.Radius == radius && zone.Ahead == 0 && zone.Affects == AreaAffects.Enemies);
+            Assert.True(zone.Seconds > 0 && zone.TickEvery > zone.Seconds);
+        }
+    }
+}

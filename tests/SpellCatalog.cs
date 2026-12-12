@@ -35,6 +35,17 @@ internal static class SpellCatalog
             foreach (var spell in spells.EnumerateObject())
             {
                 var key = spell.Value.TryGetProperty("was", out var was) ? was.GetString() : spell.Name;
+                if (spell.Name == "orbital-strike")
+                {
+                    var id = BlockIds.Derive("more-spells", "item", key);
+                    Check(!spell.Value.TryGetProperty("recipe", out _) && !spell.Value.TryGetProperty("eternal", out _)
+                        && spell.Value.GetProperty("like").GetString() == EternalSpell.DefaultStarter
+                        && spell.Value.GetProperty("maxCharges").GetInt32() == 1,
+                        "Orbital Strike must be a single reusable creative-only item");
+                    Check(icons.Remove(id, out var icon) && icon == "icons/orbital-strike.png" &&
+                        File.Exists(Path.Combine("assets", icon)), "Missing Orbital Strike icon");
+                    continue;
+                }
                 var twin = spell.Value.GetProperty("eternal");
                 Check(twin.GetProperty("perks").GetArrayLength() == 5, $"{spell.Name}: expected five perks");
                 if (twin.TryGetProperty("level", out var level))
@@ -73,7 +84,8 @@ internal static class SpellCatalog
         foreach (var path in Directory.EnumerateFiles("blocks", "*.json"))
             if (Read(path).TryGetProperty("spells", out var spells))
                 foreach (var s in spells.EnumerateObject())
-                    levels.Add("more-spells." + s.Name, s.Value.GetProperty("level").GetInt32());
+                    if (s.Name != "orbital-strike")
+                        levels.Add("more-spells." + s.Name, s.Value.GetProperty("level").GetInt32());
         foreach (var pair in Read("content/core.json").GetProperty("gear").EnumerateObject())
             if (!pair.Name.EndsWith("-eternal"))
                 levels.Add(pair.Name, pair.Value.GetProperty("levels")[0].GetInt32());

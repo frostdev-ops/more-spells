@@ -1,0 +1,141 @@
+{
+  // Original additive sprites by tools/ward-textures.py. No tint or custom material needed.
+  // Particles inherit the attachment's position at birth. The paired silhouettes use very short,
+  // overlapping exposures so they follow a runner. Only flakes, plumes and glints leave a trail.
+  // Rates are continuous until the status ends. Nested widths keep simultaneous wards distinct.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // Mage Armor. Violet lamellar plates with gold inlay and ascending sparks along their seams.
+    "ward-mage": {
+      "cullDistance": [20, 30],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0,
+          "size": 1.53, "alpha": { "keys": [[0, 0.32], [0.48, 0.31], [1, 0]] },
+          "intensity": 1.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-mage.png" },
+        { "burst": 7, "rate": 7, "lifetime": [0.4, 0.86], "maxCount": 14, "speed": [0.26, 0.55],
+          "shape": { "ring": 0.52 }, "spread": "up", "gravity": 0.48, "spin": 60,
+          "size": { "keys": [[0, 0.04], [0.36, 0.115], [1, 0]] }, "color": ["#fff2c8", "#b489ff", "#7952ff"],
+          "alpha": { "keys": [[0, 0], [0.25, 0.94], [1, 0]] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    // Elemental Ward lasts just six seconds. Fire, frost, lightning and poison frame the caster.
+    // A turquoise current climbs through the four crests and an outward ripple marks the cast.
+    "ward-elements": {
+      "cullDistance": [25, 38],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0,
+          "size": 2.15, "alpha": { "linear": [0.7, 0] }, "intensity": 1.45, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-elements.png" },
+        { "burst": 1, "lifetime": 0.42, "speed": 0, "size": { "linear": [0.9, 2.48] },
+          "spin": -85, "color": "#58ffce", "alpha": { "linear": [0.88, 0] },
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 14, "rate": 24, "lifetime": [0.31, 0.66], "maxCount": 32, "speed": [0.45, 0.97],
+          "shape": { "sphere": 0.84, "inner": 0.75 }, "spread": "up", "gravity": 0.33, "drag": 1.4,
+          "size": { "linear": [0.096, 0.017] }, "align": "velocity", "stretch": 0.1,
+          "color": ["#adfff6", "#29e4b4", "#53baff"], "alpha": { "linear": [0.95, 0] },
+          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ],
+      "light": { "color": "#48f5ca", "radius": 2.5, "brightness": 0.92, "fadeIn": 0.24, "fadeOut": 0.32, "fog": 0.08 }
+    },
+
+    // False Life. Bone and warm light close to the ribs, with a heartbeat blooming once a second.
+    "ward-life": {
+      "cullDistance": [18, 27],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0, "size": 1.24,
+          "alpha": { "linear": [0.4, 0] }, "intensity": 1.3, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-life.png" },
+        { "burst": 1, "rate": 1, "lifetime": 0.34, "maxCount": 2, "speed": 0,
+          "size": { "keys": [[0, 1.22], [0.26, 1.41], [0.55, 1.3], [1, 1.54]] },
+          "alpha": { "keys": [[0, 0], [0.2, 0.56], [0.46, 0.04], [0.64, 0.25], [1, 0]] },
+          "intensity": 1.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-life.png" }
+      ]
+    },
+
+    // Armor of Agathys. Faceted ice spines taper behind the arms. Cold flakes fall off their tips.
+    "ward-agathys": {
+      "cullDistance": [22, 32],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0, "size": 1.82,
+          "alpha": { "linear": [0.48, 0] }, "intensity": 1.3, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-agathys.png" },
+        { "burst": 6, "rate": 8, "lifetime": [0.39, 0.74], "maxCount": 13, "speed": [0.04, 0.31],
+          "shape": { "sphere": 0.66, "inner": 0.54 }, "spread": "outward", "gravity": -2.8, "spin": [-165, 165],
+          "size": { "linear": [0.12, 0.02] }, "color": ["#e5feff", "#71dfff", "#549fff"],
+          "alpha": { "keys": [[0, 0.3], [0.21, 0.85], [1, 0]] },
+          "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    // Bless. A small sun crown sits over the brow. The higher sparks drift down around it.
+    "ward-bless": {
+      "cullDistance": [19, 31],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0, "size": 0.92,
+          "alpha": { "linear": [0.59, 0] }, "intensity": 1.48, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-bless.png" },
+        { "burst": 9, "rate": 8, "lifetime": [0.42, 1.02], "maxCount": 18, "speed": [0.11, 0.29],
+          "shape": { "ring": 0.36 }, "spread": "outward", "gravity": -1.5, "spin": [-55, 55],
+          "size": { "keys": [[0, 0.057], [0.28, 0.111], [1, 0]] }, "color": ["#fffbe5", "#ffc044"],
+          "alpha": { "linear": [0.95, 0] }, "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    // Haste. Three amber cuts and racing white-hot sparks just above the boots.
+    "ward-haste": {
+      "cullDistance": [21, 34],
+      "particles": [
+        { "burst": 1, "rate": 27, "lifetime": 0.145, "maxCount": 6, "speed": 0.58, "size": 1.2,
+          "alpha": { "linear": [0.54, 0] }, "color": ["#fff591", "#ff9425", "#ff5c22"], "intensity": 1.6, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-streaks.png" },
+        { "burst": 9, "rate": 20, "lifetime": [0.17, 0.38], "maxCount": 18, "speed": [1.1, 2.7],
+          "shape": { "ring": 0.23 }, "spread": "outward", "align": "velocity", "stretch": 0.067, "gravity": -2.3, "drag": 2.7,
+          "size": { "linear": [0.068, 0.023] }, "color": ["#fffbc3", "#ffba3c"],
+          "alpha": { "linear": [0.9, 0] }, "intensity": 3.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+
+    // Feather Fall. Downy plumes flutter from the boots with little currents of pale light.
+    "ward-feather": {
+      "cullDistance": [19, 30],
+      "particles": [
+        { "burst": 4, "rate": 5, "lifetime": [0.72, 1.28], "maxCount": 12, "speed": [0.19, 0.39],
+          "shape": { "ring": 0.31 }, "spread": "up", "gravity": -0.85, "roll": [0, 360], "spin": [-112, 112],
+          "size": { "keys": [[0, 0.11], [0.31, 0.29], [1, 0.15]] }, "color": ["#fffdf6", "#a4e6ff"],
+          "alpha": { "keys": [[0, 0.24], [0.24, 0.94], [1, 0]] }, "intensity": 1.6, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-feather.png" },
+        { "burst": 4, "rate": 11, "lifetime": [0.36, 0.64], "maxCount": 13, "speed": [0.31, 0.65],
+          "shape": { "disc": 0.42 }, "spread": "up", "size": { "linear": [0.09, 0.02] }, "color": "#bae9ff",
+          "alpha": { "linear": [0.9, 0] }, "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+
+    // Fly. Wings of light at the shoulders with loose feathers peeling away from the trailing edge.
+    "ward-flight": {
+      "cullDistance": [30, 46],
+      "particles": [
+        { "burst": 1, "rate": 50, "lifetime": 0.067, "maxCount": 6, "speed": 0, "size": 2.94,
+          "alpha": { "linear": [0.6, 0] }, "intensity": 1.46, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-wings.png" },
+        { "burst": 7, "rate": 8, "lifetime": [0.44, 0.79], "maxCount": 15, "speed": [0.22, 0.54],
+          "shape": { "ring": 0.86 }, "spread": "outward", "gravity": -1.55, "roll": [0, 360], "spin": [-129, 129],
+          "size": { "linear": [0.26, 0.047] }, "color": ["#f6ecff", "#80bbff"],
+          "alpha": { "keys": [[0, 0.22], [0.33, 0.87], [1, 0]] }, "intensity": 1.65, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-feather.png" }
+      ]
+    },
+
+    // Longstrider. Only one set of quiet green streamers. A long buff should not obscure the terrain.
+    "ward-stride": {
+      "cullDistance": [14, 24],
+      "particles": [
+        { "burst": 1, "rate": 18, "lifetime": 0.22, "maxCount": 6, "speed": 0.19, "size": 0.91,
+          "alpha": { "linear": [0.37, 0] }, "color": ["#afffac", "#34db93"], "intensity": 1.3, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/ward-streaks.png" }
+      ]
+    }
+  }
+}

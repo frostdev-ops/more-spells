@@ -144,9 +144,10 @@
       "cast": { "manaCost": 36 },
       "delivery": {
         "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
+        "vfx": "game:Projectile_Player_Wand_Ice_Heavy_Piercing",
         "onHit": [
           {
-            "damage": { "ice": 30 }, "flinch": "veryLight",
+            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "impact-rime", "slot": "chest" },
             "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
           }
         ]
@@ -170,7 +171,7 @@
       "level": 12,
       "cast": { "manaCost": 58 },
       "onCast": [
-        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 3, "color": "#c8e8ffff" } } }
+        { "vfx": { "name": "impact-clap", "offset": [0, 0.16, 0] } }
       ],
       "delivery": {
         "type": "around", "radius": 3,
@@ -193,14 +194,13 @@
       "name": "Burning Hands",
       "description": "A fan of flame from your open hands. It burns what it hits and sets it alight.",
       "level": 13,
-      // a fire flash in the hand and a burst of flame on each foe it catches: a cone's own VFX plays at the caster, unturned (the
-      // flamethrower would point one fixed way)
+      // A flash in the hand, a bank of flames along the aim (the delivery turns with it in 32.37), then coals at contact.
       "cast": { "manaCost": 62, "vfx": "game:VFX_Ability_Casting_Fire" },
       "delivery": {
-        "type": "cone", "range": 6, "angle": 60,
+        "type": "cone", "range": 6, "angle": 60, "vfx": "impact-fan", "vfxAhead": 3.5,
         "effects": [
           { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
-            "vfx": "game:Explosion_Player_Spell_Fireball_1" }
+            "vfx": { "name": "impact-spark", "slot": "chest" } }
         ]
       },
       "recipe": {
@@ -222,7 +222,7 @@
       "level": 14,
       "cast": { "manaCost": 78 },
       "onCast": [
-        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 5, "color": "#8fd4ffff" } } }
+        { "vfx": { "name": "impact-wave", "offset": [0, 0.16, 0] } }
       ],
       "delivery": {
         "type": "around", "radius": 5,
@@ -248,11 +248,12 @@
       "cast": { "manaCost": 66 },
       "delivery": {
         "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
+        "vfx": "game:Projectile_Player_Staff_IceBolt_1_NoExplosion",
         "onImpact": [
           {
             "area": {
               "radius": 3,
-              "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+              "vfx": "impact-fracture",
               "effects": [
                 {
                   "damage": { "ice": 48 }, "flinch": "light",
@@ -284,9 +285,10 @@
       "level": 14,
       "cast": { "manaCost": 70 },
       "delivery": {
-        // No zone-wide VFX: the game's shield dome (the only tintable dome) drew as a tall bubble over everything. The marked foes glow instead.
+        // A floor marking and drifting lights leave sight lines through the zone open. The marked foes glow instead.
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 20, "tickEvery": 1,
-        "effects": [ { "applies": "faerie-fire-glow" } ]
+        "vfx": { "name": "impact-faerie-glade", "offset": [0, 0.12, 0] },
+        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -309,7 +311,7 @@
       "cast": { "manaCost": 85 },
       "delivery": {
         "type": "zone", "radius": 3, "ahead": 4, "seconds": 0.5, "tickEvery": 0.5,
-        "vfx": { "name": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning", "seconds": 2 },
+        "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 0.8 },
         "effects": [ { "damage": { "lightning": 85 }, "knockback": "small", "flinch": "heavy" } ]
       },
       "recipe": {
@@ -333,7 +335,7 @@
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
         "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
-        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light" } ],
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
         "onImpact": [ { "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
       },
       "recipe": {
@@ -362,7 +364,7 @@
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 4, "tickEvery": 0.5,
         "vfx": { "name": "game:Zone_Spell_Blizzard_1", "parameters": { "radius": 5 } },
-        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
         "effects": [
           {
             "damage": { "ice": 25, "flat": true }, "flinch": "none",

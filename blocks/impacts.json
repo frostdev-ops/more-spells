@@ -1,0 +1,255 @@
+{
+  // Original masks in vfx/impact-*.png, rebuilt with tools/impact-textures.mjs.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // A tight spray from the cold ray. Also used at reduced size on the first hail hit.
+    "impact-rime": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.27, "speed": 0,
+          "size": {"linear": [0.25,1.24]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [0.68,0]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"burst": 10, "lifetime": [0.34,0.67], "speed": [1.8,4], "spread": "sphere", "gravity": -5, "drag": 1.2, "align": "velocity", "stretch": 0.015,
+          "size": {"linear": [0.4,0.055]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-ice.png"},
+        {"burst": 7, "lifetime": [0.24,0.55], "speed": [0.8,2], "spread": "sphere", "drag": 1.8, "align": "velocity", "stretch": 0.04, "gravity": 0.9, "delay": 0.05,
+          "size": {"linear": [0.095,0.015]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // A broken ice shell with a low, fast wave. One play at the point of contact, never one full explosion per enemy.
+    "impact-fracture": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.47, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [0.55,6.4]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 1, "lifetime": 0.44, "speed": 0,
+          "size": {"linear": [0.25,2.6]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [0.68,0]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"burst": 25, "lifetime": [0.34,0.67], "speed": [4.4,8.4], "spread": "outward", "gravity": -7, "drag": 1.55, "align": "velocity", "stretch": 0.015, "shape": {"hemisphere": 0.22},
+          "size": {"linear": [0.4,0.055]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-ice.png"},
+        {"burst": 7, "lifetime": [0.38,0.76], "speed": [0.75,1.6], "shape": {"ring": 0.8}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
+          "size": {"linear": [0.5,1.6]}, "color": "#8eccff", "alpha": {"linear": [0.25,0]},
+          "intensity": 1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"}
+      ],
+      "light": {"color": "#75cfff", "radius": 5, "brightness": 1.45, "lifetime": 0.38, "fadeOut": 0.342}
+    },
+
+    // Little searing trail on each of the Scorching Rays. Keep five simultaneous hits inexpensive.
+    "impact-spark": {
+      "particles": [
+        {"burst": 3, "lifetime": [0.38,0.71], "speed": [1,2.5], "shape": {"hemisphere": 0.18}, "spread": "outward", "gravity": 1.35, "drag": 3.1, "roll": [-20,20], "spin": [-35,35],
+          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"},
+        {"burst": 6, "lifetime": [0.24,0.55], "speed": [2,5], "spread": "sphere", "drag": 1.8, "align": "velocity", "stretch": 0.04, "gravity": -3,
+          "size": {"linear": [0.095,0.015]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // The metal burns orange, then throws a spray of falling metal sparks.
+    "impact-forge": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.7, "speed": 0,
+          "size": {"linear": [0.92,0.35]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"burst": 16, "lifetime": [0.24,0.55], "speed": [3,6], "spread": "outward", "drag": 1.8, "align": "velocity", "stretch": 0.08, "shape": {"hemisphere": 0.25}, "gravity": -8,
+          "size": {"linear": [0.095,0.015]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"},
+        {"burst": 4, "lifetime": [0.38,0.71], "speed": [0.3,1.6], "shape": {"hemisphere": 0.18}, "spread": "outward", "gravity": 1.35, "drag": 3.1, "roll": [-20,20], "spin": [-35,35], "delay": 0.09,
+          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"}
+      ],
+      "light": {"color": "#ff6628", "radius": 2.6, "brightness": 1.5, "lifetime": 0.51, "fadeOut": 0.459}
+    },
+
+    // Two banks of fire fan across the forward cone. Their long axis runs across the aim, away from the player.
+    "impact-fan": {
+      "particles": [
+        {"burst": 21, "lifetime": [0.38,0.71], "speed": [0.15,1.8], "shape": {"box": [2,0.4,1]}, "spread": "up", "gravity": 2.5, "drag": 1, "roll": [-20,20], "spin": [-35,35],
+          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"},
+        {"burst": 12, "lifetime": [0.38,0.71], "speed": [0.3,2.1], "shape": {"box": [1.9,0.4,0.85]}, "spread": "up", "gravity": 2.2, "drag": 3.1, "roll": [-20,20], "spin": [-35,35], "delay": 0.11,
+          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"},
+        {"burst": 24, "lifetime": [0.24,0.55], "speed": [1,3.6], "spread": "up", "drag": 1.8, "align": "velocity", "stretch": 0.04, "shape": {"box": [1.8,0.5,1.3]}, "gravity": 2.9, "delay": 0.06,
+          "size": {"linear": [0.095,0.015]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#ff7316", "radius": 5.4, "brightness": 2.1, "lifetime": 0.46, "fadeOut": 0.414}
+    },
+
+    // A forked contact flash. A late blue afterimage suggests current rather than a sustained stun.
+    "impact-voltage": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.16, "speed": 0, "roll": [0,360],
+          "size": {"linear": [0.55,1.5]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
+        {"burst": 1, "lifetime": 0.15, "speed": 0, "delay": 0.105, "roll": [0,360],
+          "size": {"linear": [0.94,1.25]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [0.68,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
+        {"burst": 6, "lifetime": [0.24,0.55], "speed": [2,4], "spread": "sphere", "drag": 1.8, "align": "velocity", "stretch": 0.04, "gravity": -4,
+          "size": {"linear": [0.095,0.015]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // White crack at the caster, followed by an electric fracture running out to three metres.
+    "impact-clap": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.27, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [1,6.3]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
+        {"burst": 1, "lifetime": 0.3, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [0.55,6.4]}, "color": "#a3f0ff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 18, "lifetime": [0.24,0.55], "speed": [1.5,4], "spread": "up", "drag": 1.8, "align": "velocity", "stretch": 0.04, "shape": {"ring": 1.2}, "gravity": -6,
+          "size": {"linear": [0.095,0.015]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#8ad9ff", "radius": 4, "brightness": 1.8, "lifetime": 0.28, "fadeOut": 0.252}
+    },
+
+    // A broad double pressure front. Floor lightning recedes as sparks rise at the edge of the push.
+    "impact-wave": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.47, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [0.55,10.4]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 1, "lifetime": 0.47, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.12,
+          "size": {"linear": [0.55,10.4]}, "color": "#addbff", "alpha": {"linear": [0.68,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 1, "lifetime": 0.46, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [1.6,10.7]}, "color": ["#b8e4ff", "#4f77ff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
+        {"burst": 28, "lifetime": [0.24,0.55], "speed": [1.2,3.3], "spread": "up", "drag": 1.8, "align": "velocity", "stretch": 0.04, "shape": {"ring": 4.6}, "delay": 0.32, "gravity": -6,
+          "size": {"linear": [0.095,0.015]}, "color": ["#eaffff", "#71d8ff", "#4a7dff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#56b6ff", "radius": 5.9, "brightness": 1.75, "lifetime": 0.45, "fadeOut": 0.405}
+    },
+
+    // Three narrow, concentric sound fronts around a burst of glass-like splinters.
+    "impact-shatter": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"linear": [0.55,6.5]}, "color": "#e2f5ff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.07,
+          "size": {"linear": [0.55,6.5]}, "color": "#b8a6ff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.14,
+          "size": {"linear": [0.55,6.5]}, "color": "#8a5aff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
+        {"burst": 21, "lifetime": [0.39,0.68], "speed": [4,7], "drag": 2, "gravity": -7, "shape": {"hemisphere": 0.3}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
+          "size": {"linear": [0.56,0.14]}, "color": ["#ffebff", "#aea8ff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-ice.png"}
+      ],
+      "light": {"color": "#bba0ff", "radius": 4.2, "brightness": 1.3, "lifetime": 0.32, "fadeOut": 0.288}
+    },
+
+    // A flat, open tracer and winged lights at the five metre edge. Emission stops before the zone expires.
+    "impact-faerie-glade": {
+      "particles": [
+        {"burst": 1, "lifetime": 20, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": 10.36, "color": ["#ff9be6", "#cfadff", "#ff98f2"], "alpha": {"keys": [[0,0],[0.018,0.62],[0.97,0.57],[1,0]]},
+          "intensity": 1.45, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-orbit.png"},
+        {"burst": 5, "lifetime": [1.1,1.9], "speed": [0.32,0.95], "shape": {"disc": 4.95, "inner": 3.85}, "rate": 9, "duration": 18.1, "maxCount": 24, "spread": {"cone": 25}, "gravity": 0.28, "roll": [-32,32], "spin": [-47,47],
+          "size": {"keys": [[0,0],[0.22,0.32],[0.68,0.22],[1,0]]}, "color": ["#ffedc2", "#ff94dc", "#ae77ff"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-wing.png"},
+        {"burst": 16, "lifetime": [0.7,1.4], "speed": [0.5,1.4], "shape": {"disc": 4.9}, "rate": 21, "duration": 18.6, "maxCount": 45, "roll": [0,360], "spin": [-155,155],
+          "size": {"linear": [0.12,0.02]}, "color": ["#fff7cf", "#ff83f4"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // A small pair of winged lights on each marked enemy. Fits between the one-second zone pulses.
+    "impact-faerie-mark": {
+      "particles": [
+        {"burst": 2, "lifetime": [0.58,0.88], "speed": [0.48,1.05], "shape": {"sphere": 0.34}, "spread": {"cone": 35}, "roll": [-38,38],
+          "size": {"linear": [0.29,0.13]}, "color": ["#fffacf", "#ff8cf1"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-wing.png"},
+        {"burst": 3, "lifetime": 0.52, "speed": 0.62, "shape": {"sphere": 0.37},
+          "size": {"linear": [0.1,0.02]}, "color": "#ffc0fa", "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
+    // A vertical shaft of silver without fire. The velocity-aligned beam reaches eight metres above its lunar floor seal.
+    "impact-moonbeam": {
+      "particles": [
+        {"burst": 1, "lifetime": 10, "speed": 0.111, "align": "velocity", "stretch": 100,
+          "size": 4.9, "color": ["#c1d6ff", "#eaf8ff", "#bccaff"], "alpha": {"keys": [[0,0],[0.032,0.79],[0.95,0.74],[1,0]]},
+          "intensity": 1.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-shaft.png"},
+        {"burst": 1, "lifetime": 10, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": 5.15, "color": "#d9eaff", "alpha": {"keys": [[0,0],[0.028,0.83],[0.96,0.72],[1,0]]},
+          "intensity": 1.65, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-orbit.png"},
+        {"burst": 12, "lifetime": [1.15,1.95], "speed": [1.7,4], "rate": 16, "duration": 8.05, "maxCount": 45, "shape": {"disc": 2.35}, "align": "velocity", "stretch": 0.026,
+          "size": {"linear": [0.11,0.025]}, "color": ["#f0faff", "#89b2ff"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#b0cdff", "radius": 4.8, "brightness": 1.3, "lifetime": 10, "fadeIn": 0.32, "fadeOut": 0.45}
+    },
+
+    // A spectral skeletal hand closes on a Withered foe. Wisps unravel behind the wrist.
+    "impact-grasp": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.76, "speed": 0.36, "roll": [-16,16], "spin": 11,
+          "size": {"keys": [[0,0.37],[0.19,1.32],[1,1.55]]}, "color": ["#f7fff4", "#82feec", "#777af7"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.65, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-hand.png"},
+        {"burst": 4, "lifetime": [0.45,0.74], "speed": 0.41, "shape": {"sphere": 0.27}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
+          "size": {"linear": [0.21,0.65]}, "color": ["#44d7c6", "#6558ba"], "alpha": {"linear": [0.54,0]},
+          "intensity": 0.9, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"}
+      ]
+    },
+
+    // Crackling violet shock as the blast pushes a foe back.
+    "impact-rift": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.27, "speed": 0,
+          "size": {"linear": [0.25,1.64]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [0.68,0]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
+        {"burst": 1, "lifetime": 0.35, "speed": 0, "spin": -75,
+          "size": {"linear": [0.56,2.23]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
+        {"burst": 1, "lifetime": 0.3, "speed": 0, "spin": 98,
+          "size": {"linear": [0.28,1.36]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-orbit.png"},
+        {"burst": 12, "lifetime": [0.24,0.55], "speed": [2,5], "spread": "sphere", "drag": 1.8, "align": "velocity", "stretch": 0.04,
+          "size": {"linear": [0.095,0.015]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+      ],
+      "light": {"color": "#ad60ff", "radius": 2.6, "brightness": 1.35, "lifetime": 0.29, "fadeOut": 0.261}
+    },
+
+    // Pale, hollow-faced wraiths tear away from enemies swept by Circle of Death. One figure per victim.
+    "impact-soul": {
+      "particles": [
+        {"burst": 1, "lifetime": 1.05, "speed": 1.33, "gravity": 1.4, "roll": [-12,12],
+          "size": {"keys": [[0,0.42],[0.39,1.14],[1,0.64]]}, "color": ["#f2eeff", "#af7fff", "#5633ca"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
+          "intensity": 1.38, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-soul.png"},
+        {"burst": 4, "lifetime": [0.52,0.9], "speed": [0.9,1.6], "shape": {"sphere": 0.34}, "roll": [0,360], "spin": [-155,155],
+          "size": {"linear": [0.35,0.92]}, "color": "#7743bb", "alpha": {"linear": [0.56,0]},
+          "intensity": 0.84, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"}
+      ]
+    },
+
+    // A violet aperture folds in on the departure point, then disappears in a spray of stars.
+    "impact-blink": {
+      "particles": [
+        {"burst": 1, "lifetime": 0.41, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": {"keys": [[0,1.95],[0.3,2.24],[1,0.09]]}, "color": ["#c0feff", "#b897ff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-orbit.png"},
+        {"burst": 25, "lifetime": [0.24,0.55], "speed": [0.84,3.4], "spread": "up", "drag": 0.75, "align": "velocity", "stretch": 0.083, "shape": {"ring": 0.71},
+          "size": {"linear": [0.095,0.015]}, "color": ["#f5fdff", "#89dfff", "#b570ff"], "alpha": {"linear": [1,0]},
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"},
+        {"burst": 1, "lifetime": 0.35, "speed": 0,
+          "size": {"linear": [0.25,2.4]}, "color": ["#bbffff", "#c6acff"], "alpha": {"linear": [0.68,0]},
+          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
+      ],
+      "light": {"color": "#92ccff", "radius": 4, "brightness": 1.6, "lifetime": 0.38, "fadeOut": 0.342}
+    }
+  }
+}

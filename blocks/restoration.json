@@ -1,0 +1,103 @@
+{
+  // The original additive textures in vfx/mending-*.png come from tools/mending-textures.py.
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // A bud at the casting hand. The same petals open over the recipient.
+    "mending-bud": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.44, "speed": 0,
+          "size": { "keys": [[0, 0.11], [0.55, 0.48], [1, 0.27]] },
+          "alpha": { "keys": [[0, 0], [0.31, 0.9], [1, 0]] },
+          "intensity": 1.5, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-bloom.png" },
+        { "burst": 4, "lifetime": [0.24, 0.42], "shape": { "sphere": 0.12 }, "spread": "outward",
+          "speed": [0.44, 0.95], "drag": 3, "roll": [0, 360], "spin": 110,
+          "size": { "linear": [0.082, 0] }, "alpha": { "linear": [0.84, 0] },
+          "intensity": 1.35, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+      ]
+    },
+    "mending-bloom": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.71, "speed": 0.37, "spread": "up",
+          "size": { "keys": [[0, 0.16], [0.24, 0.73], [0.55, 0.66], [1, 0.8]] },
+          "alpha": { "keys": [[0, 0], [0.18, 0.92], [0.55, 0.75], [1, 0]] },
+          "intensity": 1.55, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-bloom.png" },
+        { "burst": 6, "lifetime": [0.45, 0.82], "shape": { "ring": 0.36 }, "spread": "up",
+          "speed": [0.33, 0.82], "gravity": 0.65, "roll": [-40, 40], "spin": [-115, 115],
+          "size": { "keys": [[0, 0], [0.31, 0.09], [1, 0]] }, "alpha": { "linear": [1, 0] },
+          "intensity": 1.75, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ]
+    },
+    // The outer stroke is at 480 / 1024. A 32 m card therefore reaches 15 m. The other chants scale it to 10 m.
+    "mending-wave": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.93, "mesh": "quad-xz", "faceCamera": false, "speed": 0.22,
+          "size": { "keys": [[0, 0.5], [0.28, 10], [0.68, 27], [0.83, 32], [1, 32]] },
+          "alpha": { "keys": [[0, 0], [0.11, 0.77], [0.78, 0.52], [1, 0]] },
+          "intensity": 1.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-grove.png" },
+        { "burst": 12, "lifetime": [0.5, 0.95], "shape": { "ring": 0.75 }, "spread": "outward",
+          "speed": [3, 6.5], "gravity": 1.9, "roll": [0, 360], "spin": [-125, 125],
+          "size": { "linear": [0.18, 0.03] }, "alpha": { "linear": [0.83, 0] },
+          "intensity": 1.65, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+      ]
+    },
+    // A single wreath on the ground for all twelve seconds. Leaves rise from the rim to trace it over rough ground.
+    "mending-grove": {
+      "particles": [
+        { "burst": 1, "lifetime": 12, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+          "size": { "keys": [[0, 2], [0.032, 10.667], [1, 10.667]] },
+          "alpha": { "keys": [[0, 0], [0.025, 1], [0.09, 0.67], [0.95, 0.67], [1, 0]] },
+          "intensity": 1.5, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-grove.png" },
+        { "rate": 11, "duration": 10.6, "maxCount": 18, "lifetime": [0.86, 1.4], "shape": { "ring": 4.9 },
+          "speed": [0.39, 0.88], "spread": "up", "roll": [-55, 55], "spin": [-95, 95],
+          "size": { "keys": [[0, 0], [0.26, 0.175], [1, 0.03]] },
+          "color": ["#81eab7", "#ffecad"], "alpha": { "keys": [[0, 0], [0.35, 0.88], [1, 0]] },
+          "intensity": 1.65, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" },
+        { "rate": 5, "duration": 11, "maxCount": 6, "lifetime": [0.65, 1], "shape": { "disc": 4.5 },
+          "speed": [0.6, 1.2], "size": { "keys": [[0, 0], [0.38, 0.115], [1, 0]] },
+          "color": "#ffebaa", "alpha": { "linear": [1, 0] },
+          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "offset": [0, 0.7, 0], "color": "#98e9c2", "radius": 4.9, "brightness": 0.48, "lifetime": 12, "fadeIn": 0.42, "fadeOut": 0.66, "fog": 0.06 }
+    },
+    // Each tick only lifts a pair of leaves from the people actually receiving the heal.
+    "mending-sprout": {
+      "particles": [
+        { "burst": 2, "lifetime": [0.53, 0.75], "shape": { "ring": 0.34 }, "spread": "up", "speed": [1.05, 1.55],
+          "roll": [-70, 45], "spin": 96, "size": { "keys": [[0, 0.02], [0.26, 0.13], [1, 0]] },
+          "alpha": { "linear": [0.94, 0] }, "color": ["#a6ffda", "#ffecaa"],
+          "intensity": 1.75, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png" }
+      ]
+    },
+    // Short, overlapping cards keep up with the head attachment. Fade over the same fraction at each end.
+    "mending-quarry": {
+      "particles": [
+        { "rate": 20, "maxCount": 4, "lifetime": 0.1, "speed": 0, "size": 0.73, "color": "#ffb657",
+          "alpha": { "keys": [[0, 0], [0.5, 1], [1, 0]] }, "intensity": 1.7, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-quarry.png" }
+      ]
+    },
+    "mending-sear": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.29, "speed": 0.5, "roll": [-12, 12], "spin": -54,
+          "size": { "keys": [[0, 0.61], [0.24, 1.65], [1, 1.93]] },
+          "color": ["#fff4a3", "#ff7e39", "#f44419"], "alpha": { "keys": [[0, 0.65], [0.14, 1], [1, 0]] },
+          "intensity": 2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-flare.png" },
+        { "burst": 9, "lifetime": [0.19, 0.48], "speed": [1.75, 4.2], "spread": "sphere", "drag": 3.6, "gravity": 1.8,
+          "size": { "linear": [0.065, 0] }, "align": "velocity", "stretch": 0.048, "alpha": { "linear": [1, 0] },
+          "color": ["#ffe297", "#ff5b18"], "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+    "mending-thunder": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.21, "speed": 0, "roll": [-24, 24],
+          "size": { "linear": [1.17, 1.85] }, "alpha": { "keys": [[0, 1], [0.32, 0.86], [1, 0]] },
+          "color": ["#def6ff", "#6f9dff"], "intensity": 2.1, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/mending-fork.png" },
+        { "burst": 1, "delay": 0.045, "lifetime": 0.25, "speed": 0, "size": { "linear": [0.3, 2.05] },
+          "color": ["#aff4ff", "#7686fa"], "alpha": { "linear": [0.83, 0] },
+          "intensity": 1.6, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" }
+      ]
+    }
+  }
+}

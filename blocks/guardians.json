@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    "spirit-arrival": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.68, "mesh": "quad-xz", "speed": 0.25, "size": { "keys": [[0, 1.4], [0.65, 10.4], [1, 10.6]] },
+          "alpha": { "keys": [[0, 0], [0.16, 0.87], [0.65, 0.75], [1, 0]] }, "intensity": 1.6, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/spirit-nimbus.png" },
+        { "burst": 48, "shape": { "ring": 0.72 }, "lifetime": [0.48, 0.82], "speed": [3, 7], "spread": "outward", "gravity": 5,
+          "size": { "linear": [0.15, 0.02] }, "alpha": { "linear": [1, 0] }, "color": ["#fff7b1", "#8aebff"],
+          "texture": "vfx/sparkle.png", "blend": "additive", "emissive": 1, "intensity": 2.5 }
+      ],
+      "light": { "color": "#ffe3a0", "radius": 5, "brightness": 2, "lifetime": 0.7, "fadeOut": 0.6 }
+    },
+    // At the rim of the card, r = 484/1024 of 10.58 m = 5 m. The centre is clear to see terrain and the caster.
+    "spirit-halo": {
+      "particles": [
+        { "rate": 32, "burst": 1, "lifetime": 0.075, "maxCount": 5, "mesh": "quad-xz", "speed": 0, "size": 10.58,
+          "alpha": { "keys": [[0, 0.18], [0.4, 0.45], [1, 0]] }, "intensity": 1.15, "emissive": 1,
+          "texture": "vfx/spirit-nimbus.png", "blend": "additive", "sampler": "clamp" },
+        { "rate": 28, "maxCount": 30, "lifetime": [0.35, 0.8], "shape": { "ring": 4.9 }, "speed": [0.38, 1.35],
+          "size": { "keys": [[0, 0.02], [0.24, 0.11], [1, 0]] }, "color": ["#ffe894", "#a2edff"], "emissive": 1,
+          "texture": "vfx/sparkle.png", "blend": "additive", "intensity": 2.2 }
+      ]
+    },
+    // Short-lived cards keep the winged figure on the moving emitter. The longer-lived stars draw its wake.
+    "spirit-sentinel": {
+      "particles": [
+        { "rate": 40, "burst": 1, "maxCount": 5, "speed": 0, "lifetime": 0.058, "size": 1.32,
+          "alpha": { "keys": [[0, 0.5], [0.4, 0.65], [1, 0]] }, "blend": "additive", "emissive": 1, "intensity": 1.12,
+          "sampler": "clamp", "texture": "vfx/spirit-sentinel.png" },
+        { "rate": 22, "maxCount": 18, "shape": { "sphere": 0.12 }, "lifetime": [0.25, 0.6], "speed": [0.03, 0.24], "gravity": -1,
+          "size": { "linear": [0.1, 0] }, "color": ["#fff6c0", "#91e9ff", "#6182ef"], "alpha": { "linear": [1, 0] },
+          "intensity": 2.1, "emissive": 1, "texture": "vfx/sparkle.png", "blend": "additive" }
+      ]
+    },
+    "spirit-verdict": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.37, "speed": 0.5, "size": { "linear": [0.75, 0.33] },
+          "alpha": { "keys": [[0, 1], [0.4, 0.8], [1, 0]] }, "intensity": 1.6, "emissive": 1,
+          "texture": "vfx/spirit-sentinel.png", "blend": "additive", "sampler": "clamp" },
+        { "burst": 8, "shape": { "ring": 0.48 }, "speed": [0.1, 0.5], "gravity": -8, "lifetime": [0.35, 0.52],
+          "align": "velocity", "stretch": 0.15, "size": { "linear": [0.14, 0] }, "color": ["#fff3be", "#a884ff"],
+          "intensity": 2, "emissive": 1, "texture": "vfx/glow.png", "blend": "additive" }
+      ]
+    },
+    // A small echo of the outer boundary cinches around the victim's feet as Hindered lands.
+    "spirit-fetter": {
+      "particles": [
+        { "burst": 1, "mesh": "quad-xz", "lifetime": 0.68, "speed": 0.44,
+          "size": { "keys": [[0, 1.7], [0.46, 0.88], [1, 0.74]] },
+          "alpha": { "keys": [[0, 0], [0.24, 0.85], [0.62, 0.76], [1, 0]] },
+          "texture": "vfx/spirit-nimbus.png", "blend": "additive", "sampler": "clamp", "emissive": 1, "intensity": 2.3 }
+      ]
+    },
+    "spirit-mercy": {
+      "particles": [
+        { "burst": 9, "lifetime": [0.5, 0.75], "speed": [0.42, 1.2], "shape": { "ring": 0.34 },
+          "size": { "keys": [[0, 0], [0.3, 0.12], [1, 0]] }, "color": ["#91efc7", "#fff4c1"],
+          "emissive": 1, "intensity": 2.2, "texture": "vfx/sparkle.png", "blend": "additive" }
+      ]
+    }
+  }
+}

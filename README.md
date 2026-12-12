@@ -3,7 +3,10 @@
 ![A mage weaving fire, ice and lightning above the valley](art/banner_1300x372.png)
 
 Discover 66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Find a few charges while
-exploring, make more at the Alchemist and turn your favourites into Eternal spells.
+exploring, make more at the Alchemist and turn your favourites into Eternal spells. There's also a
+[creative-only spell](#orbital-strike) for experimenting in a spare world.
+
+Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short eight-spell pass.
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
 
@@ -11,7 +14,7 @@ exploring, make more at the Alchemist and turn your favourites into Eternal spel
 
 1. **Look for treasure.** Open a fresh wood, silver or gold treasure chest, or loot a defeated enemy caster. Early
    finds include Magic Missile, Ray of Frost and Light. Equip a staff and select the charges to cast.
-2. **Restock at the Alchemist.** You can craft every spell directly, even if you have never found it. If a recipe
+2. **Restock at the Alchemist.** You can craft all 66 directly, even if you have never found it. If a recipe
    is missing, pick up one of its ingredients in this world. A batch makes 20 charges. Goodberry makes four charges
    because each cast gives ten berries.
 3. **Keep a favourite.** Bring the Alchemist 20 charges of the same spell plus the listed rare materials. Found
@@ -170,7 +173,24 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 
 Most signature perks work while the Eternal is your selected spell, as the game's own spell perks do.
 
+## Orbital Strike
+
+**Use a disposable world.** This spell has bright flashes and removes terrain. It can leave a crater 40 m across
+and 10 m deep. Ground follows the world's usual save and reset rules.
+
+With creative mode enabled (`/creative on` for admins), type `/orbital` with a free backpack slot. Equip a staff
+and select Orbital Strike. Aim at open ground within 100 m. For a wide view of the whole beam, cast from 60–90 m
+away. The spell needs world-edit permission and clear ground away from bases and protected areas.
+
+An 85 m column sears a 6 m radius, then a pulse accelerates down it. The impact sends a wave through enemies within
+35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
+across the world. There is no loot drop, recipe or separate Eternal version. Switching creative mode off disables
+the spell even if you still have the item.
+
 ## Known limits
+- **Fly** uses the upright hover on Kiln 32.37. Movement can look like swimming. It selects the levitating pose
+  automatically when both sides support it in Kiln 32.38. Mixed versions can fall back to the dive pose.
+  Aiming and casting still use normal game animations.
 - **Stuns on players are roots.** A "stun" or "hold" stops a creature completely; a player can still act but can't move.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.

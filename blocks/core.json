@@ -37,7 +37,7 @@
       "name": "Shatter",
       "description": "A foe you kill shatters into ice that hurts and slows those close to it.",
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
-      "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_IceBolt_1",
+      "onKill": [ { "area": { "radius": 4, "vfx": { "name": "impact-fracture", "size": 1.33 },
                               "effects": [ { "damage": { "ice": 40 }, "flinch": "light", "applies": { "status": "0xa738df45", "seconds": 4 } } ] } } ]
     },
     // Eternal Meteor: one hit in five stuns.
@@ -82,7 +82,7 @@
       "name": "Blink", "level": 16,
       "description": "Aim at the ground up to 25 m away and a ring marks the spot. When the cast ends, you are there in a flash. If you can't get there, you keep the charge.",
       "cast": { "manaCost": 50, "aim": "ground", "aimRange": 25, "aimRadius": 1 },
-      "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ] },
+      "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": { "name": "impact-blink", "offset": [0, 0.12, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 } },
       "eternal": {

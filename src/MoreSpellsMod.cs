@@ -10,6 +10,10 @@ public sealed class MoreSpellsMod : Mod
     {
         SpellLoot.Register(this);
         SpellGuide.Register(this);
+        OrbitalStrike.Register(this);
+        WardHud.Register();
+        CharacterEffects.Register(this);
+        HealingModifiers.Register(this);
         ControlSpells.Register(this);
         SupportSpells.Register(this);
         DamageSpells.Register(this);

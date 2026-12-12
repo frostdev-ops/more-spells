@@ -267,11 +267,52 @@ public sealed class DamageTests
     {
         var status = Typed<StatusBlock>("chill-touch-withered");
         Assert.Equal(6.0, status.Seconds, "six seconds");
-        Assert.Equal(1, status.Modifies.Count, "it changes one stat");
-        Assert.Equal(-0.5, status.Modifies[Stat.HealingReceived], "healing received, -50%");
+        Assert.Equal(0, status.Modifies.Count, "Withered must not register a visible backpack stat");
+        Assert.Equal(BuffId.Of(Assert.NotNull(Blocks.Find("chill-touch-withered", Mod), "Withered").Guid),
+            HealingModifiers.Withered, "the healing penalty is bound to Withered");
+        Assert.Equal(-0.5, HealingModifiers.WitheredShare, "healing received, -50%");
         var bolt = (ProjectileBlock)Typed<SpellBlock>("chill-touch").Delivery;
         var hit = Assert.NotNull(bolt.OnHit?.Select(r => r.Inline).FirstOrDefault(x => x?.Applies != null), "the hit that applies it");
         Assert.True(hit!.Applies!.Status.Name?.EndsWith("chill-touch-withered") == true, "the bolt puts the Withered status on what it hits");
+    }
+
+    [KilnTest]
+    public void Wild_Bounty_grants_a_private_perk_while_the_Eternal_is_selected()
+    {
+        var marker = Assert.NotNull(Attributes.FindMod("more-spells:wild-bounty"), "the perk marker");
+        Assert.False(marker.Shown, "the perk must not add a window to the backpack");
+        var grant = Typed<PerkBlock>("goodberry-wild-bounty").Modifies.Single();
+        Assert.Equal(marker.Guid, grant.Key.Attribute, "the perk grants only its own hidden marker");
+        Assert.Equal(0.25, grant.Value, "Wild Bounty gives 25% more healing");
+    }
+
+    [KilnTest]
+    public void Wild_Bounty_never_stacks_and_ends_on_switch_leave_or_world_change()
+    {
+        var one = new EntityId(1);
+        var two = new EntityId(2);
+        var active = new Dictionary<EntityId, double>();
+        var shares = new HealingModifiers.WildBounty((entity, share) =>
+        {
+            active.Add(entity, share);
+            return new RemoveShare(() => active.Remove(entity));
+        });
+        shares.Update(one, 0.25);
+        shares.Update(one, 0.25);
+        shares.Update(two, 0.25);
+        Assert.Equal(0.25, active[one], "one share even if the same perk is reported twice");
+        shares.Update(one, 0);
+        Assert.True(!active.ContainsKey(one) && active.ContainsKey(two), "switching affects only the wearer");
+        shares.Update(one, 0.25);
+        shares.Remove(one);
+        Assert.False(active.ContainsKey(one), "the player's share ends on leave");
+        shares.Clear();
+        Assert.Equal(0, active.Count, "no shares remain in the next world");
+    }
+
+    private sealed class RemoveShare(Action remove) : IDisposable
+    {
+        public void Dispose() => remove();
     }
 
     /// <summary>The freezes and stuns are statuses that stand a creature still (Controls: Stun), for as long as the design says.</summary>
@@ -336,7 +377,7 @@ public sealed class DamageTests
         var hunger = (ZoneBlock)Typed<SpellBlock>("void-hunger").Delivery;
         Assert.True(DrawnAtItsRadius(hunger), $"void-hunger: the zone's VFX is drawn at the zone's radius ({hunger.Vfx?.Parameters?.GetValueOrDefault("radius")})");
         var faerie = (ZoneBlock)Typed<SpellBlock>("faerie-fire").Delivery;
-        Assert.True(faerie.Vfx == null, "faerie-fire: no zone-wide VFX");
+        Assert.True(faerie.Vfx?.Name == "impact-faerie-glade", "faerie-fire: open ground circle");
         foreach (var mark in new[] { "faerie-fire-glow", "faerie-fire-exposed" })
             Assert.NotNull(Typed<StatusBlock>(mark).Vfx, $"{mark}: the marked foe glows");
     }

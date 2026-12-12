@@ -1,0 +1,107 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  "vfx": {
+    // At T+0 the engraved outer stroke marks the crater rim, even while the first wave expands.
+    // Radius = 42 2/3 m x 480 / 1024 = 20 m. Free-standing sparks trace the rim on broken terrain.
+    "orbital-target": {
+      "cullDistance": [170, 220],
+      "particles": [
+        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad-xz", "size": 42.666667,
+          "alpha": [0.48, 1, 0.75, 0.97, 0.86, 0.78, 1, 0], "intensity": 1.8, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-seal.png" },
+        { "burst": 1, "maxCount": 1, "lifetime": 0.93, "speed": 0.16, "mesh": "quad-xz",
+          "size": [2, 14, 25, 34, 40, 43, 44, 44], "alpha": [0.2, 0.68, 0.87, 0.8, 0.67, 0.4, 0.18, 0],
+          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 1.75, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 38, "rate": 38, "duration": 3.15, "maxCount": 64, "lifetime": [0.54, 1.05],
+          "shape": { "ring": 20 }, "speed": [1.8, 5], "spread": "up", "align": "velocity", "stretch": 0.42,
+          "size": [0.13, 0.42, 0.32, 0.13], "alpha": [0.37, 0.92, 0.84, 0.61, 0],
+          "color": ["#fff9df", "#ffb53a", "#eb4916"], "intensity": 2.5, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" },
+        { "burst": 12, "rate": 17, "duration": 3.2, "maxCount": 24, "lifetime": [0.45, 0.89],
+          "shape": { "disc": 19.6, "inner": 12 }, "speed": [0.65, 3], "gravity": 3, "spin": 44,
+          "size": [0.13, 0.55, 0.18, 0.03], "alpha": [0.26, 0.85, 0.65, 0],
+          "color": ["#abfaff", "#4aebff", "#9257ef"], "intensity": 2.6, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    // At T+0, 85 m above the seal. The cast rotates local -Z onto world -Y (a -90 degree turn
+    // around X). Local roll then counter-rotates the two dials in the horizontal plane.
+    "orbital-gate": {
+      "cullDistance": [170, 220],
+      "particles": [
+        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad", "faceCamera": false, "spin": -19,
+          "size": [9, 54, 64, 64, 64, 64, 64, 46], "alpha": [0, 0.87, 1, 0.89, 1, 0.84, 0.94, 0],
+          "intensity": 2.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-zenith.png" },
+        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0, "mesh": "quad", "faceCamera": false, "spin": 41,
+          "size": [1, 12, 33, 35, 32, 36, 32, 2], "alpha": [0.1, 0.69, 1, 0.82, 1, 0.8, 0.75, 0],
+          "intensity": 2.25, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-iris.png" },
+        { "burst": 1, "maxCount": 1, "lifetime": 4.2, "speed": 0,
+          "size": [1, 15, 44, 31, 58, 35, 29, 1], "alpha": [0, 0.46, 0.93, 0.52, 1, 0.63, 0.45, 0],
+          "intensity": 1.65, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
+        // Foreshadow the falling sun inside the iris. It reaches the pulse diameter just as it detaches.
+        { "burst": 1, "maxCount": 1, "lifetime": 1.15, "delay": 1.4, "speed": 0, "spin": 72,
+          "size": [1, 7, 11, 14, 18, 24, 30, 32], "alpha": [0.33, 0.75, 0.96, 1, 1, 1, 1, 0],
+          "intensity": 1.55, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-sun.png" },
+        { "burst": 22, "rate": 20, "duration": 2.95, "maxCount": 43, "lifetime": [0.7, 1.25],
+          "shape": { "shell": 11 }, "speed": [0.6, 2.5], "spread": "outward", "gravity": -16, "align": "velocity", "stretch": 0.31,
+          "size": [0.35, 0.78, 0.57, 0.2], "alpha": [0, 0.84, 0.69, 0],
+          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 2.6, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
+      ]
+    },
+
+    // T+1.4 at the beam foot. Heat fractures the inner compass first, then the cracks spread to the wings.
+    "orbital-scorch": {
+      "cullDistance": [170, 220],
+      "particles": [
+        { "burst": 1, "maxCount": 1, "lifetime": 2.8, "speed": 0, "mesh": "quad-xz",
+          "size": [4, 13, 16, 21, 24, 28, 36, 38], "alpha": [0.55, 1, 0.92, 0.85, 0.91, 1, 1, 0],
+          "intensity": 2.3, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-seams.png" },
+        { "burst": 1, "maxCount": 1, "lifetime": 0.8, "speed": 0.42, "mesh": "quad-xz",
+          "size": [2, 11, 17, 21, 25, 28, 31, 34], "alpha": [0.92, 1, 0.77, 0.64, 0.37, 0.2, 0.08, 0],
+          "color": ["#fffbd7", "#ffae31", "#ff4c0f"], "intensity": 1.9, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png" },
+        { "burst": 1, "maxCount": 1, "lifetime": 2.65, "speed": 0.21,
+          "size": [18, 8, 10, 12, 13, 15, 20, 24], "alpha": [1, 0.7, 0.79, 0.9, 1, 0],
+          "color": "#ffab4b", "intensity": 1.95, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
+        { "burst": 26, "rate": 27, "duration": 1.95, "maxCount": 42, "lifetime": [0.41, 0.85],
+          "shape": { "disc": 4.8, "inner": 1.5 }, "speed": [5, 14], "spread": { "cone": 52 }, "gravity": -13, "drag": 0.41,
+          "align": "velocity", "stretch": 0.14, "size": [0.19, 0.35, 0.28, 0.04], "alpha": [0.9, 1, 0.85, 0],
+          "color": ["#fff9df", "#ffae31", "#e43a19"], "intensity": 2.75, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
+      ],
+      "light": { "color": "#ffac4f", "offset": [0, 2.2, 0], "radius": 19, "brightness": 6, "fog": 0.16,
+                 "flicker": 0.09, "lifetime": 2.75, "fadeIn": 0.08, "fadeOut": 0.44 }
+    },
+
+    // T+2.45 through T+3.8. Only the short exposures follow Vfx.Move. The hot wake and violet
+    // sparks stay behind in world space and die on their own after contact.
+    "orbital-pulse": {
+      "cullDistance": [170, 220],
+      "particles": [
+        { "burst": 1, "rate": 60, "duration": 1.35, "maxCount": 6, "lifetime": 0.048, "speed": 0,
+          "size": 32, "alpha": [0.93, 0.89, 0.72, 0.64, 0.55, 0.43, 0.19, 0],
+          "intensity": 1.4, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-sun.png" },
+        { "burst": 1, "rate": 60, "duration": 1.35, "maxCount": 6, "lifetime": 0.048, "speed": 0,
+          "size": 56, "alpha": { "linear": [0.76, 0] }, "intensity": 1.5, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-sky-prism.png" },
+        { "burst": 2, "rate": 27, "duration": 1.35, "maxCount": 32, "lifetime": [0.61, 0.96],
+          "shape": { "sphere": 2.65 }, "speed": [1, 5], "spread": "outward", "roll": [-180, 180], "spin": [-85, 85],
+          "size": [16, 15, 13, 11, 8, 7, 5, 3], "alpha": [0.86, 0.79, 0.68, 0.57, 0.45, 0.3, 0.14, 0],
+          "color": ["#fff9df", "#ffae31", "#e43a19", "#9257ef"], "intensity": 1.55, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png" },
+        { "burst": 10, "rate": 45, "duration": 1.35, "maxCount": 61, "lifetime": [0.61, 1.15],
+          "shape": { "shell": 6.8 }, "speed": [5, 15], "spread": { "cone": 39 }, "drag": 1.21,
+          "align": "velocity", "stretch": 0.26, "size": [0.52, 0.43, 0.22, 0.09], "alpha": [0.96, 1, 0.68, 0],
+          "color": ["#fff9df", "#72eaff", "#9257ef"], "intensity": 2.4, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png" }
+      ],
+      "light": { "color": "#ffd877", "radius": 27, "brightness": 8.5, "fog": 0.18,
+                 "lifetime": 1.4, "fadeIn": 0.1, "fadeOut": 0.14 }
+    }
+  }
+}

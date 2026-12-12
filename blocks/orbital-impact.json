@@ -1,0 +1,141 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  // All three plays use the surface before terrain changes. The cap and its collar rise together from that point.
+  // Each size and alpha curve uses the eight samples Kiln stores. Art source: tools/orbital-impact-art.mjs.
+  "vfx": {
+    "orbital-detonation": {
+      "cullDistance": [120, 180],
+      "light": { "color": "#ffcd85", "offset": [0,4,0], "radius": 42, "brightness": 4, "fog": 0.16,
+        "lifetime": 2.5, "fadeIn": 0.16, "fadeOut": 2.25 },
+      "particles": [
+        // One sun at impact, with the bright centre occupying only a third of the corona.
+        { "burst": 1, "lifetime": 1.62, "speed": 8.5, "drag": 1.5, "spin": 6,
+          "size": [5,31,44,51,54,55,56,57], "alpha": [0.34,0.96,0.91,0.71,0.43,0.23,0.1,0],
+          "color": ["#fff9df","#ffdfa1","#ff9c3a","#ff6731"], "intensity": 2.4, "emissive": 1, "depthFade": 1.2,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-nova.png" },
+
+        // A white-hot rising heart and pockets of amber flame breaking through the outer shell.
+        { "burst": 1, "lifetime": 2.65, "speed": 12, "drag": 0.72, "spin": -19,
+          "size": [3,16,24,28,32,34,36,38], "alpha": [0.1,0.82,0.95,0.91,0.7,0.45,0.22,0],
+          "color": ["#fff9df","#ffde89","#ffa846","#ed4215","#ad220d"], "intensity": 1.68, "emissive": 1, "depthFade": 1.5,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-plasma.png" },
+        { "burst": 7, "delay": 0.09, "lifetime": [1.8,3.1], "shape": {"disc": 9,"inner": 6.5},
+          "speed": [7,13], "spread": {"cone": 20}, "drag": 0.96, "roll": [-60,65], "spin": [-53,53],
+          "size": [1,7,12,14,15,16,17,17], "alpha": [0,0.48,0.79,0.68,0.49,0.28,0.13,0],
+          "color": ["#ffefb9","#ffb335","#ff6e20","#d33216"], "intensity": 1.45, "emissive": 1, "depthFade": 1.2,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-plasma.png" },
+
+        // Long, curved volleys of molten rock, splitting into smaller embers on shorter paths.
+        { "burst": 32, "lifetime": [2.2,4.3], "shape": {"hemisphere": 2}, "speed": [18,32], "spread": {"cone": 66},
+          "gravity": -14, "drag": 0.32, "align": "velocity", "stretch": 0.28,
+          "size": [0.48,1.4,1.42,1.26,1.14,0.97,0.68,0.21], "alpha": [0.6,1,1,1,0.96,0.87,0.52,0],
+          "color": ["#fff8c5","#ffcd68","#ff922c","#dd3912"], "intensity": 2.25, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-coal.png" },
+        { "burst": 55, "delay": 0.16, "lifetime": [1.1,2.9], "shape": {"hemisphere": 4}, "speed": [15,35],
+          "spread": "outward", "gravity": -10, "drag": 0.57, "align": "velocity", "stretch": 0.07,
+          "size": [0.22,0.48,0.42,0.37,0.32,0.3,0.2,0], "alpha": [0.65,1,1,1,0.97,0.8,0.4,0],
+          "color": ["#fffed5","#ffc13f","#ff6023"], "intensity": 2.3, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-coal.png" },
+
+        // A short spill of stray current from the targeting aperture.
+        { "burst": 2, "lifetime": [0.93,1.23], "speed": [9,12], "drag": 1.1, "roll": [0,360], "spin": [-21,21],
+          "size": [3,14,25,30,32,34,35,36], "alpha": [0.13,0.44,0.72,0.63,0.46,0.34,0.16,0],
+          "color": ["#c6faff","#72eaff","#9257ef"], "intensity": 1.85, "emissive": 1, "depthFade": 0.6,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png" }
+      ]
+    },
+
+    "orbital-aftershock": {
+      "cullDistance": [120, 180],
+      "particles": [
+        // T+0.32. A rolling hot front followed by a slower violet ring that settles on the 20 m lip.
+        { "burst": 1, "lifetime": 1.9, "speed": 0.62, "mesh": "quad-xz", "faceCamera": false,
+          "size": [7,21,35,46,54,59,62,64], "alpha": [0.25,0.93,1,0.9,0.72,0.52,0.25,0],
+          "color": ["#fff6ce","#ffcf6a","#ff7935","#dc5334"], "intensity": 1.85, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-wave.png" },
+        { "burst": 1, "delay": 0.14, "lifetime": 5.9, "speed": 0.2, "drag": 0.18, "mesh": "quad-xz", "faceCamera": false,
+          "size": [12,42,46,46.5,47,47.5,48,48], "alpha": [0.18,0.78,0.75,0.62,0.53,0.4,0.19,0],
+          "color": ["#c9ffff","#72eaff","#9257ef","#7231de"], "intensity": 1.78, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-annulus.png" },
+
+        // Quads cap at 64 m across. The front continues in world space out to 35 m, with a wake of dust.
+        { "burst": 52, "lifetime": 2.12, "shape": {"ring": 3.2}, "speed": 15, "spread": "outward",
+          "gravity": 0.56, "roll": [-25,25], "spin": [-34,34],
+          "size": [0.6,1.6,2.5,3.3,3.9,4.7,5.4,6], "alpha": [0,0.29,0.49,0.45,0.37,0.31,0.21,0],
+          "color": ["#fff0b0","#ffae31","#ffa34c","#ff7154"], "intensity": 1.21, "emissive": 1, "depthFade": 0.65,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-plasma.png" },
+        { "burst": 32, "delay": 0.13, "lifetime": [2.35,3.45], "shape": {"ring": 4.2}, "speed": [14,17],
+          "spread": "outward", "drag": 0.33, "gravity": 0.91, "roll": [-32,32], "spin": [-29,29],
+          "size": [0.85,2.4,4.6,6,7.1,7.9,8.6,9], "alpha": [0,0.21,0.38,0.43,0.39,0.28,0.13,0],
+          "color": ["#ffc97d","#d39564","#ab8275","#665970"], "intensity": 0.92, "emissive": 0.55, "depthFade": 1,
+          "blend": "alpha", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png" },
+
+        // The trailing edge throws off horizontal streamers, then leaves embers floating above the rim.
+        { "burst": 47, "lifetime": [1.4,2.15], "shape": {"disc": 5,"inner": 3}, "speed": [15,18], "spread": "outward",
+          "gravity": 1.3, "align": "velocity", "stretch": 0.19,
+          "size": [0.3,0.63,0.61,0.53,0.49,0.35,0.2,0], "alpha": [0.75,1,1,0.9,0.85,0.69,0.41,0],
+          "color": ["#fff3c2","#87efff","#a57dff"], "intensity": 2.1, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png" },
+        { "burst": 18, "rate": 12, "duration": 4.5, "maxCount": 62, "delay": 0.89, "lifetime": [1.55,3.1],
+          "shape": {"disc": 20.6,"inner": 17.5}, "speed": [1.4,4.2], "spread": {"cone": 29}, "gravity": 0.22, "spin": [-95,95],
+          "size": [0.04,0.35,0.33,0.32,0.27,0.22,0.18,0], "alpha": [0,0.87,1,1,0.89,0.77,0.36,0],
+          "color": ["#ffef8a","#ff9c35","#ff471a"], "intensity": 2.35, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png" }
+      ]
+    },
+
+    "orbital-crown": {
+      "cullDistance": [120, 180],
+      "light": { "color": "#ff7b2b", "offset": [0,14,0], "radius": 32, "brightness": 2.35, "fog": 0.14,
+        "lifetime": 5.6, "fadeIn": 0.87, "fadeOut": 4.4 },
+      "particles": [
+        // T+0.70. Three velocity bands join the foot, stem and flared cap. Every puff has its own roll and ascent.
+        { "burst": 7, "lifetime": [5.6,8.8], "shape": {"disc": 6.4}, "speed": [1.9,6.4],
+          "spread": {"cone": 18}, "drag": 0.49, "roll": [-44,44], "spin": [-18,18],
+          "size": [5,10,13,16,18,19,20,21], "alpha": [0,0.43,0.55,0.52,0.41,0.26,0.12,0],
+          "color": ["#ffc67c","#ce7652","#876058","#685663","#574f59"], "intensity": 0.96, "emissive": 0.68, "depthFade": 2,
+          "blend": "alpha", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png" },
+        { "burst": 8, "rate": 1.35, "duration": 2.2, "maxCount": 12, "lifetime": [6.2,8.3],
+          "shape": {"disc": 3.4}, "speed": [6.7,15.8], "spread": {"cone": 5}, "drag": 0.42, "roll": [-45,45], "spin": [-22,22],
+          "size": [3,9,12,14,16,17,19,22], "alpha": [0,0.67,0.81,0.76,0.68,0.49,0.26,0],
+          "color": ["#ffce81","#cc7249","#75453c","#4c3844","#594b59","#635966"], "intensity": 1, "emissive": 0.72, "depthFade": 1.5,
+          "blend": "alpha", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png" },
+        { "burst": 5, "lifetime": [3.2,5.6], "shape": {"disc": 3.6}, "speed": [9.8,17.5],
+          "spread": {"cone": 5}, "drag": 0.38, "roll": [-90,90], "spin": [-46,46],
+          "size": [2,8,11,13,13.6,14.5,15,16], "alpha": [0.33,0.59,0.73,0.65,0.48,0.31,0.14,0],
+          "color": ["#ffe491","#ffb047","#ff761c","#cb2716","#781314"], "intensity": 1.55, "emissive": 1, "depthFade": 1.2,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-plasma.png" },
+
+        // The top rises at 22 m/s into drag 0.46/s. With a billow above it the silhouette tops out near 60 m.
+        { "burst": 1, "lifetime": 10.45, "speed": 22, "drag": 0.46, "spin": -8,
+          "size": [4,16,22,26,30,34,37,40], "alpha": [0,0.68,0.91,0.87,0.81,0.69,0.38,0],
+          "color": ["#ffdf96","#ffb263","#b76c4f","#70443e","#493543","#534858"], "intensity": 1, "emissive": 0.74, "depthFade": 2,
+          "blend": "alpha", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png" },
+        { "burst": 11, "lifetime": [8,10.95], "shape": {"disc": 11.4,"inner": 8},
+          "speed": [18.8,21.6], "spread": {"cone": 5.5}, "drag": 0.46, "roll": [-40,40], "spin": [-14,14],
+          "size": [1,10,15,19,22,25,28,30], "alpha": [0,0.58,0.86,0.84,0.72,0.54,0.29,0],
+          "color": ["#ffc964","#ef9557","#a9634b","#60403f","#473542","#554b59"], "intensity": 1, "emissive": 0.68, "depthFade": 1.7,
+          "blend": "alpha", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png" },
+
+        // Gold veins roll around the underside before cooling to red. The outer edge goes dark first.
+        { "burst": 9, "lifetime": [4.8,7.4], "shape": {"disc": 13,"inner": 7.8}, "speed": [16.1,19],
+          "spread": {"cone": 5}, "drag": 0.46, "roll": [-60,60], "spin": [-29,29],
+          "size": [1,7.8,11.5,14,16,18,19,20], "alpha": [0,0.37,0.69,0.67,0.54,0.34,0.14,0],
+          "color": ["#ffedaa","#ffcd70","#ff932e","#fc5416","#b32113"], "intensity": 1.65, "emissive": 1, "depthFade": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-plasma.png" },
+        { "burst": 1, "lifetime": 5.75, "speed": 18.5, "drag": 0.46, "mesh": "quad-xz", "faceCamera": false,
+          "size": [4,28,43,50,55,58,61,64], "alpha": [0,0.32,0.66,0.68,0.55,0.37,0.17,0],
+          "color": ["#c0fdff","#72eaff","#9984ff","#9257ef"], "intensity": 1.9, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-annulus.png" },
+
+        // Loose golden cinders arc back through the cooler column as it disperses.
+        { "burst": 42, "lifetime": [5.3,8.4], "shape": {"disc": 7.4}, "speed": [16,23],
+          "spread": {"cone": 21}, "gravity": -4.2, "drag": 0.11, "align": "velocity", "stretch": 0.092,
+          "size": [0.12,0.52,0.63,0.68,0.62,0.53,0.38,0.09], "alpha": [0,0.77,1,0.94,0.9,0.69,0.39,0],
+          "color": ["#fff9df","#ffdb75","#ffae31","#ed4f19"], "intensity": 2.1, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-coal.png" }
+      ]
+    }
+  }
+}

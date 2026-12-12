@@ -57,7 +57,7 @@
       "name": "Purge", "aim": "self",
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "cleanses": [ "poison", "fire" ] } ] }
     },
-    // The same place as the spell's own zone: 2 m ahead, 5 m across, 12 s.
+    // The same place as the spell's own zone: 2 m ahead, 5 m in radius, 12 s.
     "healing-grove-balm-cast": {
       "name": "Balm",
       "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
@@ -74,7 +74,6 @@
     "bless-blessing": {
       "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 10% less damage taken.",
       "kind": "buff", "seconds": 60,
-      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#ffd77a", "parameters": { "count": 0.7 } },
       "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
                     "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
     },
@@ -105,9 +104,9 @@
     "healing-word": {
       "name": "Healing Word",
       "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you.",
-      "cast": { "manaCost": 30, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "cast": { "manaCost": 30, "vfx": { "name": "mending-bud", "tint": "#83f3c7" } },
       "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
-        "effects": [ { "heal": 60, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+        "effects": [ { "heal": 60, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#85ffca", "size": 1 } } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } },
@@ -124,9 +123,9 @@
     "mass-healing-word": {
       "name": "Mass Healing Word",
       "description": "A word heard by all your side within 15 m, you included: 90 health each.",
-      "cast": { "manaCost": 75, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
-      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "tint": "#b6ffb0" },
-        "effects": [ { "heal": 90, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+      "cast": { "manaCost": 75, "vfx": { "name": "mending-bud", "tint": "#77e6f6" } },
+      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#91efff", "size": 1, "offset": [0, 0.08, 0] },
+        "effects": [ { "heal": 90, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#84efff", "size": 0.92 } } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } },
@@ -143,10 +142,10 @@
     "mass-cure-wounds": {
       "name": "Mass Cure Wounds",
       "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding.",
-      "cast": { "manaCost": 95, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
-      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "tint": "#b6ffb0" },
+      "cast": { "manaCost": 95, "vfx": { "name": "mending-bud", "tint": "#ffdfa1" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffd998", "size": 0.66667, "offset": [0, 0.08, 0] },
         "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
-          "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+          "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffdea1", "size": 1.19 } } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } },
@@ -159,16 +158,15 @@
       }
     },
 
-    // T4, Healing Spirit: a zone 5 m across, 2 m in front of you, for 12 s: 12 health a second to your side inside it (144 in all).
-    // Its VFX is the game's sun-fire pulse, green, told the zone's 5 m and its 12 s (the radius and duration parameters).
+    // T4, Healing Grove: a zone of radius 5 m, 2 m in front of you, for 12 s: 12 health a second to your side inside it (144 in all).
+    // The wreath sits just above the ground. Its outer stroke marks the zone's radius.
     "healing-grove": {
       "name": "Healing Grove",
       "description": "A green glade opens 2 m ahead for 12 seconds: your side inside it heals 12 health a second.",
-      "cast": { "manaCost": 55, "vfx": "game:VFX_Ability_Casting_Heal_Channel" },
+      "cast": { "manaCost": 55, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
       "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "ahead": 2, "affects": "friends",
-        "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#7be08a", "seconds": 12,
-          "parameters": { "radius": 5, "duration": 12, "count": { "int": 200 } } },
-        "effects": [ { "heal": 12, "vfx": { "name": "game:VFX_Resource_Increase_Health", "slot": "chest" } } ] },
+        "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
+        "effects": [ { "heal": 12, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
       "level": 23,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
@@ -185,8 +183,8 @@
     "bless": {
       "name": "Bless",
       "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken.",
-      "cast": { "manaCost": 35 },
-      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer",
+      "cast": { "manaCost": 35, "vfx": { "name": "mending-bud", "tint": "#ffbe60" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffae54", "size": 0.66667, "offset": [0, 0.08, 0] },
         "effects": [ { "applies": "bless-blessing" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,

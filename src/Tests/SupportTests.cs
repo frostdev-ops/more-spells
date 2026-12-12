@@ -125,16 +125,19 @@ public sealed class SupportTests
     private static EffectBlock FirstEffect(IReadOnlyList<EffectRef> effects, string what) =>
         Assert.NotNull(effects.FirstOrDefault()?.Inline, $"{what}: its first effect");
 
-    /// <summary>A ward's look rides on its holder for as long as it lasts (the status's own VFX, the buff's whileApplied), not where it was
-    /// cast; only the flash of the cast is left at the spot.</summary>
     [KilnTest]
     public void The_wards_looks_ride_on_their_holder()
     {
-        foreach (var (status, look) in new[] { ("mage-armor-ward", "ward-aura"), ("elemental-ward-resist", "ward-aura"), ("false-life-ward", "ward-aura"),
-                     ("armor-of-agathys-frost", "ward-aura"), ("bless-blessing", "ward-aura"), ("haste-quickened", "ward-aura"),
-                     ("spirit-guardians-aura", "spirit-ring"), ("searing-strike-ready", "hand-charge"), ("thunder-strike-ready", "hand-charge"),
-                     ("hold-person-held", "hold-shimmer") })
-            Assert.Equal(look, Assert.NotNull(Model<StatusBlock>(status).Vfx, $"{status} has a look of its own").Name, status);
+        var looks = CharacterEffects.Looks;
+        Assert.Equal(15, looks.Select(l => l.Status).Distinct().Count(), "one binding per body effect");
+        foreach (var look in looks)
+        {
+            var status = Model<StatusBlock>(look.Status);
+            Assert.Null(status.Vfx, $"{look.Status}: do not double the explicit attachment");
+            Assert.Equal(look.Pool, status.Absorbs != null, $"{look.Status}: worn only while protection remains");
+            Assert.NotNull(Blocks.Find(look.Fx, Mod), $"{look.Status}: visual registered");
+        }
+        Assert.Equal("hold-shimmer", Model<StatusBlock>("hold-person-held").Vfx?.Name);
         foreach (var spell in new[] { "mage-armor", "elemental-ward", "false-life", "armor-of-agathys" })
         {
             var delivery = (SelfBlock)Model<SpellBlock>(spell).Delivery;

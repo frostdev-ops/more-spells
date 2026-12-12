@@ -249,7 +249,8 @@
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
-        "onHit": [ { "damage": { "shroud": 44 }, "knockback": "big", "flinch": "medium" } ]
+        "onHit": [ { "damage": { "shroud": 44 }, "knockback": "big", "flinch": "medium",
+          "vfx": { "name": "impact-rift", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 } },
@@ -270,7 +271,8 @@
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
         "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
-        "onHit": [ { "damage": { "fire": 26 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 } } ]
+        "onHit": [ { "damage": { "fire": 26 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 },
+          "vfx": { "name": "impact-spark", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 1 } },
@@ -290,9 +292,8 @@
       "cast": { "manaCost": 95, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "radius": 2.5, "seconds": 10, "tickEvery": 1,
-        // the pillar of flames in silver, without its own orange light (20 m, 5x: the orange floor Call Lightning had), and taller
-        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#dfe9ffff",
-                 "parameters": { "duration": 10, "radius": 2.5, "height": 8, "light_intensity": 0 } },
+        // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
+        "vfx": { "name": "impact-moonbeam", "offset": [0, 0.12, 0] },
         "effects": [
           { "damage": { "fire": 20 }, "flinch": "none" }
         ]

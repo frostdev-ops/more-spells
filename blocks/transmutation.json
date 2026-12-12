@@ -81,7 +81,8 @@
     // Thorn Lash's Barbed Hide: rooted to the spot (32.37 Controls: no moving at all).
     "thorn-lash-rooted": {
       "name": "Rooted by Thorns", "description": "Thorns hold it fast. It cannot move.",
-      "kind": "debuff", "seconds": 1, "controls": "root"
+      "kind": "debuff", "seconds": 1, "controls": "root",
+      "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
     },
     // Hold Person: held still. A creature or NPC stands and does nothing (32.37 Controls: stun); a player is only rooted: no moving, but they
     // can still turn, attack and cast (the game has no hold for a player's input).
@@ -114,7 +115,6 @@
     "haste-quickened": {
       "name": "Haste", "description": "You move 30% faster and swing, shoot and work 30% faster. When it ends you are drained for a few seconds.",
       "kind": "buff", "seconds": 30,
-      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#ffe066", "parameters": { "speed": 3 } },
       "modifies": { "move-speed": 0.3 },
       "onApply": [ { "run": "more-spells.HasteOn" } ],
       "onExpire": [ { "run": "more-spells.HasteOff", "applies": "haste-lethargy" } ]
@@ -138,8 +138,7 @@
     // Light: a mote of light follows over the shoulder for 10 minutes.
     "light-orb": {
       "name": "Light", "description": "A mote of light floats over your shoulder.",
-      "kind": "buff", "seconds": 600,
-      "vfx": { "name": "light-orb-glow", "slot": "head", "offset": [0.45, 0.35, 0] }
+      "kind": "buff", "seconds": 600
     }
   },
 
@@ -170,7 +169,8 @@
       "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
       "cast": { "manaCost": 8 },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
-        "onHit": [ { "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light" } ] },
+        "onHit": [ { "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
+          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {
@@ -183,16 +183,15 @@
     },
 
     // T3, a cone 12 m long and 70 degrees wide: a heavy push and a heavy flinch, no damage. 20 mana.
-    // Its look is the game's shockwave ring tinted pale and sized to the cone (the first version's own streaks had no texture).
+    // A vortex in front of the caster and a smaller one where each enemy is hit.
     "gust-of-wind": {
       "name": "Gust of Wind", "level": 15,
       "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
       "cast": { "manaCost": 20 },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
-        // a puff at the caster (a cone's VFX plays there, all around: the 6 m ring read as a blast behind you too), and a gust on each foe
-        "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#eaf6ff", "parameters": { "radius": 1.5 } },
+        "vfxAhead": 3.5, "vfx": { "name": "field-gust", "offset": [0, 0.65, 0] },
         "effects": [ { "knockback": "veryBig", "flinch": "heavy",
-          "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#eaf6ff", "parameters": { "radius": 1 } } } ] },
+          "vfx": { "name": "field-gust", "offset": [0, 0.75, 0], "size": 0.5, "parameters": { "count": 0.4 } } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {
@@ -223,13 +222,13 @@
     },
 
     // T4, a zone 5 m in radius, 7 m ahead, for 3 s: everyone in it is slowed by half for 15 s. 28 mana.
-    // Movement only: a creature's attack speed has no stat in 32.37 (it moves to dev.33). The zone's look is the rooting VFX tinted violet.
+    // Movement only: a creature's attack speed has no stat in 32.37 (it moves to dev.33). The clock covers all 5 m.
     "slow": {
       "name": "Slow", "level": 21,
       "description": "Time drags in a patch of ground ahead. Enemies caught in it move 50% slower for 15 seconds.",
       "cast": { "manaCost": 28 },
       "delivery": { "type": "zone", "radius": 5, "ahead": 7, "seconds": 3, "tickEvery": 1,
-        "vfx": { "name": "game:Zone_Arrow_Rooting_1", "tint": "#8ea2ff" },
+        "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 6, "Material_T4_Nitrate": 4 } },
@@ -247,7 +246,7 @@
       "name": "Longstrider", "level": 6,
       "description": "Your stride lengthens. You move 15% faster for 10 minutes.",
       "cast": { "manaCost": 10 },
-      "delivery": { "type": "self", "effects": [ { "applies": "longstrider-stride" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "offset": [0, 0.17, 0] }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
       "eternal": {
@@ -265,7 +264,7 @@
       "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall.",
       "cast": { "manaCost": 12 },
       "delivery": { "type": "around", "radius": 10, "affects": "friends",
-        "effects": [ { "applies": "feather-fall-ward" } ] },
+        "effects": [ { "vfx": { "name": "field-feathers", "offset": [0, 1.28, 0] }, "applies": "feather-fall-ward" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 4, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
       "eternal": {
@@ -282,7 +281,7 @@
       "name": "Haste", "level": 23,
       "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds.",
       "cast": { "manaCost": 30 },
-      "delivery": { "type": "self", "effects": [ { "applies": "haste-quickened" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "impact-clap", "size": 0.35, "tint": "#ffad4a", "offset": [0, 0.18, 0] }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
       "eternal": {
@@ -300,7 +299,7 @@
       "name": "Fly", "level": 37,
       "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
       "cast": { "manaCost": 60 },
-      "delivery": { "type": "self", "effects": [ { "applies": "fly-flight" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } },
       "eternal": {
@@ -317,7 +316,7 @@
       "name": "Light", "level": 5,
       "description": "A mote of light follows over your shoulder for 10 minutes.",
       "cast": { "manaCost": 3 },
-      "delivery": { "type": "self", "effects": [ { "applies": "light-orb" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "ward-flare", "tint": "#ffeab4", "offset": [0.45, 1.94, 0], "size": 0.48 }, "applies": "light-orb" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 1 } },
       "eternal": {

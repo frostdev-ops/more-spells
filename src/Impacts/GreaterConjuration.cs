@@ -43,6 +43,7 @@ public static class GreaterConjuration
     private static volatile uint _barrier, _barrierEternal;
     private static Mod? _mod;
     private static Scheduler? _scheduler;
+    private static WolfPack? _pack;
     private static bool _whirlFailSaid;
 
     /// <summary>How long Blade Barrier lasts: the zone's <c>seconds</c> in blocks/greater-conjuration.json (both versions), which this must equal.</summary>
@@ -83,6 +84,7 @@ public static class GreaterConjuration
         if (_mod != null) _mod.Context.Tick.Pre -= FindItems;
         _mod = mod;
         _scheduler = mod.Context.Scheduler;
+        _pack = new WolfPack(mod.Context.Log);
         mod.Context.Tick.Pre += FindItems;
         // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
         mod.Context.Scheduler.Post(() =>
@@ -152,6 +154,9 @@ public static class GreaterConjuration
                 foreach (var old in ReadyAt.Where(kv => kv.Value < now).Select(kv => kv.Key).ToList()) ReadyAt.Remove(old);
             ReadyAt[e.Caster] = now + WolvesSeconds * 1000L;
         }
+        var caster = e.Caster;
+        if (!caster.IsNone && _scheduler is { } scheduler && _pack is { } pack)
+            scheduler.Post(() => _ = pack.OnSummon(caster, scheduler));
     }
 
     // Any thread (the release's handler): the ring goes on the caster on the tick thread, for the spell's time. It ends with the caster.

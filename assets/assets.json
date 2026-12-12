@@ -463,6 +463,11 @@
     },
     {
       "kind": "icon",
+      "guid": "c45620ce-2539-5261-a308-25867be32e95",
+      "file": "icons/orbital-strike.png"
+    },
+    {
+      "kind": "icon",
       "guid": "63b60e7e-9d35-5f25-aca6-d407e13eb18a",
       "file": "icons/prismatic-spray.png"
     },

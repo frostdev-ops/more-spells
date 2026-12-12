@@ -16,7 +16,6 @@
     "false-life-ward": {
       "name": "False Life", "description": "Borrowed vitality soaks the next 30 damage you take.",
       "kind": "buff", "seconds": 600, "refreshes": false,
-      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#f4eedc", "parameters": { "count": 0.6 } },
       "absorbs": { "color": "#f4eedcff", "amount": 30 }
     },
     // Armor of Agathys: a pool of 40. While it takes part of a hit, whoever dealt the hit takes 10 ice and is slowed by half for 3 s. It can't run
@@ -25,10 +24,10 @@
     "armor-of-agathys-frost": {
       "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
       "kind": "buff", "seconds": 600, "refreshes": false,
-      "vfx": { "name": "ward-aura", "slot": "chest", "tint": "#8fd3ff", "parameters": { "count": 0.6 } },
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
+        "onAbsorb": [ { "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
+          "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }
     }
   },

@@ -11,6 +11,16 @@ namespace MoreSpells;
 
 public sealed class ControlTests
 {
+    [KilnTest]
+    public void Fly_uses_the_upright_pose_supported_by_this_host()
+    {
+        Assert.True(ControlSpells.FlightRules(false).FlightPose == FlightPose.Hover);
+        var rule = ControlSpells.FlightRules(true);
+        Assert.True(rule.CharacterFlight == CharacterFlightMode.Unlimited);
+        var expected = Enum.GetNames<FlightPose>().Contains("Levitate") ? "Levitate" : "Hover";
+        Assert.Equal(expected, rule.FlightPose.ToString() ?? "");
+    }
+
     private const string Mod = "more-spells";
     private const long Alchemist = 0xc86873f9;
     private static string G(string block) => $"{Mod}.{block}";

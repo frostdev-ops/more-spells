@@ -1,7 +1,8 @@
 # Authoring More Spells
 
-More Spells is 66 staff spells, each an ammo spell and an Eternal twin. The list, with each Eternal's signature, is in `README.md`;
-keep it up to date when a spell is added or changed.
+More Spells has 66 pairs of charge and Eternal staff spells plus one creative-only item. Keep the list in `README.md`
+and the recording order in `docs/PLAYTEST.md` current. Orbital Strike uses a single Eternal starter. Keep it out of
+crafting, drops and the tier guide. Never trigger its terrain jobs in the shipped in-world test suite.
 
 **Needs Kiln 0.2.0-dev.32.37 or later.** Read first, in the 32.37 worktree `/mnt/Dongus/kiln-wave/dev32/wt/more-spells-3237`:
 `docs/kiln/modding/spells.md` (the spell builder, `like`, `eternal`, events, limits), `docs/kiln/modding/blocks.md` (effects,
@@ -22,7 +23,7 @@ an API that 32.37 doesn't ship.
 - Display names from the 5e SRD (CC-BY-4.0). Spells outside the SRD use our own name (README table).
 
 ## Crafting and tiers
-Every spell is crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
+All 66 progression spells are crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
 
 | Tier | Loot level | Typical ingredients |
 |---|---|---|

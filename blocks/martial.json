@@ -50,6 +50,7 @@
     "hunters-mark-mark": {
       "name": "Hunter's Mark", "description": "Marked as prey: it takes 20% more damage from everything.",
       "kind": "debuff", "seconds": 30,
+      "vfx": { "name": "mending-quarry", "slot": "head", "offset": [0, 0.16, 0] },
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
     },
 
@@ -58,10 +59,9 @@
     "searing-strike-ready": {
       "name": "Searing Strike", "description": "Your next melee or ranged hit burns: extra fire damage, and the target is set alight.",
       "kind": "buff", "seconds": 30,
-      "vfx": { "name": "hand-charge", "slot": "rightHand", "tint": "#ff7a2a" },
       "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
         "effects": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none",
-          "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" },
+          "vfx": { "name": "mending-sear", "slot": "chest" },
           "applies": "searing-strike-burn" } ] }
     },
     // What it puts on its target: 8 fire a second for 6 s (48 in all; 6.5 s so the sixth tick lands before it ends). Dealt as the one who struck.
@@ -83,10 +83,9 @@
     "thunder-strike-ready": {
       "name": "Thunder Strike", "description": "Your next melee or ranged hit thunders: extra lightning damage, and a heavy knockback.",
       "kind": "buff", "seconds": 30,
-      "vfx": { "name": "hand-charge", "slot": "rightHand", "tint": "#9fd4ff" },
       "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
         "effects": [ { "damage": { "lightning": 45, "flat": true }, "knockback": "big", "flinch": "heavy",
-          "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ] }
+          "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
     },
     // Eternal Thunder Strike: a second "ready" status; the next hit's lightning also arcs, 25 to every foe within 5 m of what was hit.
     "thunder-strike-arc-ready": {
@@ -95,7 +94,7 @@
       "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 5, "affects": "enemies",
           "effects": [ { "damage": { "lightning": 25, "flat": true }, "flinch": "light",
-            "vfx": { "name": "game:VFX_Trap_Electro_Impact", "slot": "chest" } } ] } } ] }
+            "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
     }
   },
 
@@ -125,7 +124,7 @@
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
       "cast": { "manaCost": 30 },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet" }, "applies": "searing-strike-ready" } ] },
+        "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
@@ -144,7 +143,7 @@
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back.",
       "cast": { "manaCost": 30 },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "slot": "feet", "tint": "#9fd4ff" }, "applies": "thunder-strike-ready" } ] },
+        "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
       "level": 17,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
