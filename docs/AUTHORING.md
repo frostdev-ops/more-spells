@@ -96,8 +96,13 @@ Use the same load-balanced runner as for the other tests.
 - `meteor.hlsl` uses the cloned Meteor template’s half-second wait. Run `tests/meteor_motion.py` with the same
   arguments as the other motion checks. The mod’s private cast sequences clear the borrowed fatigue effect on
   the sequence and on each item.
-- `orbital.hlsl` uses the same 85 m, 1.35 second descent as `OrbitalStrike.PulseAt`. Only the travelling light
-  needs network position updates. The camera requests are visual only and have a short, fixed duration.
+- `orbital.hlsl` uses the same 110 m, 2.55 second descent as `OrbitalStrike.PulseAt`. Only the travelling light
+  needs network position updates. Mode 9 and `OrbitalStrike.ReturnAt` share the timing and angles of the
+  17 debris fans. The server checks terrain once per fan before placing the landing dust. Fragment paths
+  are cosmetic and ballistic. They do not simulate collisions with buildings or apply extra damage.
+- `tools/orbital-rocks.cpp` renders two rotating stones into 8 × 8 animation sheets. Build it with C++17
+  and libpng, run it from the mod root and include both PNGs under `vfx/` in the package. The client
+  advances frames and renders the animated fragments as particles.
 
 ## Sound
 
@@ -137,8 +142,10 @@ Choose the hook that matches when the perk should apply.
 
 ## Jumps (Blink, Dimension Door)
 Both spells use the one native `more-spells.Blink` (`src/Impacts/CoreSpells.cs`); its table holds each spell's reach (Blink 25 m,
-Eternal Blink 35 m, Dimension Door 120 m), whether the aim must meet a surface, and the flash. Both use the landing
-ring of the original cast. Dimension Door also links the two endpoints. A traveler must leave the portal before reentry.
+Eternal Blink 35 m, Dimension Door 120 m), whether the aim must meet a surface, and the flash. Blink tracks the last checked cursor in Pre
+while charging. Release freezes that sample and falls back to a fresh aim if the marker is missing or stale.
+The Eternal item uses its own 35 m cursor distance. Dimension Door retains its fixed initial marker
+and links the two endpoints. A traveler must leave the portal before reentry.
 
 Word of Recall uses the game's respawn teleport. Only the ammo jump has an `onFail` refund. ControlSpells handles
 failure before the jump starts, including a missing respawn point.

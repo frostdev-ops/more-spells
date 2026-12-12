@@ -8,15 +8,15 @@
     "orbital-detonation": {
       "cullDistance": [180, 245],
       "particles": [
-        {"burst": 335, "maxCount": 335, "lifetime": 0.86, "speed": 0, "size": [1.6, 5.8, 4.1], "alpha": [0.79, 0.63, 0.25, 0.07, 0],
+        {"burst": 335, "maxCount": 335, "lifetime": 1.15, "speed": 0, "size": [1.6, 5.8, 4.1], "alpha": [0.79, 0.63, 0.25, 0.07, 0],
           "color": ["#f2ffff", "#c7f6ff", "#ffbf61"], "intensity": 2.08, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [4, 21, 19, 0, 0.24, 0, 0, 0]} },
-        {"burst": 416, "maxCount": 416, "lifetime": 1.7, "speed": 0, "size": [1.6, 4.25, 5.2, 2.1], "alpha": [0.34, 0.63, 0.44, 0.2, 0],
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [4, 29, 26, 0, 0.24, 0, 0, 0]} },
+        {"burst": 416, "maxCount": 416, "lifetime": 2.68, "speed": 0, "size": [1.6, 4.25, 5.2, 2.1], "alpha": [0.34, 0.63, 0.44, 0.2, 0],
           "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-plasma.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [4, 20, 24, 0, 0.47, 0, 0, 0]} },
-        {"burst": 230, "maxCount": 230, "lifetime": [1.9, 4.7], "speed": 0, "size": [0.41, 0.29, 0.08], "alpha": [0.95, 0.79, 0.66, 0.54, 0.4, 0.2, 0], "align": "velocity", "stretch": 1.16,
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [4, 28, 34, 0, 0.47, 0, 0, 0]} },
+        {"burst": 230, "maxCount": 230, "lifetime": [3.1, 6.2], "speed": 0, "size": [0.41, 0.29, 0.08], "alpha": [0.95, 0.79, 0.66, 0.54, 0.4, 0.2, 0], "align": "velocity", "stretch": 1.16,
           "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 3.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 44, 34, 0, 0, 0, 0, 0]} },
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 62, 47, 0, 0, 0, 0, 0]} },
         {"burst": 80, "maxCount": 80, "lifetime": [2.6, 5.7], "speed": 0, "size": [0.23, 0.63, 0.32], "alpha": [1, 1, 0.95, 0.6, 0],
           "color": ["#f49653", "#60382a", "#392c25"], "intensity": 1, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-coal.png",
           "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 33, 26, 0, 0, 0, 0, 0]} }
@@ -29,37 +29,37 @@
       "particles": [
         {"burst": 360, "maxCount": 360, "lifetime": 1.66, "speed": 0, "size": [1.8, 3.5, 3.8], "alpha": [0.5, 0.32, 0.21, 0],
           "color": ["#f9fedc", "#ffc270", "#fe7741"], "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-plasma.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [5, 49, 1.2, 1.65, 10, 0.72, 0, 0]} },
-        {"burst": 336, "maxCount": 336, "lifetime": 3.86, "speed": 0, "size": [2.4, 4.7, 5.35, 4.1], "alpha": [0.1, 0.42, 0.34, 0.13, 0],
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [5, 72, 1.85, 1.65, 10, 0.72, 0, 0]} },
+        {"burst": 336, "maxCount": 336, "lifetime": 5.65, "speed": 0, "size": [2.4, 4.7, 5.35, 4.1], "alpha": [0.1, 0.42, 0.34, 0.13, 0],
           "color": ["#ffe3a2", "#af7651", "#716057", "#625955"], "intensity": 1, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [5, 42, 2.68, 1.18, 12, 1.15, 0, 0]} },
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [5, 61, 3.85, 1.18, 12, 1.15, 0, 0]} },
         {"burst": 230, "maxCount": 230, "lifetime": [2.1, 4], "speed": 0, "size": 0.23, "alpha": [0.95, 0.79, 0.66, 0.54, 0.4, 0.2, 0], "align": "velocity", "stretch": 0.68,
           "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 2.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 49, 12, 0, 0, 0, 0, 0]} }
       ],
-      "light": {"color": "#ff8c32", "offset": [0, 4.1, 0], "radius": 49, "brightness": 11, "fog": 0.17, "lifetime": 4.6, "fadeIn": 0.095, "fadeOut": 3.79, "flicker": 0.09}
+      "light": {"color": "#ff8c32", "offset": [0, 4.1, 0], "radius": 49, "brightness": 11, "fog": 0.17, "lifetime": 6.4, "fadeIn": 0.095, "fadeOut": 3.79, "flicker": 0.09}
     },
     // Buoyant rotating cap, rising trunk, hot underside, and burnt-out ash.
     "orbital-crown": {
       "cullDistance": [180, 245],
       "particles": [
-        {"burst": 234, "maxCount": 234, "lifetime": 7.06, "speed": 0, "size": [1.81, 4.46, 5.35, 3.6], "alpha": [0.67, 0.49, 0.21, 0.048, 0],
+        {"burst": 234, "maxCount": 234, "lifetime": 10.1, "speed": 0, "size": [1.81, 4.46, 5.35, 3.6], "alpha": [0.67, 0.49, 0.21, 0.048, 0],
           "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 1.85, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-plasma.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [6, 16, 28, 7.8, 5.16, 9, 0, 0]} },
-        {"burst": 361, "maxCount": 361, "lifetime": 10.1, "speed": 0, "size": [2.7, 5.4, 6.23, 6.98], "alpha": [0.17, 0.44, 0.65, 0.52, 0.27, 0.11, 0],
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [6, 24, 42, 7.8, 8.4, 12, 0, 0]} },
+        {"burst": 361, "maxCount": 361, "lifetime": 15.4, "speed": 0, "size": [2.7, 5.4, 8.17, 9.63], "alpha": [0.17, 0.44, 0.65, 0.52, 0.27, 0.11, 0],
           "color": ["#fff0b1", "#ea7e38", "#713633", "#453842", "#302c37"], "intensity": 1, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [6, 19, 35, 8, 5.8, 10, 0, 0]} },
-        {"burst": 184, "maxCount": 184, "lifetime": 9.55, "speed": 0, "size": [2.33, 4.7, 5.35, 3.8], "alpha": [0.24, 0.46, 0.56, 0.33, 0.12, 0],
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [6, 31, 53, 8, 9.5, 13, 0, 0]} },
+        {"burst": 184, "maxCount": 184, "lifetime": 14.9, "speed": 0, "size": [2.33, 4.7, 5.35, 3.8], "alpha": [0.24, 0.46, 0.56, 0.33, 0.12, 0],
           "color": ["#fff0b1", "#ea7e38", "#713633", "#453842", "#302c37"], "intensity": 1, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [7, 6.6, 32, 1.44, 0, 10, 0, 0]} },
-        {"burst": 120, "maxCount": 120, "lifetime": 5.85, "speed": 0, "size": [2.58, 3.24, 3.51], "alpha": [0.46, 0.29, 0.2, 0.09, 0],
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [7, 9.6, 50, 1.44, 0, 13, 0, 0]} },
+        {"burst": 120, "maxCount": 120, "lifetime": 9.2, "speed": 0, "size": [2.58, 3.24, 3.51], "alpha": [0.46, 0.29, 0.2, 0.09, 0],
           "color": ["#ffffff", "#fff69a", "#ff9a28", "#ff4611", "#b03724"], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-plasma.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [7, 4.9, 25, 2.2, 0, 11, 0, 0]} },
-        {"burst": 112, "maxCount": 112, "lifetime": [4.6, 8.35], "speed": 0, "size": [0.25, 0.16, 0.056], "alpha": [0.86, 0.93, 0.64, 0], "align": "velocity", "stretch": 0.43,
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [7, 7.4, 40, 2.2, 0, 13, 0, 0]} },
+        {"burst": 112, "maxCount": 112, "lifetime": [7.2, 12.4], "speed": 0, "size": [0.25, 0.16, 0.056], "alpha": [0.86, 0.93, 0.64, 0], "align": "velocity", "stretch": 0.43,
           "color": ["#fffacf", "#ff8128", "#fd4606"], "intensity": 2.83, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/orbital.spv", "constants": [8, 33, 47, 0, 0, 0, 0, 0]} }
       ],
-      "light": {"color": "#ff7134", "offset": [0, 21, 0], "radius": 46, "brightness": 8, "fog": 0.18, "lifetime": 5.61, "fadeIn": 0.43, "fadeOut": 3.86, "flicker": 0.16}
+      "light": {"color": "#ff7134", "offset": [0, 31, 0], "radius": 60, "brightness": 8, "fog": 0.18, "lifetime": 8.5, "fadeIn": 0.55, "fadeOut": 6.2, "flicker": 0.16}
     }
   }
 }

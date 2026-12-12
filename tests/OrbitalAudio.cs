@@ -14,10 +14,10 @@ internal static class OrbitalAudio
         // and tail are separate streams so their first reads cannot delay those attacks.
         var stages = new (string Id, int DurationMs, int StartMs)[]
         {
-            ("focus", 1400, 0), ("fire", 800, 1400), ("lance", 2400, 1400),
-            ("fall", 1290, 2450), ("break", 990, 3800), ("rolling", 7650, 3800)
+            ("focus", 2250, 0), ("fire", 800, 2250), ("lance", 4650, 2250),
+            ("fall", 2440, 4350), ("break", 990, 6900), ("rolling", 10750, 6900)
         };
-        var mix = new double[48000 * 12];
+        var mix = new double[48000 * 18];
         foreach (var (id, duration, start) in stages)
         {
             var name = "orbital-" + id;

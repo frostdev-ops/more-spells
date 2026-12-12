@@ -235,6 +235,8 @@ public sealed class CoreTests
             var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
             Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
             Assert.Equal((double)mana, data.Get("impactValues.ManaCost").Number, $"{name}: mana");
+            Assert.Equal(name == "blink" ? CoreSpells.BlinkRange : CoreSpells.BlinkEternalRange,
+                data.Get("equipment.maxDistance").Number, $"{name}: cursor matches the reach");
         }
     }
 
@@ -312,9 +314,29 @@ public sealed class CoreTests
         Assert.InRange(feet.DistanceTo(far), CoreSpells.DoorRange - 0.001, CoreSpells.DoorRange + 0.001, "a spot past 120 m is pulled back");
     }
 
-    /// <summary>The ring's spot is the jump's: the spot chosen as the cast started is the one the jump takes, once, and only for a cast of
-    /// the same Blink that is recent; a cast that started with no spot tells the jump to use the aim at its end; each start replaces the
-    /// last, so a broken-off cast never lends its spot to the next.</summary>
+    [KilnTest]
+    public void Blink_does_not_lock_the_first_marker_while_charging()
+    {
+        var caster = new EntityId(0x7fff_ffa1u);
+        var first = new WorldPosition(11, 20, 30);
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, true, first, 1000);
+        CoreSpells.NoteJumpCast(caster, CoreSpells.BlinkJump, true, 2100);
+        var cast = CoreSpells.TakeJumpCast(caster, 2101);
+        Assert.Null(CoreSpells.TakeJumpStart(caster, cast, 2101)?.Floor,
+            "a stale spot at charge start must never override the final cursor");
+        CoreSpells.NoteJumpStart(caster, CoreSpells.BlinkJump, true, null, 3000);
+        var last = new WorldPosition(32, 20, 30);
+        CoreSpells.TrackBlink(caster, 3000, first, 3220);
+        CoreSpells.TrackBlink(caster, 3000, last, 3700);
+        CoreSpells.TrackBlink(caster, 1000, first, 3710); // a canceled cast
+        CoreSpells.NoteJumpCast(caster, CoreSpells.BlinkJump, true, 3722);
+        CoreSpells.TrackBlink(caster, 3000, first, 3730); // turning after release
+        cast = CoreSpells.TakeJumpCast(caster, 3740);
+        Assert.Equal<WorldPosition?>(last, CoreSpells.TakeJumpStart(caster, cast, 3740)?.Floor);
+        CoreSpells.Forget(caster);
+    }
+
+    /// <summary>Jump records belong to exactly one spell, version and cast.</summary>
     [KilnTest]
     public void The_jump_lands_on_the_ringed_spot_of_its_own_cast()
     {

@@ -43,7 +43,8 @@ void travel(inout KilnSprite s, KilnContext c)
         // curve, with a trailing sheath that narrows toward the tip.
         float f = saturate(age / p.w);
         float d = 1.0f - f * (0.32f + 0.68f * f);
-        float b = 2.0f * pi * v + 9.0f * age;
+        // Keep the fastest surface roll below the initial descent speed.
+        float b = 2.0f * pi * v + 3.6f * age;
         a += q.y * age;
         r = p.y + q.x * cos(b) + 0.38f * sin(5.0f * a);
         y = p.z * d + q.x * sin(b) + q.z * w * w;
@@ -78,11 +79,39 @@ void travel(inout KilnSprite s, KilnContext c)
         r = p.y * (0.34f + 0.5f * w + f * f * f) * (1.0f + 0.16f * sin(5.0f * a));
         y = (q.y + p.z * t * (2.0f - t)) * f;
         tangent = float3(-0.24f * sin(a), 1, 0.24f * cos(a));
-    } else {
+    } else if (p.x < 8.5f) {
         // Lofts of incandescent grit carry their horizontal momentum across the rim.
         r = p.y * (0.24f + 0.76f * w) * t * (1.55f - 0.55f * t);
         y = p.z * (0.18f + 0.82f * v) * 4.0f * t * (1.0f - t);
         tangent = normalize(float3(p.y * cos(a), 4.0f * p.z * v * (1.0f - 2.0f * t), p.y * sin(a)));
+    } else if (p.x < 9.5f) {
+        // Seventeen fans, each with a heavy leading mass and a curling train of fragments.
+        // Phase comes from one seed, so no per-frame jitter or server motion packets.
+        float fan = min(16.0f, floor(u * 17.0f));
+        float flight = 4.65f + 0.20f * fan;
+        float lag = p.y * w * w;
+        float sec = clamp(age - lag, 0.0f, flight);
+        float f = sec / flight;
+        float end = 32.0f + 35.0f * frac(fan * 0.381966f + 0.27f);
+        float head = fan * 2.399963f + 0.22f;
+        a = head + p.z * (v - 0.5f) + 0.023f * lag * sin(age * 3.0f + u);
+        float spread = p.w * (w - 0.5f);
+        r = 5.0f + (end - 5.0f + spread) * f * (1.20f - 0.20f * f);
+        y = (4.905f + spread * 0.042f) * sec * (flight - sec) + lag * (v - 0.5f);
+        tangent = float3(cos(a), 0.8f - 1.6f * f, sin(a));
+    } else if (p.x < 10.5f) {
+        // Secondary curtain of broken shale. Flight time sets launch speed for constant gravity.
+        a += 0.27f * sin(11.0f * a);
+        r = min(4.0f, p.y * 0.06f) + p.y * (0.35f + 0.65f * w) * t * (1.34f - 0.34f * t);
+        y = 4.905f * age * max(0.0f, s.life - age);
+        tangent = float3(cos(a), 1.0f - 2.0f * t, sin(a));
+    } else {
+        // Pieces of crust lift slowly during the sear. The last downstroke draws them into the core.
+        float pull = t * t * t * t;
+        a += t * (0.4f + v) + pull * 1.4f;
+        r = p.y * (0.52f + 0.48f * w) * (1.0f - 0.93f * pull);
+        y = (0.12f + 0.88f * v) * p.z * t * t * (1.0f - pull);
+        tangent = float3(-sin(a), 1, cos(a));
     }
     float3 local = float3(r * cos(a), y, r * sin(a));
     s.position = c.origin + kiln_rotate(c.rotation, local * c.scale);
@@ -101,6 +130,13 @@ void shape(inout KilnLook l, KilnSprite s, KilnContext c)
         float f = mode == 0.0f ? frac(s.aux * 2309.43f + s.age * c.user1.w)
                   : frac(v + (mode == 7.0f ? c.t : s.age) * c.user0.w);
         l.alpha *= saturate(12.0f * min(f, 1.0f - f));
+    }
+    if (mode == 9.0f) {
+        float flight = 4.65f + 0.20f * min(16.0f, floor(s.aux * 17.0f));
+        float w = frac(s.aux * 2309.43f);
+        float at = s.age - c.user0.y * w * w;
+        l.alpha *= saturate(at * 9.0f) * saturate((flight - at) * 5.0f);
+        if (at >= flight) l.visible = false;
     }
     if (mode >= 4.0f) {
         l.scale *= 0.67f + 0.53f * v;

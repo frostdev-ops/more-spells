@@ -34,12 +34,12 @@ public sealed class OrbitalStrikeTests
     [KilnTest]
     public void Sky_requires_every_in_world_cell_to_be_loaded_and_clear()
     {
-        // A clear 85 m beam at the lab target, where the collision ray reported NotLoaded.
-        var normal = new CellBox(7437, 1687, 2894, 1, 169, 1);
+        // A clear 110 m beam at the lab target, where the collision ray reported NotLoaded.
+        var normal = new CellBox(7437, 2187, 2894, 1, 219, 1);
         Assert.Equal(normal, OrbitalCrater.SkyColumn(normal));
-        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[169]) == null);
+        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[219]) == null);
         Assert.True(OrbitalStrike.SkyRefusal(normal, null) != null, "unloaded tile");
-        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[168]) != null, "partial read");
+        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[218]) != null, "partial read");
 
         // The highest permitted crater starts the sky check at 4093 m. Include cell 8191.
         var high = OrbitalCrater.SkyColumn(normal with { Y = 8186 });
@@ -51,6 +51,25 @@ public sealed class OrbitalStrikeTests
         {
             sky[^1] = block;
             Assert.True(OrbitalStrike.SkyRefusal(high, sky) != null, "blocked at the ceiling");
+        }
+    }
+
+    [KilnTest]
+    public void Rockfall_follows_the_blast_and_returns_outside_the_crater()
+    {
+        Assert.Equal(2250, OrbitalStrike.BeamMs);
+        Assert.Equal(4350, OrbitalStrike.PulseMs);
+        Assert.Equal(6900, OrbitalStrike.ImpactMs);
+        Assert.Equal(17, OrbitalStrike.Fans);
+        var center = new WorldPosition(121, 96, 310);
+        var points = new List<WorldPosition>();
+        for (var i = 0; i < OrbitalStrike.Fans; ++i)
+        {
+            var (ms, p) = OrbitalStrike.ReturnAt(center, i);
+            Assert.Equal(4650 + 200 * i, ms);
+            Assert.InRange(p.DistanceTo(center), 32, 67);
+            Assert.True(points.All(x => x.DistanceTo(p) > 4));
+            points.Add(p);
         }
     }
 
@@ -73,7 +92,7 @@ public sealed class OrbitalStrikeTests
             step = last.Y - point.Y;
             last = point;
         }
-        Assert.True(last == target && OrbitalStrike.PulseAt(target, 5000) == target);
+        Assert.True(last == target && OrbitalStrike.PulseAt(target, OrbitalStrike.ImpactMs + 1200) == target);
     }
 
     [KilnTest]

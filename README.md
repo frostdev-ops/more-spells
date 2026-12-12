@@ -10,7 +10,7 @@ Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell boo
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
 
-Preview 5 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
+Preview 6 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
 
@@ -82,7 +82,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Ice Beam | T5 | A held beam of ice that slows, and freezes a foe held in it for 3 seconds. | Shatter: a foe you kill shatters, hurting and slowing those near it. |
 | Meteor | T4 | A volley of molten stones breaks into cinders at the cursor and sets foes burning. | Aftershock: your hits have a 20% chance to stun for 2 seconds. |
 | Drain Life | T4 | A held beam of shroud that heals you a quarter of the damage it does. | Soul Harvest: each foe you kill gives you 30 mana. |
-| Blink | T3 | Jump to the ground you aim at, up to 25 m away (Eternal: 35 m). A wall or closed door in the way stops it and you keep the charge. | Slipstream: when you are hit, a 20% chance to move 30% faster for 4 seconds. |
+| Blink | T3 | Move the marker while charging and release to jump up to 25 m (Eternal: 35 m). A wall or closed door in the way stops it and you keep the charge. | Slipstream: when you are hit, a 20% chance to move 30% faster for 4 seconds. |
 
 ### Evocation
 | Spell | Tier | What it does | Eternal's signature |
@@ -196,8 +196,9 @@ With creative mode enabled (`/creative on` for admins), type `/orbital` with a f
 and select Orbital Strike. Aim at open ground within 100 m. For a wide view of the whole beam, cast from 60–90 m
 away. The spell needs world-edit permission and clear ground away from bases and protected areas.
 
-Watch the sky open and listen for a rising pitch. After 1.4 seconds an 85 m column sears a 6 m radius
-with a brief camera kick. A collar of energy descends and hits at 3.8 seconds, sending up a rolling cloud.
+The sky opens first. At 2.25 seconds a 110 m beam sears a 6 m radius and pulls loose stone into the air.
+At 4.35 seconds the pulse starts falling. It hits at 6.9 seconds, throwing slabs of rock through a rolling
+wall of dust. Watch for the last impacts around the crater while the smoke climbs.
 The second shock shakes nearby cameras more strongly and fades with distance. It hits enemies within
 35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
 across the world. There is no loot drop, recipe or separate Eternal version. Switching creative mode off disables
@@ -207,7 +208,8 @@ the spell even if you still have the item.
 - **Fly** uses the dive pose on 32.37 to avoid triggering swim strokes and their water sounds.
   With Levitate support on both sides of 32.38 it uses an upright, open-armed idle. Aiming and
   casting still use normal game animations. Mixed versions can fall back to the dive pose.
-- **Blink and Dimension Door** mark a landing as you start casting. On 32.37, if a creature gets
+- **Blink** follows the ring until release. **Dimension Door** keeps the spot marked at the start.
+  On 32.37, if a creature gets
   between the camera and the ground ring, the mod reconstructs the view ray against terrain.
   That can differ slightly from the original cursor. On 32.38 it reads the checked ground cursor
   directly. A blocked route or unsafe landing still cancels the jump.

@@ -6,7 +6,17 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
-## Preview 5 retest
+## Preview 6 retest
+
+1. Hold Blink on a nearby paving stone, sweep to a distant one, and release. Turn the camera as you land.
+   Repeat in reverse, then hold for several seconds before releasing. Only the last marker should count.
+2. Try Eternal Blink beyond 25 m. Repeat behind a dummy, on a slope and beside a closed door.
+   On Kiln 32.37, a creature can still force a terrain ray in place of the checked marker.
+3. In a disposable Creative world, try [Orbital Strike](#bonus--orbital-strike) from a ridge, then near ground level.
+   Capture the rocks lifting into the beam, the descending pulse and at least 16 seconds after impact.
+   Check that separate tumbling chunks stay readable against the cloud and that the landing dust meets the ground.
+
+## Other regression checks
 
 Record game audio. Let each effect finish before casting the next so its shape and sound are easy to identify.
 
@@ -98,4 +108,4 @@ Record game audio. Let each effect finish before casting the next so its shape a
 
 ## Bonus • Orbital Strike
 
-Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Keep the same framing through the charge, beam, falling pulse, outward dust front and rising cloud. Watch nearby cliffs for blue and amber light. Listen for a sharp firing sound followed by a sustained hum, a falling pitch, a crack and rolling thunder. Compare the short first kick with the stronger impact shake. Repeat farther away to check the falloff. Keep recording for about 15 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.
+Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Keep the same framing through the charge, beam, falling pulse, outward dust front and rising cloud. Watch nearby cliffs for blue and amber light. Listen for a sharp firing sound followed by a sustained hum, a falling pitch, a crack and rolling thunder. Compare the short first kick with the stronger impact shake. Repeat farther away to check the falloff. Keep recording for about 16 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.

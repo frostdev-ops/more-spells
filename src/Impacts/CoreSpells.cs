@@ -3,19 +3,10 @@
 //
 // Blink (blocks/core.json) and Dimension Door (blocks/greater-conjuration.json): the jump. Both spells' blocks, and their eternal twins', name
 // the one native Blink; which spell and which version was cast picks its row of the jump table (Jumps: the reach of each version, whether the
-// aim must meet the ground, the flash where they land; a failed ammo jump gives back a charge of its own spell, an eternal nothing). As a
-// jump's cast starts (SpellEvents.OnCastStart, when the staff begins to charge), the spot is chosen and a ring marks it: GroundAim.At (the
-// camera's view from the server's own chest of the caster, to the first surface or the ground below; Dimension Door takes a checked ground cursor or a surface the
-// view meets, so a cast at the sky or past its reach goes nowhere), a little short of a wall it was aimed at, the ground below (not from inside
-// terrain), room to stand, and a clear way from the caster's chest with the game's closed doors counted (Queries.VoxelLineOfSightBetween with
-// SeeDoors). The ring's spot is the one the cast lands on: when the cast ends, the effect's native posts the jump to the tick thread (no
-// tick-thread API works inside an impact program), which checks the caster is still in the game and alive and checks the ringed spot again
-// from where the caster stands now (reach, ground, room, doors). With no ring (no spot when the cast started), the aim at the cast's end
-// picks the spot, with the same checks. Every reach is measured on the server from the caster's own position. A game whose doors Kiln
-// can't see gets no jump at all (never one through a closed door), and a ray Kiln refuses (budget, unloaded ground) is no jump either. The
-// caster then moves with the game's teleport onto that exact spot (no ground search: it could move them up to 10 m, past these checks); the
-// flash plays where they land (the block plays the one where they left). A jump that can't happen gives its charge back once. Which spell
-// and version was cast comes from SpellEvents.OnCast, which fires for the release just before the effect.
+// aim must meet a surface and the flash where they land). Blink follows the native ground ring until release.
+// Dimension Door keeps its original fixed entrance preview. Every destination is checked for ground,
+// reach, headroom and line of sight including closed doors. Teleport must use that exact floor.
+// A failed jump refunds a known ammo charge once. Eternal casts never mint charges.
 // GroundAim uses a checked ring or voxel-only rays: it is not Kiln's aim cache (kiln.AimPoint, the blocks' "at": "aim"), whose four ranges these
 // reaches don't take up.
 // Kiln's own teleport effect is not used: it sees no doors, lets the jump through when its sight ray is refused, searches 10 m for ground
@@ -158,9 +149,10 @@ public static class CoreSpells
         public bool Complete => Jumpers.Count == Jumps.Length * 2 && Freeze != Guid.Empty;
     }
 
-    /// <summary>A jump's cast start (OnCastStart, then a step later on the tick thread): which spell and version, and the ringed spot's
-    /// ground (null: no spot when it started).</summary>
-    private readonly record struct JumpStart(JumpSpell Spell, bool Eternal, WorldPosition? Floor, long At);
+    /// <summary>Door keeps its starting floor. Blink samples the latest accepted marker until release.</summary>
+    private readonly record struct JumpStart(JumpSpell Spell, bool Eternal, WorldPosition? Floor, long At, long Sampled);
+    // Cover an ordinary server step and a short scheduling delay. Never reuse a marker from early in a held cast.
+    private const long RingFreshMs = 100;
 
     private static Logger? _log;
     private static Scheduler? _scheduler;
@@ -213,12 +205,14 @@ public static class CoreSpells
         Subscribe(() => Events.On<EntityDamagedEvent>(OnDamaged), "the core spells' hits are not reported: no Burning, slow, freeze or Drain Life heal");
         Subscribe(() => Events.On<EntityDeathEvent>(OnDied), "deaths are not reported: what is kept per foe waits for its time to run out");
         Subscribe(() => Events.On<PlayerLeftEvent>(OnLeft), "players leaving are not reported");
-        Subscribe(() => Events.On<ContentReadyEvent>(_ => TintBeams()), "content loads are not reported: the beams are tinted only now");
+        Subscribe(() => Events.On<ContentReadyEvent>(_ => ApplySpellLooks()), "content loads are not reported: the beams are tinted only now");
+        mod.Context.Tick.Pre -= FollowBlinks;
+        mod.Context.Tick.Pre += FollowBlinks;
         var generation = Interlocked.Increment(ref _generation);
         _scheduler.Post(() =>
         {
             if (generation != Volatile.Read(ref _generation)) return;   // a later Register posts its own
-            TintBeams();   // a world already loaded (a reload); ContentReady does it at each world load
+            ApplySpellLooks();   // a world already loaded (a reload); ContentReady does it at each world load
             Subscribe(() => SpellEvents.OnCast(OnCast, int.MinValue), "jump casts are not reported: an eternal jumps as its ammo spell's ring says (else as Blink, 25 m) and no charge comes back");
             Subscribe(() => SpellEvents.OnCastStart(OnCastStart, int.MinValue), "jump cast starts are not reported: no ring, and the aim at the cast's end picks the spot");
         });
@@ -277,6 +271,21 @@ public static class CoreSpells
     internal static (JumpSpell Spell, bool Eternal)? JumpOf(ItemId item) =>
         !item.IsNone && CurrentBlocks().Jumpers.TryGetValue(item, out var j) ? j : null;
 
+    private static void ApplySpellLooks()
+    {
+        TintBeams();
+        // Both items inherit the cast's 25 m ring. Override only our registered Eternal copy.
+        // A data-pack alteration runs before the auto-compiled item exists on 32.37.
+        try
+        {
+            const string distance = "equipment.maxDistance";
+            if (Content.ItemData.Get("more-spells.blink-eternal") is { } blink &&
+                blink.Get(distance).Number != BlinkEternalRange)
+                blink.Set(distance, BlinkEternalRange);
+        }
+        catch (Exception ex) { _log?.Warn($"Eternal Blink cursor kept its base reach. {ex.Message}"); }
+    }
+
     // ---------------------------------------------------------------------------------------------------- the beams -----
 
     /// <summary>Tints each beam spell's copy of the game's beam (<see cref="BeamTints"/>) through the beam VFX's colour parameter, as
@@ -321,12 +330,52 @@ public static class CoreSpells
         NoteJumpCast(e.Caster, jump.Spell, jump.Eternal, Environment.TickCount64);
     }
 
-    /// <summary>A jump's cast starts (job thread): the spot and its ring, on the tick thread.</summary>
+    /// <summary>Start tracking Blink or post the fixed Dimension Door preview to the tick thread.</summary>
     private static void OnCastStart(ref SpellCastStartEvent e)
     {
         if (e.IsCanceled || !e.Caster.IsPlayer || JumpOf(e.Spell) is not { } jump || _scheduler is not { } scheduler) return;
         var caster = e.Caster;
+        if (jump.Spell == BlinkJump)
+        {
+            // The staff already draws a moving ring. A second fixed circle here points at the wrong spot.
+            NoteJumpStart(caster, jump.Spell, jump.Eternal, null, Environment.TickCount64);
+            return;
+        }
         scheduler.Post(() => Mark(caster, jump.Spell, jump.Eternal));
+    }
+
+    // Remember the checked ring on the last step before release. The game can clear the cursor
+    // when it consumes the last charge. Tick-only queries never run inside the cast callback or lock.
+    private static void FollowBlinks(in TickInfo tick)
+    {
+        var now = Environment.TickCount64;
+        List<(EntityId Caster, JumpStart Start)>? active = null;
+        lock (Gate)
+        {
+            foreach (var (caster, start) in JumpStarts)
+                if (start.Spell == BlinkJump && now - start.At <= SpotRecordMs && !JumpCasts.ContainsKey(caster))
+                    (active ??= []).Add((caster, start));
+        }
+        if (active == null) return;
+        foreach (var (caster, start) in active)
+        {
+            try
+            {
+                var aim = GroundAim.At(caster, BlinkJump.RangeOf(start.Eternal));
+                TrackBlink(caster, start.At, aim is { Kind: AimTargetKind.Reticle } ? aim.Position : null, now);
+            }
+            catch (KilnUnavailableException) { } // JumpNow checks the live aim and handles a refused read.
+        }
+    }
+
+    internal static void TrackBlink(EntityId caster, long castStart, WorldPosition? ring, long now)
+    {
+        lock (Gate)
+        {
+            if (!JumpStarts.TryGetValue(caster, out var s) || s.Spell != BlinkJump || s.At != castStart
+                || JumpCasts.ContainsKey(caster)) return;
+            JumpStarts[caster] = s with { Floor = ring, Sampled = now };
+        }
     }
 
     /// <summary>Which jump spell and version <paramref name="caster"/> released last, if it was just now; taken, so it counts once.</summary>
@@ -342,14 +391,19 @@ public static class CoreSpells
     /// <summary>Records a release as <see cref="OnCast"/> does (and tests).</summary>
     internal static void NoteJumpCast(EntityId caster, JumpSpell spell, bool eternal, long nowMs)
     {
-        lock (Gate) JumpCasts[caster] = (spell, eternal, nowMs);
+        lock (Gate)
+        {
+            JumpCasts[caster] = (spell, eternal, nowMs);
+            if (spell == BlinkJump && JumpStarts.TryGetValue(caster, out var s) && s.Spell == spell
+                && nowMs - s.Sampled > RingFreshMs)
+                JumpStarts[caster] = s with { Floor = null };
+        }
     }
 
-    /// <summary>Records a cast start and its ringed spot's ground (null: none), as <see cref="Mark"/> does (and tests). Each start
-    /// replaces the one before, so a cast that was broken off never lends its spot to the next.</summary>
+    /// <summary>A new charge replaces any canceled one. Blink starts without a fixed spot.</summary>
     internal static void NoteJumpStart(EntityId caster, JumpSpell spell, bool eternal, WorldPosition? floor, long nowMs)
     {
-        lock (Gate) JumpStarts[caster] = new JumpStart(spell, eternal, floor, nowMs);
+        lock (Gate) JumpStarts[caster] = new JumpStart(spell, eternal, floor, nowMs, nowMs);
     }
 
     /// <summary>The start of the jump cast <paramref name="caster"/> releases now, if it was a cast of the same spell and version and
@@ -361,7 +415,8 @@ public static class CoreSpells
         {
             if (!JumpStarts.Remove(caster, out var s) || nowMs - s.At > SpotRecordMs) return null;
             if (cast is { } c && (c.Spell != s.Spell || c.Eternal != s.Eternal)) return null;
-            return (s.Spell, s.Eternal, s.Floor);
+            var stale = s.Spell == BlinkJump && cast == null && nowMs - s.Sampled > RingFreshMs;
+            return (s.Spell, s.Eternal, stale ? null : s.Floor);
         }
     }
 
@@ -397,7 +452,7 @@ public static class CoreSpells
                 _log?.Info($"more-spells: {spell.Name} for {caster}: they left before the jump");
                 return;   // nobody to move, and nobody to give a charge to
             }
-            // the ring's spot when the cast started with one (checked again from where the caster stands now), else the aim now
+            // Use the last held Blink cursor, or the fixed Door preview. Revalidate from the current feet.
             if (player.IsDead) why = "they are dead";
             else if ((start?.Floor is { } ringed ? CheckFrom(caster, ringed, range, out var floor) : FindSpot(caster, spell, range, out floor)) is { } no)
                 why = no;
@@ -415,8 +470,7 @@ public static class CoreSpells
         if (refund != null) _ = GiveAsync(caster, refund, 1);
     }
 
-    /// <summary>Chooses the spot of the jump cast <paramref name="caster"/> starts, records it for the jump and rings it; with no spot,
-    /// records that there is none (the jump then uses the aim at the cast's end) and rings nothing. Tick thread.</summary>
+    /// <summary>Dimension Door previews a fixed destination at cast start. Tick thread.</summary>
     private static void Mark(EntityId caster, JumpSpell spell, bool eternal)
     {
         WorldPosition? found = null;
@@ -459,6 +513,10 @@ public static class CoreSpells
         // Dimension Door: a checked ground cursor or a surface the view meets within the reach; aimed at the sky or past the reach, the ground below the ray's end
         // is no spot the player chose
         if (!GroundAim.Accepts(aim.Kind, spell.NeedsSurface)) return "the aim meets no ground within reach";
+        // Keep the cursor's X/Z, including the normal server tolerance. If a voxel-only
+        // fallback hits a wall without footing, decline instead of sliding the landing sideways.
+        if (spell == BlinkJump)
+            return CheckSpot(feet, aim.Position, range, out floor);
         var chest = Up(feet, Chest);
         var spot = aim.Position;
         if (aim.Kind == AimTargetKind.Surface)

@@ -8,8 +8,8 @@ namespace MoreSpells;
 public sealed class OrbitalStrike
 {
     internal const string Name = "orbital-strike";
-    internal const float Height = 85, Reach = 100, BlastRadius = 35;
-    internal const int BeamMs = 1400, PulseMs = 2450, ImpactMs = 3800;
+    internal const float Height = 110, Reach = 100, BlastRadius = 35;
+    internal const int BeamMs = 2250, PulseMs = 4350, ImpactMs = 6900;
     private const float RelayRange = 220;
     private const int RecoveryMs = 16000;
     private readonly Logger _log;
@@ -152,7 +152,7 @@ public sealed class OrbitalStrike
         {
             if (!Vfx.Available) return default;
             var h = Vfx.PlayAt(VfxId.Named("more-spells", name), at,
-                lifetime: windup == null ? null : TimeSpan.FromSeconds(5), radius: RelayRange);
+                lifetime: windup == null ? null : TimeSpan.FromMilliseconds(ImpactMs + 500), radius: RelayRange);
             if (!h.IsNone) windup?.Windup.Add(h);
             return h;
         }
@@ -264,6 +264,26 @@ public sealed class OrbitalStrike
         return sky.Any(v => !v.IsAir || v.IsBuilding) ? "Choose open sky above the beam." : null;
     }
 
+    // Match the seventeen fans of ejecta in orbital.hlsl. The returns are cosmetic.
+    // Project one per step, onto the terrain that exists after the blast.
+    internal const int Fans = 17;
+    internal static (int Ms, WorldPosition Position) ReturnAt(WorldPosition at, int i)
+    {
+        double angle = i * 2.399963 + 0.22, reach = 32 + 35 * ((i * 0.381966 + 0.27) % 1);
+        return (4650 + 200 * i, at with { X = at.X + reach * Math.Cos(angle), Z = at.Z + reach * Math.Sin(angle) });
+    }
+
+    private void ReturnDust(WorldPosition point)
+    {
+        try
+        {
+            if (!Vfx.Available || !Capabilities.Is("queries.ground")) return;
+            if (GroundRim.Surface(Queries.GroundBelow(Above(point, 10), 20)) is { } floor)
+                Play("orbital-rockfall", floor);
+        }
+        catch (Exception e) { Warn(e); }
+    }
+
     private async Task Run(Strike s)
     {
         var at = Above(s.Center, 0.8);
@@ -271,13 +291,15 @@ public sealed class OrbitalStrike
         var descending = false;
         long nextLight = PulseMs;
         var exploded = false;
+        long impactAt = 0;
+        int returned = 0;
         var wave = false;
         var crown = false;
         VfxHandle light = default;
         try
         {
             // Long collision rays can report NotLoaded even with a loaded tile. Read the actual
-            // voxel column (at most 169 cells) before starting the clock or any effects.
+            // voxel column (at most 219 cells) before starting the clock or any effects.
             var bottom = Above(s.Center, 1);
             var top = Above(s.Center, Height);
             var column = OrbitalCrater.SkyColumn(Build.BoxBetween(bottom, top));
@@ -294,7 +316,7 @@ public sealed class OrbitalStrike
             Play("orbital-target", Above(s.Center, 0.15), windup: s);
             using var rim = GroundRim.Orbital(s.Center, TimeSpan.FromMilliseconds(ImpactMs));
             Play("orbital-gate", top, s);
-            Cue("focus", Above(s.Center, 40), s);
+            Cue("focus", Above(s.Center, 50), s);
             while (_active == s)
             {
                 await _scheduler.NextTick();
@@ -338,7 +360,7 @@ public sealed class OrbitalStrike
                         // light needs position updates from the server. No emitter restart on a lost packet.
                         Play("orbital-pulse", s.Center, s);
                         light = Play("orbital-wake", point, s);
-                        Cue("fall", Above(s.Center, 27), s);
+                        Cue("fall", Above(s.Center, 36), s);
                     }
                     if (!light.IsNone && elapsed >= nextLight)
                     {
@@ -352,18 +374,31 @@ public sealed class OrbitalStrike
                     if (!OrbitalCrater.TryStart(s.Caster, s.Center, true, out s.Job, out var reason))
                     { Tell(s.Caster, reason); return; }
                     exploded = true;
+                    impactAt = elapsed;
                     Stop(light, true);
                     s.Windup.Clear(); // all remaining emitters are finite
                     s.Charging.Clear();
                     Play("orbital-detonation", at);
+                    Play("orbital-ejecta", at);
                     Cue("break", at);
                     Cue("rolling", Above(s.Center, 6));
                     Shake(s.Center, true);
                     _ = Contact(s, true);
                 }
-                if (exploded && !wave && elapsed >= ImpactMs + 320) { wave = true; Play("orbital-aftershock", at); }
-                if (wave && !crown && elapsed >= ImpactMs + 700) { crown = true; Play("orbital-crown", at); }
-                if (crown && s.Job == null) return;
+                if (!exploded) continue;
+                long sinceImpact = elapsed - impactAt;
+                if (!wave && sinceImpact >= 480) { wave = true; Play("orbital-aftershock", at); }
+                if (!crown && sinceImpact >= 950) { crown = true; Play("orbital-crown", at); }
+                if (returned < Fans)
+                {
+                    var landing = ReturnAt(s.Center, returned);
+                    if (sinceImpact >= landing.Ms)
+                    {
+                        if (sinceImpact - landing.Ms <= 250) ReturnDust(landing.Position);
+                        ++returned;
+                    }
+                }
+                if (returned == Fans && s.Job == null) return;
             }
         }
         catch (OperationCanceledException) { }
