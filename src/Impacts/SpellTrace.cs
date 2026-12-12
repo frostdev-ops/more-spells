@@ -5,15 +5,16 @@ using Kiln;
 namespace MoreSpells;
 
 // Playtest trace (owner 12-11: "projectiles sometimes don't show up", "spells aren't hitting where I aim"). Kiln logs no projectile spawns,
-// so this writes one line per More Spells cast (where the caster stood, where the camera aimed, the direction the release took) and one
-// per impact (what it hit, where, how far from the caster, how long after the cast). A cast whose impact comes a frame later a few metres
+// so this writes one line per player's staff cast (where the caster stood, where the camera aimed, the direction the release took) and one
+// per impact (what it hit, where, how far from the caster, how long after the cast). Every player's spell is traced, the game's own too, so
+// a More Spells cast can be compared with a vanilla one: SpellName is the name the game shows ("Ray of Frost"), not the block key, so a
+// "more-spells." prefix filter matched nothing (the first playtest's trace stayed empty). A cast whose impact comes a frame later a few metres
 // away was too fast to see; a cast with no impact at all, or one landing off the aim line, is a bug to report. Capped so a long session
 // can't flood the log. Turn Enabled off before release.
 internal static class SpellTrace
 {
     private static readonly bool Enabled = true;
     private const int MaxLines = 1500;
-    private const string Prefix = "more-spells.";
 
     private static readonly List<IDisposable> Subscriptions = new();
     private static readonly Dictionary<(ulong Caster, uint Spell), (long At, Vector3 From)> LastCast = new();
@@ -35,7 +36,7 @@ internal static class SpellTrace
                 // last of all handlers, so the line shows what the release really does after every other handler had its say
                 Subscriptions.Add(SpellEvents.OnCast(OnCast, int.MinValue));
                 Subscriptions.Add(SpellEvents.OnImpact(OnImpact, int.MinValue));
-                _log?.Info("more-spells: spell trace on (one line per More Spells cast and impact, for the playtest)");
+                _log?.Info("more-spells: spell trace on (one line per player's spell cast and impact, for the playtest)");
             }
             catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException)
             {
@@ -51,7 +52,7 @@ internal static class SpellTrace
 
     private static void OnCast(ref SpellCastEvent e)
     {
-        if (e.IsNpc || !e.SpellName.StartsWith(Prefix, StringComparison.Ordinal) || !Budget()) return;
+        if (e.IsNpc || !Budget()) return;
         var from = World.Position(e.Caster) is { } p ? V(p) : Vector3.Zero;
         lock (LastCast) LastCast[(e.Caster.Value, e.Spell.Value)] = (Clock.ElapsedMilliseconds, from);
         var aim = e.Aim;
@@ -63,7 +64,7 @@ internal static class SpellTrace
 
     private static void OnImpact(ref SpellImpactEvent e)
     {
-        if (e.IsNpc || e.IsRepeat || !e.SpellName.StartsWith(Prefix, StringComparison.Ordinal) || !Budget()) return;
+        if (e.IsNpc || e.IsRepeat || !Budget()) return;
         var at = V(e.Position);
         string since = "no cast seen";
         string dist = "?";
