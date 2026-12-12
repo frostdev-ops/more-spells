@@ -3,8 +3,8 @@ using Kiln;
 
 namespace MoreSpells;
 
-// On 32.37 naming Kiln's public healing stat in a block permanently adds an Attributes window to the backpack, even at +0%.
-// Both spells use Kiln's additive healing shares instead. Other mods keep their own stats and healing bonuses.
+// Use additive healing shares without registering a second visible attribute.
+// Other mods keep their own stats and healing bonuses.
 internal static class HealingModifiers
 {
     internal const double WitheredShare = -0.5;

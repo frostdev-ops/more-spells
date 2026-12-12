@@ -10,7 +10,6 @@ namespace MoreSpells;
 /// buff timer (which outlives it) or the native bar's transient rising/healing animation.</summary>
 internal sealed class WardHud
 {
-    private readonly string _version = Game.KilnVersion;
     private int _last;
     private string _number = "";
 
@@ -20,12 +19,8 @@ internal sealed class WardHud
             Events.On<RenderFrameEvent>(new WardHud().Draw);
     }
 
-    // The 32.37 shader can hide a full-health shield even though the client advertises the
-    // capability. Let newer clients draw their own shield whenever they support this game build.
-    internal static bool NeedsFallback(string version, bool drawsShields) =>
-        !drawsShields || version == "0.2.0-dev.32.37" ||
-        version.StartsWith("0.2.0-dev.32.37+", StringComparison.Ordinal) ||
-        version.StartsWith("0.2.0-dev.32.37.", StringComparison.Ordinal);
+    // The native bar owns the shield whenever the current game build supports it.
+    internal static bool NeedsFallback(bool drawsShields) => !drawsShields;
 
     // The shield channel exposes a combined pool and the tint of the largest contributor.
     // Leave a bar owned by another mod alone. Match the five "absorbs.color" entries in blocks/.
@@ -47,7 +42,7 @@ internal sealed class WardHud
     private void Draw(RenderFrameEvent frame)
     {
         if (!frame.PlayHudShown || frame.MenuOpen || frame.Capturing) return;
-        if (!NeedsFallback(_version, Ui.ShieldBars.Available)) return;
+        if (!NeedsFallback(Ui.ShieldBars.Available)) return;
         var me = Client.LocalPlayer;
         if (me.IsNone || !Ui.ShieldBars.TryGet(me, out var amount, out var tint) || amount <= 0 || !IsWard(tint.Rgba)) return;
 

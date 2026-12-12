@@ -359,12 +359,8 @@ public static class CoreSpells
         if (active == null) return;
         foreach (var (caster, start) in active)
         {
-            try
-            {
-                var aim = GroundAim.At(caster, BlinkJump.RangeOf(start.Eternal));
-                TrackBlink(caster, start.At, aim is { Kind: AimTargetKind.Reticle } ? aim.Position : null, now);
-            }
-            catch (KilnUnavailableException) { } // JumpNow checks the live aim and handles a refused read.
+            var aim = GroundAim.At(caster, BlinkJump.RangeOf(start.Eternal));
+            TrackBlink(caster, start.At, GroundAim.Marker(aim), now);
         }
     }
 

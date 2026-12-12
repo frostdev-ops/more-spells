@@ -4,12 +4,12 @@ More Spells has 66 pairs of charge and Eternal staff spells plus one creative-on
 and the recording order in `docs/PLAYTEST.md` current. Orbital Strike uses a single Eternal starter. Keep it out of
 crafting, drops and the tier guide. Never trigger its terrain jobs in the shipped in-world test suite.
 
-**Needs Kiln 0.2.0-dev.32.37 or later.** Read first, in the 32.37 worktree `/mnt/Dongus/kiln-wave/dev32/wt/more-spells-3237`:
+**Needs Kiln 0.2.0-dev.32.38 or later.** Read these files in the Kiln 32.38 source tree:
 `docs/kiln/modding/spells.md` (the spell builder, `like`, `eternal`, events, limits), `docs/kiln/modding/blocks.md` (effects,
-statuses, deliveries), `docs/kiln/release-notes/0.2.0-dev.32.37.md`, and the schema `schema/kiln-blocks.schema.json`. Samples:
+statuses, deliveries), `docs/kiln/release-notes/0.2.0-dev.32.38.md`, and the schema `schema/kiln-blocks.schema.json`. Samples:
 `mods/samples/FrostboltBlock`, `AbilityBlocks`, `FireNova`, `ImpactSample`, `FrostMark`. Worked examples of every delivery:
 `~/Work/kiln-mods/kiln-equipment/blocks/{sunspire,hoarfrost-quill,greenwardens-tine,shared}.json`. Nothing in this mod may use
-an API that 32.37 doesn't ship.
+an API that 32.38 doesn't ship.
 
 ## Files
 - One file per school: `blocks/<school>.json`. `blocks/shared.json` only for pieces two schools use.
@@ -154,7 +154,13 @@ failure before the jump starts, including a missing respawn point.
 Kiln's aim cache (blocks with `"at": "aim"`) keeps only the last four ranges asked for, across every mod. This mod's blocks ask
 for 20, 30 and 40 m; reuse one of those before adding a new one. `Players.AimPoint` in C# casts its own ray and takes no slot.
 
-## Known limits (Kiln 32.37)
+Call `GroundRim.SelectGroundZones` first in `OnLoad`. It calls `Blocks.UseGroundAim` before any block lookup
+can compile a zone. Keep the Earthquake dig and field at the same aim range. For placement in C#, use
+`Players.GroundAimPoint` and validate the floor. Combat targeting still uses `Players.AimPoint`.
+`CharacterEffects` owns the attached ward and guardian emitters. Adding the same loop to `whileApplied`
+would play it twice. Shield drawing belongs to Kiln when `Ui.ShieldBars.Available` is true.
+
+## Known limits (Kiln 32.38)
 - A stun on a player is a root: the player can't move but can still act. Say "hold" or "can't move" for players.
 - No charge-up ("hold longer for more"), so Delayed Blast Fireball is not built.
 - No invisibility fade: Greater Invisibility hides the player from enemies but doesn't look see-through.

@@ -366,11 +366,11 @@ public static class ControlSpells
     // -------------------------------------------------------------------------------------------------------- Fly -----
 
     // The game still handles aim, staff charge and casting. Only choose a body pose while this rule
-    // owns flight. Hover selects swimming. Resolve Levitate by name for 32.37 compatibility.
+    // owns flight. The dive pose is the fallback when the game lacks the upright idle.
     internal static PlayerRules FlightRules(bool levitateAvailable) => new()
     {
         CharacterFlight = CharacterFlightMode.Unlimited,
-        FlightPose = levitateAvailable && Enum.TryParse<FlightPose>("Levitate", out var pose) ? pose : FlightPose.Superman
+        FlightPose = levitateAvailable ? FlightPose.Levitate : FlightPose.Superman
     };
 
     private static void Fly(EntityId who, bool on)

@@ -42,10 +42,7 @@ public sealed class GroundZoneTests
             var zone = Assert.NotNull(spell.Block.Delivery as ZoneBlock, name);
             Assert.True(spell.Block.Cast.Aim == CastAim.Ground && zone.At == PlaceAt.Aim && zone.Ahead == 0, name);
             Assert.True(zone.OnFail is { Count: 0 }, $"{name} must skip the cast when there is no aim");
-            // An older host shares the same JSON. On supporting hosts verify the opt-in
-            // reached the compiled model, with the mobile sphere deliberately excluded.
-            if (typeof(ZoneBlock).GetProperty("GroundAim") is { } option)
-                Assert.Equal(name != "flaming-sphere", option.GetValue(zone) is true, name);
+            Assert.Equal(name != "flaming-sphere", zone.GroundAim, name);
             using var doc = JsonDocument.Parse(Assert.NotNull(Blocks.Lowered(name, "more-spells"), name));
             var data = doc.RootElement;
             foreach (var (index, rules) in new[] { (0, "itemRules"), (1, "eternalItemRules") })

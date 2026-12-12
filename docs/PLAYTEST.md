@@ -6,13 +6,20 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
-## Preview 6 retest
+## 0.2.0 checks on Kiln 32.38
 
 1. Hold Blink on a nearby paving stone, sweep to a distant one, and release. Turn the camera as you land.
    Repeat in reverse, then hold for several seconds before releasing. Only the last marker should count.
 2. Try Eternal Blink beyond 25 m. Repeat behind a dummy, on a slope and beside a closed door.
-   On Kiln 32.37, a creature can still force a terrain ray in place of the checked marker.
-3. In a disposable Creative world, try [Orbital Strike](#bonus--orbital-strike) from a ridge, then near ground level.
+   A passing creature should leave the destination alone. A closed door should stop the jump.
+3. Charge Dimension Door, sweep to a second spot and release. Check that the first marked spot wins.
+4. Cast Ice Storm and Healing Grove behind a moving creature. Watch the edge lights on a slope
+   and compare the first hit or heal with later ticks. Check both charge types.
+5. At full health, cast False Life and take a small hit. Check for one shield indicator. Cast Mage Armor,
+   Elemental Ward and Spirit Guardians together. Check recasts, movement and expiry from a second client.
+6. Call the wolves near two foes. Watch both wolves bite, move to the next foe, bite again and disappear
+   at expiry. Try another summon once the cooldown ends.
+7. In a disposable Creative world, try [Orbital Strike](#bonus--orbital-strike) from a ridge, then near ground level.
    Capture the rocks lifting into the beam, the descending pulse and at least 16 seconds after impact.
    Check that separate tumbling chunks stay readable against the cloud and that the landing dust meets the ground.
 
@@ -98,7 +105,7 @@ Record game audio. Let each effect finish before casting the next so its shape a
 | 57 | Wall of Fire | Look along the wall as an enemy passes through it. |
 | 58 | Dimension Door | Show both ends and the passage between them. |
 | 59 | Disintegrate | Show a direct hit, then a clear patch of soft ground. |
-| 60 | Fly | Lift off, strafe, aim, cast and land. Check the updraft and listen for splashing. |
+| 60 | Fly | Lift off, strafe, aim, cast and land. Look for an upright idle between casts. Listen for splashing. |
 | 61 | Mass Cure Wounds | Catch the heal and cleanse together on a wounded ally. |
 | 62 | Prismatic Spray | Frame the full fan of colours against a group. |
 | 63 | Circle of Death | Stand near a group and watch for the second wave after a kill. |

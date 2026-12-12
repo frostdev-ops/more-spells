@@ -20,10 +20,9 @@ internal static class GroundRim
 
     internal static void SelectGroundZones(Mod mod)
     {
-        if (typeof(Blocks).GetMethod("UseGroundAim", [typeof(string)]) is not { } select) return;
         foreach (var (name, _) in Palette)
         {
-            if (select.Invoke(null, [name]) is not true)
+            if (!Blocks.UseGroundAim(name))
                 mod.Context.Log.Warn($"Could not select ground placement for {name}.");
         }
     }

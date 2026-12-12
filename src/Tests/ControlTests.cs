@@ -17,8 +17,7 @@ public sealed class ControlTests
         Assert.True(ControlSpells.FlightRules(false).FlightPose == FlightPose.Superman);
         var rule = ControlSpells.FlightRules(true);
         Assert.True(rule.CharacterFlight == CharacterFlightMode.Unlimited);
-        var expected = Enum.GetNames<FlightPose>().Contains("Levitate") ? "Levitate" : "Superman";
-        Assert.Equal(expected, rule.FlightPose.ToString() ?? "");
+        Assert.True(rule.FlightPose == FlightPose.Levitate);
     }
 
     private const string Mod = "more-spells";

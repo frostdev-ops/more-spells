@@ -8,11 +8,26 @@ exploring, make more at the Alchemist and turn your favourites into Eternal spel
 
 Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short retest route.
 
-**Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
+**Needs Kiln 0.2.0-dev.32.38 or later**, on the server and on every player's game.
 
-Preview 6 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
+More Spells 0.2.0 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
+
+## What changed in 0.2.0
+
+Update Kiln first, then replace the old More Spells package on the host and every player’s game.
+The 66 spells, their Eternal versions and Creative-only Orbital Strike keep their existing item IDs.
+
+- **Blink** tracks your ground ring until release, even behind a creature. **Dimension Door** keeps the
+  first destination you marked. Both still need a clear path and room to land.
+- **Ice Storm, Healing Grove and ten other stationary fields** use the same patch of ground for the
+  spell and its effects. Earthquake digs there too. Healing Grove’s Eternal cleanse follows its healing ticks.
+- **Fly** uses an upright idle on supported builds. You can still aim and cast in the air.
+- **False Life** and other shields use Kiln’s health bar, including at full health. Healing bonuses leave
+  the backpack clear. A character can have both Mage Armor and Elemental Ward visible at once.
+- **Conjure Animals** benefits from Kiln’s fix for wolves losing their owner as they spawn. The pack can
+  switch targets and the spell can dismiss it.
 
 ## Placing a spell
 
@@ -20,8 +35,7 @@ Hold the staff on a patch of ground to preview the area. Healing Grove, Ice Stor
 Web, Spike Growth, Stinking Cloud, Slow and Void Hunger now reach 30 m. Small points of light trace each
 area after release. They follow the terrain independently and leave gaps at drop-offs.
 
-Kiln 32.37 can still stop an aimed area on a creature. On hosts with the 32.38 ground placement feature,
-stationary areas aim past creatures and use the same floor position for hits and effects. If there’s no
+Stationary areas aim past creatures and use the same floor position for hits and effects. If there’s no
 valid ground in range, the area fizzles. Movement spells and travelling clouds use their own rules.
 
 ## Getting your first spell
@@ -205,14 +219,9 @@ across the world. There is no loot drop, recipe or separate Eternal version. Swi
 the spell even if you still have the item.
 
 ## Known limits
-- **Fly** uses the dive pose on 32.37 to avoid triggering swim strokes and their water sounds.
-  With Levitate support on both sides of 32.38 it uses an upright, open-armed idle. Aiming and
-  casting still use normal game animations. Mixed versions can fall back to the dive pose.
-- **Blink** follows the ring until release. **Dimension Door** keeps the spot marked at the start.
-  On 32.37, if a creature gets
-  between the camera and the ground ring, the mod reconstructs the view ray against terrain.
-  That can differ slightly from the original cursor. On 32.38 it reads the checked ground cursor
-  directly. A blocked route or unsafe landing still cancels the jump.
+- **Fly** needs character flight enabled on the server. If Kiln cannot use the upright idle on
+  either side, the game uses the dive pose. Aim and casting animations take priority.
+- **Blink and Dimension Door** can fail at closed doors, steep walls and ledges without safe footing.
 - **Stuns on players are roots.** A "stun" or "hold" stops a creature completely; a player can still act but can't move.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.

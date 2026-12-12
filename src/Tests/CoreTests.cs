@@ -88,7 +88,7 @@ public sealed class CoreTests
     private static readonly Guid BeamVfx = Guid.Parse("f1e95f07-8e76-48b4-9d5c-a380da64b2ff");
 
     [KilnTest]
-    public void Blink_passes_a_foreground_creature_to_reach_the_ground_ring()
+    public void Blink_remembers_only_a_checked_ground_ring()
     {
         var chest = new WorldPosition(0, 1.5, 0);
         var camera = new PlayerAim(new(0, 1.5, -4), System.Numerics.Vector3.UnitZ,
@@ -96,15 +96,10 @@ public sealed class CoreTests
         var enemy = new AimTarget(new(0, 0, 4), AimTargetKind.Entity, 4, camera, chest);
         var floor = new AimTarget(new(0, 0, 18), AimTargetKind.Surface, 18, camera, chest);
         var ring = floor with { Kind = AimTargetKind.Reticle };
-        var chosen = GroundAim.Resolve(enemy, 25, (start, end, _) =>
-        {
-            Assert.Equal(chest, start);
-            Assert.Equal(new WorldPosition(0, 1.5, 25), end);
-            return floor;
-        });
-        Assert.Equal(floor, chosen);
-        Assert.Null(GroundAim.Resolve(enemy, 25, (_, _, _) => null), "no creature fallback on a failed ray");
-        Assert.Equal(ring, GroundAim.Resolve(ring, 25, (_, _, _) => throw new InvalidOperationException()));
+        Assert.Equal<WorldPosition?>(ring.Position, GroundAim.Marker(ring));
+        Assert.Null(GroundAim.Marker(enemy), "a creature cannot become the saved marker");
+        Assert.Null(GroundAim.Marker(floor), "a projected point is rechecked on release");
+        Assert.Null(GroundAim.Marker(null), "a lost cursor must clear the previous marker");
         foreach (var jump in CoreSpells.Jumps)
         {
             Assert.True(GroundAim.Accepts(ring.Kind, jump.NeedsSurface));
@@ -334,6 +329,24 @@ public sealed class CoreTests
         cast = CoreSpells.TakeJumpCast(caster, 3740);
         Assert.Equal<WorldPosition?>(last, CoreSpells.TakeJumpStart(caster, cast, 3740)?.Floor);
         CoreSpells.Forget(caster);
+    }
+
+    [KilnTest]
+    public void Losing_a_marker_clears_Blink_but_leaves_Dimension_Door_fixed()
+    {
+        var caster = new EntityId(0x7fff_ffa2u);
+        var first = new WorldPosition(11, 20, 30);
+        foreach (var spell in new[] { CoreSpells.BlinkJump, CoreSpells.DoorJump })
+        {
+            CoreSpells.NoteJumpStart(caster, spell, false, first, 1000);
+            CoreSpells.TrackBlink(caster, 1000, new WorldPosition(21, 20, 30), 1950);
+            CoreSpells.TrackBlink(caster, 1000, null, 1980);
+            CoreSpells.NoteJumpCast(caster, spell, false, 2000);
+            var cast = CoreSpells.TakeJumpCast(caster, 2001);
+            var start = CoreSpells.TakeJumpStart(caster, cast, 2001);
+            Assert.True(start.HasValue);
+            Assert.Equal<WorldPosition?>(spell == CoreSpells.DoorJump ? first : null, start!.Value.Floor);
+        }
     }
 
     /// <summary>Jump records belong to exactly one spell, version and cast.</summary>

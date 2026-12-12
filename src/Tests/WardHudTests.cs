@@ -27,11 +27,8 @@ public sealed class WardHudTests
     [KilnTest]
     public void Prefer_the_fixed_native_shield_bar_when_supported()
     {
-        Assert.True(WardHud.NeedsFallback("0.2.0-dev.32.37+20261212.2d27fcc", true));
-        Assert.True(WardHud.NeedsFallback("0.2.0-dev.32.37", true));
-        Assert.True(WardHud.NeedsFallback("0.2.0-dev.32.38", false));
-        Assert.True(!WardHud.NeedsFallback("0.2.0-dev.32.38+local", true));
-        Assert.True(!WardHud.NeedsFallback("0.2.0", true));
+        Assert.True(WardHud.NeedsFallback(false));
+        Assert.False(WardHud.NeedsFallback(true));
     }
 
     [KilnTest]
