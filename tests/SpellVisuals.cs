@@ -57,6 +57,67 @@ internal static class SpellVisuals
         Check(spells.Count == 66, $"Checked only {spells.Count} distinct spells");
     }
 
+    public static void SpellVolumes()
+    {
+        var files = Directory.EnumerateFiles("blocks", "*.json").Select(Read).ToArray();
+        var spells = files.SelectMany(f => Entries(f, "spells")).ToDictionary(e => e.Name, e => e.Value.GetProperty("delivery"));
+        var fx = files.SelectMany(f => Entries(f, "vfx")).ToDictionary(e => e.Name, e => e.Value.GetProperty("particles"));
+        foreach (var name in new[] { "burning-hands", "gust-of-wind", "prismatic-spray", "ice-storm", "void-hunger", "spike-growth" })
+        {
+            var spell = spells[name];
+            var vfx = spell.GetProperty("vfx");
+            var look = fx[(vfx.ValueKind == JsonValueKind.String ? vfx : vfx.GetProperty("name")).GetString()];
+            var cone = spell.GetProperty("type").GetString() == "cone";
+            var volume = look.EnumerateArray().Where(p => p.TryGetProperty("shader", out var shader)
+                && shader.GetProperty("file").GetString() == "shaders/build/field.spv").ToArray();
+            Check(volume.Length > 0, $"Missing volume for {name}");
+            foreach (var part in volume)
+            {
+                var args = part.GetProperty("shader").GetProperty("constants");
+                Check(args[1].GetDouble() == spell.GetProperty(cone ? "range" : "radius").GetDouble(), name);
+                if (!cone) continue;
+                Check(args[3].GetDouble() == spell.GetProperty("vfxAhead").GetDouble() &&
+                    Math.Abs(360 * args[2].GetDouble() / Math.PI - spell.GetProperty("angle").GetDouble()) < .001, name);
+            }
+        }
+        Check(fx["hold-bonds"].EnumerateArray().All(p => p.GetProperty("lifetime").GetInt32() == 6
+            && p.GetProperty("shader").GetProperty("file").GetString() == "shaders/build/aura.spv"), "Hold Person");
+    }
+
+    public static void AttachedEffects()
+    {
+        var effects = Directory.EnumerateFiles("blocks", "*.json").Select(Read)
+            .SelectMany(f => Entries(f, "vfx")).ToDictionary(p => p.Name, p => p.Value.GetProperty("particles"));
+        var wards = Entries(Read("blocks/wards.json"), "vfx").Select(p => p.Name).ToArray();
+        Check(wards.Length == 9, "each ward needs an attached look");
+        foreach (var name in wards.Append("spirit-halo").Append("blade-barrier-whirl"))
+        {
+            var particles = effects[name].EnumerateArray().ToArray();
+            Check(particles.Length > 0 && particles.Sum(p => p.GetProperty("burst").GetInt32()) <= 160, name);
+            foreach (var p in particles)
+            {
+                Check(!p.TryGetProperty("rate", out _) && p.GetProperty("size").GetDouble() < 1 &&
+                    p.GetProperty("lifetime").GetDouble() >= (name == "blade-barrier-whirl" ? 15 : 12),
+                    $"{name} must not stamp short-lived copies of the character");
+                var shader = p.GetProperty("shader");
+                Check(shader.GetProperty("file").GetString() == "shaders/build/aura.spv" &&
+                    shader.GetProperty("constants").GetArrayLength() == 8, name);
+            }
+        }
+        Check(BitConverter.ToUInt32(File.ReadAllBytes("shaders/build/aura.spv")) == 0x07230203, "Missing SPIR-V hook");
+        // Exercise the actual authored paths instead of a separate orbit simulation.
+        foreach (var (id, path, n, period) in new[] { ("spirit-halo", 2, 3, 7.08), ("blade-barrier-whirl", 3, 6, 3.0) })
+        {
+            var centers = effects[id].EnumerateArray().Select(p => p.GetProperty("shader").GetProperty("constants"))
+                .Where(c => c[0].GetDouble() == path && c[5].GetDouble() == 0).Select(c => (c[4].GetDouble(), c[3].GetDouble()))
+                .Distinct().Order().ToArray();
+            Check(centers.Length == n, id);
+            for (int i = 0; i < n; i++)
+                Check(Math.Abs(centers[i].Item1 - Math.Tau * i / n) < 0.001 &&
+                    Math.Abs(centers[i].Item2 * period - Math.Tau) < 0.001, $"Uneven orbit in {id}");
+        }
+    }
+
     private static IEnumerable<JsonProperty> Entries(JsonElement o, string key) =>
         o.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.Object ? value.EnumerateObject() : [];
 

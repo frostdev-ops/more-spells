@@ -10,14 +10,16 @@ public sealed class SpiritGuardianTests
     [KilnTest]
     public void Three_distinct_spirits_circle_within_the_protected_radius()
     {
-        for (var i = 0; i < 3; i++)
+        var halo = Assert.NotNull(Blocks.Find("spirit-halo", "more-spells") as BlockHandle<VfxBlock>);
+        var heads = halo.Block.Particles!.Where(p => p.Texture?.File == "vfx/sparkle.png")
+            .Select(p => p.Shader?.Constants).Where(c => c is [2, _, _, _, _, 0, _, _]).ToArray();
+        Assert.Equal(3, heads.Length);
+        for (int i = 0; i < heads.Length; ++i)
         {
-            var start = SpiritGuardians.OffsetAt(i, 0);
-            var across = SpiritGuardians.OffsetAt(i, 3.5);
-            var other = SpiritGuardians.OffsetAt((i + 1) % 3, 0);
-            Assert.InRange(start.Length(), 3, 4);
-            Assert.InRange(start.Y, 0.8, 1.6);
-            Assert.True((start - across).Length() > 6 && (start - other).Length() > 5);
+            var head = heads[i]!;
+            Assert.InRange(head[1], 3, 4);
+            Assert.InRange(Math.Abs(head[4] - i * Math.Tau / 3), 0, 0.001);
+            Assert.InRange(Math.Abs(head[3] * 11.8 - 5 * Math.Tau / 3), 0, 0.001);
         }
     }
 
@@ -36,7 +38,7 @@ public sealed class SpiritGuardianTests
             Assert.True(pulse.Radius == 5 && pulse.Affects == target);
             Assert.Equal(look, pulse.Effects.Single().Inline?.Vfx?.Name ?? "");
         }
-        foreach (var name in new[] { "spirit-arrival", "spirit-halo", "spirit-sentinel", "spirit-verdict", "spirit-fetter", "spirit-mercy" })
+        foreach (var name in new[] { "spirit-arrival", "spirit-halo", "spirit-verdict", "spirit-fetter", "spirit-mercy" })
             Assert.NotNull(Blocks.Find(name, "more-spells"), name);
     }
 

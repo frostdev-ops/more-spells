@@ -12,12 +12,12 @@ namespace MoreSpells;
 public sealed class ControlTests
 {
     [KilnTest]
-    public void Fly_uses_the_upright_pose_supported_by_this_host()
+    public void Fly_uses_Levitate_when_available_and_never_requests_swimming()
     {
-        Assert.True(ControlSpells.FlightRules(false).FlightPose == FlightPose.Hover);
+        Assert.True(ControlSpells.FlightRules(false).FlightPose == FlightPose.Superman);
         var rule = ControlSpells.FlightRules(true);
         Assert.True(rule.CharacterFlight == CharacterFlightMode.Unlimited);
-        var expected = Enum.GetNames<FlightPose>().Contains("Levitate") ? "Levitate" : "Hover";
+        var expected = Enum.GetNames<FlightPose>().Contains("Levitate") ? "Levitate" : "Superman";
         Assert.Equal(expected, rule.FlightPose.ToString() ?? "");
     }
 

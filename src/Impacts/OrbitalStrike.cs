@@ -119,7 +119,7 @@ public sealed class OrbitalStrike
         }
         try
         {
-            if (Players.AimPoint(who, Reach) is not { OnGround: true } aim || aim.Distance > Reach + 0.5)
+            if (GroundAim.At(who, Reach) is not { OnGround: true } aim || aim.Distance > Reach + 0.5)
             {
                 Tell(who, "Aim at open ground within 100 m.");
                 return;
@@ -215,6 +215,14 @@ public sealed class OrbitalStrike
         catch (Exception e) { _log.Warn($"Orbital Strike contact failed: {e.Message}"); }
     }
 
+    internal static string? SkyRefusal(CellBox column, Voxel[]? sky)
+    {
+        if (column.IsEmpty || sky == null || sky.LongLength != column.Count)
+            return "The sky above the target hasn't loaded yet.";
+        // Unpainted building blocks can have zero fill and report IsAir.
+        return sky.Any(v => !v.IsAir || v.IsBuilding) ? "Choose open sky above the beam." : null;
+    }
+
     private async Task Run(Strike s)
     {
         var at = Above(s.Center, 0.8);
@@ -228,23 +236,17 @@ public sealed class OrbitalStrike
         VfxHandle pulse = default;
         try
         {
-            // The server often has the ground but no tiles 85 m above the player. Ask for just
-            // the beam path. No clock, effects, damage or terrain work until the whole path is clear.
+            // Long collision rays can report NotLoaded even with a loaded tile. Read the actual
+            // voxel column (at most 169 cells) before starting the clock or any effects.
             var bottom = Above(s.Center, 1);
             var top = Above(s.Center, Height);
-            // Long collision rays report NotLoaded above the simulation bubble even with a loaded tile.
-            // Read the actual voxel column (169 cells), including unpainted building materials.
-            var column = Build.BoxBetween(bottom, top);
+            var column = OrbitalCrater.SkyColumn(Build.BoxBetween(bottom, top));
             var loaded = await Build.Load(column, TimeSpan.FromSeconds(3));
             if (_active != s || !Allowed(s.Caster)) return;
-            if (!loaded || !Build.TryRead(column, out var sky))
+            // A failed TryRead still supplies an array padded with air for missing cells.
+            if (SkyRefusal(column, loaded && Build.TryRead(column, out var sky) ? sky : null) is { } refusal)
             {
-                Tell(s.Caster, "The sky above the target hasn't loaded yet.");
-                return;
-            }
-            if (sky.Any(v => !v.IsAir || v.IsBuilding))
-            {
-                Tell(s.Caster, "Choose open sky above the beam.");
+                Tell(s.Caster, refusal);
                 return;
             }
             var start = Environment.TickCount64;

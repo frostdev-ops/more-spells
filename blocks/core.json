@@ -68,8 +68,8 @@
 
   "spells": {
     // T3. Aim at the ground up to 25 m away as the cast starts: a ring marks the spot, and when the cast ends the caster is there. The
-    // spot and the jump are the native in src/Impacts/CoreSpells.cs: the aim point (Players.AimPoint, from the server's own position of
-    // the caster), the ground below it, room to stand, a clear way with the game's closed doors counted (Queries.VoxelLineOfSightBetween),
+    // spot and the jump are the native in src/Impacts/CoreSpells.cs: the checked ground cursor or voxel aim
+    // (GroundAim.At), the ground below it, room to stand, a clear way with the game's closed doors counted (Queries.VoxelLineOfSightBetween),
     // the reach measured on the server; at the cast's end the ringed spot is checked again from where the caster stands, then the game's
     // teleport moves them onto that exact spot. With no ring (no spot as the cast started), the aim at the cast's end picks it. The flash
     // plays where they left (this effect) and where they land (the native). A Blink that can't get there (no ground, a wall or a closed

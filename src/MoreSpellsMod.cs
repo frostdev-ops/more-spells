@@ -22,6 +22,6 @@ public sealed class MoreSpellsMod : Mod
         GreaterConjuration.Register(this);
         DimensionPortals.Register(this);
         SpellTrace.Register(this);
-        HoldCube.Register(this);
+        HoldBindings.Register(this);
     }
 }

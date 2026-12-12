@@ -158,6 +158,48 @@ public static class DamageSpells
         }
     }
 
+    // These contacts are cosmetic. Never return false and suppress the hit if
+    // the caster, victim or rendering service has gone away before the next tick.
+    private static readonly VfxId Vine = VfxId.Named("more-spells", "thorn-tether");
+    private static readonly VfxId Arc = VfxId.Named("more-spells", "lightning-trace");
+
+    [ImpactNative("ThornTether")]
+    public static bool ThornTether(EntityId caster, EntityId target)
+    {
+        if (!caster.IsNone && !target.IsNone)
+            _scheduler?.Post(() => DrawContact(caster, Vine, target, default, 20));
+        return true;
+    }
+
+    [ImpactNative("LightningTrace")]
+    public static bool LightningTrace(EntityId caster, Vector3 position)
+    {
+        if (!caster.IsNone)
+            _scheduler?.Post(() => DrawContact(caster, Arc, default, position, 30));
+        return true;
+    }
+
+    private static void DrawContact(EntityId caster, VfxId effect, EntityId target, Vector3 end, float reach)
+    {
+        try
+        {
+            if (!Vfx.Available || World.Position(caster) is not { } feet) return;
+            if (!target.IsNone)
+            {
+                if (World.Position(target) is not { } victim) return;
+                end = victim.ToVector3() + Vector3.UnitY;
+            }
+            var start = RayStart(feet.ToVector3(), end);
+            if (Vector3.Distance(start, end) > reach + 2) return;
+            foreach (var (mid, turn) in RayPieces(start, end))
+                Vfx.PlayAt(effect, WorldPosition.From(mid), turn, lifetime: TimeSpan.FromSeconds(1));
+        }
+        catch (Exception ex)
+        {
+            _log?.Info($"more-spells: contact trail for {caster}: {ex.Message}");
+        }
+    }
+
     /// <summary>Where the ray leaves the caster standing at <paramref name="feet"/>: staff height, a little toward <paramref name="end"/>.</summary>
     internal static Vector3 RayStart(Vector3 feet, Vector3 end)
     {

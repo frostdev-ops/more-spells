@@ -13,33 +13,60 @@
       ],
       "light": { "color": "#ffe3a0", "radius": 5, "brightness": 2, "lifetime": 0.7, "fadeOut": 0.6 }
     },
-    // At the rim of the card, r = 484/1024 of 10.58 m = 5 m. The centre is clear to see terrain and the caster.
+    // Three golden wisps share one clock on the player. A broken rim marks the five-metre reach.
     "spirit-halo": {
+      "cullDistance": [30, 48],
       "particles": [
-        { "rate": 32, "burst": 1, "lifetime": 0.075, "maxCount": 5, "mesh": "quad-xz", "speed": 0, "size": 10.58,
-          "alpha": { "keys": [[0, 0.18], [0.4, 0.45], [1, 0]] }, "intensity": 1.15, "emissive": 1,
-          "texture": "vfx/spirit-nimbus.png", "blend": "additive", "sampler": "clamp" },
-        { "rate": 28, "maxCount": 30, "lifetime": [0.35, 0.8], "shape": { "ring": 4.9 }, "speed": [0.38, 1.35],
-          "size": { "keys": [[0, 0.02], [0.24, 0.11], [1, 0]] }, "color": ["#ffe894", "#a2edff"], "emissive": 1,
-          "texture": "vfx/sparkle.png", "blend": "additive", "intensity": 2.2 }
-      ]
-    },
-    // Short-lived cards keep the winged figure on the moving emitter. The longer-lived stars draw its wake.
-    "spirit-sentinel": {
-      "particles": [
-        { "rate": 40, "burst": 1, "maxCount": 5, "speed": 0, "lifetime": 0.058, "size": 1.32,
-          "alpha": { "keys": [[0, 0.5], [0.4, 0.65], [1, 0]] }, "blend": "additive", "emissive": 1, "intensity": 1.12,
-          "sampler": "clamp", "texture": "vfx/spirit-sentinel.png" },
-        { "rate": 22, "maxCount": 18, "shape": { "sphere": 0.12 }, "lifetime": [0.25, 0.6], "speed": [0.03, 0.24], "gravity": -1,
-          "size": { "linear": [0.1, 0] }, "color": ["#fff6c0", "#91e9ff", "#6182ef"], "alpha": { "linear": [1, 0] },
-          "intensity": 2.1, "emissive": 1, "texture": "vfx/sparkle.png", "blend": "additive" }
-      ]
+        {"burst": 46, "maxCount": 46, "lifetime": 12, "speed": 0, "size": 0.079, "alpha": 0.39, "align": "velocity", "stretch": 0.48,
+          "color": "#79d9ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 4.97, 0.06, 0.532, 0, 6.283185, 0.075, 6]} },
+        {"burst": 22, "maxCount": 22, "lifetime": 12, "speed": 0, "size": 0.114, "alpha": 0.75,
+          "color": "#ffe6a9", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 4.95, 0.19, -0.532, 0, 6.283185, 0.21, 4]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.54, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#fff1bc", "intensity": 3.4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 0.0, 0, 1.1, 0]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.88, "alpha": 0.68, "align": "velocity", "stretch": 0.13,
+          "color": "#ffb445", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 0.0, 0, 1.1, 0]} },
+        {"burst": 18, "maxCount": 18, "lifetime": 12, "speed": 0, "size": 0.234, "alpha": 0.9, "align": "velocity", "stretch": 0.36,
+          "color": "#74dbff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 0.0, 0.77, 1.1, 0.21]} },
+        {"burst": 10, "maxCount": 10, "lifetime": 12, "speed": 0, "size": 0.144, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#ffefa4", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 0.0, 0.64, 1.1, -0.33]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.54, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#fff1bc", "intensity": 3.4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 2.094395, 0, 1.1, 0]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.88, "alpha": 0.68, "align": "velocity", "stretch": 0.13,
+          "color": "#ffb445", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 2.094395, 0, 1.1, 0]} },
+        {"burst": 18, "maxCount": 18, "lifetime": 12, "speed": 0, "size": 0.234, "alpha": 0.9, "align": "velocity", "stretch": 0.36,
+          "color": "#74dbff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 2.094395, 0.77, 1.1, 0.21]} },
+        {"burst": 10, "maxCount": 10, "lifetime": 12, "speed": 0, "size": 0.144, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#ffefa4", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 2.094395, 0.64, 1.1, -0.33]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.54, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#fff1bc", "intensity": 3.4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 4.18879, 0, 1.1, 0]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 12, "speed": 0, "size": 0.88, "alpha": 0.68, "align": "velocity", "stretch": 0.13,
+          "color": "#ffb445", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 4.18879, 0, 1.1, 0]} },
+        {"burst": 18, "maxCount": 18, "lifetime": 12, "speed": 0, "size": 0.234, "alpha": 0.9, "align": "velocity", "stretch": 0.36,
+          "color": "#74dbff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 4.18879, 0.77, 1.1, 0.21]} },
+        {"burst": 10, "maxCount": 10, "lifetime": 12, "speed": 0, "size": 0.144, "alpha": 1, "align": "velocity", "stretch": 0.22,
+          "color": "#ffefa4", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.25, 0.31, 0.887456, 4.18879, 0.64, 1.1, -0.33]} }
+      ],
+      "light": {"color": "#ffdc81", "radius": 3.5, "brightness": 0.83, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
     "spirit-verdict": {
       "particles": [
         { "burst": 1, "lifetime": 0.37, "speed": 0.5, "size": { "linear": [0.75, 0.33] },
           "alpha": { "keys": [[0, 1], [0.4, 0.8], [1, 0]] }, "intensity": 1.6, "emissive": 1,
-          "texture": "vfx/spirit-sentinel.png", "blend": "additive", "sampler": "clamp" },
+          "color": "#ffdf85", "texture": "vfx/sparkle.png", "blend": "additive", "sampler": "clamp" },
         { "burst": 8, "shape": { "ring": 0.48 }, "speed": [0.1, 0.5], "gravity": -8, "lifetime": [0.35, 0.52],
           "align": "velocity", "stretch": 0.15, "size": { "linear": [0.14, 0] }, "color": ["#fff3be", "#a884ff"],
           "intensity": 2, "emissive": 1, "texture": "vfx/glow.png", "blend": "additive" }

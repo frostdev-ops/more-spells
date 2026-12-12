@@ -152,6 +152,11 @@ internal static class OrbitalCrater
 
     private static bool Finite(WorldPosition p) => double.IsFinite(p.X) && double.IsFinite(p.Y) && double.IsFinite(p.Z);
 
+    // A valid crater can be closer than 85 m to the ceiling. Never ask the voxel reader for
+    // cells above the grid. Keep the entire in-world path, including the last cell at the top.
+    internal static CellBox SkyColumn(CellBox beam) =>
+        beam with { SizeY = Math.Min(beam.SizeY, Height - beam.Y) };
+
     internal static bool TryBounds(VoxelGrid grid, WorldPosition target, out CellBox full)
     {
         full = default;

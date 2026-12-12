@@ -8,3 +8,4 @@ reference/
 .vs/
 TestResults/
 *.kiln-tmp
+shaders/build/*.linked.spv

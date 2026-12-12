@@ -52,19 +52,30 @@ internal sealed class CharacterEffects(Logger log)
 
             var buffs = PlayerStates.BuffsOf(who);
             if (buffs.Any(b => b.Id == _veil)) yield break;
+            // Stacking speed buffs should never stack three sets of lights at the boots.
+            Look? movement = null;
             foreach (var buff in buffs)
             {
                 if (!_byId.TryGetValue(buff.Id, out var binding)) continue;
+                if (MovementPriority(binding.Look.Fx) > 0)
+                {
+                    if (movement == null || MovementPriority(binding.Look.Fx) > MovementPriority(movement.Fx))
+                        movement = binding.Look;
+                    continue;
+                }
                 if (binding.Look.Pool && Blocks.StatusOn(who, binding.Status)?.ShieldLeft is not > 0) continue;
                 yield return binding.Look;
             }
+            if (movement != null) yield return movement;
         }
     }
 
+    internal static int MovementPriority(string fx) => fx switch
+    {
+        "ward-flight" => 4, "ward-feather" => 3, "ward-haste" => 2, "ward-stride" => 1, _ => 0
+    };
+
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(12);
-    private static readonly VfxId Halo = VfxId.Named("more-spells", "spirit-halo");
-    private readonly Dictionary<EntityId, SpiritGuardians> _orbits = new();
-    private ulong _clock;
     private Bindings _bindings = new();
     private readonly Dictionary<(EntityId Entity, VfxId Effect), (VfxHandle Handle, long Renew)> _active = new();
     private readonly HashSet<(EntityId Entity, VfxId Effect)> _wanted = new();
@@ -84,9 +95,7 @@ internal sealed class CharacterEffects(Logger log)
         if (Vfx.Available)
         {
             foreach (var play in _active.Values) Vfx.Stop(play.Handle, immediate: true);
-            foreach (var orbit in _orbits.Values) orbit.Stop();
         }
-        _orbits.Clear();
         _active.Clear();
         _bindings = new();
     }
@@ -94,19 +103,13 @@ internal sealed class CharacterEffects(Logger log)
     private void Stop((EntityId Entity, VfxId Effect) key)
     {
         if (_active.Remove(key, out var play)) Vfx.Stop(play.Handle, immediate: true);
-        if (key.Effect == Halo && _orbits.Remove(key.Entity, out var orbit)) orbit.Stop();
     }
 
     private void Update(in TickInfo tick)
     {
-        _clock += tick.ClockDelta;
         var now = Environment.TickCount64;
         try
         {
-            if (_orbits.Count != 0 && Vfx.Available)
-                foreach (var (entity, orbit) in _orbits)
-                    if (!orbit.Advance(entity, _clock)) Stop((entity, Halo));
-
             if (now < _next) return;
             _next = now + 125;
             if (!Players.Available || !PlayerStates.Available || !Vfx.Available)
@@ -133,12 +136,6 @@ internal sealed class CharacterEffects(Logger log)
                     var handle = Vfx.PlayOn(look.Effect, who, look.Anchor, look.At, lifetime: Lifetime);
                     if (handle.IsNone) continue;
                     _active[key] = (handle, now + 11800);
-                    if (look.Effect == Halo)
-                    {
-                        var orbit = new SpiritGuardians();
-                        _orbits.Add(who, orbit);
-                        orbit.Start(who, _clock, Lifetime);
-                    }
                 }
             }
             _remove.Clear();

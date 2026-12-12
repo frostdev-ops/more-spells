@@ -8,6 +8,29 @@ namespace MoreSpells;
 public sealed class OrbitalStrikeTests
 {
     [KilnTest]
+    public void Sky_requires_every_in_world_cell_to_be_loaded_and_clear()
+    {
+        // A clear 85 m beam at the lab target, where the collision ray reported NotLoaded.
+        var normal = new CellBox(7437, 1687, 2894, 1, 169, 1);
+        Assert.Equal(normal, OrbitalCrater.SkyColumn(normal));
+        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[169]) == null);
+        Assert.True(OrbitalStrike.SkyRefusal(normal, null) != null, "unloaded tile");
+        Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[168]) != null, "partial read");
+
+        // The highest permitted crater starts the sky check at 4093 m. Include cell 8191.
+        var high = OrbitalCrater.SkyColumn(normal with { Y = 8186 });
+        Assert.Equal(normal with { Y = 8186, SizeY = 6 }, high);
+        var sky = new Voxel[6];
+        sky[0] = Voxel.Of(19, 0);
+        Assert.True(OrbitalStrike.SkyRefusal(high, sky) == null, "air next to terrain");
+        foreach (var block in new[] { Voxel.Of(19, 1), Voxel.Of(128, 0), Voxel.Of(255) })
+        {
+            sky[^1] = block;
+            Assert.True(OrbitalStrike.SkyRefusal(high, sky) != null, "blocked at the ceiling");
+        }
+    }
+
+    [KilnTest]
     public void Pulse_accelerates_down_the_fixed_beam_and_stops_at_the_surface()
     {
         var target = new WorldPosition(25, 300, 17);

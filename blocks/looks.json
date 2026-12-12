@@ -53,33 +53,35 @@
       "particles": [
         { "burst": 2, "rate": 23, "maxCount": 12, "lifetime": [0.16, 0.36], "speed": [0.16, 0.48], "spread": "up",
           "shape": { "sphere": 0.08 }, "roll": [-25, 25], "spin": [-65, 65], "gravity": 0.7,
-          "size": { "keys": [[0, 0.11], [0.35, 0.27], [1, 0.02]] }, "color": ["#fff5ae", "#ff7330", "#cb2508"],
+          "size": { "keys": [[0, 0.11], [0.35, 0.35], [1, 0.02]] }, "color": ["#fff5ae", "#ff7330", "#cb2508"],
           "alpha": { "linear": [0.88, 0] }, "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png" },
         { "rate": 12, "maxCount": 9, "lifetime": [0.27, 0.52], "shape": { "sphere": 0.1 }, "spread": "up",
           "gravity": 1.6, "speed": [0.04, 0.4], "size": { "linear": [0.054, 0] }, "color": "#ffba53",
           "alpha": { "linear": [1, 0] }, "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
-      ]
+      ],
+      "light": { "color": "#ff8534", "radius": 1.4, "brightness": 0.71, "flicker": 0.1 }
     },
     "storm-hand": {
       "particles": [
         { "burst": 2, "rate": 17, "maxCount": 5, "lifetime": [0.075, 0.16], "roll": [0, 360], "spin": [-90, 90],
-          "size": [0.21, 0.43], "shape": { "sphere": 0.055 }, "color": ["#ffffff", "#72dfff", "#9779ff"],
+          "size": [0.24, 0.51], "shape": { "sphere": 0.055 }, "color": ["#ffffff", "#72dfff", "#9779ff"],
           "alpha": { "linear": [0.91, 0] }, "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/mending-fork.png" },
         { "burst": 1, "rate": 19, "maxCount": 6, "lifetime": 0.16, "shape": "point",
           "size": { "linear": [0.22, 0.34] }, "color": "#63b5ff", "alpha": { "linear": [0.55, 0] },
           "intensity": 1.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
-      ]
+      ],
+      "light": { "color": "#59c9ff", "radius": 1.4, "brightness": 0.8, "flicker": 0.21 }
     },
 
     // Hold Person. The binding circle and rising motes belong to the buff, including for late joiners.
     "hold-shimmer": {
       "particles": [
         { "burst": 1, "duration": 1.2, "loop": true, "maxCount": 2, "lifetime": 1.2, "speed": 0,
-          "mesh": "quad-xz", "faceCamera": false, "size": 3.1, "color": "#fff4df",
-          "alpha": { "keys": [[0, 0.66], [0.5, 0.95], [1, 0.66]] },
+          "mesh": "quad-xz", "faceCamera": false, "size": 2.08, "color": "#fff4df",
+          "alpha": { "keys": [[0, 0.28], [0.5, 0.5], [1, 0.28]] },
           "intensity": 1.45, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/hold-seal.png" },
         { "rate": 18, "maxCount": 32, "lifetime": [0.8, 1.5], "speed": [1.1, 1.9], "spread": "up",
-          "shape": { "ring": 1.17 }, "roll": [0, 360], "spin": [-100, 100],
+          "shape": { "ring": 0.83 }, "roll": [0, 360], "spin": [-100, 100],
           "size": { "keys": [[0, 0], [0.24, 0.09], [1, 0.01]] },
           "color": ["#ff5740", "#ffd5a9", "#ff3048"], "alpha": { "keys": [[0, 0], [0.22, 1], [1, 0]] },
           "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
@@ -87,22 +89,21 @@
       "light": { "offset": [0, 1, 0], "color": "#ff2743", "radius": 3.3, "brightness": 0.85, "flicker": 0.06, "fadeIn": 0.1, "fadeOut": 0.2, "fog": 0.15 }
     },
 
-    // HoldCube places four upright panes and a lid. Keep the centre clear even through two panes.
-    // The edges flare at capture and just before the 1.5 s counter and the 4 s main hold break.
-    "hold-cube-face": {
+    // Two crossed bands trap the torso. Amber sparks climb between the foot and shoulder restraints.
+    "hold-bonds": {
       "particles": [
-        { "burst": 1, "maxCount": 1, "lifetime": 6, "speed": 0,
-          "mesh": "quad", "faceCamera": false, "size": 2.2, "color": "#ffffff",
-          "alpha": { "keys": [[0, 0], [0.018, 1], [0.06, 0.77], [1, 0.77]] },
-          "intensity": 1, "emissive": 0.7, "blend": "alpha", "sampler": "clamp", "texture": "vfx/hold-cube-face.png" },
-        { "burst": 1, "maxCount": 1, "lifetime": 6, "speed": 0,
-          "mesh": "quad", "faceCamera": false, "size": 2.2, "color": "#fff3e5",
-          "alpha": { "keys": [[0, 1], [0.08, 0.33], [0.23, 0.82], [0.3, 0.33], [0.44, 0.6], [0.53, 0.33], [0.65, 1], [0.72, 0.43], [1, 0.33]] },
-          "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/hold-fissures.png" },
-        { "burst": 2, "rate": 3, "duration": 6, "maxCount": 5, "lifetime": [0.28, 0.66], "speed": 0,
-          "shape": { "box": [1.04, 1.04, 0.03] }, "roll": [0, 360], "spin": [-65, 65],
-          "size": { "keys": [[0, 0], [0.4, 0.14], [1, 0]] }, "color": ["#fff7de", "#ff6470"], "alpha": { "linear": [1, 0] },
-          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+        {"burst": 33, "maxCount": 33, "lifetime": 6, "speed": 0, "size": 0.104, "alpha": 0.82, "align": "velocity", "stretch": 0.39,
+          "color": "#ff283e", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 0.77, 0.55, 1.57, 0, 6.283185, 0, 1]} },
+        {"burst": 33, "maxCount": 33, "lifetime": 6, "speed": 0, "size": 0.082, "alpha": 0.86, "align": "velocity", "stretch": 0.39,
+          "color": "#ffa655", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 0.75, 0.55, -1.57, 0, 6.283185, 0, -1]} },
+        {"burst": 24, "maxCount": 24, "lifetime": 6, "speed": 0, "size": 0.101, "alpha": 0.74, "align": "velocity", "stretch": 0.34,
+          "color": "#ff4e56", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 0.68, 0.035, 2.2, 0, 6.283185, -0.69, 3]} },
+        {"burst": 24, "maxCount": 24, "lifetime": 6, "speed": 0, "size": 0.132, "alpha": 0.9, "align": "velocity", "stretch": 0.052,
+          "color": "#ffdcb0", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [1, 0.815, 2, 1.73, 0, 8.8, 0, 0.42]} }
       ]
     },
 
@@ -149,30 +150,29 @@
       "light": { "color": "#ff2a1a", "radius": 7, "brightness": 3, "lifetime": 0.45, "fadeOut": 0.35 }
     },
 
-    // Prismatic Spray: the fan, laid 7 m out along the aim (the cone's vfxAhead) across about 9 m, the cone's width there. One emitter a
-    // colour, each a burst over the same disc thrown outward with streaks, so every colour is everywhere in it; and a white light.
+    // Five refracted bands travel out from the staff along the full fifteen-metre cone.
     "prismatic-fan": {
       "particles": [
-        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
-          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#ff3030", "alpha": { "linear": [1, 0] },
-          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
-          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#ffb020", "alpha": { "linear": [1, 0] },
-          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
-          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#40ff50", "alpha": { "linear": [1, 0] },
-          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
-          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#3a7bff", "alpha": { "linear": [1, 0] },
-          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 28, "lifetime": [0.5, 1.0], "speed": [1, 4], "spread": "outward", "shape": { "disc": 4.5, "inner": 0.5 }, "drag": 1.5,
-          "align": "velocity", "stretch": 0.08, "size": { "linear": [0.22, 0] }, "color": "#b04aff", "alpha": { "linear": [1, 0] },
-          "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
-        { "burst": 60, "lifetime": [0.4, 0.8], "speed": [0.2, 1.2], "spread": "sphere", "shape": { "disc": 4.5 },
-          "size": { "linear": [0.1, 0] }, "color": ["#ffffff", "#ffe0ff"], "alpha": { "linear": [1, 0] },
-          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+        {"burst": 39, "maxCount": 39, "lifetime": [0.39, 0.78], "speed": 0, "size": 0.155, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.81,
+          "color": "#ff3b37", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, -0.8, 0.197, 0.28, 0.05]} },
+        {"burst": 39, "maxCount": 39, "lifetime": [0.39, 0.78], "speed": 0, "size": 0.155, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.81,
+          "color": "#ffbd38", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, -0.4, 0.197, 0.28, 0.05]} },
+        {"burst": 39, "maxCount": 39, "lifetime": [0.39, 0.78], "speed": 0, "size": 0.155, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.81,
+          "color": "#39ff9d", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, 0.0, 0.197, 0.28, 0.05]} },
+        {"burst": 39, "maxCount": 39, "lifetime": [0.39, 0.78], "speed": 0, "size": 0.155, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.81,
+          "color": "#48b2ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, 0.4, 0.197, 0.28, 0.05]} },
+        {"burst": 39, "maxCount": 39, "lifetime": [0.39, 0.78], "speed": 0, "size": 0.155, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.81,
+          "color": "#be55ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, 0.8, 0.197, 0.28, 0.05]} },
+        {"burst": 48, "maxCount": 48, "lifetime": [0.51, 1.03], "speed": 0, "size": 0.112, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.12,
+          "color": "#fffaca", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 15, 0.610865, 7, 0, 1, 0.34, 0.082]} }
       ],
-      "light": { "color": "#ffffff", "radius": 12, "brightness": 3, "lifetime": 0.5, "fadeOut": 0.4 }
+      "light": {"color": "#ffe6ff", "radius": 5, "brightness": 1.6, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
 
     // Prismatic Spray in the hand as it's cast: a burst of every colour.
@@ -200,7 +200,7 @@
           "size": { "linear": [0.06, 0.02] }, "color": ["#fff2c0", "#ff6a10"], "alpha": { "linear": [1, 0] },
           "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" },
         { "burst": 6, "lifetime": [0.8, 1.4], "speed": [0.3, 0.8], "spread": "up", "gravity": 0.6,
-          "size": { "linear": [0.25, 0.6] }, "color": "#806050", "alpha": { "linear": [0.35, 0] },
+          "size": { "linear": [0.25, 0.6] }, "color": "#806050", "alpha": { "linear": [0.16, 0] },
           "blend": "alpha", "texture": "vfx/smoke.png" }
       ],
       "light": { "color": "#ff7a20", "radius": 5, "brightness": 2.5, "lifetime": 0.5, "fadeOut": 0.4 }

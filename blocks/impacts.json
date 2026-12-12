@@ -3,6 +3,33 @@
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
   "vfx": {
+    // Two braided streams from the staff to the point of contact. Each piece is two metres long.
+    "thorn-tether": {
+      "particles": [
+        {"burst": 20, "maxCount": 20, "lifetime": 0.45, "speed": 0, "size": 0.093, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.29,
+          "color": ["#fff89f", "#87d238", "#417731"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [4, 0.084, 7, 3, 0, 0, 0, 0]} },
+        {"burst": 19, "maxCount": 19, "lifetime": 0.45, "speed": 0, "size": 0.058, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.23,
+          "color": "#3cfba7", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [4, 0.084, 7, 3, 3.141593, 0, 0, 0]} },
+        {"burst": 3, "maxCount": 3, "lifetime": 0.43, "speed": 0, "size": 0.16, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.08,
+          "color": "#eafe94", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [4, 0.13, 7, 3, 0, 0, 0, 0]} }
+      ]
+    },
+
+    // An ionised core followed by a more angular blue-violet echo at the bolt endpoint.
+    "lightning-trace": {
+      "particles": [
+        {"burst": 23, "maxCount": 23, "lifetime": 0.33, "speed": 0, "size": 0.102, "alpha": {"keys": [[0, 1], [0.28, 0.72], [0.41, 0.27], [0.54, 1], [1, 0]]}, "align": "velocity", "stretch": 0.33,
+          "color": "#dcfaff", "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [5, 0.19, 2, 0.5, 0, 0, 0, 0]} },
+        {"burst": 19, "maxCount": 19, "lifetime": 0.44, "speed": 0, "size": 0.164, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.31,
+          "color": "#4e9aff", "intensity": 1.56, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [5, 0.4, 2, 0.6, 0.14, 0, 0, 0]} }
+      ]
+    },
+
     // A tight spray from the cold ray. Also used at reduced size on the first hail hit.
     "impact-rime": {
       "particles": [
@@ -65,20 +92,20 @@
       "light": {"color": "#ff6628", "radius": 2.6, "brightness": 1.5, "lifetime": 0.51, "fadeOut": 0.459}
     },
 
-    // Two banks of fire fan across the forward cone. Their long axis runs across the aim, away from the player.
+    // Flames spread from the hand. Cinders overtake the rolling front.
     "impact-fan": {
       "particles": [
-        {"burst": 21, "lifetime": [0.38,0.71], "speed": [0.15,1.8], "shape": {"box": [2,0.4,1]}, "spread": "up", "gravity": 2.5, "drag": 1, "roll": [-20,20], "spin": [-35,35],
-          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
-          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"},
-        {"burst": 12, "lifetime": [0.38,0.71], "speed": [0.3,2.1], "shape": {"box": [1.9,0.4,0.85]}, "spread": "up", "gravity": 2.2, "drag": 3.1, "roll": [-20,20], "spin": [-35,35], "delay": 0.11,
-          "size": {"keys": [[0,0.12],[0.21,0.8],[1,0.07]]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
-          "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png"},
-        {"burst": 24, "lifetime": [0.24,0.55], "speed": [1,3.6], "spread": "up", "drag": 1.8, "align": "velocity", "stretch": 0.04, "shape": {"box": [1.8,0.5,1.3]}, "gravity": 2.9, "delay": 0.06,
-          "size": {"linear": [0.095,0.015]}, "color": ["#fffad2", "#ffae39", "#ff471d"], "alpha": {"linear": [1,0]},
-          "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
+        {"burst": 42, "maxCount": 42, "lifetime": [0.46, 0.84], "speed": 0, "size": {"keys": [[0, 0.09], [0.36, 0.65], [0.7, 1.16], [1, 0.47]]}, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.17,
+          "color": ["#fff6ac", "#ff9a32", "#e23208"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 6, 0.523599, 3.5, 0, 1, 0.31, 0.08]} },
+        {"burst": 34, "maxCount": 34, "lifetime": [0.28, 0.56], "speed": 0, "size": 0.18, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.8,
+          "color": ["#fff9cb", "#ff650a"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 6, 0.523599, 3.5, 0, 0.99, 0.16, 0.03]} },
+        {"burst": 38, "maxCount": 38, "lifetime": [0.58, 0.92], "speed": 0, "size": 0.09, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.25,
+          "color": "#ffbb5c", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [0, 6, 0.523599, 3.5, 0, 1, 0.4, 0.08]} }
       ],
-      "light": {"color": "#ff7316", "radius": 5.4, "brightness": 2.1, "lifetime": 0.46, "fadeOut": 0.414}
+      "light": {"color": "#ff8231", "radius": 4, "brightness": 2.2, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
 
     // A forked contact flash. A late blue afterimage suggests current rather than a sustained stun.
@@ -134,20 +161,20 @@
     // Three narrow, concentric sound fronts around a burst of glass-like splinters.
     "impact-shatter": {
       "particles": [
-        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
+        {"burst": 1, "lifetime": 0.66, "speed": 0, "mesh": "quad-xz", "faceCamera": false,
           "size": {"linear": [0.55,6.5]}, "color": "#e2f5ff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
-        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.07,
+        {"burst": 1, "lifetime": 0.66, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.07,
           "size": {"linear": [0.55,6.5]}, "color": "#b8a6ff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
-        {"burst": 1, "lifetime": 0.45, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.14,
+        {"burst": 1, "lifetime": 0.66, "speed": 0, "mesh": "quad-xz", "faceCamera": false, "delay": 0.14,
           "size": {"linear": [0.55,6.5]}, "color": "#8a5aff", "alpha": {"keys": [[0,0.97],[0.63,0.66],[1,0]]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/shockwave-ring.png"},
-        {"burst": 21, "lifetime": [0.39,0.68], "speed": [4,7], "drag": 2, "gravity": -7, "shape": {"hemisphere": 0.3}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
+        {"burst": 36, "lifetime": [0.75,1.08], "speed": [4,7], "drag": 2, "gravity": -7, "shape": {"hemisphere": 0.3}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
           "size": {"linear": [0.56,0.14]}, "color": ["#ffebff", "#aea8ff"], "alpha": {"linear": [1,0]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-ice.png"}
       ],
-      "light": {"color": "#bba0ff", "radius": 4.2, "brightness": 1.3, "lifetime": 0.32, "fadeOut": 0.288}
+      "light": {"color": "#bba0ff", "radius": 4.2, "brightness": 1.3, "lifetime": 0.51, "fadeOut": 0.47}
     },
 
     // A flat, open tracer and winged lights at the five metre edge. Emission stops before the zone expires.
@@ -193,28 +220,31 @@
       "light": {"color": "#b0cdff", "radius": 4.8, "brightness": 1.3, "lifetime": 10, "fadeIn": 0.32, "fadeOut": 0.45}
     },
 
-    // A spectral skeletal hand closes on a Withered foe. Wisps unravel behind the wrist.
+    // Five pale trails curl inward as the chill takes hold.
     "impact-grasp": {
       "particles": [
-        {"burst": 1, "lifetime": 0.76, "speed": 0.36, "roll": [-16,16], "spin": 11,
-          "size": {"keys": [[0,0.37],[0.19,1.32],[1,1.55]]}, "color": ["#f7fff4", "#82feec", "#777af7"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
-          "intensity": 1.65, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-hand.png"},
-        {"burst": 4, "lifetime": [0.45,0.74], "speed": 0.41, "shape": {"sphere": 0.27}, "spread": "outward", "roll": [0,360], "spin": [-155,155],
-          "size": {"linear": [0.21,0.65]}, "color": ["#44d7c6", "#6558ba"], "alpha": {"linear": [0.54,0]},
-          "intensity": 0.9, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"}
-      ]
+        {"burst": 8, "maxCount": 8, "lifetime": 0.68, "speed": 0, "size": 0.103, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.32,
+          "color": ["#abffff", "#699eff"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [2, 0.81, 0.52, 1, 1, 0, 0, 0]} },
+        {"burst": 12, "maxCount": 12, "lifetime": 0.78, "speed": 0, "size": 0.135, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.26,
+          "color": ["#96ffce", "#6b51ef"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/field.spv", "constants": [2, 0.66, -0.53, 1.5, 1, 0, 0, 0]} },
+        {"burst": 7, "lifetime": [0.41, 0.82], "shape": {"sphere": 0.31}, "speed": 0.3, "gravity": 0.56, "size": {"linear": [0.46, 0.1]}, "alpha": 0.46,
+          "color": "#71d1fe", "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/smoke.png"}
+      ],
+      "light": {"color": "#6bbaff", "radius": 1.9, "brightness": 0.83, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
 
     // Crackling violet shock as the blast pushes a foe back.
     "impact-rift": {
       "particles": [
-        {"burst": 1, "lifetime": 0.27, "speed": 0,
+        {"burst": 1, "lifetime": 0.48, "speed": 0,
           "size": {"linear": [0.25,1.64]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [0.68,0]},
           "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"},
-        {"burst": 1, "lifetime": 0.35, "speed": 0, "spin": -75,
+        {"burst": 1, "lifetime": 0.55, "speed": 0, "spin": -75,
           "size": {"linear": [0.56,2.23]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [1,0]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png"},
-        {"burst": 1, "lifetime": 0.3, "speed": 0, "spin": 98,
+        {"burst": 1, "lifetime": 0.49, "speed": 0, "spin": 98,
           "size": {"linear": [0.28,1.36]}, "color": ["#f7dcff", "#b973ff", "#582bb2"], "alpha": {"linear": [1,0]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-orbit.png"},
         {"burst": 12, "lifetime": [0.24,0.55], "speed": [2,5], "spread": "sphere", "drag": 1.8, "align": "velocity", "stretch": 0.04,
@@ -224,19 +254,17 @@
       "light": {"color": "#ad60ff", "radius": 2.6, "brightness": 1.35, "lifetime": 0.29, "fadeOut": 0.261}
     },
 
-    // Pale, hollow-faced wraiths tear away from enemies swept by Circle of Death. One figure per victim.
+    // A thin violet helix lifts out of each victim instead of a repeated face.
     "impact-soul": {
       "particles": [
-        {"burst": 1, "lifetime": 1.05, "speed": 1.33, "gravity": 1.4, "roll": [-12,12],
-          "size": {"keys": [[0,0.42],[0.39,1.14],[1,0.64]]}, "color": ["#f2eeff", "#af7fff", "#5633ca"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
-          "intensity": 1.38, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-soul.png"},
-        {"burst": 4, "lifetime": [0.52,0.9], "speed": [0.9,1.6], "shape": {"sphere": 0.34}, "roll": [0,360], "spin": [-155,155],
-          "size": {"linear": [0.35,0.92]}, "color": "#7743bb", "alpha": {"linear": [0.56,0]},
-          "intensity": 0.84, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/smoke.png"}
+        {"burst": 21, "maxCount": 21, "lifetime": 0.97, "speed": 0, "size": 0.106, "alpha": 0.71, "align": "velocity", "stretch": 0.32,
+          "color": "#cc78ff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [1, 0.36, 1.85, 3, 0, 6.1, 0.52, 0.44]} },
+        {"burst": 12, "lifetime": [0.51, 1.24], "shape": {"sphere": 0.23}, "speed": [0.6, 1.77], "spread": "up", "gravity": 1.52, "size": {"linear": [0.17, 0]}, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]},
+          "color": "#cde1ff", "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png"}
       ]
     },
 
-    // A violet aperture folds in on the departure point, then disappears in a spray of stars.
     "impact-blink": {
       "particles": [
         {"burst": 1, "lifetime": 0.41, "speed": 0, "mesh": "quad-xz", "faceCamera": false,

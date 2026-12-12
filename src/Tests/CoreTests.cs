@@ -88,6 +88,33 @@ public sealed class CoreTests
     private static readonly Guid BeamVfx = Guid.Parse("f1e95f07-8e76-48b4-9d5c-a380da64b2ff");
 
     [KilnTest]
+    public void Blink_passes_a_foreground_creature_to_reach_the_ground_ring()
+    {
+        var chest = new WorldPosition(0, 1.5, 0);
+        var camera = new PlayerAim(new(0, 1.5, -4), System.Numerics.Vector3.UnitZ,
+            System.Numerics.Quaternion.Identity, 4, 1, default);
+        var enemy = new AimTarget(new(0, 0, 4), AimTargetKind.Entity, 4, camera, chest);
+        var floor = new AimTarget(new(0, 0, 18), AimTargetKind.Surface, 18, camera, chest);
+        var ring = floor with { Kind = AimTargetKind.Reticle };
+        var chosen = GroundAim.Resolve(enemy, 25, (start, end, _) =>
+        {
+            Assert.Equal(chest, start);
+            Assert.Equal(new WorldPosition(0, 1.5, 25), end);
+            return floor;
+        });
+        Assert.Equal(floor, chosen);
+        Assert.Null(GroundAim.Resolve(enemy, 25, (_, _, _) => null), "no creature fallback on a failed ray");
+        Assert.Equal(ring, GroundAim.Resolve(ring, 25, (_, _, _) => throw new InvalidOperationException()));
+        foreach (var jump in CoreSpells.Jumps)
+        {
+            Assert.True(GroundAim.Accepts(ring.Kind, jump.NeedsSurface));
+            Assert.True(!GroundAim.Accepts(enemy.Kind, jump.NeedsSurface));
+            Assert.True(!GroundAim.Accepts(AimTargetKind.Air, jump.NeedsSurface));
+        }
+        Assert.True(!GroundAim.Accepts(AimTargetKind.Ground, CoreSpells.DoorJump.NeedsSurface));
+    }
+
+    [KilnTest]
     public void The_core_blocks_loaded_with_no_errors()
     {
         var report = Blocks.Report().GetValueOrDefault(Mod);

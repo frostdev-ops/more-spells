@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>more-spells</KilnModId>
     <KilnModName>More Spells</KilnModName>
-    <Version>0.1.0-preview.3</Version>
+    <Version>0.1.0-preview.4</Version>
     <Description>Discover 66 staff spells in treasure chests and caster loot across Embervale. Craft charges at the Alchemist and turn 20 charges plus rare materials into an Eternal spell. Type /spells for recipes and locations.</Description>
     <Authors>Frostdev</Authors>
     <AssemblyName>MoreSpells</AssemblyName>
@@ -17,6 +17,8 @@
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
     <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Build;Gameplay;Ui;Client;Creatures;Spawn;Chat;Testing</KilnServices>
+    <!-- Particle hooks that follow moving characters require the advanced manifest flag. -->
+    <KilnAdvanced>true</KilnAdvanced>
     <KilnGameIds>None</KilnGameIds>
     <Nullable>enable</Nullable>
     <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
@@ -24,6 +26,7 @@
   <ItemGroup>
     <Compile Remove="tests/**" />
     <None Remove="tests/**" />
+    <None Update="shaders/build/aura.spv;shaders/build/field.spv" CopyToOutputDirectory="PreserveNewest" />
     <None Remove="art/**" />
     <None Remove="docs/**" />
     <None Remove="dist/**" />

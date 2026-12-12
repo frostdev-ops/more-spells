@@ -4,8 +4,8 @@
 // Blink (blocks/core.json) and Dimension Door (blocks/greater-conjuration.json): the jump. Both spells' blocks, and their eternal twins', name
 // the one native Blink; which spell and which version was cast picks its row of the jump table (Jumps: the reach of each version, whether the
 // aim must meet the ground, the flash where they land; a failed ammo jump gives back a charge of its own spell, an eternal nothing). As a
-// jump's cast starts (SpellEvents.OnCastStart, when the staff begins to charge), the spot is chosen and a ring marks it: Players.AimPoint (the
-// camera's view from the server's own chest of the caster, to the first surface or the ground below; Dimension Door takes only a surface the
+// jump's cast starts (SpellEvents.OnCastStart, when the staff begins to charge), the spot is chosen and a ring marks it: GroundAim.At (the
+// camera's view from the server's own chest of the caster, to the first surface or the ground below; Dimension Door takes a checked ground cursor or a surface the
 // view meets, so a cast at the sky or past its reach goes nowhere), a little short of a wall it was aimed at, the ground below (not from inside
 // terrain), room to stand, and a clear way from the caster's chest with the game's closed doors counted (Queries.VoxelLineOfSightBetween with
 // SeeDoors). The ring's spot is the one the cast lands on: when the cast ends, the effect's native posts the jump to the tick thread (no
@@ -16,7 +16,7 @@
 // caster then moves with the game's teleport onto that exact spot (no ground search: it could move them up to 10 m, past these checks); the
 // flash plays where they land (the block plays the one where they left). A jump that can't happen gives its charge back once. Which spell
 // and version was cast comes from SpellEvents.OnCast, which fires for the release just before the effect.
-// Players.AimPoint casts its own rays: it is not Kiln's aim cache (kiln.AimPoint, the blocks' "at": "aim"), whose four ranges these
+// GroundAim uses a checked ring or voxel-only rays: it is not Kiln's aim cache (kiln.AimPoint, the blocks' "at": "aim"), whose four ranges these
 // reaches don't take up.
 // Kiln's own teleport effect is not used: it sees no doors, lets the jump through when its sight ray is refused, searches 10 m for ground
 // after its wall check (or leaves the caster in the air), jumps when aimed at the sky, and gives nothing back.
@@ -464,11 +464,11 @@ public static class CoreSpells
         floor = default;
         if (World.Position(caster) is not { } feet) return "no position";
         // the aim, from the server's own chest of the caster along the camera's view; the camera only picks the direction
-        if (Players.AimPoint(caster, range) is not { } aim) return "no aim from the player's game yet";
+        if (GroundAim.At(caster, range) is not { } aim) return "no aim from the player's game yet";
         if (!aim.OnGround) return "no ground there";
-        // Dimension Door: only a surface the view meets within the reach; aimed at the sky or past the reach, the ground below the ray's end
+        // Dimension Door: a checked ground cursor or a surface the view meets within the reach; aimed at the sky or past the reach, the ground below the ray's end
         // is no spot the player chose
-        if (spell.NeedsSurface && aim.Kind != AimTargetKind.Surface) return "the aim meets no ground within reach";
+        if (!GroundAim.Accepts(aim.Kind, spell.NeedsSurface)) return "the aim meets no ground within reach";
         var chest = Up(feet, Chest);
         var spot = aim.Position;
         if (aim.Kind == AimTargetKind.Surface)

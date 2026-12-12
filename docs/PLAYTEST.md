@@ -8,7 +8,12 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 ## Quick pass
 
-The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let the first enemy die and leave the second one alive for a few bites. For Fly, a side view while idle, moving and charging the staff is especially useful.
+1. Stand behind a practice target and aim Blink at empty ground several metres beyond it. Compare the ring and landing. Repeat with a closed door blocking the route. Try Dimension Door from a safe distance.
+2. Hold one enemy and circle it. Check the bands, body and release, then run past the next one with Blade Barrier and Spirit Guardians. Turn sharply, sprint for 15 seconds and cross the five-metre boundary.
+3. Cast Longstrider, Mage Armor, False Life and Elemental Ward. Run sideways, stop and turn. Check the light stays with you. Take a few hits and watch the shield disappear.
+4. Cast Fly while the speed buffs are active. Lift off, stop, strafe, charge the staff, release and land. Listen for water sounds throughout. Record the Kiln versions on both ends.
+5. Sweep Burning Hands, Gust of Wind and Prismatic Spray across a line of targets. Compare the near and far edges. Check Ice Storm, Spike Growth and Void Hunger on an empty patch of ground.
+6. Use one low-health enemy for the wolves, then let both wolves reach and bite a second enemy. Stationary practice targets that survive cannot test this transition.
 
 ## Full pass
 
@@ -17,8 +22,8 @@ The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let 
 | 1 | Fire Breath | Sweep two foes and keep the burn in view after release. |
 | 2 | Ice Beam | Hold on one foe for three seconds to catch the freeze. |
 | 3 | Magic Missile | Track a moving foe through a volley. |
-| 4 | Blink | Show both departure and arrival, then try a blocked route. |
-| 5 | Hold Person | Keep the crystal, the captive and the four-second release in frame. |
+| 4 | Blink | Put a dummy in front of the selected ground. Compare the ring and landing. |
+| 5 | Hold Person | Circle the crossed restraints and keep the four-second release in frame. |
 | 6 | Blade Barrier | Let one blade clip a foe. Look for the silver cut and any green flash. |
 | 7 | Greater Invisibility | Pan around the body and gear during disappearance and return. |
 | 8 | Conjure Animals | Get both wolves and their switch to a second enemy in the same shot. |
@@ -28,16 +33,16 @@ The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let 
 | 12 | Goodberry | Show the fruit appearing and the change in berry count. |
 | 13 | Light | Move from shade to sunlight, then recast to check for doubled lights. |
 | 14 | Longstrider | Run past a dark wall to show the low green trails. |
-| 15 | Mage Armor | Turn sideways and run. Check the violet plates and gold seams follow. |
+| 15 | Mage Armor | Turn sideways and run. Check the violet arcs and gold sparks stay attached. |
 | 16 | Ray of Frost | Lead a moving foe and watch the chill on hit. |
 | 17 | Shape Earth | Keep a fixed view of the ground before and after. |
 | 18 | Thorn Lash | Frame the full pull from the target to the caster. |
 | 19 | Bless | Show the small sun above each recipient. |
 | 20 | Burning Hands | Aim across two foes at the edge of the flame fan. |
 | 21 | Eldritch Blast | Let the bolts knock a target back in open space. |
-| 22 | Elemental Ward | Turn through the four crests and the six-second fade. |
+| 22 | Elemental Ward | Watch the four coloured streams cross and fade after six seconds. |
 | 23 | Faerie Fire | Show an enemy entering and leaving the lit patch. |
-| 24 | False Life | Cast at full health and take small hits. Watch the barrier and rib glow disappear. |
+| 24 | False Life | Cast at full health and take small hits. Watch the barrier and amber pulse disappear. |
 | 25 | Frost Shard | Aim beside a group and catch the burst and any splinters. |
 | 26 | Healing Word | Face an injured ally and watch where the light lands. |
 | 27 | Hunter's Mark | Put two enemies side by side and mark just one. |
@@ -55,7 +60,7 @@ The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let 
 | 39 | Spike Growth | Lead a foe through the thorn perimeter and back out. |
 | 40 | Thunder Strike | Show the charged hand, contact and any arcs to nearby foes. |
 | 41 | Web | Watch the strands close around a target's feet and release. |
-| 42 | Haste | Sprint, turn and wait for the amber tracks to fade. |
+| 42 | Haste | Sprint, turn and watch the amber arcs give way to Longstrider when Haste expires. |
 | 43 | Healing Grove | Walk a wounded ally through the edge of the glade. |
 | 44 | Ice Storm | Hold the camera still through the initial burst and later hail. |
 | 45 | Lightning Bolt | Line up several foes to show the main bolt and forks. |
@@ -73,7 +78,7 @@ The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let 
 | 57 | Wall of Fire | Look along the wall as an enemy passes through it. |
 | 58 | Dimension Door | Show both ends and the passage between them. |
 | 59 | Disintegrate | Show a direct hit, then a clear patch of soft ground. |
-| 60 | Fly | Lift off near the ground, hover, strafe, aim, cast and land. |
+| 60 | Fly | Lift off, strafe, aim, cast and land. Check the updraft and listen for splashing. |
 | 61 | Mass Cure Wounds | Catch the heal and cleanse together on a wounded ally. |
 | 62 | Prismatic Spray | Frame the full fan of colours against a group. |
 | 63 | Circle of Death | Stand near a group and watch for the second wave after a kill. |
@@ -81,6 +86,6 @@ The reported issues are **5, 6, 8, 15, 22, 24, 55 and 60**. For the wolves, let 
 | 65 | Meteor Swarm | Use a wide shot to include the surrounding impacts. |
 | 66 | Sunburst | Keep the outer burn and the caster's healing visible. |
 
-## Bonus • Orbital Strike (preview 3)
+## Bonus • Orbital Strike
 
 Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Stay on the same point through the beam, falling pulse, expanding ring and rising cloud. Keep recording for about 15 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.

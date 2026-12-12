@@ -326,22 +326,17 @@ public sealed class GreaterConjurationTests
         Assert.True(hit.Flat, "a flat tick");
     }
 
-    /// <summary>The ring turns about world up only, so the flat card stays level, at one turn every 3 s (a slow whirl, not the first ring's
-    /// two turns a second about the card's own axis, which tipped it into the sky).</summary>
     [KilnTest]
-    public void Blade_Barriers_ring_turns_level_and_slowly()
+    public void Blade_Barrier_has_six_evenly_spaced_blades_at_one_turn_per_three_seconds()
     {
-        Assert.InRange((double)GreaterConjuration.WhirlDegreesPerSecond, 119.9, 120.1, "one turn every 3 s");
-        foreach (var t in new[] { 0.0, 0.4, 1.5, 2.9, 7.25, 14.9 })
+        var fx = Assert.NotNull(Blocks.Find("blade-barrier-whirl", "more-spells") as BlockHandle<VfxBlock>);
+        var blades = fx.Block.Particles!.Select(p => p.Shader?.Constants)
+            .Where(c => c is [3, _, _, _, _, 0, _, _]).ToArray();
+        Assert.Equal(6, blades.Length);
+        for (int i = 0; i < blades.Length; ++i)
         {
-            var q = GreaterConjuration.WhirlTurn(t);
-            var up = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitY, q);
-            Assert.True(System.Numerics.Vector3.Distance(up, System.Numerics.Vector3.UnitY) < 1e-4f, $"at {t} s the card is still level");
-            var x = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitX, q);
-            var turned = Math.Atan2(-x.Z, x.X) * 180 / Math.PI;
-            var want = t * 120 % 360;
-            var diff = Math.Abs(((turned - want) % 360 + 540) % 360 - 180);
-            Assert.True(diff < 0.05, $"at {t} s it has turned {want:0.##} degrees (got {turned:0.##})");
+            Assert.InRange(Math.Abs(blades[i]![4] - i * Math.Tau / 6), 0, 0.001);
+            Assert.InRange(Math.Abs(blades[i]![3] * 3 - Math.Tau), 0, 0.001);
         }
     }
 

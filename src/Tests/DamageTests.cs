@@ -349,7 +349,7 @@ public sealed class DamageTests
         Assert.Equal("#fff2b0", Assert.NotNull(vfx, "the burn's VFX")!.Tint, "tint");
     }
 
-    /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow; the zone's game VFX has the zone's radius.</summary>
+    /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow; the zone's hail has the zone's radius.</summary>
     [KilnTest]
     public void Ice_Storm_opens_with_an_ice_burst_then_ticks_that_slow()
     {
@@ -360,14 +360,14 @@ public sealed class DamageTests
         var tick = Assert.NotNull(zone.Effects.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "the tick");
         Assert.True(tick!.Damage!.Flat, "the ticks are flat");
         Assert.NotNull(tick.Applies, "the tick slows");
-        Assert.True(DrawnAtItsRadius(zone), $"the zone's VFX is drawn at the zone's radius ({zone.Vfx?.Parameters?.GetValueOrDefault("radius")})");
+        Assert.True(DrawnAtItsRadius(zone), "hail reaches the damage boundary");
     }
 
-    /// <summary>Whether a zone's VFX is given the zone's own radius (a VFX value is read through its JSON: its own value is not public).</summary>
+    // Field particles use metres in their own shader constants. Compare to the actual hit radius.
     private static bool DrawnAtItsRadius(ZoneBlock zone) =>
-        zone.Vfx?.Parameters != null && zone.Vfx.Parameters.TryGetValue("radius", out var v)
-        && double.TryParse(System.Text.Json.JsonSerializer.Serialize(v), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var radius)
-        && Math.Abs(radius - zone.Radius) < 0.001;
+        zone.Vfx?.Name is { } id && Typed<VfxBlock>(id).Particles!.Any(p =>
+            p.Shader is { File: "shaders/build/field.spv", Constants: { Count: 8 } c }
+            && Math.Abs(c[1] - zone.Radius) < 0.001);
 
     /// <summary>Void Hunger's zone VFX takes the zone's radius too. Faerie Fire draws no zone (the game's shield dome drew as a tall bubble
     /// over everything): its marked foes glow instead.</summary>
@@ -375,7 +375,7 @@ public sealed class DamageTests
     public void Void_Hunger_draws_its_zone_at_its_radius_and_Faerie_Fire_lights_its_foes()
     {
         var hunger = (ZoneBlock)Typed<SpellBlock>("void-hunger").Delivery;
-        Assert.True(DrawnAtItsRadius(hunger), $"void-hunger: the zone's VFX is drawn at the zone's radius ({hunger.Vfx?.Parameters?.GetValueOrDefault("radius")})");
+        Assert.True(DrawnAtItsRadius(hunger), "the vortex reaches the damage boundary");
         var faerie = (ZoneBlock)Typed<SpellBlock>("faerie-fire").Delivery;
         Assert.True(faerie.Vfx?.Name == "impact-faerie-glade", "faerie-fire: open ground circle");
         foreach (var mark in new[] { "faerie-fire-glow", "faerie-fire-exposed" })

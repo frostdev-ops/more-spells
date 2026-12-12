@@ -6,9 +6,13 @@ Discover 66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.i
 exploring, make more at the Alchemist and turn your favourites into Eternal spells. There's also a
 [creative-only spell](#orbital-strike) for experimenting in a spare world.
 
-Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short eight-spell pass.
+Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short retest route.
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
+
+Preview 4 uses two particle shaders for attached effects and spell volumes. Kiln flags the mod as
+**advanced** for these shaders. The package still uses the 32.37 SDK and contains no extra runtime DLL.
+Install the same build on the server and on each player’s client.
 
 ## Getting your first spell
 
@@ -168,7 +172,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Gust of Wind | T3 | A gust that knocks foes back, no damage. | Gale Ward: whoever hits you is blown back. |
 | Slow | T4 | Foes in a patch of ground ahead move 50% slower. | Borrowed Time: your spells charge 15% faster. |
 | Haste | T4 | You move, swing and shoot 30% faster for 30 seconds, then tire. | Quick Feet: you sprint 15% faster. |
-| Hold Person | T4 | Seals what it hits in a cube of red crystal for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
+| Hold Person | T4 | Crossed bands of crimson and gold bind the target for 4 seconds. | Numbing Touch: 1 hit in 5 you take holds the attacker. |
 | Fly | T6 | You fly for 30 seconds, on servers that allow flying. | Wind Rider: gliding costs 30% less stamina. |
 
 Most signature perks work while the Eternal is your selected spell, as the game's own spell perks do.
@@ -188,9 +192,13 @@ across the world. There is no loot drop, recipe or separate Eternal version. Swi
 the spell even if you still have the item.
 
 ## Known limits
-- **Fly** uses the upright hover on Kiln 32.37. Movement can look like swimming. It selects the levitating pose
-  automatically when both sides support it in Kiln 32.38. Mixed versions can fall back to the dive pose.
-  Aiming and casting still use normal game animations.
+- **Fly** uses the dive pose on 32.37 to avoid triggering swim strokes and their water sounds.
+  With Levitate support on both sides of 32.38 it uses an upright, open-armed idle. Aiming and
+  casting still use normal game animations. Mixed versions can fall back to the dive pose.
+- **Blink and Dimension Door** mark a landing as you start casting. On 32.37, if a creature gets
+  between the camera and the ground ring, the mod reconstructs the view ray against terrain.
+  That can differ slightly from the original cursor. On 32.38 it reads the checked ground cursor
+  directly. A blocked route or unsafe landing still cancels the jump.
 - **Stuns on players are roots.** A "stun" or "hold" stops a creature completely; a player can still act but can't move.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.

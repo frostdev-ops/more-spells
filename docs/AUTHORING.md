@@ -78,8 +78,21 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-Keep particle effects small. Hold Person's panes, seal and fragments come from `tools/hold-cube-texture.py`.
-Blade Barrier uses `tools/blade-cut.svg` for its impact and `tools/sword-ring-texture.py` for its orbiting swords.
+The two hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
+Commit the two verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
+out of the package. Run `kiln-vfxcook check --mod <unpacked directory>` on the final archive. Kiln requires
+`KilnAdvanced` for these hooks. The CPU check `python3 tests/particle_motion.py <Kiln checkout> <kiln-vfxcook>`
+links the shipped modules and compares a stationary emitter with a moving one. It needs Kiln’s shader test harness.
+Use the same load-balanced runner as for the other tests.
+
+- `aura.hlsl` keeps orbiting particles at the current emitter origin. Local shapes stay level as the wearer banks or turns.
+  Use a single burst for persistent geometry. A 12-second play renews at 11.8 seconds, after the guardians travel five
+  thirds of a turn. The three positions repeat as a set.
+- `field.hlsl` places cones along the delivery transform, scatters hail and thorns, and animates the vortex and short
+  projectile traces. Retune cone angle, range and origin with the corresponding spell. Field radii are in metres.
+- The remaining Hold Person seal and fragments come from `tools/hold-cube-texture.py`. The silver cut uses
+  `tools/blade-cut.svg`. The bands and blades themselves use spatial particle paths.
+
 Burning, frost slow, stun, poison, bleeding: use the game's buffs (`GameBuffs`, JSON names as the schema lists) before a
 status of our own.
 

@@ -14,6 +14,17 @@ public sealed class WardHudTests
     };
 
     [KilnTest]
+    public void Flight_overrides_speed_trails_but_leaves_torso_wards_alone()
+    {
+        var movement = new[] { "ward-flight", "ward-feather", "ward-haste", "ward-stride" };
+        var looks = CharacterEffects.Looks.Select(l => l.Fx).Distinct();
+        var sorted = looks.Where(fx => CharacterEffects.MovementPriority(fx) > 0)
+            .OrderByDescending(CharacterEffects.MovementPriority);
+        Assert.True(movement.SequenceEqual(sorted));
+        Assert.Equal(4, movement.Select(CharacterEffects.MovementPriority).Distinct().Count());
+    }
+
+    [KilnTest]
     public void Prefer_the_fixed_native_shield_bar_when_supported()
     {
         Assert.True(WardHud.NeedsFallback("0.2.0-dev.32.37+20261212.2d27fcc", true));
@@ -95,7 +106,7 @@ public sealed class WardHudTests
             Assert.True(Ui.ShieldBars.TryGet(target, out var pool, out var tint) && pool == 30 && WardHud.IsWard(tint.Rgba),
                 "the HUD gets the real pool and recognizes its tint");
             var looks = new CharacterEffects.Bindings();
-            Assert.True(looks.VisibleOn(target).Any(l => l.Fx == "ward-life"), "a live shield displays its ribs");
+            Assert.True(looks.VisibleOn(target).Any(l => l.Fx == "ward-life"), "a live shield displays its aura");
             Assert.InRange(Combat.HealingReceivedOf(target), baseline - 0.501, baseline - 0.499, "Withered halves ordinary healing");
             _ = await Abilities.RemoveBuff(target, shield.Guid);
             _ = await Abilities.RemoveBuff(target, cold.Guid);

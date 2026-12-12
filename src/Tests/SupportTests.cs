@@ -146,36 +146,15 @@ public sealed class SupportTests
         }
     }
 
-    /// <summary>The glass and its lit edges share the five planes around the target.</summary>
     [KilnTest]
-    public void Hold_Person_places_five_panes_around_the_target()
+    public void Hold_Person_binds_the_target_and_shatters_on_release()
     {
-        var faces = HoldCube.Faces();
-        Assert.Equal(5, faces.Count, "four sides and a top");
-        const float h = HoldCube.Side / 2;
-        var middle = new System.Numerics.Vector3(0, h, 0);
-        var outs = new HashSet<(float, float, float)>();
-        foreach (var f in faces)
-        {
-            Assert.True(f.Rotation.HasValue, "each face is turned explicitly");
-            var q = f.Rotation!.Value;
-            var normal = System.Numerics.Vector3.Transform(System.Numerics.Vector3.UnitZ, q);   // a face card lies in its XY plane
-            var outward = f.Local - middle;
-            Assert.InRange((double)outward.Length(), h - 0.001, h + 0.001, $"the face at {f.Local} is half a side from the middle");
-            Assert.True(Math.Abs(System.Numerics.Vector3.Dot(normal, outward / outward.Length())) > 0.999f, $"the face at {f.Local} lies across its side, not along it");
-            Assert.True(f.Local.Y >= h - 0.001f, "the cube stands on the ground: no face below the middle");
-            outs.Add((MathF.Round(outward.X / h), MathF.Round(outward.Y / h), MathF.Round(outward.Z / h)));
-        }
-        Assert.Equal(5, outs.Count, "five different faces");
-        Assert.True(HoldCube.MaxSeconds >= 4, "a cube outlasts Hold Person's 4 s hold");
-    }
-
-    [KilnTest]
-    public void Hold_Person_seals_its_target_in_a_cube_of_crystal()
-    {
+        var bonds = Model<VfxBlock>("hold-bonds");
+        Assert.True(bonds.Particles is { Count: >= 3 } && bonds.Particles.All(p =>
+            p.Shader != null && p.Lifetime?.Min >= HoldBindings.MaxSeconds && p.Rate == null));
         var held = Model<StatusBlock>("hold-person-held");
         Assert.True(held.OnExpire?.Any(r => r.Inline?.Vfx?.Name == "hold-shatter") == true, "crystal shards mark release");
-        Assert.True(held.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOn")) == true, "the cube goes up as the hold starts");
+        Assert.True(held.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOn")) == true, "the binding appears as the hold starts");
         Assert.True(held.OnExpire?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOff")) == true, "and comes down as it ends");
     }
 

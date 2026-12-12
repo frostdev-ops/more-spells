@@ -311,7 +311,7 @@
       "cast": { "manaCost": 85 },
       "delivery": {
         "type": "zone", "radius": 3, "ahead": 4, "seconds": 0.5, "tickEvery": 0.5,
-        "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 0.8 },
+        "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
         "effects": [ { "damage": { "lightning": 85 }, "knockback": "small", "flinch": "heavy" } ]
       },
       "recipe": {
@@ -336,7 +336,7 @@
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
         "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
         "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
-        "onImpact": [ { "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
+        "onImpact": [ { "run": "more-spells.LightningTrace", "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -363,7 +363,7 @@
       "cast": { "manaCost": 125, "animation": "lob" },
       "delivery": {
         "type": "zone", "radius": 5, "ahead": 6, "seconds": 4, "tickEvery": 0.5,
-        "vfx": { "name": "game:Zone_Spell_Blizzard_1", "parameters": { "radius": 5 } },
+        "vfx": "field-hail",
         "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
         "effects": [
           {

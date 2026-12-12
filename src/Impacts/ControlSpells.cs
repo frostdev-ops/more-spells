@@ -366,11 +366,11 @@ public static class ControlSpells
     // -------------------------------------------------------------------------------------------------------- Fly -----
 
     // The game still handles aim, staff charge and casting. Only choose a body pose while this rule
-    // owns flight. Resolve by name so the same mod can use the upright hover on Kiln 32.37.
+    // owns flight. Hover selects swimming. Resolve Levitate by name for 32.37 compatibility.
     internal static PlayerRules FlightRules(bool levitateAvailable) => new()
     {
         CharacterFlight = CharacterFlightMode.Unlimited,
-        FlightPose = levitateAvailable && Enum.TryParse<FlightPose>("Levitate", out var pose) ? pose : FlightPose.Hover
+        FlightPose = levitateAvailable && Enum.TryParse<FlightPose>("Levitate", out var pose) ? pose : FlightPose.Superman
     };
 
     private static void Fly(EntityId who, bool on)

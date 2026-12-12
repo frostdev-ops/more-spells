@@ -16,30 +16,65 @@
   "format": 1,
 
   "vfx": {
-    // Blade Barrier's ring of swords, circling the caster at the waist (src/Impacts/GreaterConjuration.cs plays it at the caster and moves
-    // it every tick, turned a little further about world up: one turn every 3 s). One flat card (quad-xz) 4.8 m across with six swords laid
-    // flat and pointing out (vfx/sword-ring.png, alpha: pommels 1.28 m out, tips 2.24 m out, swords about 1 m long; gold guard, leather
-    // grip, steel blade, blue halo). The cards never spin themselves: a card that doesn't face the camera is drawn with the effect's current
-    // rotation, so every card alive turns with the effect, all as one. They live 0.06 s with no fade (always two or three alive, so nothing
-    // blinks) and so keep up with a running caster. Three layers:
-    //  - the swords;
-    //  - a faint blur along each blade (vfx/sword-ring-trail.png, additive) on the same cards;
-    //  - a few glints off the tips.
-    // tools/sword-ring-texture.py draws both textures (for a 6 m card; this one draws them at 0.8 of that).
+    // Six pitched spines of light, gold guards and tapered blue edges. One revolution every three seconds.
     "blade-barrier-whirl": {
       "particles": [
-        { "rate": 50, "duration": 16, "maxCount": 6, "lifetime": 0.06, "shape": "point", "speed": 0,
-          "mesh": "quad-xz", "size": 4.8, "color": "#ffffff", "alpha": 1,
-          "intensity": 1.2, "emissive": 1, "blend": "alpha", "sampler": "clamp", "texture": "vfx/sword-ring.png" },
-        { "rate": 50, "duration": 16, "maxCount": 6, "lifetime": 0.06, "shape": "point", "speed": 0,
-          "mesh": "quad-xz", "size": 4.8, "color": "#cfe0ff", "alpha": 0.35,
-          "intensity": 1.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sword-ring-trail.png" },
-        { "rate": 8, "duration": 16, "maxCount": 6, "lifetime": [0.15, 0.3], "shape": { "ring": 2.2 }, "spread": "outward",
-          "speed": [0.2, 0.6], "drag": 2, "roll": [0, 360],
-          "size": { "linear": [0.1, 0] }, "color": "#e8f0ff", "alpha": { "linear": [1, 0] },
-          "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 0.0, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 0.0, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 0.0, 0, -0.05, 2]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 1.047198, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 1.047198, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 1.047198, 0, -0.05, 2]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 2.094395, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 2.094395, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 2.094395, 0, -0.05, 2]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 3.141593, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 3.141593, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 3.141593, 0, -0.05, 2]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 4.18879, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 4.18879, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 4.18879, 0, -0.05, 2]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.137, "alpha": 1, "align": "velocity", "stretch": 1.17,
+          "color": "#e2ffff", "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 5.235988, 0, 0, 0.11]} },
+        {"burst": 9, "maxCount": 9, "lifetime": 15, "speed": 0, "size": 0.14, "alpha": 0.76, "align": "velocity", "stretch": 0.89,
+          "color": "#78bcff", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [3, 1.76, 0.14, 2.094395, 5.235988, 0.39, 0, 0.11]} },
+        {"burst": 1, "maxCount": 1, "lifetime": 15, "speed": 0, "size": 0.26, "alpha": 0.96, "align": "velocity", "stretch": 0.15,
+          "color": "#ffcb67", "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/aura.spv", "constants": [0, 1.35, 0.14, 2.094395, 5.235988, 0, -0.05, 2]} }
       ],
-      "light": { "color": "#c8d8ff", "radius": 4, "brightness": 0.6, "fadeIn": 0.3, "fadeOut": 0.4, "fog": 0.3 }
+      "light": {"color": "#c8d8ff", "radius": 3, "brightness": 0.58, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
     // A single short cut at the victim, with silver sparks that fade before the next half-second hit.
     "blade-barrier-cut": {
@@ -238,8 +273,8 @@
 
     // T6, [Dimension Door]. A long blink: a 2.5 s cast and a 120 m reach. The jump is Blink's native (src/Impacts/CoreSpells.cs, "run":
     // "more-spells.Blink"; the cast tells it which spell, so no native slot of its own), with Dimension Door's row of its table: 120 m for both
-    // versions, and only to a surface the view meets. As the cast starts, the spot is picked from Players.AimPoint (the server's own chest of the
-    // caster, along the camera) and a ring marks it: a little short of a wall it was aimed at, the ground below (not inside terrain), room to stand,
+    // versions. The spot comes from the checked ground cursor or a surface the voxel ray meets.
+    // A ring marks it as the cast starts: a little short of a wall it was aimed at, the ground below (not inside terrain), room to stand,
     // and a clear way with the game's closed doors counted. At the cast's end that spot is checked again from where the caster stands, the reach
     // measured on the server, and the game's teleport moves them onto it (no 10 m ground search). It fails closed: a ray Kiln refuses, a game
     // build whose doors it can't see, the sky, past 120 m, no ground, no room, a wall or a closed door in the way, a dead or departed caster:
