@@ -8,6 +8,10 @@ var evocation = new GreaterEvocationTests();
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
+    SpellCatalog.LootAndTiers,
+    new SpellLootTests().Guide_matches_an_Eternal_and_a_display_name_to_the_base_spell,
+    new SpellLootTests().Loot_uses_the_level_of_the_source_and_one_chance_for_the_whole_table,
+    new SpellLootTests().Ordinary_enemies_storage_and_special_chests_keep_their_loot,
     SpellCatalog.RecallRefund,
     conjuration.Jumping_inside_a_door_does_not_rearm_it,
     new SupportTests().Hold_Person_places_five_panes_around_the_target,

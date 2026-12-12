@@ -22,17 +22,30 @@ an API that 32.37 doesn't ship.
 - Display names from the 5e SRD (CC-BY-4.0). Spells outside the SRD use our own name (README table).
 
 ## Crafting and tiers
-Every spell is crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01), like the game's spells.
-| Tier | `level` | Ingredients like the game's spells of that tier |
+Every spell is crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
+
+| Tier | Loot level | Typical ingredients |
 |---|---|---|
-| T1 | 5–10 | Resin, Tar, Bonemeal, Salt, Shroud Liquid |
-| T2 | 12–15 | Amber, Glow Dust, Corrupted Boar Tusk |
-| T3 | 15–17 | Bronze Bar, Fossilized Bone Dust, Ammoniak Gland |
-| T4 | 20–27 | Lapislazuli, Nitrate, Sulfur, Fell Mist |
-| T5 | 28–30 | Amethyst, Obsidian, Chitin Powder, Shroud Adhesive |
-| T6 | 36–38 | Gold Bar, Green Vitriol Dust, Aquamarine Dust |
-| T7 | 45–47 | Moonstone, Diamond Dust, Magma Gel, Celesthium Bar |
+| T1 | 1–11 | Resin, Tar, Bonemeal, Salt, Shroud Liquid |
+| T2 | 12–14 | Amber, Glow Dust, Corrupted Boar Tusk |
+| T3 | 15–20 | Bronze Bars, Fossilized Bone Dust, Ammonia Gland |
+| T4 | 21–27 | Lapislazuli, Nitrate, Sulfur, Mist of a Fell Sicklescythe |
+| T5 | 28–36 | Amethyst, Obsidian, Chitin Powder, Shroud Adhesive |
+| T6 | 37–45 | Gold Bars, Green Vitriol Dust, Aquamarine Dust |
+| T7 | 46+ | Moonstone, Diamond Dust, Magma Gel, Celestium Bars |
+
 Check every item id against the catalog with `kiln lint`. A batch makes 20 charges, except Goodberry, which makes four.
+
+## Discovery
+Add each ammo item by its full name to exactly one `treasure-tN` table in `blocks/loot.json`. The `caster-tN` tables
+hold a themed subset of that tier. Keep Eternals out of both. Use one weighted pick so adding a spell never increases
+the number of rolls. Charge amounts should let a player try the spell without replacing a full craft.
+
+`SpellLoot` uses the level of a fresh random fill (base plus offset), or the level of a fixed caster inventory.
+Only mage sarcophagi in the Hollow Halls guarantee a roll. Keep other class rewards unchanged.
+The game generates its own items first. The mod tries one extra stack and leaves full inventories alone.
+`SpellGuide` uses the same tables and registered recipes for `/spells`. The server tests check the actual item
+levels and recipe handles. When playtesting, check a fresh chest, reopen the same inventory, then try a caster drop.
 
 ## Icons and verification
 Keep one transparent 256 × 256 PNG per item in `assets/icons/`, using the spell key and the suffix `-eternal` for its twin.

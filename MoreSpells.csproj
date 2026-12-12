@@ -9,14 +9,14 @@
     <KilnModId>more-spells</KilnModId>
     <KilnModName>More Spells</KilnModName>
     <Version>0.1.0</Version>
-    <Description>New staff spells crafted at the Alchemist: elemental beams, blinks, meteors and life drain, plus a grimoire of classic tabletop spells adapted to Embervale.</Description>
+    <Description>Discover 66 staff spells in treasure chests and caster loot across Embervale. Craft charges at the Alchemist and turn 20 charges plus rare materials into an Eternal spell. Type /spells for recipes and locations.</Description>
     <Authors>Frostdev</Authors>
     <AssemblyName>MoreSpells</AssemblyName>
     <RootNamespace>MoreSpells</RootNamespace>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
-    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Ui;Creatures;Testing</KilnServices>
+    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Ui;Creatures;Spawn;Chat;Testing</KilnServices>
     <KilnGameIds>None</KilnGameIds>
     <Nullable>enable</Nullable>
     <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>

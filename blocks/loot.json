@@ -1,0 +1,170 @@
+{
+  "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
+  "format": 1,
+  // SpellLoot chooses one table per successful discovery. Each picks a single stack, with equal weights.
+  // Use the full item name for both block spells and the four items in content/core.json.
+  "lootTables": {
+    "treasure-t1": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.goodberry", "countMin": 1, "countMax": 1 },
+        { "item": "more-spells.light", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.ray-of-frost", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.shape-earth", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.longstrider", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.magic-missile", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.feather-fall", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.mage-armor", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.chill-touch", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.thorn-lash", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "caster-t1": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.chill-touch", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.magic-missile", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.ray-of-frost", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.mage-armor", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "treasure-t2": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.thunderclap", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.frost-shard", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.elemental-ward", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.burning-hands", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.false-life", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.eldritch-blast", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.healing-word", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.thunderwave", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.faerie-fire", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.bless", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.hunters-mark", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "caster-t2": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.false-life", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.eldritch-blast", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.frost-shard", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.faerie-fire", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "treasure-t3": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.gust-of-wind", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.lesser-restoration", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.web", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.blink", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.shatter", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.scorching-ray", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.moonbeam", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.searing-strike", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.heat-metal", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.spike-growth", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.armor-of-agathys", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.flaming-sphere", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.thunder-strike", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "caster-t3": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.web", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.moonbeam", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.scorching-ray", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.armor-of-agathys", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "treasure-t4": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.slow", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.stinking-cloud", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.lightning-bolt", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.healing-grove", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.haste", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.spiritual-weapon", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.ice-storm", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.hold-person", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.word-of-recall", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.meteor", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.drain-life", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "caster-t4": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.drain-life", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.slow", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.hold-person", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.spiritual-weapon", "countMin": 2, "countMax": 3 }
+      ]
+    },
+    "treasure-t5": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.conjure-animals", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.spirit-guardians", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.cone-of-cold", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.cloudkill", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.call-lightning", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.mass-healing-word", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.wall-of-fire", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.void-hunger", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.fire-breath", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.ice-beam", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "caster-t5": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.void-hunger", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.cloudkill", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.ice-beam", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.spirit-guardians", "countMin": 2, "countMax": 3 }
+      ]
+    },
+    "treasure-t6": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.greater-invisibility", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.prismatic-spray", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.blade-barrier", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.mass-cure-wounds", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.fly", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.dimension-door", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.disintegrate", "countMin": 1, "countMax": 2 }
+      ]
+    },
+    "caster-t6": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.disintegrate", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.blade-barrier", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.greater-invisibility", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.prismatic-spray", "countMin": 3, "countMax": 6 }
+      ]
+    },
+    "treasure-t7": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.sunburst", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.earthquake", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.meteor-swarm", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.circle-of-death", "countMin": 1, "countMax": 2 }
+      ]
+    },
+    "caster-t7": {
+      "pick": "one",
+      "entries": [
+        { "item": "more-spells.circle-of-death", "countMin": 1, "countMax": 2 },
+        { "item": "more-spells.meteor-swarm", "countMin": 1, "countMax": 2 }
+      ]
+    }
+  }
+}

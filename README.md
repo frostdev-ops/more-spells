@@ -2,21 +2,58 @@
 
 ![A mage weaving fire, ice and lightning above the valley](art/banner_1300x372.png)
 
-66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). The Alchemist crafts each spell as
-ammunition or as an Eternal twin that never runs out. A batch makes 20 charges, except for Goodberry, which makes
-four charges of ten berries each.
+Discover 66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Find a few charges while
+exploring, make more at the Alchemist and turn your favourites into Eternal spells.
 
 **Needs Kiln 0.2.0-dev.32.37 or later**, on the server and on every player's game.
 
-Status: in development. Numbers are a first pass and will be tuned after play.
+## Getting your first spell
+
+1. **Look for treasure.** Open a fresh wood, silver or gold treasure chest, or loot a defeated enemy caster. Early
+   finds include Magic Missile, Ray of Frost and Light. Equip a staff and select the charges to cast.
+2. **Restock at the Alchemist.** You can craft every spell directly, even if you have never found it. If a recipe
+   is missing, pick up one of its ingredients in this world. A batch makes 20 charges. Goodberry makes four charges
+   because each cast gives ten berries.
+3. **Keep a favourite.** Bring the Alchemist 20 charges of the same spell plus the listed rare materials. Found
+   and crafted charges both count. Eternals are only available through crafting.
+
+Type `/spells` in chat for help. Try `/spells T1` to browse a tier or `/spells Hold Person` to see where to find
+it and the ingredients for both versions. The guide reads the server's recipes. The first time you loot charges
+in a session, a private message points you to the recipe unless you've already used the guide.
+
+## Where to find charges
+
+| Source | Chance of a bonus stack | Selection |
+|---|---:|---|
+| Wood treasure chest | 10% | Any spell in the chest's tier |
+| Silver treasure chest | 25% | Any spell in the chest's tier |
+| Gold treasure chest | 40% | Any spell in the chest's tier |
+| Mage sarcophagus in the Hollow Halls | 100% | Any spell in the sarcophagus's tier |
+| Skeleton mage, Drak mage, Fell banshee or heavy mage | 25% | A smaller selection of caster spells |
+| Elite necromancer or elite banshee | 50% | The same caster selection |
+
+Each roll adds at most one stack of 1–6 charges if there is room. The original loot stays in place.
+The roll belongs to the inventory, so reopening a chest or taking turns in multiplayer gives no extra rolls.
+Storage at your base, fixed quest chests and ordinary enemies are unaffected.
+
+The game's loot level determines the tier. A gold chest increases your odds, while the area determines which spells
+you can find. For example, a T4 caster can drop Drain Life, Slow, Hold Person or Spiritual Weapon.
+
+| Loot level | Browse in chat | Examples from that tier |
+|---|---|---|
+| 1–11 | `/spells T1` | Magic Missile, Light, Mage Armor |
+| 12–14 | `/spells T2` | Healing Word, Eldritch Blast, Thunderwave |
+| 15–20 | `/spells T3` | Blink, Moonbeam, Web |
+| 21–27 | `/spells T4` | Hold Person, Meteor, Word of Recall |
+| 28–36 | `/spells T5` | Fire Breath, Call Lightning, Conjure Animals |
+| 37–45 | `/spells T6` | Blade Barrier, Dimension Door, Fly |
+| 46+ | `/spells T7` | Earthquake, Meteor Swarm, Sunburst |
 
 ## Eternal spells
-Each spell has an Eternal twin, `Eternal <Spell>`, like the game's own Eternal spells:
+Each spell has an Eternal twin called `Eternal <Spell>`.
 - **Legendary**, one per stack, and **never used up**. Some Eternals have a higher level than their ammo spell.
-- **Five perks.** Four stat perks (the game's own: less mana, more mana, more health and so on), then the **signature perk**
-  last: an extra effect only the Eternal has. The signature is listed for each spell below.
-- **Stronger:** where a spell has a main hit, the Eternal's hits about 1.5x harder, as the game's Eternals do.
-- **Crafting** an Eternal at the Alchemist takes 20 charges of its ammo spell plus rare materials.
+- **Five perks.** Four stat bonuses come first. The fifth is the **signature perk** listed for each spell below.
+- **Stronger hits.** Where a spell has a main hit, the Eternal generally hits about 1.5× harder.
 
 ## Spells
 Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.

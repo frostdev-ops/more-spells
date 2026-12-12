@@ -67,6 +67,44 @@ internal static class SpellCatalog
         Check(seen.Count == 132 && icons.Count == 0, $"Expected 66 pairs, found {seen.Count} items and {icons.Count} unused icons");
     }
 
+    public static void LootAndTiers()
+    {
+        var levels = new Dictionary<string, int>();
+        foreach (var path in Directory.EnumerateFiles("blocks", "*.json"))
+            if (Read(path).TryGetProperty("spells", out var spells))
+                foreach (var s in spells.EnumerateObject())
+                    levels.Add("more-spells." + s.Name, s.Value.GetProperty("level").GetInt32());
+        foreach (var pair in Read("content/core.json").GetProperty("gear").EnumerateObject())
+            if (!pair.Name.EndsWith("-eternal"))
+                levels.Add(pair.Name, pair.Value.GetProperty("levels")[0].GetInt32());
+
+        var tables = Read("blocks/loot.json").GetProperty("lootTables");
+        var found = new HashSet<string>();
+        int[] minimum = [1, 12, 15, 21, 28, 37, 46, 56];
+        for (var tier = 1; tier <= 7; tier++)
+        foreach (var source in new[] { "treasure", "caster" })
+        {
+            var name = $"{source}-t{tier}";
+            var table = tables.GetProperty(name);
+            Check(table.GetProperty("pick").GetString() == "one" && !table.TryGetProperty("rolls", out _),
+                $"{name} should pick just one stack");
+            var choices = new HashSet<string>();
+            foreach (var row in table.GetProperty("entries").EnumerateArray())
+            {
+                var item = row.GetProperty("item").GetString();
+                Check(choices.Add(item) && levels.TryGetValue(item, out var level) &&
+                    level >= minimum[tier - 1] && level < minimum[tier], $"{name}: invalid spell {item}");
+                var min = row.GetProperty("countMin").GetInt32();
+                var max = row.GetProperty("countMax").GetInt32();
+                Check(min > 0 && min <= max && max <= (item == "more-spells.goodberry" ? 1 : 6),
+                    $"{item} should drop a sample smaller than a craft");
+                if (source == "treasure") Check(found.Add(item), $"{item} listed twice");
+            }
+            Check(choices.Count >= 2, $"{name}: expected a selection of spells");
+        }
+        Check(found.Count == 66 && found.SetEquals(levels.Keys), "Each ammo spell must be discoverable");
+    }
+
     public static void RecallRefund()
     {
         var statuses = Read("blocks/conjuration.json").GetProperty("statuses");
