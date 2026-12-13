@@ -360,7 +360,8 @@ public static class GreaterEvocation
             // before the next two-second strike, only if no target was already clear.
             if (open.Count == 0 && pending.Count != 0)
             {
-                await Later(1000);
+                // Leave a quarter second for the pick to complete before the next tick.
+                await Later(1750);
                 lock (Gate)
                     if (!Storms.TryGetValue(zone, out var current) || current != storm || storm.TickAt != tick) return;
                 if (!Players.IsPlayer(storm.Caster) || Players.Find(storm.Caster) is not { IsDead: false }) return;
