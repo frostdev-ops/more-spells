@@ -33,7 +33,7 @@ For utility, compare Entangle at 13, 22 and 39 mana with the Eternal at 58. Chai
 
 - Pairs show **charge / Eternal**. A single number applies to both. Mana and primary power show **0.2.0 → preview** when changed. Prices precede equipment bonuses and perk discounts.
 - Power is the base of one hit, ray, opening burst or pulse. A dash means the item has no primary hit. Check the notes for summoned, delayed, healing or retaliation effects. All 33 Eternals without a primary hit now clear the Fireball power inherited from the starter item.
-- The full-contact examples assume a stationary target and no misses. Real HP loss depends on the staff, attributes, hit type, criticals, resistances, overlap and enemy movement. Repeated flat effects skip the staff’s added item power. They still use combat modifiers. In Kiln 32.38 a burst and first pulse from one program on the same target in one step compete, so Ice Storm and Earthquake count the stronger opening impact only.
+- Full-contact totals assume the target stays inside the effect for its whole duration. Real HP loss depends on the staff, attributes, hit type, criticals, resistances, overlap and enemy movement. Repeated flat effects skip the staff’s added item power. They still use combat modifiers. In Kiln 32.38 a burst and first pulse from one program on the same target in one step compete, so Ice Storm and Earthquake count the stronger opening impact only.
 - A [base pool of 100 mana grows by 20 per Spirit](https://metabot.gg/en/enshrouded/mechanics). Zero, five, ten and fifteen Spirit give useful 100, 200, 300 and 400 mana comparisons before gear. At 100, Thorn Lash falls from 12 casts to two. At 200, a charge of Ice Storm leaves enough for a charge of Thunderwave. A 300 pool can fund a charge of Meteor Swarm, but its Eternal version calls for a larger pool or cost reductions.
 - Held spells pay repeatedly. Magic Missile pays four times per nominal firing second, giving 48 / 104 mana per second for 44 / 64 base power before equipment, or 128 with Twin Darts if both connect. The three beam copies pay twice per loop second and can hit four times. Fire Breath and Ice Beam each spend 84 / 124 mana per second and Drain Life spends 72 / 104. Wind-up, missed hits and regeneration affect practical uptime.
 
@@ -75,17 +75,17 @@ For utility, compare Entangle at 13, 22 and 39 mana with the Eternal at 58. Chai
 | Spell | Level | Mana | Power | What the cast buys |
 |---|---:|---:|---:|---|
 | Moonbeam | 16/31 | 95/120 → 86/138 | 20/30 | Ten ticks give 200 / 300 if you keep the target inside a 2.5 m radius. |
-| Flaming Sphere | 17/32 | 100/130 → 96/162 | 4/6 | Up to 60 contacts give 240 / 360 plus burning. Requires a moving orb to stay close. |
+| Flaming Sphere | 17/32 | 100/130 → 96/162 | 4/6 | Up to 60 contacts give 240 / 360 plus burning. The moving orb made 46 contacts on a stationary enemy in the server test. |
 | Call Lightning | 29/44 | 160/205 → 175/245 | 60/90 → 40/60 | One selection pass then up to nine strikes for 360 / 540. The fork drops from 60 to 30 on a second foe. |
 | Wall of Fire | 30/45 | 150/195 → 155/220 | 18/27 | One crossing can burn. Holding a target there for 15 ticks deals 270 / 405 before the burn. |
 | Ice Storm | 24 | 125 → 135/160 | 60/90 → 60/72 | Hail drops from 25 to 18 per pulse. The burst and seven later hits total 186 / 198. |
 | Spike Growth | 17/27 | 24/19 → 65/76 | 12 | Twelve ticks of 12 pierce give 144 plus a slow. Strong at a choke point. |
 | Stinking Cloud | 22/32 | 34/27 → 82/96 | 14 | Ten ticks of 14 poison give 140. Larger area and repeated flinch justify the premium. |
-| Cloudkill | 29/45 | 150/120 → 150/180 | 16 | Fifteen ticks of 16 poison give 240. Slow keeps foes exposed. |
+| Cloudkill | 29/45 | 150/120 → 150/180 | 16 | Fifteen ticks of 16 poison give 240. The cloud rolled past a stationary foe after 10 hits in the server test. |
 | Void Hunger | 30 | 155 → 155/195 | 24 | Ten ticks of 10 ice and 14 shroud give 240. The twin boosts both schools and can refund 40 after a kill. |
 | Earthquake | 46/50 | 300/240 → 270/320 | 90/135 | Opening 90 / 135 plus four later shocks of 15 gives 150 / 195. The stagger reaches 15 m. The crater has a 2 m radius. |
 | Blade Barrier | 37/47 | 150/120 → 150/180 | 12 | Up to 30 contacts of 12 cut give 360. Foes can stand inside or outside the ring. |
-| Spirit Guardians | 29/30 | 80/64 → 145/180 | — | Pulses drop from 15 to 10, up to 300 over 30 s plus slow. Grace can heal allies for 8 each pulse. |
+| Spirit Guardians | 29/30 | 80/64 → 145/180 | — | Pulses drop from 15 to 10, up to 300 over 30 s plus slow. The server test recorded 28 hits. Grace can heal allies for 8 each pulse. |
 | Spiritual Weapon | 24/34 | 36/29 → 75/90 | — | One native shock totem with a 30 s cap. Its targeting and lifetime determine output. |
 | Conjure Animals | 28/45 | 100/80 → 115/135 | — | Two wolves for up to a minute. Retargeting, travel and survival determine damage. |
 
@@ -132,6 +132,12 @@ For utility, compare Entangle at 13, 22 and 39 mana with the Eternal at 58. Chai
 | Fly | 37/44 | 60/48 → 75/88 | — | Thirty seconds of flight and a soft landing. Still fits a base pool. |
 | Shape Earth | 6/16 | 10/8 → 10/12 | — | Small terrain edit for repeat building use. |
 | Light | 5/15 | 3/2 → 3 | — | Keep basic visibility accessible with either version. |
+
+## What the server measured
+
+In one dedicated-server run on Kiln 32.38, a test caster placed fields on an invulnerable enemy about 8 m away. Both versions of Moonbeam hit ten times, Wall of Fire hit 15 times, and Call Lightning hit nine times after a successful retry on unloaded terrain. Ice Storm produced a 60-point opening event and eight 18-point hail events. The opening and first hail event overlap. Spirit Guardians struck a separate nearby foe 28 times for 280 base power in total.
+
+These counts come from the delivery programs. Each number measures the damage sent into combat before defenses, criticals and same-step hit selection. Treat it as a way to compare spells. Final HP loss and time spent in a moving field will vary.
 
 ## Check the balance in play
 
