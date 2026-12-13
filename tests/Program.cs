@@ -10,6 +10,7 @@ Action[] tests =
     SpellCatalog.IconsAndRecipes,
     SpellCatalog.ManaBudgets,
     SpellCatalog.SustainedDamage,
+    new ControlTests().Fly_defaults_on_for_fresh_hosts_and_preserves_existing_rules,
     new ControlTests().Fly_uses_Levitate_when_available_and_never_requests_swimming,
     SpellVisuals.AllSpellsHaveEffects,
     GroundZoneChecks.Targeting,

@@ -20,6 +20,29 @@ public sealed class ControlTests
         Assert.True(rule.FlightPose == FlightPose.Levitate);
     }
 
+    [KilnTest]
+    public void Fly_defaults_on_for_fresh_hosts_and_preserves_existing_rules()
+    {
+        var folder = Directory.CreateTempSubdirectory("more-spells-flight-");
+        try
+        {
+            var file = Path.Combine(folder.FullName, "rules.json");
+            Assert.True(ControlSpells.SeedFlightPolicy(folder.FullName));
+            using (var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)))
+                Assert.True(json.RootElement.GetProperty("allowCharacterFlight").GetBoolean());
+            Assert.True(!ControlSpells.SeedFlightPolicy(folder.FullName));
+            foreach (var text in new[] { """{"allowCharacterFlight":false,"allowNoClip":true}""",
+                         """{"allowCharacterFlight":true}""", """{"maxGlideSpeed":45}""", "{broken" })
+            {
+                File.WriteAllText(file, text);
+                Assert.True(!ControlSpells.SeedFlightPolicy(folder.FullName));
+                Assert.Equal(text, File.ReadAllText(file));
+            }
+            Assert.Equal(1, Directory.GetFiles(folder.FullName).Length);
+        }
+        finally { folder.Delete(true); }
+    }
+
     private const string Mod = "more-spells";
     private const long Alchemist = 0xc86873f9;
     private static string G(string block) => $"{Mod}.{block}";

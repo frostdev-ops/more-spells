@@ -14,8 +14,9 @@ More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
 
-## Balance preview 0.2.1-preview.1
+## What changed in 0.2.1
 
+- New hosts start with flight enabled. More Spells creates a missing `rules.json` in the host’s Kiln config folder with `allowCharacterFlight` set to `true`. This permission also applies to other mods and Creative. It does not grant permanent flight. Existing files stay untouched.
 - Early damage spells such as Eldritch Blast and Thunderclap take less mana. Thorn Lash now costs about as much as a bolt because it also pulls the target.
 - Eternal spells cost at least as much as a charge before equipment and perks. Signature perks, extra projectiles and duration all count toward the price.
 - Repeating fields have explicit damage per pulse. Call Lightning retries an unloaded sky check once. Disintegrate keeps its fast single hit with less burst damage. Shields cost less to refill.
@@ -228,8 +229,9 @@ across the world. There is no loot drop, recipe or separate Eternal version. Swi
 the spell even if you still have the item.
 
 ## Known limits
-- **Fly** needs character flight enabled on the server. If Kiln cannot use the upright idle on
-  either side, the game uses the dive pose. Aim and casting animations take priority.
+- **Fly** lasts 30 seconds. If you already have a `rules.json`, set `"allowCharacterFlight": true` there to enable it.
+  Set it to `false` to disable character flight for the host and all players. If Kiln cannot use the upright idle
+  on either side, the game uses the dive pose. Aim and casting animations take priority.
 - **Blink and Dimension Door** can fail at closed doors, steep walls and ledges without safe footing.
 - **Stuns on players are roots.** A "stun" or "hold" stops a creature completely; a player can still act but can't move.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.

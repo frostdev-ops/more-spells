@@ -68,6 +68,10 @@ public static class ControlSpells
     public static void Register(Mod mod)
     {
         _log = mod.Context.Log;
+        // Dedicated hosts can initialize their profile immediately. A client only owns the
+        // policy when hosting a world, never at the menu or when joining another host.
+        if (Mods.Side == ModSide.Server || Lifecycle.IsServerRunning) InitializeFlightPolicy();
+        if (Mods.Side == ModSide.Client) Subscribe<ServerStartingEvent>(_ => InitializeFlightPolicy());
         Subscribe<ControlActionEvent>(OnAction);
         Subscribe<EntityFallEvent>(OnFall);
         Subscribe<BuffGainedEvent>(OnBuffGained);
@@ -365,6 +369,38 @@ public static class ControlSpells
 
     // -------------------------------------------------------------------------------------------------------- Fly -----
 
+    // Kiln reads this policy lazily on the first rule request. Use its existing switch
+    // so operators can turn flight off while playing, including across mod reloads.
+    private static void InitializeFlightPolicy()
+    {
+        if (Config.Find("rules") != null) return;
+        try
+        {
+            if (SeedFlightPolicy(Config.Directory))
+                _log?.Info("more-spells: enabled character flight in new rules.json. Set allowCharacterFlight to false to disable it.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log?.Warn($"more-spells: could not create rules.json for Fly. Set allowCharacterFlight on the host to enable flight. {ex.Message}");
+        }
+    }
+
+    internal static bool SeedFlightPolicy(string directory)
+    {
+        var path = Path.Combine(directory, "rules.json");
+        if (File.Exists(path)) return false;
+        Directory.CreateDirectory(directory);
+        var temp = Path.Combine(directory, Path.GetRandomFileName());
+        try
+        {
+            File.WriteAllText(temp, """{"allowCharacterFlight": true}""" + Environment.NewLine);
+            File.Move(temp, path, overwrite: false);
+            return true;
+        }
+        catch (IOException) when (File.Exists(path)) { return false; }
+        finally { File.Delete(temp); }
+    }
+
     // The game still handles aim, staff charge and casting. Only choose a body pose while this rule
     // owns flight. The dive pose is the fallback when the game lacks the upright idle.
     internal static PlayerRules FlightRules(bool levitateAvailable) => new()
@@ -377,7 +413,7 @@ public static class ControlSpells
     {
         if (Flights.Remove(who, out var old)) old.Dispose();
         if (!on) return;
-        // Needs "allowCharacterFlight": true in the server's rules.json (off by default) and the flight hooks in the build.
+        // An existing host policy and the negotiated flight hooks still have the final say.
         var pose = FlightRules(Capabilities.Is("rules.flight_levitate"));
         var flight = Rules.Apply(who, pose, null, "more-spells:fly");
         if (Rules.Of(who).CharacterFlight == CharacterFlightMode.Off)

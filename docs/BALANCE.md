@@ -1,4 +1,4 @@
-# Mana and damage in 0.2.1-preview.1
+# Mana and damage in 0.2.1
 
 This pass covers the 66 progression spells and their 66 Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
 
@@ -31,7 +31,7 @@ For utility, compare Entangle at 13, 22 and 39 mana with the Eternal at 58. Chai
 
 ## How to read the numbers
 
-- Pairs show **charge / Eternal**. A single number applies to both. Mana and primary power show **0.2.0 → preview** when changed. Prices precede equipment bonuses and perk discounts.
+- Pairs show **charge / Eternal**. A single number applies to both. Mana and primary power show **0.2.0 → 0.2.1** when changed. Prices precede equipment bonuses and perk discounts.
 - Power is the base of one hit, ray, opening burst or pulse. A dash means the item has no primary hit. Check the notes for summoned, delayed, healing or retaliation effects. All 33 Eternals without a primary hit now clear the Fireball power inherited from the starter item.
 - Full-contact totals assume the target stays inside the effect for its whole duration. Real HP loss depends on the staff, attributes, hit type, criticals, resistances, overlap and enemy movement. Repeated flat effects skip the staff’s added item power. They still use combat modifiers. In Kiln 32.38 a burst and first pulse from one program on the same target in one step compete, so Ice Storm and Earthquake count the stronger opening impact only.
 - A [base pool of 100 mana grows by 20 per Spirit](https://metabot.gg/en/enshrouded/mechanics). Zero, five, ten and fifteen Spirit give useful 100, 200, 300 and 400 mana comparisons before gear. At 100, Thorn Lash falls from 12 casts to two. At 200, a charge of Ice Storm leaves enough for a charge of Thunderwave. A 300 pool can fund a charge of Meteor Swarm, but its Eternal version calls for a larger pool or cost reductions.
