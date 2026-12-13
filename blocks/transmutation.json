@@ -1,6 +1,6 @@
 {
   // Transmutation: Thorn Lash, Gust of Wind, Hold Person, Slow, Longstrider, Feather Fall, Haste, Fly, Light, each with an Eternal twin.
-  // Numbers are first-pass guesses from the game's spells of the same tier, not yet tried in game.
+  // Mana and damage by tier and delivery are listed in docs/BALANCE.md.
   // Code: src/Impacts/ControlSpells.cs (the fall rule behind Feather Fall and Fly, Haste's swing speed, Fly's flight); Haste's two natives
   // are named with "run", Fly's flight follows its status through the buff events.
   //
@@ -159,18 +159,18 @@
   },
 
   "spells": {
-    // T1, a projectile: 34 pierce and a pull towards the caster, a light flinch. 8 mana. (Ice Bolt T1 tooltip is 47, Fireball 53.)
+    // T1, a projectile: 34 pierce and a pull towards the caster, a light flinch. (Ice Bolt T1 tooltip is 47, Fireball 53.)
     "thorn-lash": {
       "name": "Thorn Lash", "level": 8,
       "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
-      "cast": { "manaCost": 8, "vfx": { "name": "cast-splinters", "tint": "#70cc3d" } },
+      "cast": { "manaCost": 38, "vfx": { "name": "cast-splinters", "tint": "#70cc3d" } },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
         "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
           "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {
-        "name": "Eternal Thorn Lash", "level": 18, "manaCost": 6,
+        "name": "Eternal Thorn Lash", "level": 18, "manaCost": 44,
         "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you. It never runs out. Its last enhancement, Barbed Hide, roots whoever hits you for a moment.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "thorn-lash-barbed-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -178,12 +178,12 @@
       }
     },
 
-    // T3, a cone 12 m long and 70 degrees wide: a heavy push and a heavy flinch, no damage. 20 mana.
+    // T3, a cone 12 m long and 70 degrees wide: a heavy push and a heavy flinch, no damage.
     // A vortex in front of the caster and a smaller one where each enemy is hit.
     "gust-of-wind": {
       "name": "Gust of Wind", "level": 15,
       "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
-      "cast": { "manaCost": 20, "vfx": "gust-thread" },
+      "cast": { "manaCost": 16, "vfx": "gust-thread" },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
         "vfxAhead": 3.5, "vfx": { "name": "field-gust", "offset": [0, 0.65, 0] },
         "effects": [ { "knockback": "veryBig", "flinch": "heavy",
@@ -191,7 +191,8 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {
-        "name": "Eternal Gust of Wind", "level": 25, "manaCost": 16,
+        "damage": {},
+        "name": "Eternal Gust of Wind", "level": 25, "manaCost": 20,
         "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage. It never runs out. Its last enhancement, Gale Ward, blows back whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3", "gust-of-wind-gale-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -199,17 +200,18 @@
       }
     },
 
-    // T4, a projectile with the game's stun-arrow look: for 4 s a creature is stunned and a player is rooted (32.37 Controls: stun). 32 mana.
+    // T4, a projectile with the game's stun-arrow look: for 4 s a creature is stunned and a player is rooted (32.37 Controls: stun).
     "hold-person": {
       "name": "Hold Person", "level": 25,
       "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move.",
-      "cast": { "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#f2476a" } },
+      "cast": { "manaCost": 38, "vfx": { "name": "cast-filament", "tint": "#f2476a" } },
       "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
         "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {
-        "name": "Eternal Hold Person", "level": 34, "manaCost": 26,
+        "damage": {},
+        "name": "Eternal Hold Person", "level": 34, "manaCost": 46,
         "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move. It never runs out. Its last enhancement, Numbing Touch, sometimes holds whoever hits you.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4", "hold-person-numbing-touch" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -217,19 +219,20 @@
       }
     },
 
-    // T4, a zone 5 m in radius at the cursor, for 3 s: everyone in it is slowed by half for 15 s. 28 mana.
+    // T4, a zone 5 m in radius at the cursor, for 3 s: everyone in it is slowed by half for 15 s.
     // Movement only: a creature's attack speed has no stat in 32.37 (it moves to dev.33). The clock covers all 5 m.
     "slow": {
       "name": "Slow", "level": 21,
       "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds.",
-      "cast": { "aim": "ground", "manaCost": 28, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
+      "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 6, "Material_T4_Nitrate": 4 } },
       "eternal": {
-        "name": "Eternal Slow", "level": 31, "manaCost": 22,
+        "damage": {},
+        "name": "Eternal Slow", "level": 31, "manaCost": 48,
         "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds. It never runs out. Its last enhancement, Borrowed Time, makes your spells charge faster.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -237,16 +240,17 @@
       }
     },
 
-    // T1, the caster: 15% faster for 10 minutes. 10 mana.
+    // T1, the caster: 15% faster for 10 minutes.
     "longstrider": {
       "name": "Longstrider", "level": 6,
       "description": "Your stride lengthens. You move 15% faster for 10 minutes.",
-      "cast": { "manaCost": 10, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "offset": [0, 0.17, 0] }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
       "eternal": {
-        "name": "Eternal Longstrider", "level": 16, "manaCost": 8,
+        "damage": {},
+        "name": "Eternal Longstrider", "level": 16, "manaCost": 14,
         "description": "Your stride lengthens. You move 15% faster for 10 minutes. It never runs out. Its last enhancement, Easy Breath, makes sprinting cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2", "longstrider-easy-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -254,7 +258,7 @@
       }
     },
 
-    // T1, the caster and friends within 10 m: no fall damage for 60 s. 12 mana.
+    // T1, the caster and friends within 10 m: no fall damage for 60 s.
     "feather-fall": {
       "name": "Feather Fall", "level": 7,
       "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall.",
@@ -264,7 +268,8 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 4, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
       "eternal": {
-        "name": "Eternal Feather Fall", "level": 17, "manaCost": 10,
+        "damage": {},
+        "name": "Eternal Feather Fall", "level": 17, "manaCost": 15,
         "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall. It never runs out. Its last enhancement, Light Step, makes climbing cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2", "feather-fall-light-step" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -272,16 +277,17 @@
       }
     },
 
-    // T4, the caster: 30 s of 30% quicker movement and swings, then 5 s of lethargy. 30 mana.
+    // T4, the caster: 30 s of 30% quicker movement and swings, then 5 s of lethargy.
     "haste": {
       "name": "Haste", "level": 23,
       "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds.",
-      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#ffa85c" } },
+      "cast": { "manaCost": 48, "vfx": { "name": "cast-filament", "tint": "#ffa85c" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "impact-clap", "size": 0.35, "tint": "#ffad4a", "offset": [0, 0.18, 0] }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
       "eternal": {
-        "name": "Eternal Haste", "level": 33, "manaCost": 24,
+        "damage": {},
+        "name": "Eternal Haste", "level": 33, "manaCost": 56,
         "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds. It never runs out. Its last enhancement, Quick Feet, makes your sprint faster.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1", "haste-quick-feet" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -289,17 +295,18 @@
       }
     },
 
-    // T6, the caster: 30 s of flight, then 10 s of soft landing. 60 mana. The server's rules.json must have allowCharacterFlight on;
+    // T6, the caster: 30 s of flight, then 10 s of soft landing. The server's rules.json must have allowCharacterFlight on;
     // where it is off the flight status is taken back and the ammo version's charge comes back (src/Impacts/ControlSpells.cs; an Eternal has none).
     "fly": {
       "name": "Fly", "level": 37,
       "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
-      "cast": { "manaCost": 60, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } },
       "eternal": {
-        "name": "Eternal Fly", "level": 44, "manaCost": 48,
+        "damage": {},
+        "name": "Eternal Fly", "level": 44, "manaCost": 88,
         "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "fly-wind-rider" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -307,7 +314,7 @@
       }
     },
 
-    // T1, the caster: a mote of light over the shoulder for 10 minutes. 3 mana, one Resin.
+    // T1, the caster: a mote of light over the shoulder for 10 minutes. One Resin.
     "light": {
       "name": "Light", "level": 5,
       "description": "A mote of light follows over your shoulder for 10 minutes.",
@@ -316,7 +323,8 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 1 } },
       "eternal": {
-        "name": "Eternal Light", "level": 15, "manaCost": 2,
+        "damage": {},
+        "name": "Eternal Light", "level": 15, "manaCost": 3,
         "description": "A mote of light follows over your shoulder for 10 minutes. It never runs out. Its last enhancement, Radiance, adds damage against the Fell.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2", "light-radiance" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

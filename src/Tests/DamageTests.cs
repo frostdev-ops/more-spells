@@ -5,7 +5,7 @@
 // its dig's base check. The 32.37 parts are read back as the blocks the mod defined (typed: the healing cut, the stun controls, Ice
 // Storm's onStart burst, Disintegrate's dig, the capped mana refunds, the perks that can't set each other off) and, for the dig, as the
 // program Kiln lowered it to. Each spell's eternal twin is checked as the game's data holds
-// it: Legendary, one per stack, five perks (four stat perks and the signature perk block last), about 1.5x the power, its recipe.
+// it: Legendary, one per stack, five perks (four stat perks and the signature perk block last), its own mana and power, its recipe.
 // One live check, off unless LIVE_TESTS is defined, puts Faerie Fire's status on a creature.
 using System;
 using System.Collections.Generic;
@@ -37,26 +37,26 @@ public sealed class DamageTests
     private static readonly Spell[] Spells =
     [
         // evocation
-        new("ray-of-frost", 6, 36, 30, "magicalIceDamage", ("Material_T1_Salt", 2), ("Material_T1_Resin", 2), ("Material_T1_MushroomDrop_ShroudLiquid", 1)),
-        new("thunderclap", 12, 58, 45, "magicalLightningDamage", ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 1)),
-        new("burning-hands", 13, 62, 52, "magicalFireDamage", ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 2)),
-        new("thunderwave", 14, 78, 52, "magicalLightningDamage", ("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 2)),
-        new("frost-shard", 12, 66, 48, "magicalIceDamage", ("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 1), ("Material_T1_Salt", 3)),
-        new("faerie-fire", 14, 70, null, null, ("Material_T2_Glow_Dust", 3), ("Material_T2_Amber", 1), ("Material_T2_CorruptedBoarTusk", 1)),
-        new("shatter", 16, 85, 85, "magicalLightningDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 2)),
-        new("lightning-bolt", 22, 105, 95, "magicalLightningDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_Nitrate", 2), ("Material_T4_Sulfur", 1)),
+        new("ray-of-frost", 6, 40, 30, "magicalIceDamage", ("Material_T1_Salt", 2), ("Material_T1_Resin", 2), ("Material_T1_MushroomDrop_ShroudLiquid", 1)),
+        new("thunderclap", 12, 48, 45, "magicalLightningDamage", ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 1)),
+        new("burning-hands", 13, 54, 52, "magicalFireDamage", ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 2)),
+        new("thunderwave", 14, 65, 56, "magicalLightningDamage", ("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 2)),
+        new("frost-shard", 12, 58, 48, "magicalIceDamage", ("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 1), ("Material_T1_Salt", 3)),
+        new("faerie-fire", 14, 56, null, null, ("Material_T2_Glow_Dust", 3), ("Material_T2_Amber", 1), ("Material_T2_CorruptedBoarTusk", 1)),
+        new("shatter", 16, 80, 80, "magicalLightningDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 2)),
+        new("lightning-bolt", 22, 108, 95, "magicalLightningDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_Nitrate", 2), ("Material_T4_Sulfur", 1)),
         // the opening burst (onStart) is the main hit; the ticks after it are flat
-        new("ice-storm", 24, 125, 60, "magicalIceDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_FellMist", 1), ("Material_T4_Nitrate", 1)),
-        new("cone-of-cold", 29, 150, 115, "magicalIceDamage", ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)),
+        new("ice-storm", 24, 135, 60, "magicalIceDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_FellMist", 1), ("Material_T4_Nitrate", 1)),
+        new("cone-of-cold", 29, 140, 110, "magicalIceDamage", ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)),
         // the hit starts as fire and PrismaticRoll moves it onto a random element when the spell runs
-        new("prismatic-spray", 37, 190, 170, "magicalFireDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 2)),
-        new("sunburst", 46, 280, 140, "magicalFireDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
+        new("prismatic-spray", 37, 185, 160, "magicalFireDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 2)),
+        new("sunburst", 46, 245, 145, "magicalFireDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
         // necromancy
-        new("chill-touch", 8, 34, 32, "magicalFogDamage", ("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Bonemeal", 2), ("Material_T1_Salt", 1)),
-        new("heat-metal", 16, 72, 25, "magicalFireDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T3_Fossilized_Bone_Dust", 1)),
+        new("chill-touch", 8, 36, 32, "magicalFogDamage", ("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Bonemeal", 2), ("Material_T1_Salt", 1)),
+        new("heat-metal", 16, 68, 25, "magicalFireDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T3_Fossilized_Bone_Dust", 1)),
         new("void-hunger", 30, 155, null, null, ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T3_ShroudAdhesive", 2), ("Material_T5_ChitinPowder", 1)),
-        new("disintegrate", 38, 215, 260, "magicalFogDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 3), ("Material_T6_Aquamarine_Dust", 1)),
-        new("circle-of-death", 47, 290, 170, "magicalFogDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)),
+        new("disintegrate", 38, 195, 190, "magicalFogDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 3), ("Material_T6_Aquamarine_Dust", 1)),
+        new("circle-of-death", 47, 260, 175, "magicalFogDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)),
     ];
 
     /// <summary>The statuses the lane owns and how long each lasts (the game's own buffs are checked by the block's load).</summary>
@@ -71,33 +71,34 @@ public sealed class DamageTests
     ];
 
     /// <param name="Name">The spell's block; its eternal twin is <c>Name-eternal</c>.</param>
+    /// <param name="Mana">The Eternal cost before perks.</param>
     /// <param name="Tier">The spell's tier (its recipe's materials, and the rare ones the twin adds).</param>
     /// <param name="Power">The twin's main hit, or null when the spell has none to make bigger (a flat tick, or no damage).</param>
     /// <param name="Stats">The first four perks: the game's, by name.</param>
     /// <param name="Signature">The fifth perk: this mod's perk block.</param>
-    private sealed record Eternal(string Name, int Tier, int? Power, string[] Stats, string Signature);
+    private sealed record Eternal(string Name, int Tier, int Mana, int? Power, string[] Stats, string Signature);
 
     private static readonly Eternal[] Eternals =
     [
-        new("ray-of-frost", 1, 45, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "ray-of-frost-deep-freeze"),
-        new("thunderclap", 2, 68, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderclap-static-charge"),
-        new("burning-hands", 2, 78, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "burning-hands-spreading-fire"),
-        new("thunderwave", 2, 78, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderwave-ringing-ears"),
-        new("frost-shard", 2, 72, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "frost-shard-splinters"),
+        new("ray-of-frost", 1, 48, 36, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "ray-of-frost-deep-freeze"),
+        new("thunderclap", 2, 58, 54, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderclap-static-charge"),
+        new("burning-hands", 2, 64, 62, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "burning-hands-spreading-fire"),
+        new("thunderwave", 2, 76, 66, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderwave-ringing-ears"),
+        new("frost-shard", 2, 70, 57, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "frost-shard-splinters"),
         // no damage of its own: mana, health and stamina, not damage or crits
-        new("faerie-fire", 2, null, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "faerie-fire-exposed-mark"),
-        new("shatter", 3, 128, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "shatter-crack"),
-        new("lightning-bolt", 4, 143, ["Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "lightning-bolt-fork"),
-        new("ice-storm", 4, 90, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "ice-storm-flash-freeze"),
-        new("cone-of-cold", 5, 173, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5"], "cone-of-cold-shatter"),
-        new("prismatic-spray", 6, 255, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10"], "prismatic-spray-second-colour"),
-        new("sunburst", 7, 210, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "sunburst-healing-light"),
-        new("chill-touch", 1, 48, ["Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "chill-touch-life-taken"),
-        new("heat-metal", 3, 38, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "heat-metal-spreading-heat"),
+        new("faerie-fire", 2, 66, null, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "faerie-fire-exposed-mark"),
+        new("shatter", 3, 94, 94, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "shatter-crack"),
+        new("lightning-bolt", 4, 128, 112, ["Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "lightning-bolt-fork"),
+        new("ice-storm", 4, 160, 72, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "ice-storm-flash-freeze"),
+        new("cone-of-cold", 5, 164, 130, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5"], "cone-of-cold-shatter"),
+        new("prismatic-spray", 6, 215, 188, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10"], "prismatic-spray-second-colour"),
+        new("sunburst", 7, 285, 170, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "sunburst-healing-light"),
+        new("chill-touch", 1, 42, 38, ["Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "chill-touch-life-taken"),
+        new("heat-metal", 3, 80, 30, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "heat-metal-spreading-heat"),
         // flat ticks: nothing to make bigger on the zone, so the twin's strength is its bonus and perks
-        new("void-hunger", 5, null, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5"], "void-hunger-feast"),
-        new("disintegrate", 6, 390, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6"], "disintegrate-reclaimed"),
-        new("circle-of-death", 7, 255, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "circle-of-death-last-breath"),
+        new("void-hunger", 5, 195, null, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5"], "void-hunger-feast"),
+        new("disintegrate", 6, 235, 225, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6"], "disintegrate-reclaimed"),
+        new("circle-of-death", 7, 305, 205, ["Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "circle-of-death-last-breath"),
     ];
 
     /// <summary>The rare materials of a tier that an eternal's recipe takes besides 20 of its spell.</summary>
@@ -135,6 +136,7 @@ public sealed class DamageTests
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: level");
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{spell.Name}: one level");
             // the tooltip's first row is the mana cost (Kiln.Blocks puts it first, then the charge time)
+            Assert.Equal((double)spell.Mana, data.Get("impactValues.ManaCost").Number, $"{spell.Name}: actual mana");
             Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{spell.Name}: mana");
         }
     }
@@ -199,7 +201,8 @@ public sealed class DamageTests
             var spell = Spells.Single(s => s.Name == e.Name);
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{e.Name}: the twin's level");
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{e.Name}: one level");
-            Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{e.Name}: the twin costs what the spell costs");
+            Assert.Equal((double)e.Mana, data.Get("impactValues.ManaCost").Number, $"{e.Name}: Eternal actual mana");
+            Assert.Equal((double)e.Mana, data.Get("uiValues[0].value").Number, $"{e.Name}: Eternal mana");
         }
     }
 
@@ -224,7 +227,7 @@ public sealed class DamageTests
     }
 
     [KilnTest]
-    public void Every_eternal_hits_about_one_and_a_half_times_harder_than_its_spell()
+    public void Each_Eternal_has_its_own_main_hit_and_keeps_the_damage_kind()
     {
         foreach (var e in Eternals)
         {
@@ -239,8 +242,7 @@ public sealed class DamageTests
             var made = (int)((float)(int)(10 * 0.15f * spell.Level + 10) * (float)data.Get("damageSetup.dmgMod").Number * (float)data.Get("damageSetup.speedMod").Number);
             Assert.InRange(made, e.Power.Value - 1, e.Power.Value + 1, $"{e.Name}: the twin's power");
             Assert.InRange(data.Get("damageSetup.distribution." + spell.Kind).Number, 0.999, 1.001, $"{e.Name}: {spell.Kind}");
-            var ratio = (double)made / spell.Power!.Value;
-            Assert.InRange(ratio, 1.4, 1.6, $"{e.Name}: {made} against {spell.Power} is {ratio:0.00} times");
+            Assert.True(made > spell.Power!.Value, $"{e.Name}: stronger main hit");
         }
     }
 
@@ -359,6 +361,7 @@ public sealed class DamageTests
         Assert.True(!burst.Damage.Flat, "the burst is the main hit: scaled by the item's power");
         var tick = Assert.NotNull(zone.Effects.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "the tick");
         Assert.True(tick!.Damage!.Flat, "the ticks are flat");
+        Assert.Equal(18f, tick.Damage.Ice, "hail after the opening burst");
         Assert.NotNull(tick.Applies, "the tick slows");
         Assert.True(DrawnAtItsRadius(zone), "hail reaches the damage boundary");
     }

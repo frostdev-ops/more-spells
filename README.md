@@ -10,9 +10,18 @@ Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell boo
 
 **Needs Kiln 0.2.0-dev.32.38 or later**, on the server and on every player's game.
 
-More Spells 0.2.0 uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
+More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
+
+## Balance preview 0.2.1-preview.1
+
+- Early damage spells such as Eldritch Blast and Thunderclap take less mana. Thorn Lash now costs about as much as a bolt because it also pulls the target.
+- Eternal spells cost at least as much as a charge before equipment and perks. Signature perks, extra projectiles and duration all count toward the price.
+- Repeating fields have explicit damage per pulse. Call Lightning retries an unloaded sky check once. Disintegrate keeps its fast single hit with less burst damage. Shields cost less to refill.
+- Utility spells and effects that deal their damage separately no longer inherit the Eternal Fireball damage number.
+
+See [all 66 pairs, vanilla comparisons and testing steps](docs/BALANCE.md) for exact numbers. Orbital Strike remains free and Creative only.
 
 ## What changed in 0.2.0
 
@@ -84,7 +93,7 @@ you can find. For example, a T4 caster can drop Drain Life, Slow, Hold Person or
 Each spell has an Eternal twin called `Eternal <Spell>`.
 - **Legendary**, one per stack, and **never used up**. Some Eternals have a higher level than their ammo spell.
 - **Five perks.** Four stat bonuses come first. The fifth is the **signature perk** listed for each spell below.
-- **Stronger hits.** Where a spell has a main hit, the Eternal generally hits about 1.5× harder.
+- **Individual upgrades.** Some increase the main hit. Others add control, extra projectiles or a signature effect while keeping the original hit.
 
 ## Spells
 Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.

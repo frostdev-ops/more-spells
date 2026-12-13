@@ -8,6 +8,8 @@ var evocation = new GreaterEvocationTests();
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
+    SpellCatalog.ManaBudgets,
+    SpellCatalog.SustainedDamage,
     new ControlTests().Fly_uses_Levitate_when_available_and_never_requests_swimming,
     SpellVisuals.AllSpellsHaveEffects,
     GroundZoneChecks.Targeting,
@@ -61,6 +63,7 @@ Action[] tests =
     evocation.The_volley_bonus_preserves_cancellations_and_other_bonus_projectiles,
     evocation.A_zone_signature_is_decided_once_for_the_zone,
     evocation.Call_Lightning_strikes_the_picked_foe_once_a_tick_and_forks_once,
+    evocation.Call_Lightning_defers_only_unloaded_sky,
     evocation.Call_Lightning_picks_at_random_and_never_twice,
     evocation.The_meteors_fall_on_the_aim_point_and_a_ring_around_it,
 ];

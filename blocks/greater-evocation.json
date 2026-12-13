@@ -4,8 +4,7 @@
   //
   // Each signature perk grants its own hidden attribute. An Eternal zone records it at cast time, before
   // anyone enters. Only that Eternal's onHit can apply the bonus. Kiln supplies the base volley for both items.
-  // Numbers sit in the game's band for the tier (see blocks/evocation.json); the Eternal hits about 1.5x harder, costs about 1.3x the mana.
-  // A zone's tick is its main hit, not flat: it is the tooltip number, and the Eternal's damage (its power) reaches it.
+  // Repeating fields use flat pulses. The Eternal multiplier scales both the card and those hits, including the fork.
   // Radiant (Moonbeam) is fire with a silver-white tint. Game buffs used by id: Burning 0x25e2886a.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
@@ -250,24 +249,23 @@
   "spells": {
     // T1: a storm of seeking darts, like the game's Bonestorm but smart. It starts from Bonestorm I, so it plays the game's held
     // channel: hold to keep firing, one dart per release (a charge each, as Bonestorm). Each dart is Kiln's projectile with the
-    // game's homing at a sharp turn: it locks on the enemy you aim at and follows it wherever it goes. 10 shroud for 13 mana a
-    // dart: a T1 bolt's damage per mana (Ray of Frost 30 for 36).
+    // game's homing at a sharp turn: it locks on the enemy you aim at and follows it wherever it goes. Four payments a second.
     "magic-missile": {
       "name": "Magic Missile", "level": 7, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes.",
-      "cast": { "manaCost": 13 },
+      "cast": { "manaCost": 12 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
         "vfx": "missile-dart",
         "onImpact": [ { "vfx": "missile-contact" } ],
-        "onHit": [ { "damage": { "shroud": 10 }, "flinch": "veryLight" } ]
+        "onHit": [ { "damage": { "shroud": 11 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
       "eternal": {
-        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 17, "damage": { "shroud": 15 },
+        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 26, "damage": { "shroud": 16 },
         "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes. It never runs out.",
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "magic-missile-extra-dart" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -279,17 +277,17 @@
     "eldritch-blast": {
       "name": "Eldritch Blast", "level": 13,
       "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back.",
-      "cast": { "manaCost": 70, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "cast": { "manaCost": 52, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
         "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
-        "onHit": [ { "damage": { "shroud": 44 }, "knockback": "big", "flinch": "medium",
+        "onHit": [ { "damage": { "shroud": 48 }, "knockback": "big", "flinch": "medium",
           "vfx": { "name": "impact-rift", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 } },
       "eternal": {
-        "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 90, "damage": { "shroud": 66 },
+        "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 115, "damage": { "shroud": 64 },
         "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back. It never runs out.",
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "eldritch-blast-twin-bolt" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -301,7 +299,7 @@
     "scorching-ray": {
       "name": "Scorching Ray", "level": 16,
       "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning.",
-      "cast": { "manaCost": 85, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 80, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
         "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
@@ -311,7 +309,7 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "name": "Eternal Scorching Ray", "level": 31, "manaCost": 110, "damage": { "fire": 39 },
+        "name": "Eternal Scorching Ray", "level": 31, "manaCost": 145, "damage": { "fire": 32 },
         "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "scorching-ray-extra-rays" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -323,19 +321,19 @@
     "moonbeam": {
       "name": "Moonbeam", "level": 16,
       "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it.",
-      "cast": { "manaCost": 95, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
         "vfx": { "name": "impact-moonbeam", "offset": [0, 0.12, 0] },
         "effects": [
-          { "damage": { "fire": 20 }, "flinch": "none" }
+          { "damage": { "fire": 20, "flat": true }, "flinch": "none" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "name": "Eternal Moonbeam", "level": 31, "manaCost": 120, "damage": { "fire": 30 },
+        "name": "Eternal Moonbeam", "level": 31, "manaCost": 138, "damage": { "mul": 1.5 },
         "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it. It never runs out.",
         "onCast": [ { "run": "more-spells.MoonbeamCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "moonbeam-dazzle" } ],
@@ -351,19 +349,19 @@
     "flaming-sphere": {
       "name": "Flaming Sphere", "level": 17,
       "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
-      "cast": { "manaCost": 100, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
         "vfx": { "name": "flaming-sphere-orb", "offset": [0, 0.8, 0] },
         "effects": [
-          { "damage": { "fire": 4 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
+          { "damage": { "fire": 4, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 3 } },
       "eternal": {
-        "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 130, "damage": { "fire": 6 },
+        "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 162, "damage": { "mul": 1.5 },
         "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning. It never runs out.",
         "onCast": [ { "run": "more-spells.SphereCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "flaming-sphere-scorch" } ],
@@ -374,11 +372,11 @@
     },
 
     // T5: a storm over the ground where you aim (5 m) for 20 seconds. Every two seconds a bolt strikes one foe in it under open sky, picked at random
-    // (C#: the zone reaches every foe, LightningStrike lets the picked one through). The first bolt falls two seconds in. 60 a bolt, 30 a second.
+    // (C#: the zone reaches every foe, LightningStrike lets the picked one through). The first bolt falls two seconds in. 40 per bolt. The Eternal multiplier scales its 20-point fork to 30.
     "call-lightning": {
       "name": "Call Lightning", "level": 29,
       "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe.",
-      "cast": { "manaCost": 160, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
@@ -386,16 +384,16 @@
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 20, "tickEvery": 2,
         "vfx": "call-lightning-strike",
         "effects": [
-          { "run": "more-spells.LightningStrike", "damage": { "lightning": 60 }, "flinch": "heavy", "vfx": "call-lightning-strike" }
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 40, "flat": true }, "flinch": "heavy", "vfx": "call-lightning-strike" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
       "eternal": {
-        "name": "Eternal Call Lightning", "level": 44, "manaCost": 205, "damage": { "lightning": 90 },
+        "name": "Eternal Call Lightning", "level": 44, "manaCost": 245, "damage": { "mul": 1.5 },
         "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe. It never runs out.",
         "onCast": [ { "run": "more-spells.StormCast" } ],
-        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 60 }, "flinch": "light", "vfx": "call-lightning-strike" } ],
+        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 20, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike" } ],
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
@@ -407,18 +405,18 @@
     "wall-of-fire": {
       "name": "Wall of Fire", "level": 30,
       "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it.",
-      "cast": { "manaCost": 150, "animation": "lob" },
+      "cast": { "manaCost": 155, "animation": "lob" },
       "delivery": {
         "type": "zone", "shape": "line", "length": 15, "width": 2, "ahead": 2, "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
         "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
         "effects": [
-          { "damage": { "fire": 18 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
+          { "damage": { "fire": 18, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 1, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 } },
       "eternal": {
-        "name": "Eternal Wall of Fire", "level": 45, "manaCost": 195, "damage": { "fire": 27 },
+        "name": "Eternal Wall of Fire", "level": 45, "manaCost": 220, "damage": { "mul": 1.5 },
         "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
         "onCast": [ { "run": "more-spells.WallCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "wall-of-fire-inferno" } ],
@@ -445,6 +443,7 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 2, "Material_T7_LavaPlant_Magma_Gel": 3, "Material_T7_Celesthium_Bar": 1 } },
       "eternal": {
+        "damage": {},
         "name": "Eternal Meteor Swarm", "level": 50, "manaCost": 390,
         "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them. It never runs out.",
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "meteor-swarm-fifth-meteor" ],

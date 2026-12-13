@@ -47,31 +47,31 @@ public sealed class GreaterEvocationTests
 
     private static readonly Spell[] Spells =
     [
-        new("magic-missile", 7, 13, 10, "magicalFogDamage", 22, 17, 15,
+        new("magic-missile", 7, 12, 11, "magicalFogDamage", 22, 26, 16,
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "magic-missile-extra-dart"], "ba17ae79-81df-599f-b44a-4bdc55ac8dcc",
             [("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Resin", 2), ("Material_T1_Bonemeal", 1)],
             [("Material_T4_Lapislazuli", 3), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)]),
-        new("eldritch-blast", 13, 70, 44, "magicalFogDamage", 28, 90, 66,
+        new("eldritch-blast", 13, 52, 48, "magicalFogDamage", 28, 115, 64,
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "eldritch-blast-twin-bolt"], "3668706a-61a7-5680-b152-f74eb179e4af",
             [("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 2)],
             [("Material_T4_Lapislazuli", 4), ("Material_T4_FellMist", 2), ("Material_T5_Amethyst", 1)]),
-        new("scorching-ray", 16, 85, 26, "magicalFireDamage", 31, 110, 39,
+        new("scorching-ray", 16, 80, 26, "magicalFireDamage", 31, 145, 32,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "scorching-ray-extra-rays"], "94e4c8ed-45a0-5309-b77a-dcfc161afa14",
             [("Material_T3_Bronze_Bar", 2), ("Material_T3_Fossilized_Bone_Dust", 1), ("Material_T3_Ammoniak_Gland", 1)],
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T4_Sulfur", 4)]),
-        new("moonbeam", 16, 95, 20, "magicalFireDamage", 31, 120, 30,
+        new("moonbeam", 16, 86, 20, "magicalFireDamage", 31, 138, 30,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "moonbeam-dazzling-moonlight"], "08e64850-81b4-568a-b6ef-a7df0df121d4",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Ammoniak_Gland", 1)],
             [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T4_FellMist", 2)]),
-        new("flaming-sphere", 17, 100, 4, "magicalFireDamage", 32, 130, 6,
+        new("flaming-sphere", 17, 96, 4, "magicalFireDamage", 32, 162, 6,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "flaming-sphere-clinging-flame"], "9bf638c9-df5b-50e9-b92a-f70a9642538c",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 1), ("Material_T3_Ammoniak_Gland", 3)],
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T4_Sulfur", 5)]),
-        new("call-lightning", 29, 160, 60, "magicalLightningDamage", 44, 205, 90,
+        new("call-lightning", 29, 175, 40, "magicalLightningDamage", 44, 245, 60,
             [Lightning10, ManaCost5, MagicCrit5, Lightning5, "call-lightning-forked-strike"], "9548cd5a-39c1-5762-bc1d-c4add9896e82",
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 1), ("Material_T3_ShroudAdhesive", 1)],
             [("Material_T6_Aquamarine_Dust", 4), ("Material_T6_Gold_Bar", 2), ("Material_T6_Fog_Essence03_ShroudRelic", 2)]),
-        new("wall-of-fire", 30, 150, 18, "magicalFireDamage", 45, 195, 27,
+        new("wall-of-fire", 30, 155, 18, "magicalFireDamage", 45, 220, 27,
             [Fire10, ManaCost5, MagicCrit5, Fire5, "wall-of-fire-roaring-wall"], "c7e78ffd-9b24-50c5-8bc8-e26c885eddc9",
             [("Material_T5_Amethyst", 1), ("Material_T5_Obsidian", 2), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)],
             [("Material_T6_Gold_Bar", 2), ("Material_T6_Green_Vitriol_Dust", 4), ("Material_T6_Aquamarine_Dust", 3)]),
@@ -111,6 +111,7 @@ public sealed class GreaterEvocationTests
                 Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
                 Assert.Equal((double)level, data.Get("itemLevelRange.maxLevel").Number, $"{name}: one level");
                 // the tooltip's first row is the mana cost (Kiln.Blocks puts it first, then the charge time)
+                Assert.Equal((double)mana, data.Get("impactValues.ManaCost").Number, $"{name}: actual mana");
                 Assert.Equal((double)mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
             }
         }
@@ -342,6 +343,16 @@ public sealed class GreaterEvocationTests
             Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 5_000, fork: false, pick: false), "another storm counts for itself");
         }
         finally { GreaterEvocation.Forget(caster); }
+    }
+
+    [KilnTest]
+    public void Call_Lightning_defers_only_unloaded_sky()
+    {
+        Assert.Null(GreaterEvocation.SkyVisibility(new(false, "NotLoaded", false, null)), "retry loading sky");
+        Assert.True(GreaterEvocation.SkyVisibility(new(true, null, true, null)) == true, "clear sky");
+        Assert.True(GreaterEvocation.SkyVisibility(new(true, null, false, null)) == false, "solid roof");
+        Assert.True(GreaterEvocation.SkyVisibility(new(false, "Budget", false, null)) == false, "refused query");
+        Assert.True(GreaterEvocation.SkyVisibility(new(false, "OutOfGrid", false, null)) == false, "missing world");
     }
 
     /// <summary>The pick: one foe at random for the bolt, another for the fork, never the same one twice, none when none is under the sky.</summary>

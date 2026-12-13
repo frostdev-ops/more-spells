@@ -1,5 +1,5 @@
 {
-  // Abjuration: wards on yourself and your friends. First-pass numbers, tuned after play.
+  // Abjuration: wards on yourself and your friends. See docs/BALANCE.md.
   // Code: src/Impacts/SupportSpells.cs (Greater Invisibility's hold on enemy aim, and the Eternals' signature casts); the blocks name its
   // natives with "run".
   //
@@ -126,7 +126,7 @@
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
         { "area": { "radius": 5, "affects": "enemies", "effects": [
-          { "damage": { "shroud": 15, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
+          { "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
             "vfx": { "name": "spirit-verdict", "slot": "chest" },
             "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
         ] } }
@@ -161,14 +161,15 @@
     "mage-armor": {
       "name": "Mage Armor",
       "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
-      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
+      "cast": { "manaCost": 24, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#9b7bff" }, "applies": "mage-armor-ward" } ] },
       "level": 8,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } },
       "eternal": {
-        "level": 10, "manaCost": 16,
+        "damage": {},
+        "level": 10, "manaCost": 38,
         "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T2", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -187,7 +188,8 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
       "eternal": {
-        "level": 15, "manaCost": 24,
+        "damage": {},
+        "level": 15, "manaCost": 42,
         "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
         "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T2", "elemental-ward-siphon" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -209,7 +211,8 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "level": 17, "manaCost": 28,
+        "damage": {},
+        "level": 17, "manaCost": 50,
         "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T2", "lesser-restoration-purity" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -221,14 +224,15 @@
     "greater-invisibility": {
       "name": "Greater Invisibility",
       "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
-      "cast": { "manaCost": 90, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
+      "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "veil-fold", "offset": [0, 1.02, 0] }, "applies": "greater-invisibility-veil" } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } },
       "eternal": {
-        "level": 38, "manaCost": 72,
+        "damage": {},
+        "level": 38, "manaCost": 135,
         "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -236,18 +240,19 @@
       }
     },
 
-    // T5: 15 shroud a second and a slow, to every enemy within 5 m of you, for 30 s.
+    // T5: 10 shroud a second and a slow, to every enemy within 5 m of you, for 30 s.
     "spirit-guardians": {
       "name": "Spirit Guardians",
       "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m.",
-      "cast": { "manaCost": 80, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "cast": { "manaCost": 145, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } },
       "eternal": {
-        "level": 30, "manaCost": 64,
+        "damage": {},
+        "level": 30, "manaCost": 180,
         "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

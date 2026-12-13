@@ -74,17 +74,18 @@
     // door between, no room, too far) gives the charge back once.
     // Kiln's teleport effect ("teleport", at the aim) is not used: it sees no doors, searches up to 10 m for ground past those checks,
     // and gives nothing back when it can't move the caster.
-    // Eternal Blink: its eternal twin, 35 m (the native tells the two apart by the cast) and cheaper; nothing to give back.
+    // Eternal Blink: its eternal twin, 35 m (the native tells the two apart by the cast) with its own price and no ammo refund.
     // Dimension Door (blocks/greater-conjuration.json) runs this same native with its own row of the jump table (120 m).
     "blink": {
       "name": "Blink", "level": 16,
       "description": "Aim at the ground up to 25 m away and release to jump to the final ring position. If you can't get there, you keep the charge.",
-      "cast": { "manaCost": 50, "aim": "ground", "aimRange": 25, "aimRadius": 1, "vfx": "blink-thread" },
+      "cast": { "manaCost": 44, "aim": "ground", "aimRange": 25, "aimRadius": 1, "vfx": "blink-thread" },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": { "name": "impact-blink", "offset": [0, 0.12, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 } },
       "eternal": {
-        "name": "Eternal Blink", "level": 38, "manaCost": 40,
+        "damage": {},
+        "name": "Eternal Blink", "level": 38, "manaCost": 56,
         "description": "Aim at the ground up to 35 m away and release to jump to the final ring position. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_RangedCombat_Charge_Duration_10", "Perk_Mana_Cost_Mod_5", "Perk_Mana_Cost_Mod_10",
                    "blink-eternal-slipstream" ],

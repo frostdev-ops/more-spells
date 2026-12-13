@@ -1,5 +1,7 @@
 # More Spells • recording checklist
 
+For mana and damage, use the [balance checks](BALANCE.md#check-the-balance-in-play) with a fixed staff and equipment.
+
 The numbers follow the [spell book](https://frostdev.io/kiln/morespells) with all filters cleared. Either order works, including inventory order. Flash the selected spell name on screen or say it as you switch. One clear Eternal cast per spell is enough for a first pass.
 
 Keep the health bar, status icons and the target in frame. A second before release and a few seconds after contact usually tell the story. For a lasting effect, take a few steps, turn the camera and let it fade before stacking another. A quick look at the backpack will also show whether the stray Healing Received panel is gone.

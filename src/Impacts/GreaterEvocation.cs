@@ -318,7 +318,8 @@ public static class GreaterEvocation
             {
                 storm.Posted = true;
                 // runs before the next step: after every call of this one
-                scheduler.Post(() => Pick(zone, storm));
+                var tick = storm.TickAt;
+                scheduler.Post(() => _ = PickAsync(zone, storm, tick));
             }
             if (storm.Struck || storm.Strike.IsNone || target != storm.Strike) return false;
             storm.Struck = true;
@@ -335,22 +336,44 @@ public static class GreaterEvocation
 
     /// <summary>Tick thread. Picks the next tick's bolt among the foes this tick reached that stand under open sky (and its fork, with the perk).
     /// A storm whose caster is dead or gone strikes no more.</summary>
-    private static void Pick(uint zone, Storm storm)
+    private static async Task PickAsync(uint zone, Storm storm, long tick)
     {
         try
         {
             List<(EntityId Who, Vector3 At)> foes;
             lock (Gate)
             {
-                if (!Storms.TryGetValue(zone, out var current) || current != storm) return;
+                if (!Storms.TryGetValue(zone, out var current) || current != storm || storm.TickAt != tick) return;
                 foes = [.. storm.Foes];
             }
-            if (!Players.IsPlayer(storm.Caster) || Players.Find(storm.Caster) is not { IsDead: false }) foes.Clear();
-            var open = foes.Where(f => OpenSky(f.At)).Select(f => f.Who).ToList();
+            if (!Players.IsPlayer(storm.Caster) || Players.Find(storm.Caster) is not { IsDead: false }) return;
+            var open = new List<EntityId>();
+            var pending = new List<EntityId>();
+            foreach (var (who, at) in foes)
+            {
+                var visible = OpenSky(new WorldPosition(at.X, at.Y, at.Z));
+                if (visible == true) open.Add(who);
+                else if (visible == null) pending.Add(who);
+            }
+
+            // A newly loaded tile can answer NotLoaded on the first sky query. Retry once
+            // before the next two-second strike, only if no target was already clear.
+            if (open.Count == 0 && pending.Count != 0)
+            {
+                await Later(1000);
+                lock (Gate)
+                    if (!Storms.TryGetValue(zone, out var current) || current != storm || storm.TickAt != tick) return;
+                if (!Players.IsPlayer(storm.Caster) || Players.Find(storm.Caster) is not { IsDead: false }) return;
+                foreach (var who in pending)
+                    if (World.Position(who) is { } at && OpenSky(at) == true) open.Add(who);
+            }
+
             var (strike, forkTo) = Choose(open, storm.Fork, Random.Shared);
             lock (Gate)
-                if (Storms.TryGetValue(zone, out var still) && still == storm) (storm.NextStrike, storm.NextFork) = (strike, forkTo);
+                if (Storms.TryGetValue(zone, out var still) && still == storm && storm.TickAt == tick)
+                    (storm.NextStrike, storm.NextFork) = (strike, forkTo);
         }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: Call Lightning's pick: {ex.Message}");
@@ -368,15 +391,19 @@ public static class GreaterEvocation
         return (open[first], open[second]);
     }
 
+    // Only a tile that is still loading warrants a second read. A blocked or budget-limited ray stays closed.
+    internal static bool? SkyVisibility(VoxelSightResult sight) =>
+        sight.Ok ? sight.Visible : sight.Reason == "NotLoaded" ? null : false;
+
     /// <summary>Tick thread. True when nothing of the world's voxels (ground, rock, a roof) stands above a foe's head. Where Kiln can't tell
     /// (its voxel rays are off here) every foe counts as under the sky, said once in the log; a ray the step's budget refused counts as covered.</summary>
-    private static bool OpenSky(Vector3 at)
+    private static bool? OpenSky(WorldPosition at)
     {
         try
         {
-            var above = new WorldPosition(at.X, at.Y + Head, at.Z);
+            var above = at with { Y = at.Y + Head };
             var sight = Queries.VoxelLineOfSightBetween(above, above with { Y = above.Y + SkyRay });
-            return sight.Ok && sight.Visible;
+            return SkyVisibility(sight);
         }
         catch (KilnUnavailableException ex)
         {

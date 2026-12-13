@@ -24,7 +24,7 @@ internal static class MissileVisuals
         var spell = files[0].GetProperty("spells").GetProperty("magic-missile");
         var shot = spell.GetProperty("delivery");
         var hit = shot.GetProperty("onHit").EnumerateArray().Single();
-        if (hit.TryGetProperty("vfx", out _) || hit.GetProperty("damage").GetProperty("shroud").GetInt32() != 10 ||
+        if (hit.TryGetProperty("vfx", out _) || hit.GetProperty("damage").GetProperty("shroud").GetInt32() != 11 ||
             shot.TryGetProperty("pierce", out var pierce) && pierce.GetInt32() != 0 ||
             !shot.TryGetProperty("homing", out _) || spell.GetProperty("eternal").TryGetProperty("delivery", out _))
             throw new InvalidDataException("Both missile tiers should home and stop on one enemy without an extra hit flash.");

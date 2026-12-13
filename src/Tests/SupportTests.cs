@@ -22,21 +22,21 @@ public sealed class SupportTests
     private static readonly Spell[] Spells =
     [
         // abjuration
-        new("mage-armor", 8, 20, [("Material_T1_Resin", 6), ("Material_T1_Bonemeal", 3), ("Material_T1_Salt", 2)], 10, 16),
-        new("elemental-ward", 13, 30, [("Material_T2_Amber", 4), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 24),
-        new("lesser-restoration", 16, 35, [("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 1)], 17, 28),
-        new("spirit-guardians", 29, 80, [("Material_T5_Amethyst", 3), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 10)], 30, 64),
-        new("greater-invisibility", 37, 90, [("Material_T6_Gold_Bar", 1), ("Material_T6_Aquamarine_Dust", 2), ("Material_T6_Green_Vitriol_Dust", 1)], 38, 72),
+        new("mage-armor", 8, 24, [("Material_T1_Resin", 6), ("Material_T1_Bonemeal", 3), ("Material_T1_Salt", 2)], 10, 38),
+        new("elemental-ward", 13, 30, [("Material_T2_Amber", 4), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 42),
+        new("lesser-restoration", 16, 35, [("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 1)], 17, 50),
+        new("spirit-guardians", 29, 145, [("Material_T5_Amethyst", 3), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 10)], 30, 180),
+        new("greater-invisibility", 37, 115, [("Material_T6_Gold_Bar", 1), ("Material_T6_Aquamarine_Dust", 2), ("Material_T6_Green_Vitriol_Dust", 1)], 38, 135),
         // healing
-        new("healing-word", 13, 30, [("Material_T1_Bonemeal", 3), ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1)], 15, 24),
-        new("bless", 14, 35, [("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 28),
-        new("healing-grove", 23, 55, [("Material_T4_Lapislazuli", 4), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)], 27, 44),
-        new("mass-healing-word", 29, 75, [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 6)], 30, 60),
-        new("mass-cure-wounds", 37, 95, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 1), ("Material_T6_Aquamarine_Dust", 2)], 38, 76),
+        new("healing-word", 13, 30, [("Material_T1_Bonemeal", 3), ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1)], 15, 36),
+        new("bless", 14, 44, [("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 52),
+        new("healing-grove", 23, 60, [("Material_T4_Lapislazuli", 4), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)], 27, 72),
+        new("mass-healing-word", 29, 68, [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 6)], 30, 78),
+        new("mass-cure-wounds", 37, 95, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 1), ("Material_T6_Aquamarine_Dust", 2)], 38, 110),
         // martial
-        new("hunters-mark", 14, 25, [("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 2), ("Material_T2_Glow_Dust", 1)], 15, 20),
-        new("searing-strike", 16, 30, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 24),
-        new("thunder-strike", 17, 30, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 24),
+        new("hunters-mark", 14, 30, [("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 2), ("Material_T2_Glow_Dust", 1)], 15, 35),
+        new("searing-strike", 16, 42, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 50),
+        new("thunder-strike", 17, 36, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 44),
     ];
 
     /// <summary>The statuses the spells own (each is a game buff), by block name.</summary>
@@ -74,6 +74,7 @@ public sealed class SupportTests
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: level");
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{spell.Name}: one level");
             // the tooltip's first row is the mana cost (the lowering puts it first, then the charge time)
+            Assert.Equal((double)spell.Mana, data.Get("impactValues.ManaCost").Number, $"{spell.Name}: actual mana");
             Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{spell.Name}: mana");
         }
     }
@@ -245,8 +246,9 @@ public sealed class SupportTests
             Assert.True((data.Get("flags").Name ?? "").Contains("HasPIDE", StringComparison.Ordinal), $"{spell.Name}: an item of its own, never used up ({data.Get("flags").Name})");
             Assert.Equal((double)spell.EternalLevel, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: the twin's level");
             Assert.True(spell.EternalLevel >= spell.Level, $"{spell.Name}: the twin is not below the spell's level");
+            Assert.Equal((double)spell.EternalMana, data.Get("impactValues.ManaCost").Number, $"{spell.Name}: the twin's actual mana");
             Assert.Equal((double)spell.EternalMana, data.Get("uiValues[0].value").Number, $"{spell.Name}: the twin's mana");
-            Assert.True(spell.EternalMana < spell.Mana, $"{spell.Name}: the twin costs less mana");
+            Assert.True(spell.EternalMana >= spell.Mana, $"{spell.Name}: Eternal price before perks");
             var perks = Enumerable.Range(0, 5).Select(i => data.Get($"perkReferences[{i}]").Guid).ToArray();
             Assert.True(perks.All(p => p != Guid.Empty), $"{spell.Name}: five enhancements, none empty: {string.Join(", ", perks)}");
             Assert.Equal(5, perks.Distinct().Count(), $"{spell.Name}: five different enhancements");

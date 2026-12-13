@@ -1,7 +1,7 @@
 {
   // Greater Conjuration: Cloudkill, Conjure Animals, Blade Barrier, Dimension Door, Earthquake, Shape Earth. Each is an ammo spell (20 per craft at
   // the Alchemist) and an Eternal twin (`eternal`: Legendary, one item, never used up, four game stat perks and a signature perk last).
-  // First-pass numbers from the game's spells of the same tier (Void Hunger, Spirit Guardians, Circle of Death), not yet tried in game.
+  // Mana and damage by tier and delivery are listed in docs/BALANCE.md.
   //
   // What an Eternal is here: the builder's twin casts what the spell casts (the same delivery), so it differs in its level, its perks, its recipe
   // and, where the spell has a non-flat main hit (Earthquake's first shock), the size of that hit. Ticking damage is flat, and a perk can't change a
@@ -214,7 +214,7 @@
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 2 } },
       "eternal": {
         "level": 45,
-        "manaCost": 120,
+        "manaCost": 180,
         "description": "A cloud of poison gas forms ahead of you and rolls forward for 15 seconds. Enemies in it take 16 poison damage a second and move 35% slower. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T2", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -229,7 +229,7 @@
     "conjure-animals": {
       "name": "Conjure Animals", "level": 28,
       "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up.",
-      "cast": { "manaCost": 100, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
+      "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
@@ -239,8 +239,9 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
       "eternal": {
+        "damage": {},
         "level": 45,
-        "manaCost": 80,
+        "manaCost": 135,
         "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -266,7 +267,7 @@
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },
       "eternal": {
         "level": 47,
-        "manaCost": 120,
+        "manaCost": 180,
         "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -303,8 +304,9 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 3, "Material_T6_Green_Vitriol_Dust": 1 } },
       "eternal": {
+        "damage": {},
         "level": 46,
-        "manaCost": 85,
+        "manaCost": 130,
         "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, unless a wall or a closed door is in the way or there is no room to stand, and a glowing door stands at both ends for 20 seconds: anyone who walks into one comes out of the other. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -313,10 +315,8 @@
     },
 
     // T7, [Earthquake]. A zone 15 m in radius at the aim (40 m at most) for 10 s. At once: a 90 blunt shock that knocks enemies down (heavy flinch,
-    // a small push). The zone's first hit and every 2 s after (5 or 6 in all): 15 blunt and a stagger (medium flinch). The first shock is the
-    // spell's main hit (the number on its tooltip, with the staff's power); the ticks are flat. About 165 to 180 a foe in all: under the game's
-    // T7 Chain Lightning (200) and Fireball IV (302), close to Sunburst (140) and Circle of Death (170). Its 15 m reach at 40 m and the
-    // staggering are what it is for. 300 mana, as Meteor Swarm, a little over Sunburst and Circle of Death.
+    // a small push). The first pulse coincides with the shock. Only the stronger hit lands, followed by four flat
+    // 15-point aftershocks at two-second intervals. Stagger and the dig share the cast's placement.
     // One crater where it lands (the spell's onCast, at the same aim point): 2 m of soft ground (the game's softest blast: dirt, sand, snow; 100 to
     // rough wood, under its 150, so a wall only cracks), as the caster, so protection zones and the game's right to terraform and to build in a
     // base hold (a player may dig under their own base, as with a shovel). `keep: false`: it fills back in at the next restart outside a base, as
@@ -325,7 +325,7 @@
     "earthquake": {
       "name": "Earthquake", "level": 46,
       "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
-      "cast": { "manaCost": 300, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
       "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
@@ -338,7 +338,7 @@
         "needs": { "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 2, "Material_T7_Celesthium_Bar": 2 } },
       "eternal": {
         "level": 50,
-        "manaCost": 240,
+        "manaCost": 320,
         "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A harder first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance. It never runs out.",
         "damage": { "blunt": 135 },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor" ],
@@ -366,8 +366,9 @@
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 3, "Material_T1_Tar": 2, "Material_T1_Bonemeal": 2 } },
       "eternal": {
+        "damage": {},
         "level": 16,
-        "manaCost": 8,
+        "manaCost": 12,
         "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

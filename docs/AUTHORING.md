@@ -67,10 +67,11 @@ The offline suite checks item GUIDs against `Kiln.BlockIds`, recipes, signatures
 state. The server tests in `src/Tests/` also check the compiled blocks. Only the client can confirm the final appearance.
 
 ## Numbers
-Start from the game's own spell of the same tier and shape (read them with `./kiln-sdk/kiln catalog search <name>`):
-Fireball/Ice Bolt for projectiles, Shroud Beam for beams, Fire Pillar/Blizzard for zones, Heal Channel for heals. Mana and
-damage within the game's band for that tier; area and control spells cost more and hit less. First pass, tuned after play.
-A spell's first `damage` is its tooltip number and gets the staff's power; ticking damage uses `"flat": true`.
+Use [the balance sheet](BALANCE.md) to match the tier and delivery. Compare a projectile with Ice Bolt or Fireball, a held beam with Shroud Beam and a field with Blizzard. Price a held channel by payments per second and include every projectile from its signature. Test ordinary contact and full exposure for fields.
+
+The first damage in a delivery sets the card and normally draws power from the equipped staff. Use `"flat": true` for repeated field hits. An Eternal that scales flat hits needs `"damage": { "mul": 1.5 }` or another chosen factor. The factor also scales any extra hit on the Eternal delivery, including a fork. Separate status ticks have their own budget.
+
+For a spell without a direct delivery hit, set `"damage": {}` on the Eternal item to clear the starter’s fire power. Keep actual damage on its status, summon or independent effect. Confirm both the card and the item’s mana value with the server tests.
 
 ## Damage types (D&D → Enshrouded)
 fire→fire · cold→ice · lightning→lightning · thunder→lightning + knockback · acid/poison→poison · necrotic/force→shroud ·
@@ -123,7 +124,7 @@ Every spell ships as:
   - **Legendary**, one item (stack 1), **never used up**. It inherits the base level unless a higher level is specified.
   - **Five perks:** four stat perks (the game's perks by name are fine), then one **signature perk** last, an extra effect
     only the Eternal has.
-  - **Main hits** generally do about 1.5x the ammo version's damage.
+  - **Mana and power** depend on the spell’s delivery and its fully unlocked perks. Check the charge and the Eternal together.
   - **Recipes** use 20 charges of the ammo spell plus rare materials at the Alchemist.
   - **Text:** the ammo spell's text plus "It never runs out." Never promise what the Eternal doesn't do.
 

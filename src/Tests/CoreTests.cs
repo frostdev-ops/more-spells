@@ -21,6 +21,32 @@ public sealed class CoreTests
     private const long Alchemist = 0xc86873f9L;
     private static string G(string name) => $"{Mod}.{name}";
 
+    // These cast a status, a summon or a separate ability. None has a direct item hit.
+    // In particular the default Eternal item must not contribute a Fireball's damage.
+    [KilnTest]
+    public void Spells_without_an_item_hit_have_no_inherited_fire_power()
+    {
+        string[] spells =
+        [
+            "armor-of-agathys", "bless", "blink", "conjure-animals", "dimension-door", "elemental-ward",
+            "faerie-fire", "false-life", "feather-fall", "fly", "goodberry", "greater-invisibility",
+            "gust-of-wind", "haste", "healing-grove", "healing-word", "hold-person", "hunters-mark",
+            "lesser-restoration", "light", "longstrider", "mage-armor", "mass-cure-wounds", "mass-healing-word",
+            "meteor-swarm", "searing-strike", "shape-earth", "slow", "spirit-guardians", "spiritual-weapon",
+            "thunder-strike", "web", "word-of-recall"
+        ];
+        foreach (var spell in spells)
+        foreach (var name in new[] { spell, spell + "-eternal" })
+        {
+            var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: item data");
+            Assert.Equal(0.0, data.Get("damageSetup.distribution.magicalFireDamage").Number, $"{name}: inherited fire");
+            int level = (int)data.Get("itemLevelRange.minLevel").Number;
+            int power = (int)((int)(10 * 0.15f * level + 10) * (float)data.Get("damageSetup.dmgMod").Number *
+                              (float)data.Get("damageSetup.speedMod").Number);
+            Assert.Equal(0, power, $"{name}: inherited item power");
+        }
+    }
+
     // The game's perks the Eternals take, by GUID (the local catalog's).
     private static readonly Guid ManaCost5 = Guid.Parse("2434a4d7-14da-405c-a3e6-791851936acc");
     private static readonly Guid ManaCost10 = Guid.Parse("1e65847e-bbf4-44ac-958c-2a68057e0702");
@@ -225,7 +251,7 @@ public sealed class CoreTests
     [KilnTest]
     public void Blink_and_Eternal_Blink_are_spells_of_their_level_and_mana()
     {
-        foreach (var (name, level, mana) in new[] { ("blink", 16, 50), ("blink-eternal", 38, 40) })
+        foreach (var (name, level, mana) in new[] { ("blink", 16, 44), ("blink-eternal", 38, 56) })
         {
             var data = Assert.NotNull(Content.ItemData.Get(G(name)), $"{name}: the item's data");
             Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");

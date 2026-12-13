@@ -33,35 +33,35 @@ public sealed class GreaterConjurationTests
 
     private static readonly Spell[] Spells =
     [
-        new("cloudkill", 29, 150, 45, 120,
+        new("cloudkill", 29, 150, 45, 180,
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 2)],
             [(G("cloudkill"), 20), ("Material_T7_Moonstone", 4), ("Material_T7_Diamond_Dust", 4), ("Material_T7_Sparkling_Dust", 3)],
             ["Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T2", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma"]),
-        new("conjure-animals", 28, 100, 45, 80,
+        new("conjure-animals", 28, 115, 45, 135,
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T5_ChitinPowder", 1), ("Material_T3_ShroudAdhesive", 1)],
             [(G("conjure-animals"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Celesthium_Bar", 2)],
             ["Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics"]),
-        new("blade-barrier", 37, 150, 47, 120,
+        new("blade-barrier", 37, 150, 47, 180,
             [("Material_T6_Gold_Bar", 2), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 1)],
             [(G("blade-barrier"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Celesthium_Bar", 3), ("Material_T7_Sparkling_Dust", 3)],
             ["Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward"]),
-        new("dimension-door", 38, 110, 46, 85,
+        new("dimension-door", 38, 110, 46, 130,
             [("Material_T6_Gold_Bar", 1), ("Material_T6_Aquamarine_Dust", 3), ("Material_T6_Green_Vitriol_Dust", 1)],
             [(G("dimension-door"), 20), ("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 3), ("Material_T7_Sparkling_Dust", 4)],
             ["Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream"]),
-        new("earthquake", 46, 300, 50, 240,
+        new("earthquake", 46, 270, 50, 320,
             [("Material_T7_Moonstone", 3), ("Material_T7_Diamond_Dust", 2), ("Material_T7_Celesthium_Bar", 2)],
             [(G("earthquake"), 20), ("Material_T7_LavaPlant_Magma_Gel", 6), ("Material_T7_Celesthium_Bar", 4), ("Material_T7_Sparkling_Dust", 4)],
             ["Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor"]),
-        new("shape-earth", 6, 10, 16, 8,
+        new("shape-earth", 6, 10, 16, 12,
             [("Material_T1_Resin", 3), ("Material_T1_Tar", 2), ("Material_T1_Bonemeal", 2)],
             [(G("shape-earth"), 20), ("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 4), ("Material_T3_Ammoniak_Gland", 3)],
             ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin"]),
-        new("false-life", 13, 35, 22, 28,
+        new("false-life", 13, 20, 22, 24,
             [("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 1)],
             [(G("false-life"), 20), ("Material_T4_Lapislazuli", 4), ("Material_T4_FellMist", 2), ("Material_T4_Sulfur", 3)],
             ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge"]),
-        new("armor-of-agathys", 17, 45, 29, 36,
+        new("armor-of-agathys", 17, 35, 29, 42,
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1), ("Material_T1_Salt", 4)],
             [(G("armor-of-agathys"), 20), ("Material_T5_Amethyst", 4), ("Material_T5_Obsidian", 3), ("Material_T5_ChitinPowder", 3)],
             ["Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost"]),
@@ -120,9 +120,10 @@ public sealed class GreaterConjurationTests
                 Assert.Equal((double)level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
                 Assert.Equal((double)level, data.Get("itemLevelRange.maxLevel").Number, $"{name}: one level");
                 // the tooltip's first row is the mana cost (Kiln.Blocks puts it first, then the charge time)
+                Assert.Equal((double)mana, data.Get("impactValues.ManaCost").Number, $"{name}: actual mana");
                 Assert.Equal((double)mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
             }
-            Assert.True(spell.EternalMana < spell.Mana && spell.EternalLevel > spell.Level, $"{spell.Name}: the Eternal costs less mana and is of a higher level");
+            Assert.True(spell.EternalMana >= spell.Mana && spell.EternalLevel > spell.Level, $"{spell.Name}: the Eternal costs at least as much mana and is of a higher level");
         }
     }
 

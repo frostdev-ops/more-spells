@@ -31,21 +31,21 @@ public sealed class ControlTests
     private static readonly Spell[] Spells =
     [
         // conjuration
-        new("web", 16, 22, [("Material_T1_SpiderGland", 6), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T1_Resin", 5)]),
-        new("spike-growth", 17, 24, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T1_Charcoal", 5)], "physicalPierceDamage"),
-        new("stinking-cloud", 22, 34, [("Material_T4_Sulfur", 5), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)], "poisonDamage"),
-        new("spiritual-weapon", 24, 36, [("Material_T4_Lapislazuli", 5), ("Material_T4_Iron_Bar", 1), ("Material_T4_FellMist", 1)]),
-        new("goodberry", 5, 8, [("Food_T1_raw_fruit_Red_Berries", 5), ("Material_T1_Bonemeal", 2), ("Material_T1_Resin", 2)]),
+        new("web", 16, 32, [("Material_T1_SpiderGland", 6), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T1_Resin", 5)]),
+        new("spike-growth", 17, 65, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T1_Charcoal", 5)], "physicalPierceDamage"),
+        new("stinking-cloud", 22, 82, [("Material_T4_Sulfur", 5), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)], "poisonDamage"),
+        new("spiritual-weapon", 24, 75, [("Material_T4_Lapislazuli", 5), ("Material_T4_Iron_Bar", 1), ("Material_T4_FellMist", 1)]),
+        new("goodberry", 5, 20, [("Food_T1_raw_fruit_Red_Berries", 5), ("Material_T1_Bonemeal", 2), ("Material_T1_Resin", 2)]),
         new("word-of-recall", 26, 40, [("Material_T4_Lapislazuli", 8), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 2)]),
         // transmutation
-        new("thorn-lash", 8, 8, [("Material_T1_Resin", 5), ("Material_T1_Tar", 1), ("Material_T1_Bonemeal", 2)], "physicalPierceDamage"),
-        new("gust-of-wind", 15, 20, [("Material_T3_Feather", 4), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T1_Resin", 5)]),
-        new("hold-person", 25, 32, [("Material_T4_Lapislazuli", 5), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 2)]),
-        new("slow", 21, 28, [("Material_T4_Lapislazuli", 6), ("Material_T4_Nitrate", 4)]),
-        new("longstrider", 6, 10, [("Material_T1_Salt", 5), ("Material_T1_Resin", 3)]),
+        new("thorn-lash", 8, 38, [("Material_T1_Resin", 5), ("Material_T1_Tar", 1), ("Material_T1_Bonemeal", 2)], "physicalPierceDamage"),
+        new("gust-of-wind", 15, 16, [("Material_T3_Feather", 4), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T1_Resin", 5)]),
+        new("hold-person", 25, 38, [("Material_T4_Lapislazuli", 5), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 2)]),
+        new("slow", 21, 40, [("Material_T4_Lapislazuli", 6), ("Material_T4_Nitrate", 4)]),
+        new("longstrider", 6, 12, [("Material_T1_Salt", 5), ("Material_T1_Resin", 3)]),
         new("feather-fall", 7, 12, [("Material_T1_Salt", 4), ("Material_T1_Bonemeal", 2), ("Material_T1_Resin", 2)]),
-        new("haste", 23, 30, [("Material_T4_Lapislazuli", 5), ("Material_T4_Sulfur", 3), ("Material_T4_Nitrate", 2)]),
-        new("fly", 37, 60, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 5), ("Material_T6_Aquamarine_Dust", 3)]),
+        new("haste", 23, 48, [("Material_T4_Lapislazuli", 5), ("Material_T4_Sulfur", 3), ("Material_T4_Nitrate", 2)]),
+        new("fly", 37, 75, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 5), ("Material_T6_Aquamarine_Dust", 3)]),
         new("light", 5, 3, [("Material_T1_Resin", 1)]),
     ];
 
@@ -56,36 +56,36 @@ public sealed class ControlTests
     private static readonly Eternal[] Eternals =
     [
         // conjuration
-        new("web", 26, 18, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "web-sticky-hide",
+        new("web", 26, 38, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "web-sticky-hide",
             [("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Ammoniak_Gland", 6)]),
-        new("spike-growth", 27, 19, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4"], "spike-growth-thornmail",
+        new("spike-growth", 27, 76, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4"], "spike-growth-thornmail",
             [("Material_T4_Iron_Bar", 3), ("Material_T4_Sulfur", 8), ("Material_T4_FellMist", 2)]),
-        new("stinking-cloud", 32, 27, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4"], "stinking-cloud-foul-breath",
+        new("stinking-cloud", 32, 96, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4"], "stinking-cloud-foul-breath",
             [("Material_T4_Sulfur", 10), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 3)]),
-        new("spiritual-weapon", 34, 29, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "spiritual-weapon-guardian-spirit",
+        new("spiritual-weapon", 34, 90, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "spiritual-weapon-guardian-spirit",
             [("Material_T4_Lapislazuli", 12), ("Material_T4_Iron_Bar", 4), ("Material_T4_FellMist", 3)]),
-        new("goodberry", 15, 6, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "goodberry-wild-bounty",
+        new("goodberry", 15, 22, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "goodberry-wild-bounty",
             [("Material_T2_Amber", 8), ("Material_T2_Glow_Dust", 6)]),
-        new("word-of-recall", 36, 32, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "word-of-recall-travellers-stride",
+        new("word-of-recall", 36, 45, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "word-of-recall-travellers-stride",
             [("Material_T6_Gold_Bar", 2), ("Material_T6_Green_Vitriol_Dust", 8), ("Material_T6_Aquamarine_Dust", 4)]),
         // transmutation
-        new("thorn-lash", 18, 6, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "thorn-lash-barbed-hide",
+        new("thorn-lash", 18, 44, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3"], "thorn-lash-barbed-hide",
             [("Material_T3_Bronze_Bar", 2), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Ammoniak_Gland", 4)]),
-        new("gust-of-wind", 25, 16, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3"], "gust-of-wind-gale-ward",
+        new("gust-of-wind", 25, 20, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3"], "gust-of-wind-gale-ward",
             [("Material_T3_Bronze_Bar", 3), ("Material_T3_Fossilized_Bone_Dust", 8), ("Material_T3_Feather", 6)]),
-        new("hold-person", 34, 26, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4"], "hold-person-numbing-touch",
+        new("hold-person", 34, 46, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4"], "hold-person-numbing-touch",
             [("Material_T4_Lapislazuli", 12), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 3)]),
-        new("slow", 31, 22, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "slow-borrowed-time",
+        new("slow", 31, 48, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4"], "slow-borrowed-time",
             [("Material_T4_Lapislazuli", 12), ("Material_T4_Nitrate", 6), ("Material_T4_FellMist", 2)]),
-        new("longstrider", 16, 8, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2"], "longstrider-easy-breath",
+        new("longstrider", 16, 14, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2"], "longstrider-easy-breath",
             [("Material_T2_Amber", 10), ("Material_T2_Glow_Dust", 8)]),
-        new("feather-fall", 17, 10, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2"], "feather-fall-light-step",
+        new("feather-fall", 17, 15, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2"], "feather-fall-light-step",
             [("Material_T2_Amber", 8), ("Material_T2_CorruptedBoarTusk", 3)]),
-        new("haste", 33, 24, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1"], "haste-quick-feet",
+        new("haste", 33, 56, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1"], "haste-quick-feet",
             [("Material_T4_Lapislazuli", 10), ("Material_T4_Sulfur", 6), ("Material_T4_Nitrate", 4)]),
-        new("fly", 44, 48, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "fly-wind-rider",
+        new("fly", 44, 88, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6"], "fly-wind-rider",
             [("Material_T6_Gold_Bar", 3), ("Material_T6_Aquamarine_Dust", 6), ("Material_T6_Pearl", 4)]),
-        new("light", 15, 2, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2"], "light-radiance",
+        new("light", 15, 3, ["Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2"], "light-radiance",
             [("Material_T2_Glow_Dust", 10), ("Material_T2_Amber", 6)]),
     ];
 
@@ -141,6 +141,7 @@ public sealed class ControlTests
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.minLevel").Number, $"{spell.Name}: level");
             Assert.Equal((double)spell.Level, data.Get("itemLevelRange.maxLevel").Number, $"{spell.Name}: one level");
             // the tooltip's first row is the mana cost (the lowering puts it first, then the charge time)
+            Assert.Equal((double)spell.Mana, data.Get("impactValues.ManaCost").Number, $"{spell.Name}: actual mana");
             Assert.Equal((double)spell.Mana, data.Get("uiValues[0].value").Number, $"{spell.Name}: mana");
             if (spell.Damage is { } field)
                 Assert.InRange(data.Get("damageSetup.distribution." + field).Number, 0.999, 1.001, $"{spell.Name}: its first hit is all {field}");
@@ -269,8 +270,9 @@ public sealed class ControlTests
             Assert.Equal(game.Get("flags").Name, data.Get("flags").Name, $"{name}: the game's eternal's item flags (an item entity of its own: {data.Get("flags").Name})");
             Assert.Equal((double)e.Level, data.Get("itemLevelRange.minLevel").Number, $"{name}: level");
             Assert.Equal((double)e.Level, data.Get("itemLevelRange.maxLevel").Number, $"{name}: one level");
+            Assert.Equal((double)e.Mana, data.Get("impactValues.ManaCost").Number, $"{name}: actual mana");
             Assert.Equal((double)e.Mana, data.Get("uiValues[0].value").Number, $"{name}: mana");
-            Assert.True(e.Mana < Spells.First(x => x.Name == e.Spell).Mana, $"{name}: cheaper than its ammo spell");
+            Assert.True(e.Mana >= Spells.First(x => x.Name == e.Spell).Mana, $"{name}: Eternal price before perks");
             Assert.True(e.Level > Spells.First(x => x.Name == e.Spell).Level, $"{name}: a higher level than its ammo spell");
             Assert.Equal(4, e.GamePerks.Length, $"{name}: four stat perks designed");
             for (var i = 0; i < 4; i++)

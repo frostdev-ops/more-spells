@@ -1,5 +1,5 @@
 {
-  // Martial: spells that help a fighter, cast from a staff. First-pass numbers, tuned after play.
+  // Martial: spells that help a fighter, cast from a staff. See docs/BALANCE.md.
   // Code: src/Impacts/SupportSpells.cs. Hunter's Mark's native records who marked what, and a kill of a marked creature gives the marker
   // 10 mana there (Abilities.Attributes.Add, once per death). The two Strikes need no code: their "ready" status runs its hit itself
   // (onHitDealt: the next melee or ranged hit, then the status is gone). The blocks name the natives with "run".
@@ -103,14 +103,15 @@
     "hunters-mark": {
       "name": "Hunter's Mark",
       "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana.",
-      "cast": { "manaCost": 25, "vfx": { "name": "cast-filament", "tint": "#87dc65" } },
+      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#87dc65" } },
       "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "vfx": "game:Projectile_Player_ArrowT2_Flare", "homing": { "turnSpeed": 60 },
         "onHit": [ { "run": "more-spells.HuntersMarkApply", "applies": "hunters-mark-mark" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 2, "Material_T2_Glow_Dust": 1 } },
       "eternal": {
-        "level": 15, "manaCost": 20,
+        "damage": {},
+        "level": 15, "manaCost": 35,
         "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana. It never runs out. Its last enhancement, Quarry, gives stamina back too.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "hunters-mark-quarry" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -122,14 +123,15 @@
     "searing-strike": {
       "name": "Searing Strike",
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
-      "cast": { "manaCost": 30, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 42, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "level": 17, "manaCost": 24,
+        "damage": {},
+        "level": 17, "manaCost": 50,
         "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -141,14 +143,15 @@
     "thunder-strike": {
       "name": "Thunder Strike",
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back.",
-      "cast": { "manaCost": 30, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 36, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
       "level": 17,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "level": 17, "manaCost": 24,
+        "damage": {},
+        "level": 17, "manaCost": 44,
         "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

@@ -78,6 +78,69 @@ internal static class SpellCatalog
         Check(seen.Count == 132 && icons.Count == 0, $"Expected 66 pairs, found {seen.Count} items and {icons.Count} unused icons");
     }
 
+    // Pre-perk prices. The four native copies take their price from impactValues instead of a spell block.
+    public static void ManaBudgets()
+    {
+        var prices = new Dictionary<string, (int Charge, int Eternal)>();
+        foreach (var path in Directory.EnumerateFiles("blocks", "*.json"))
+        {
+            if (!Read(path).TryGetProperty("spells", out var spells)) continue;
+            foreach (var s in spells.EnumerateObject())
+            {
+                int mana = s.Value.GetProperty("cast").GetProperty("manaCost").GetInt32();
+                if (s.Name == "orbital-strike")
+                {
+                    Check(mana == 0, "Creative Orbital Strike stays free");
+                    continue;
+                }
+                var twin = s.Value.GetProperty("eternal");
+                prices.Add(s.Name, (mana, twin.TryGetProperty("manaCost", out var cost) ? cost.GetInt32() : mana));
+            }
+        }
+        var items = Read("content/core.json").GetProperty("items");
+        int Price(string id) => items.GetProperty(id).GetProperty("impactValues.ManaCost").GetInt32();
+        foreach (var item in items.GetProperty("add").EnumerateArray())
+        {
+            var name = item.GetProperty("name").GetString();
+            if (!name.EndsWith("-eternal"))
+                prices.Add(name["more-spells.".Length..], (Price(name), Price(name + "-eternal")));
+        }
+        Check(prices.Count == 66, "Expected 66 priced pairs");
+        foreach (var (name, (charge, eternal)) in prices)
+            Check(charge > 0 && eternal >= charge && eternal <= 400, $"{name} mana {charge}/{eternal} outside the pre-perk budget");
+        Check(prices["thorn-lash"].Charge is >= 34 and <= 50, "A pull with a bolt must be priced like a bolt");
+        Check(prices["false-life"].Charge < prices["armor-of-agathys"].Charge, "A plain shield should be cheaper than retaliation");
+        Check(prices["blink"].Eternal < prices["dimension-door"].Charge, "A short jump should be cheaper than a party portal");
+    }
+
+    public static void SustainedDamage()
+    {
+        var spells = Read("blocks/greater-evocation.json").GetProperty("spells");
+        // Every primary pulse must opt out of repeated staff power. Kiln scales flat hits with mul.
+        foreach (var (name, kind, pulses, power, eternal) in new[] {
+            ("moonbeam", "fire", 10, 20, 30), ("flaming-sphere", "fire", 60, 4, 6),
+            ("call-lightning", "lightning", 10, 40, 60), ("wall-of-fire", "fire", 15, 18, 27) })
+        {
+            var spell = spells.GetProperty(name);
+            var zone = spell.GetProperty("delivery");
+            var hit = zone.GetProperty("effects")[0].GetProperty("damage");
+            Check(zone.GetProperty("seconds").GetDouble() / zone.GetProperty("tickEvery").GetDouble() == pulses,
+                $"{name} changed pulse budget");
+            Check(hit.TryGetProperty("flat", out var flat) && flat.GetBoolean(), $"{name} repeats staff power");
+            double unit = hit.GetProperty(kind).GetDouble();
+            double multiplier = spell.GetProperty("eternal").GetProperty("damage").GetProperty("mul").GetDouble();
+            Check(unit == power && unit * multiplier == eternal, $"{name} pulse power changed");
+            if (name == "call-lightning")
+                Check(spell.GetProperty("eternal").GetProperty("onHit")[0].GetProperty("damage")
+                    .GetProperty("lightning").GetDouble() * multiplier == 30, "Lightning fork should hit for half");
+        }
+        var aura = Read("blocks/abjuration.json").GetProperty("statuses").GetProperty("spirit-guardians-aura");
+        var pulse = aura.GetProperty("onTick")[0].GetProperty("area").GetProperty("effects")[0].GetProperty("damage");
+        Check(pulse.GetProperty("flat").GetBoolean() &&
+            pulse.GetProperty("shroud").GetDouble() * aura.GetProperty("seconds").GetDouble() / aura.GetProperty("tickEvery").GetDouble() == 300,
+            "Guardians full contact budget changed");
+    }
+
     public static void LootAndTiers()
     {
         var levels = new Dictionary<string, int>();
