@@ -147,7 +147,7 @@
     "cloudkill-miasma": {
       "name": "Miasma",
       "description": "Enemies that hit you are poisoned and slowed for 4 seconds.",
-      "icon": "Perk_Resistance_Poison_T2",
+      "icon": "Perk_Resistance_Poison_T1",
       "onHitTaken": [ { "applies": { "status": "cloudkill-miasma-poison", "seconds": 4 } } ]
     },
     // Eternal Conjure Animals, signature: whoever goes for you is marked for the pack. On a hit taken, not given: with this Eternal selected the
@@ -163,7 +163,7 @@
     "blade-barrier-razor-ward": {
       "name": "Razor Ward",
       "description": "Enemies that hit you bleed for 5 seconds.",
-      "icon": "Perk_Resistance_Cut_T2",
+      "icon": "Perk_Resistance_Cut_T1",
       "onHitTaken": [ { "applies": { "status": "blade-barrier-gashed", "seconds": 5 } } ]
     },
     // Eternal Dimension Door, signature: the shorter cast (2.5 s to about 1.6 s). A stat of the casting player, active while the Eternal is the
@@ -216,7 +216,7 @@
         "level": 45,
         "manaCost": 180,
         "description": "A cloud of poison gas forms ahead of you and rolls forward for 15 seconds. Enemies in it take 16 poison damage a second and move 35% slower. It never runs out.",
-        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T2", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T1", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.cloudkill": 20, "Material_T7_Moonstone": 4, "Material_T7_Diamond_Dust": 4, "Material_T7_Sparkling_Dust": 3 } }
       }
@@ -269,7 +269,7 @@
         "level": 47,
         "manaCost": 180,
         "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second. It never runs out.",
-        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T2", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T1", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.blade-barrier": 20, "Material_T7_Moonstone": 3, "Material_T7_Celesthium_Bar": 3, "Material_T7_Sparkling_Dust": 3 } }
       }

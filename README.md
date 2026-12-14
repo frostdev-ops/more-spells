@@ -14,6 +14,11 @@ More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
 
+## What changed in 0.2.2
+
+- Five Eternal spells — Mage Armor, Elemental Ward, Lesser Restoration, Cloudkill and Blade Barrier — asked for a cut or poison resistance enhancement that only newer game builds have. On an older build the game could not find it, so those spells came up one enhancement short and the log filled with errors. They now use the resistance enhancement every supported build has, and Miasma and Razor Ward get their icon back there too.
+- Nothing changes for spells, recipes or item IDs. On a current game build the five spells keep all five enhancement slots as before.
+
 ## What changed in 0.2.1
 
 - New hosts start with flight enabled. More Spells creates a missing `rules.json` in the host’s Kiln config folder with `allowCharacterFlight` set to `true`. This permission also applies to other mods and Creative. It does not grant permanent flight. Existing files stay untouched.

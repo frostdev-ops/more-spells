@@ -123,7 +123,10 @@ Every spell ships as:
   `content/core.json` copy the game's own Eternal items instead).
   - **Legendary**, one item (stack 1), **never used up**. It inherits the base level unless a higher level is specified.
   - **Five perks:** four stat perks (the game's perks by name are fine), then one **signature perk** last, an extra effect
-    only the Eternal has.
+    only the Eternal has. A game perk by name has to exist on **every game build a player may be on**, not only the newest:
+    `Perk_Resistance_Cut_T2` and `Perk_Resistance_Poison_T2` arrived with the game update of 2026-12-01, and on an older
+    build they left five Eternal spells one perk short (fixed in 0.2.2). The T1 tiers are present on every build. Kiln's
+    lint checks a name against the game data it can see, so it cannot catch this on its own.
   - **Mana and power** depend on the spell’s delivery and its fully unlocked perks. Check the charge and the Eternal together.
   - **Recipes** use 20 charges of the ammo spell plus rare materials at the Alchemist.
   - **Text:** the ammo spell's text plus "It never runs out." Never promise what the Eternal doesn't do.

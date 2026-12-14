@@ -171,7 +171,7 @@
         "damage": {},
         "level": 10, "manaCost": 38,
         "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
-        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T2", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_MushroomDrop_ShroudLiquid": 5 } }
       }
@@ -191,7 +191,7 @@
         "damage": {},
         "level": 15, "manaCost": 42,
         "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
-        "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T2", "elemental-ward-siphon" ],
+        "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T1", "elemental-ward-siphon" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.elemental-ward": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
       }
@@ -214,7 +214,7 @@
         "damage": {},
         "level": 17, "manaCost": 50,
         "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
-        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T2", "lesser-restoration-purity" ],
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T1", "lesser-restoration-purity" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
       }
