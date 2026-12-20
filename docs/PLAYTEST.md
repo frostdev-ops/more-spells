@@ -14,7 +14,8 @@ Keep the health bar, status icons and the target in frame. A second before relea
    should release ice crystals from the staff.
 2. Cast Ray of Frost, Frost Shard and Chill Touch at a dummy and at bare ground. Ray of Frost should leave a ray from the staff, and
    Chill Touch's hit should show a violet hand.
-3. On a host with `"allowCharacterFlight": false`, cast Fly. A chat line should explain the refusal and say whether the charge came back.
+3. On a host with `"allowCharacterFlight": false`, cast Fly from a charge, then its Eternal. Each cast should get a chat line that
+   explains the refusal and names the setting. Only the charge cast should say the charge came back.
 
 ## 0.2.0 checks on Kiln 32.38
 

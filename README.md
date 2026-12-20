@@ -16,13 +16,15 @@ sounds on each client before play.
 
 ## What changed in 0.2.3
 
-- **Casting looks match the spell.** Fire, lightning, earth and nature spells no longer throw ice crystals from the staff as they are cast.
-  Searing Strike, Heat Metal, Scorching Ray and Meteor Swarm release embers. Thunder Strike, Thunderclap, Thunderwave, Lightning Bolt, Shatter
-  and Blade Barrier release sparks. Shape Earth throws grit, Spike Growth and Thorn Lash release spores, and Disintegrate glows red. Ice spells keep their crystals.
+- **Casting looks match the spell.** Only the ice spells (Ray of Frost, Frost Shard and Armor of Agathys) still throw ice crystals from the
+  staff as they are cast. Searing Strike, Heat Metal, Scorching Ray and Meteor Swarm release embers. Thunder Strike, Thunderclap, Thunderwave,
+  Lightning Bolt, Shatter and Blade Barrier release sparks. Shape Earth throws grit, Spike Growth and Thorn Lash release spores, and
+  Disintegrate releases a thin red spiral.
 - **Ray of Frost, Frost Shard and Chill Touch look different.** Ray of Frost leaves a ray of frost from your staff to where the bolt stops.
-  Chill Touch's hit is a violet shroud hand instead of a pale blue spray.
-- **Fly and Word of Recall say why they did nothing.** If a server doesn't allow flight, or Word of Recall can't find your respawn point or carry
-  you home, a chat line explains why and whether your charge came back. Fly's message tells the host which setting allows flight.
+  Chill Touch's hit is a violet shroud hand instead of pale blue trails.
+- **Fly and Word of Recall say why they did nothing.** If Fly can't make you fly, or Word of Recall can't find your respawn point or carry
+  you home, a chat line explains why and says when your charge came back. When the server's rules.json is what keeps flight off, Fly's
+  message tells the host which setting allows it.
 - Nothing changes for spell numbers, recipes or item IDs.
 
 ## What changed in 0.2.2

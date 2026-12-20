@@ -61,7 +61,7 @@
           "emissive": 0.3, "blend": "alpha", "texture": "vfx/smoke.png" },
         { "burst": 9, "lifetime": [0.22, 0.4], "shape": { "sphere": 0.07 }, "spread": "outward", "speed": [0.6, 1.4], "gravity": -7, "drag": 1.2,
           "size": { "linear": [0.04, 0.02] }, "alpha": { "linear": [0.95, 0] }, "color": "#ffffff",
-          "intensity": 1.2, "emissive": 0.6, "blend": "alpha", "texture": "vfx/glow.png" }
+          "intensity": 1.2, "emissive": 0.6, "blend": "additive", "texture": "vfx/glow.png" }
       ]
     },
     "blink-thread": {

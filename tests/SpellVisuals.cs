@@ -15,6 +15,9 @@ internal static class SpellVisuals
                 var path = particle.GetProperty("texture").GetString();
                 Check(path?.StartsWith("vfx/", StringComparison.Ordinal) == true && File.Exists(path),
                     $"{name} has a missing particle texture {path}");
+                // alpha blending (the default) reads the texture's alpha: an RGB PNG draws as an opaque square
+                var alphaBlend = !particle.TryGetProperty("blend", out var blend) || blend.GetString() == "alpha";
+                Check(!alphaBlend || HasAlpha(path!), $"{name} alpha-blends {path}, which has no alpha channel: use additive");
             }
         }
 
@@ -153,5 +156,21 @@ internal static class SpellVisuals
     private static void Check(bool ok, string message)
     {
         if (!ok) throw new InvalidDataException(message);
+    }
+
+    // A PNG with an alpha channel (IHDR colour type 4 or 6) or a tRNS chunk before its image data.
+    private static bool HasAlpha(string path)
+    {
+        var png = File.ReadAllBytes(path);
+        if (png.Length < 26 || png[25] is 4 or 6) return png.Length >= 26;
+        for (var at = 8; at + 8 <= png.Length;)
+        {
+            var length = System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(at));
+            var type = System.Text.Encoding.ASCII.GetString(png, at + 4, 4);
+            if (type == "tRNS") return true;
+            if (type == "IDAT" || length < 0) return false;
+            at += 12 + length;
+        }
+        return false;
     }
 }

@@ -219,6 +219,8 @@ public sealed class ControlTests
     {
         Assert.Equal("Fly • " + ControlSpells.FlightOffText + " Your charge came back. " + ControlSpells.FlightOffHint,
             ControlSpells.RefusalText("Fly", ControlSpells.FlightOffText, true, ControlSpells.FlightOffHint), "an ammo Fly refused: why, refund, how to allow it");
+        Assert.Equal("Fly • " + ControlSpells.FlightUnavailableText,
+            ControlSpells.RefusalText("Fly", ControlSpells.FlightUnavailableText, false), "an Eternal Fly held off by no build hook or another rule set: no rules.json hint");
         Assert.Equal("Word of Recall • " + ControlSpells.RecallBlockedText,
             ControlSpells.RefusalText("Word of Recall", ControlSpells.RecallBlockedText, false), "an Eternal recall refused: no refund line");
         foreach (var (status, native, refunds) in new[] { ("word-of-recall-jump", "RecallBlocked", false), ("word-of-recall-jump-ammo", "RecallBlockedAmmo", true) })

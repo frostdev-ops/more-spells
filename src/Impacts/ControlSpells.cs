@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// What the conjuration and transmutation spells do that blocks can't say. Five things are left of it:
+// What the conjuration and transmutation spells do that blocks can't say. What is left of it:
 //   - Word of Recall's countdown end: the block's status counts the 5 s, and only a countdown that started this session and RAN OUT jumps (a
 //     death, a leave or a cure that ends it early does not), and only to a respawn point that is known; otherwise the ammo version's charge
 //     comes back. The ammo jump also refunds a later teleport refusal through its onFail block.
@@ -36,11 +36,11 @@ internal enum ControlAction
     DisarmOn,
     /// <summary>Heat Metal's disarm ended.</summary>
     DisarmOff,
-    /// <summary>Word of Recall's teleport home was refused after the jump began (an Eternal: nothing to give back).</summary>
+    /// <summary>Word of Recall's teleport home was refused after the jump began (an Eternal, or a cast not seen: nothing to give back).</summary>
     RecallBlocked,
     /// <summary>The same for the ammo version, whose jump gives the charge back.</summary>
     RecallBlockedRefunded,
-    /// <summary>Word of Recall's jump could not start (an Eternal: nothing to give back).</summary>
+    /// <summary>Word of Recall's jump could not start (an Eternal, or a cast not seen: nothing to give back).</summary>
     RecallFailed,
     /// <summary>The same for the ammo version, whose charge came back.</summary>
     RecallFailedRefunded,
@@ -128,7 +128,8 @@ public static class ControlSpells
     [ImpactNative("HeatMetalRearm")]
     public static bool HeatMetalRearm(EntityId target) => Post(ControlAction.DisarmOff, target);
 
-    /// <summary>Eternal Word of Recall's teleport home was refused (word-of-recall-jump's onFail). Always true.</summary>
+    /// <summary>Word of Recall's teleport home was refused on the jump that gives nothing back, an Eternal's or a cast not seen
+    /// (word-of-recall-jump's onFail). Always true.</summary>
     [ImpactNative("RecallBlocked")]
     public static bool RecallBlocked(EntityId target)
     {
@@ -383,7 +384,7 @@ public static class ControlSpells
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: Word of Recall for {who}: the jump did not start ({ex.Message}){(ammo ? ", charge returned" : "")}");
-            // after an await this may not be the tick thread: the handler tells the player there
+            // Events.Enqueue works from any thread, and the handler tells the player on the tick thread
             Post(ammo ? ControlAction.RecallFailedRefunded : ControlAction.RecallFailed, who);
             if (ammo) await GiveBackAsync(who, _recallItems);
         }
@@ -452,12 +453,17 @@ public static class ControlSpells
         // An existing host policy and the negotiated flight hooks still have the final say.
         var pose = FlightRules(Capabilities.Is("rules.flight_levitate"));
         var flight = Rules.Apply(who, pose, null, "more-spells:fly");
-        if (Rules.Of(who).CharacterFlight == CharacterFlightMode.Off)
+        var now = Rules.Of(who);
+        if (now.CharacterFlight == CharacterFlightMode.Off)
         {
             flight.Dispose();
             var ammo = TakeAmmoCast(who, Flight);
-            _log?.Info($"more-spells: Fly for {who}: this server does not allow flight, status taken back{(ammo ? ", charge returned" : "")}");
-            TellRefusal(who, "Fly", FlightOffText, ammo, FlightOffHint);
+            // Denied names "characterFlight" when the host's rules.json is what holds flight off. Otherwise this build has no flight
+            // hooks (characterFlightUnavailable) or another rule set turned flight off, and that setting would not change it.
+            var hostOff = now.Denied.Contains("characterFlight");
+            var off = hostOff ? "this server does not allow flight" : $"flight is off here (denied: {string.Join(", ", now.Denied)})";
+            _log?.Info($"more-spells: Fly for {who}: {off}, status taken back{(ammo ? ", charge returned" : "")}");
+            TellRefusal(who, "Fly", hostOff ? FlightOffText : FlightUnavailableText, ammo, hostOff ? FlightOffHint : null);
             _ = Abilities.RemoveBuff(who, _flightId);
             if (ammo) _ = GiveBackAsync(who, _flyItems);
             return;
@@ -474,6 +480,7 @@ public static class ControlSpells
     internal const string RecallBlockedText = "You couldn't be carried home just now. Try again in a moment.";
     internal const string FlightOffText = "This server doesn't allow flying, so you stay on the ground.";
     internal const string FlightOffHint = "The host can allow it with \"allowCharacterFlight\": true in Kiln's rules.json.";
+    internal const string FlightUnavailableText = "Flying can't be turned on for you here, so you stay on the ground.";
 
     /// <summary>The chat line that tells a player why <paramref name="spell"/> did nothing, and whether its charge came back.</summary>
     internal static string RefusalText(string spell, string why, bool refunded, string? hint = null) =>
@@ -485,7 +492,7 @@ public static class ControlSpells
     {
         try
         {
-            if (Chat.Available && Players.IsPlayer(who)) Chat.Tell(who, RefusalText(spell, why, refunded, hint));
+            if (Chat.Available && Players.Available && Players.IsPlayer(who)) Chat.Tell(who, RefusalText(spell, why, refunded, hint));
         }
         catch (Exception ex)
         {

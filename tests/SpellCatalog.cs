@@ -184,12 +184,17 @@ internal static class SpellCatalog
     {
         var statuses = Read("blocks/conjuration.json").GetProperty("statuses");
         var jump = statuses.GetProperty("word-of-recall-jump").GetProperty("onApply")[0];
-        Check(!jump.TryGetProperty("onFail", out _), "Eternal or untracked recalls must never mint charges");
+        // 0.2.3: a refused jump tells the player why (the run natives); only the ammo jump gives a charge back
+        var told = jump.GetProperty("onFail").EnumerateArray().Single();
+        Check(!told.TryGetProperty("gives", out _), "Eternal or untracked recalls must never mint charges");
+        Check(told.GetProperty("run").GetString() == "more-spells.RecallBlocked", "A refused Eternal recall must tell the player");
         var ammo = statuses.GetProperty("word-of-recall-jump-ammo").GetProperty("onApply")[0];
         Check(jump.GetProperty("teleport").GetProperty("to").GetString() == "respawn" &&
             ammo.GetProperty("teleport").GetProperty("to").GetString() == "respawn", "Recall must go home");
-        var refund = ammo.GetProperty("onFail").EnumerateArray().Single().GetProperty("gives");
+        var failed = ammo.GetProperty("onFail").EnumerateArray().Single();
+        var refund = failed.GetProperty("gives");
         Check(refund.GetProperty("item").GetString() == "more-spells.word-of-recall" &&
             refund.GetProperty("count").GetInt32() == 1, "Failed ammo recall must refund exactly one charge");
+        Check(failed.GetProperty("run").GetString() == "more-spells.RecallBlockedAmmo", "A refused ammo recall must tell the player");
     }
 }
