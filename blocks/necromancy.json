@@ -85,7 +85,7 @@
       "name": "Heat Metal",
       "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
       "level": 16,
-      "cast": { "manaCost": 68, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 68, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": "game:Projectile_Player_Wand_Fire_Heavy_Piercing",
         "onHit": [
@@ -149,7 +149,7 @@
       "name": "Disintegrate",
       "description": "A thin red ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
       "level": 38,
-      "cast": { "manaCost": 195, "vfx": { "name": "cast-splinters", "tint": "#ff4838" } },
+      "cast": { "manaCost": 195, "vfx": { "name": "cast-filament", "tint": "#ff4838" } },
       "delivery": {
         // a bolt too quick to follow (50 m in a quarter second), the fire wand's piercing streak turned red; where it stops, the red ray is
         // drawn back to the caster (DisintegrateRay) with a red flash

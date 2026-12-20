@@ -299,7 +299,7 @@
     "scorching-ray": {
       "name": "Scorching Ray", "level": 16,
       "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning.",
-      "cast": { "manaCost": 80, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 80, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
         "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
@@ -433,7 +433,7 @@
     "meteor-swarm": {
       "name": "Meteor Swarm", "level": 46,
       "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",
-      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": {
         "type": "self",
         "effects": [

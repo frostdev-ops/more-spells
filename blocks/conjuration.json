@@ -87,17 +87,19 @@
       "name": "Recalling", "description": "In a few seconds you will be carried back to where you respawn.",
       "kind": "buff", "seconds": 5
     },
-    // Only a known ammo release can refund an asynchronous refusal. An Eternal or unknown release uses the original jump.
+    // Only a known ammo release can refund an asynchronous refusal. An Eternal or unknown release uses the original jump. Either refusal also
+    // tells the player in chat (ControlSpells.RecallBlocked / RecallBlockedAmmo).
     "word-of-recall-jump-ammo": {
       "name": "Carried Home", "description": "The word is spoken and you are carried home.",
       "kind": "buff", "seconds": 2,
       "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
-        "onFail": [ { "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
+        "onFail": [ { "run": "more-spells.RecallBlockedAmmo", "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
     },
     "word-of-recall-jump": {
       "name": "Carried Home", "description": "The word is spoken and you are carried home.",
       "kind": "buff", "seconds": 2,
-      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion" } ]
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+        "onFail": [ { "run": "more-spells.RecallBlocked" } ] } ]
     }
   },
 
@@ -138,7 +140,7 @@
     "spike-growth": {
       "name": "Spike Growth", "level": 17,
       "description": "Raise a patch of thorns on the chosen ground for 12 seconds. Enemies in them take 12 pierce damage a second and move 40% slower.",
-      "cast": { "aim": "ground", "manaCost": 65, "vfx": { "name": "cast-splinters", "tint": "#70cc3d" } },
+      "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
       "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
         "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
         "effects": [ { "damage": { "pierce": 12, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },

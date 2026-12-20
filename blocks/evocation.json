@@ -150,7 +150,9 @@
             "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "impact-rime", "slot": "chest" },
             "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
           }
-        ]
+        ],
+        // Where the bolt stops (a foe or the ground), a ray of frost is drawn back to the staff (DamageSpells.FrostTrace, ray-of-frost-trace).
+        "onImpact": [ { "run": "more-spells.FrostTrace" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -170,7 +172,7 @@
       "name": "Thunderclap",
       "description": "A sharp crack of thunder around you. It hits everything close and shoves it back a little.",
       "level": 12,
-      "cast": { "manaCost": 48, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 48, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "onCast": [
         { "vfx": { "name": "impact-clap", "offset": [0, 0.16, 0] } }
       ],
@@ -223,7 +225,7 @@
       "name": "Thunderwave",
       "description": "A wave of thunder rolls out from you and throws everything near you back.",
       "level": 14,
-      "cast": { "manaCost": 65, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 65, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "onCast": [
         { "vfx": { "name": "impact-wave", "offset": [0, 0.16, 0] } }
       ],
@@ -315,7 +317,7 @@
       "name": "Shatter",
       "description": "A deafening burst of sound hits and staggers enemies on the ground where you aim.",
       "level": 16,
-      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-splinters", "tint": "#b2a9ff" } },
+      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
@@ -339,7 +341,7 @@
       "name": "Lightning Bolt",
       "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
       "level": 22,
-      "cast": { "manaCost": 108, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
         "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",

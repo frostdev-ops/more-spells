@@ -162,6 +162,7 @@ public static class DamageSpells
     // the caster, victim or rendering service has gone away before the next tick.
     private static readonly VfxId Vine = VfxId.Named("more-spells", "thorn-tether");
     private static readonly VfxId Arc = VfxId.Named("more-spells", "lightning-trace");
+    private static readonly VfxId FrostRay = VfxId.Named("more-spells", "ray-of-frost-trace");
 
     [ImpactNative("ThornTether")]
     public static bool ThornTether(EntityId caster, EntityId target)
@@ -176,6 +177,16 @@ public static class DamageSpells
     {
         if (!caster.IsNone)
             _scheduler?.Post(() => DrawContact(caster, Arc, default, position, 30));
+        return true;
+    }
+
+    /// <summary>Ray of Frost's bolt stopped at <paramref name="position"/> (a foe or the ground): its ray of frost is drawn back to the
+    /// staff, a step later on the tick thread. 47 m: the bolt's 45 m range and the staff's height. Always true: it changes nothing else.</summary>
+    [ImpactNative("FrostTrace")]
+    public static bool FrostTrace(EntityId caster, Vector3 position)
+    {
+        if (!caster.IsNone)
+            _scheduler?.Post(() => DrawContact(caster, FrostRay, default, position, 47));
         return true;
     }
 

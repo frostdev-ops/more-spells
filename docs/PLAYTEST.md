@@ -8,6 +8,14 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.2.3 checks
+
+1. Cast Searing Strike, Thunder Strike, Heat Metal and Shape Earth. Only the ice spells (Ray of Frost, Frost Shard, Armor of Agathys)
+   should release ice crystals from the staff.
+2. Cast Ray of Frost, Frost Shard and Chill Touch at a dummy and at bare ground. Ray of Frost should leave a ray from the staff, and
+   Chill Touch's hit should show a violet hand.
+3. On a host with `"allowCharacterFlight": false`, cast Fly. A chat line should explain the refusal and say whether the charge came back.
+
 ## 0.2.0 checks on Kiln 32.38
 
 1. Hold Blink on a nearby paving stone, sweep to a distant one, and release. Turn the camera as you land.

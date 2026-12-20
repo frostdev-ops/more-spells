@@ -438,6 +438,29 @@ public sealed class DamageTests
         Assert.True(MathF.Abs(from.Y - DamageSpells.RayStartHeight) < 0.01f && from.X > 0, "it leaves at staff height, toward the target");
     }
 
+    /// <summary>0.2.3 (a player saw Ray of Frost, Frost Shard and Chill Touch as one look, and ice on fire and lightning casts): Ray of Frost
+    /// draws a ray of frost back to the staff where its bolt stops, Chill Touch's hit is the shroud hand, and only ice spells release ice
+    /// crystals when cast.</summary>
+    [KilnTest]
+    public void Ray_of_Frost_Chill_Touch_and_each_schools_cast_look_are_told_apart()
+    {
+        var ray = (ProjectileBlock)Typed<SpellBlock>("ray-of-frost").Delivery;
+        Assert.True(ray.OnImpact?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("FrostTrace")) == true,
+            "Ray of Frost's stop draws its ray");
+        Assert.Equal(NativeState.Live, Abilities.Natives.StateOf(Natives.FrostTrace.HashFor(Mod)), "FrostTrace in the server's native registry");
+        var touch = (ProjectileBlock)Typed<SpellBlock>("chill-touch").Delivery;
+        Assert.True(touch.OnHit?.Any(r => r.Inline?.Vfx?.Name.EndsWith("impact-grasp") == true) == true, "Chill Touch's hit is the shroud hand");
+        foreach (var (spell, look) in new[]
+                 {
+                     ("heat-metal", "cast-embers"), ("searing-strike", "cast-embers"), ("scorching-ray", "cast-embers"), ("meteor-swarm", "cast-embers"),
+                     ("thunder-strike", "cast-sparks"), ("thunderclap", "cast-sparks"), ("thunderwave", "cast-sparks"), ("lightning-bolt", "cast-sparks"),
+                     ("shatter", "cast-sparks"), ("blade-barrier", "cast-sparks"), ("shape-earth", "cast-grit"), ("disintegrate", "cast-filament"),
+                     ("spike-growth", "spore-release"), ("thorn-lash", "spore-release"),
+                     ("ray-of-frost", "cast-splinters"), ("frost-shard", "cast-splinters"), ("armor-of-agathys", "cast-splinters"),
+                 })
+            Assert.True(Typed<SpellBlock>(spell).Cast?.Vfx?.Name.EndsWith(look) == true, $"{spell} releases {look}");
+    }
+
     /// <summary>Prismatic Spray shows its fan of colours 7 m out along the aim, not on the caster, and a burst of colours in the hand.</summary>
     [KilnTest]
     public void Prismatic_Spray_lays_its_fan_of_colours_out_along_the_aim()

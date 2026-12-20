@@ -203,12 +203,31 @@ public sealed class ControlTests
             Assert.NotNull(Blocks.Lowered(name, Mod), $"{name}: what the status became");
     }
 
-    /// <summary>Haste's two natives are the only ones left: the berries, Word of Recall's jump and Fly's flight are blocks and events now.</summary>
+    /// <summary>Haste's two natives, and since 0.2.3 the two that tell a player their Word of Recall jump was refused: the berries, the jump
+    /// itself and Fly's flight are blocks and events.</summary>
     [KilnTest]
     public void The_natives_the_blocks_run_are_live()
     {
-        foreach (var native in new[] { Natives.HasteOn, Natives.HasteOff })
+        foreach (var native in new[] { Natives.HasteOn, Natives.HasteOff, Natives.RecallBlocked, Natives.RecallBlockedAmmo })
             Assert.Equal(NativeState.Live, Abilities.Natives.StateOf(native.HashFor(Mod)), $"{native.Name}: in the server's native registry");
+    }
+
+    /// <summary>0.2.3: a refused Word of Recall or Fly says why in chat (before, a charge coming back was the only sign). Both jump statuses
+    /// run the telling native when their teleport is refused, and the ammo jump still gives its charge back in the same effect.</summary>
+    [KilnTest]
+    public void A_refused_Word_of_Recall_or_Fly_tells_the_player_why()
+    {
+        Assert.Equal("Fly • " + ControlSpells.FlightOffText + " Your charge came back. " + ControlSpells.FlightOffHint,
+            ControlSpells.RefusalText("Fly", ControlSpells.FlightOffText, true, ControlSpells.FlightOffHint), "an ammo Fly refused: why, refund, how to allow it");
+        Assert.Equal("Word of Recall • " + ControlSpells.RecallBlockedText,
+            ControlSpells.RefusalText("Word of Recall", ControlSpells.RecallBlockedText, false), "an Eternal recall refused: no refund line");
+        foreach (var (status, native, refunds) in new[] { ("word-of-recall-jump", "RecallBlocked", false), ("word-of-recall-jump-ammo", "RecallBlockedAmmo", true) })
+        {
+            var block = Assert.NotNull(Blocks.Find(status, Mod) as BlockHandle<StatusBlock>, $"the status {status}").Block;
+            var refused = block.OnApply?.SelectMany(r => r.Inline?.OnFail ?? []).Select(r => r.Inline).ToList() ?? [];
+            Assert.True(refused.Any(e => e?.Run is { } run && (run.FullName ?? run.Name).EndsWith(native)), $"{status}: its refused teleport runs {native}");
+            Assert.True(refused.Any(e => e?.Gives != null) == refunds, $"{status}: gives a charge back: {refunds}");
+        }
     }
 
     /// <summary>The natives only post a ControlActionEvent: without MoreSpellsMod.OnLoad calling ControlSpells.Register nothing handles it, and

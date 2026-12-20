@@ -163,7 +163,7 @@
     "thorn-lash": {
       "name": "Thorn Lash", "level": 8,
       "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
-      "cast": { "manaCost": 38, "vfx": { "name": "cast-splinters", "tint": "#70cc3d" } },
+      "cast": { "manaCost": 38, "vfx": "spore-release" },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
         "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
           "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },

@@ -16,6 +16,8 @@
           "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
       ]
     },
+    // Ice spells only: the falling sprites are ice crystals, so any tint still reads as frost (0.2.3: fire, lightning, earth and nature
+    // casts had it too and looked icy). Each school below has its own release.
     "cast-splinters": {
       "particles": [
         { "burst": 10, "lifetime": [0.16, 0.25], "shape": { "sphere": 0.056 }, "spread": "outward", "speed": [0.94, 2.26],
@@ -24,6 +26,42 @@
         { "burst": 4, "lifetime": [0.19, 0.32], "shape": { "sphere": 0.08 }, "speed": [0.44, 0.95], "spread": "outward",
           "gravity": -4, "spin": [-180, 180], "size": { "linear": [0.12, 0.01] }, "alpha": { "linear": [0.8, 0] },
           "color": "#ffffff", "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/impact-ice.png" }
+      ]
+    },
+    // Fire: rising sparks and two or three small licks of flame. White, so the spell's tint sets the colour.
+    "cast-embers": {
+      "particles": [
+        { "burst": 10, "lifetime": [0.22, 0.42], "shape": { "sphere": 0.06 }, "spread": "outward", "speed": [0.6, 1.7],
+          "gravity": 2.6, "drag": 2.2, "align": "velocity", "stretch": 0.07, "size": { "linear": [0.05, 0.012] }, "alpha": { "linear": [0.95, 0] },
+          "color": ["#ffffff", "#fff0d0"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" },
+        { "burst": 3, "lifetime": [0.2, 0.34], "shape": { "sphere": 0.07 }, "spread": "outward", "speed": [0.25, 0.6], "gravity": 1.6,
+          "roll": [-25, 25], "spin": [-40, 40], "size": { "keys": [[0, 0.06], [0.3, 0.2], [1, 0.04]] }, "alpha": { "keys": [[0, 0], [0.2, 0.85], [1, 0]] },
+          "color": "#ffffff", "intensity": 1.8, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/flame.png" }
+      ]
+    },
+    // Lightning (and Blade Barrier's steel): fast sparks and two quick flickers of forked arcs. White, so the tint sets the colour.
+    "cast-sparks": {
+      "particles": [
+        { "burst": 12, "lifetime": [0.08, 0.16], "shape": { "sphere": 0.05 }, "spread": "outward", "speed": [2.2, 4.4], "drag": 3.2,
+          "align": "velocity", "stretch": 0.05, "size": { "linear": [0.045, 0.01] }, "alpha": { "linear": [1, 0] },
+          "color": "#ffffff", "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 2, "lifetime": [0.07, 0.12], "shape": { "sphere": 0.04 }, "speed": 0, "roll": [0, 360],
+          "size": { "linear": [0.16, 0.24] }, "alpha": { "keys": [[0, 1], [0.5, 0.7], [1, 0]] },
+          "color": "#ffffff", "intensity": 2.2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png" },
+        { "burst": 2, "delay": 0.06, "lifetime": [0.06, 0.1], "shape": { "sphere": 0.05 }, "speed": 0, "roll": [0, 360],
+          "size": { "linear": [0.12, 0.18] }, "alpha": { "linear": [0.9, 0] },
+          "color": "#ffffff", "intensity": 2, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-arc.png" }
+      ]
+    },
+    // Earth: a puff of dust and grit that falls away. White, so the tint sets the colour.
+    "cast-grit": {
+      "particles": [
+        { "burst": 2, "lifetime": [0.28, 0.4], "shape": { "sphere": 0.06 }, "spread": "outward", "speed": 0.35, "roll": [0, 360], "spin": [-60, 60],
+          "size": { "linear": [0.14, 0.38] }, "alpha": { "linear": [0.4, 0] }, "color": "#ffffff",
+          "emissive": 0.3, "blend": "alpha", "texture": "vfx/smoke.png" },
+        { "burst": 9, "lifetime": [0.22, 0.4], "shape": { "sphere": 0.07 }, "spread": "outward", "speed": [0.6, 1.4], "gravity": -7, "drag": 1.2,
+          "size": { "linear": [0.04, 0.02] }, "alpha": { "linear": [0.95, 0] }, "color": "#ffffff",
+          "intensity": 1.2, "emissive": 0.6, "blend": "alpha", "texture": "vfx/glow.png" }
       ]
     },
     "blink-thread": {

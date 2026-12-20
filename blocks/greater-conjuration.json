@@ -258,7 +258,7 @@
     "blade-barrier": {
       "name": "Blade Barrier", "level": 37,
       "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
-      "cast": { "manaCost": 150, "vfx": { "name": "cast-splinters", "tint": "#d0e0ff" } },
+      "cast": { "manaCost": 150, "vfx": { "name": "cast-sparks", "tint": "#d0e0ff" } },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
         "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "blade-barrier-cut", "slot": "chest" } } ]
@@ -357,7 +357,7 @@
     "shape-earth": {
       "name": "Shape Earth", "level": 6,
       "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
-      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-splinters", "tint": "#dcb478" } },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },

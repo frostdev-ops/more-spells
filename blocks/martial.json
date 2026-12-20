@@ -123,7 +123,7 @@
     "searing-strike": {
       "name": "Searing Strike",
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
-      "cast": { "manaCost": 42, "vfx": { "name": "cast-splinters", "tint": "#ff7641" } },
+      "cast": { "manaCost": 42, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
       "level": 16,
@@ -143,7 +143,7 @@
     "thunder-strike": {
       "name": "Thunder Strike",
       "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back.",
-      "cast": { "manaCost": 36, "vfx": { "name": "cast-splinters", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 36, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
       "level": 17,

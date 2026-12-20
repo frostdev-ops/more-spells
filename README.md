@@ -14,6 +14,17 @@ More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
 
+## What changed in 0.2.3
+
+- **Casting looks match the spell.** Fire, lightning, earth and nature spells no longer throw ice crystals from the staff as they are cast.
+  Searing Strike, Heat Metal, Scorching Ray and Meteor Swarm release embers. Thunder Strike, Thunderclap, Thunderwave, Lightning Bolt, Shatter
+  and Blade Barrier release sparks. Shape Earth throws grit, Spike Growth and Thorn Lash release spores, and Disintegrate glows red. Ice spells keep their crystals.
+- **Ray of Frost, Frost Shard and Chill Touch look different.** Ray of Frost leaves a ray of frost from your staff to where the bolt stops.
+  Chill Touch's hit is a violet shroud hand instead of a pale blue spray.
+- **Fly and Word of Recall say why they did nothing.** If a server doesn't allow flight, or Word of Recall can't find your respawn point or carry
+  you home, a chat line explains why and whether your charge came back. Fly's message tells the host which setting allows flight.
+- Nothing changes for spell numbers, recipes or item IDs.
+
 ## What changed in 0.2.2
 
 - Five Eternal spells — Mage Armor, Elemental Ward, Lesser Restoration, Cloudkill and Blade Barrier — asked for a cut or poison resistance enhancement that only newer game builds have. On an older build the game could not find it, so those spells came up one enhancement short and the log filled with errors. They now use the resistance enhancement every supported build has, and Miasma and Razor Ward get their icon back there too.

@@ -30,6 +30,24 @@
       ]
     },
 
+    // Ray of Frost's ray (0.2.3): drawn back from where the bolt stopped to the staff, 2 m pieces turned along it (DamageSpells.FrostTrace,
+    // the same row of pieces as Disintegrate's ray): an icy white core, a pale blue sheath and rime that drifts down off it. It makes Ray of
+    // Frost a ray, not one more ice bolt beside Frost Shard.
+    "ray-of-frost-trace": {
+      "cullDistance": [80, 120],
+      "particles": [
+        {"burst": 18, "lifetime": [0.22, 0.36], "speed": 0, "shape": {"box": [0.02, 2.0, 0.02]},
+          "size": {"linear": [0.09, 0]}, "color": ["#ffffff", "#c8f6ff"], "alpha": {"linear": [1, 0]},
+          "intensity": 2.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"},
+        {"burst": 10, "lifetime": [0.3, 0.48], "speed": 0, "shape": {"box": [0.03, 2.0, 0.03]},
+          "size": {"linear": [0.3, 0.08]}, "color": "#5fc4ff", "alpha": {"linear": [0.45, 0]},
+          "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"},
+        {"burst": 4, "lifetime": [0.45, 0.8], "speed": [0.1, 0.5], "spread": "sphere", "shape": {"box": [0.05, 2.0, 0.05]}, "gravity": -1.6,
+          "roll": [0, 360], "spin": [-140, 140], "size": {"linear": [0.07, 0]}, "color": "#e8ffff", "alpha": {"linear": [1, 0]},
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
     // A tight spray from the cold ray. Also used at reduced size on the first hail hit.
     "impact-rime": {
       "particles": [
@@ -230,19 +248,23 @@
       "light": {"color": "#b0cdff", "radius": 4.8, "brightness": 1.3, "lifetime": 10, "fadeIn": 0.32, "fadeOut": 0.45}
     },
 
-    // Five pale trails curl inward as the chill takes hold.
+    // Chill Touch: a ghostly hand of shroud closes on the target while violet trails curl inward. Shroud violet, not ice blue (0.2.3: the
+    // old pale blue read as a third frost spell next to Ray of Frost and Frost Shard).
     "impact-grasp": {
       "particles": [
+        {"burst": 1, "lifetime": 0.62, "speed": 0, "roll": [-18, 18], "size": {"keys": [[0, 0.32], [0.35, 0.78], [1, 0.62]]},
+          "alpha": {"keys": [[0, 0], [0.14, 0.88], [0.62, 0.62], [1, 0]]}, "color": "#e2c2ff", "intensity": 1.9, "emissive": 1,
+          "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-hand.png"},
         {"burst": 8, "maxCount": 8, "lifetime": 0.68, "speed": 0, "size": 0.103, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.32,
-          "color": ["#abffff", "#699eff"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "color": ["#f0d6ff", "#a46bff"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/field.spv", "constants": [2, 0.81, 0.52, 1, 1, 0, 0, 0]} },
         {"burst": 12, "maxCount": 12, "lifetime": 0.78, "speed": 0, "size": 0.135, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]}, "align": "velocity", "stretch": 0.26,
-          "color": ["#96ffce", "#6b51ef"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "color": ["#d29bff", "#5b2fc4"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/field.spv", "constants": [2, 0.66, -0.53, 1.5, 1, 0, 0, 0]} },
         {"burst": 7, "lifetime": [0.41, 0.82], "shape": {"sphere": 0.31}, "speed": 0.3, "gravity": 0.56, "size": {"linear": [0.46, 0.1]}, "alpha": 0.46,
-          "color": "#71d1fe", "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/smoke.png"}
+          "color": "#8a55d6", "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/smoke.png"}
       ],
-      "light": {"color": "#6bbaff", "radius": 1.9, "brightness": 0.83, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
+      "light": {"color": "#9a63ff", "radius": 1.9, "brightness": 0.83, "fadeIn": 0.2, "fadeOut": 0.25, "fog": 0.08}
     },
 
     // Crackling violet shock as the blast pushes a foe back.

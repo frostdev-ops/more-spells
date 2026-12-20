@@ -9,6 +9,7 @@
 //     tells them apart, and an Eternal never gives a charge back.
 //   - Haste's swing speed (two natives named by the blocks with "run").
 //   - The fall rule behind Feather Fall and Fly.
+//   - Telling the player in chat why Word of Recall or Fly did nothing (0.2.3): before, the only sign was a charge coming back.
 //   - Heat Metal's disarm (heat-metal-disarmed, blocks/necromancy.json): a struck creature's Combat feature goes off while the status lasts
 //     (CreatureRef.Features, the mod's own layer) and comes back when it ends, however it ends. Its weapon stays in its hand: hiding or
 //     dropping a creature's weapon is no Kiln API yet. A player is never disarmed.
@@ -35,6 +36,14 @@ internal enum ControlAction
     DisarmOn,
     /// <summary>Heat Metal's disarm ended.</summary>
     DisarmOff,
+    /// <summary>Word of Recall's teleport home was refused after the jump began (an Eternal: nothing to give back).</summary>
+    RecallBlocked,
+    /// <summary>The same for the ammo version, whose jump gives the charge back.</summary>
+    RecallBlockedRefunded,
+    /// <summary>Word of Recall's jump could not start (an Eternal: nothing to give back).</summary>
+    RecallFailed,
+    /// <summary>The same for the ammo version, whose charge came back.</summary>
+    RecallFailedRefunded,
 }
 
 /// <summary>A native posts this for the tick thread to handle.</summary>
@@ -119,6 +128,23 @@ public static class ControlSpells
     [ImpactNative("HeatMetalRearm")]
     public static bool HeatMetalRearm(EntityId target) => Post(ControlAction.DisarmOff, target);
 
+    /// <summary>Eternal Word of Recall's teleport home was refused (word-of-recall-jump's onFail). Always true.</summary>
+    [ImpactNative("RecallBlocked")]
+    public static bool RecallBlocked(EntityId target)
+    {
+        Post(ControlAction.RecallBlocked, target);
+        return true;
+    }
+
+    /// <summary>Word of Recall's teleport home was refused (word-of-recall-jump-ammo's onFail). Always true: false would skip the effect's
+    /// <c>gives</c>, the charge coming back.</summary>
+    [ImpactNative("RecallBlockedAmmo")]
+    public static bool RecallBlockedAmmo(EntityId target)
+    {
+        Post(ControlAction.RecallBlockedRefunded, target);
+        return true;
+    }
+
     private static bool Post(ControlAction action, EntityId who)
     {
         if (who.IsNone) return false;
@@ -162,6 +188,12 @@ public static class ControlSpells
                 case ControlAction.HasteOff: Haste(e.Who, false); break;
                 case ControlAction.DisarmOn: Disarm(e.Who, true); break;
                 case ControlAction.DisarmOff: Disarm(e.Who, false); break;
+                case ControlAction.RecallBlocked or ControlAction.RecallBlockedRefunded:
+                    TellRefusal(e.Who, RecallName, RecallBlockedText, e.Action == ControlAction.RecallBlockedRefunded);
+                    break;
+                case ControlAction.RecallFailed or ControlAction.RecallFailedRefunded:
+                    TellRefusal(e.Who, RecallName, RecallFailedText, e.Action == ControlAction.RecallFailedRefunded);
+                    break;
             }
         }
         catch (Exception ex)
@@ -327,6 +359,7 @@ public static class ControlSpells
         if (home is null)
         {
             _log?.Info($"more-spells: Word of Recall for {who}: no respawn point known{(ammo ? ", charge returned" : "")}");
+            TellRefusal(who, RecallName, RecallNoHomeText, ammo);
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
@@ -334,6 +367,7 @@ public static class ControlSpells
         if (jump == 0)
         {
             _log?.Warn($"more-spells: Word of Recall: the jump status is not defined{(ammo ? ", charge returned" : "")}");
+            TellRefusal(who, RecallName, RecallFailedText, ammo);
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
@@ -349,6 +383,8 @@ public static class ControlSpells
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: Word of Recall for {who}: the jump did not start ({ex.Message}){(ammo ? ", charge returned" : "")}");
+            // after an await this may not be the tick thread: the handler tells the player there
+            Post(ammo ? ControlAction.RecallFailedRefunded : ControlAction.RecallFailed, who);
             if (ammo) await GiveBackAsync(who, _recallItems);
         }
     }
@@ -421,12 +457,40 @@ public static class ControlSpells
             flight.Dispose();
             var ammo = TakeAmmoCast(who, Flight);
             _log?.Info($"more-spells: Fly for {who}: this server does not allow flight, status taken back{(ammo ? ", charge returned" : "")}");
+            TellRefusal(who, "Fly", FlightOffText, ammo, FlightOffHint);
             _ = Abilities.RemoveBuff(who, _flightId);
             if (ammo) _ = GiveBackAsync(who, _flyItems);
             return;
         }
         LastCast.TryRemove((who, Flight), out _);
         Flights[who] = flight;
+    }
+
+    // ------------------------------------------------------------------------------------------------- refusals -----
+
+    private const string RecallName = "Word of Recall";
+    internal const string RecallNoHomeText = "Your respawn point couldn't be found, so you stay where you are.";
+    internal const string RecallFailedText = "The way home couldn't be opened, so you stay where you are.";
+    internal const string RecallBlockedText = "You couldn't be carried home just now. Try again in a moment.";
+    internal const string FlightOffText = "This server doesn't allow flying, so you stay on the ground.";
+    internal const string FlightOffHint = "The host can allow it with \"allowCharacterFlight\": true in Kiln's rules.json.";
+
+    /// <summary>The chat line that tells a player why <paramref name="spell"/> did nothing, and whether its charge came back.</summary>
+    internal static string RefusalText(string spell, string why, bool refunded, string? hint = null) =>
+        $"{spell} • {why}{(refunded ? " Your charge came back." : "")}{(hint is null ? "" : " " + hint)}";
+
+    /// <summary>Tells <paramref name="who"/> in chat why their spell did nothing. Tick thread; never throws (a line nobody gets changes
+    /// nothing else).</summary>
+    private static void TellRefusal(EntityId who, string spell, string why, bool refunded, string? hint = null)
+    {
+        try
+        {
+            if (Chat.Available && Players.IsPlayer(who)) Chat.Tell(who, RefusalText(spell, why, refunded, hint));
+        }
+        catch (Exception ex)
+        {
+            _log?.Info($"more-spells: telling {who} why {spell} did nothing: {ex.Message}");
+        }
     }
 
     private static Player? FindPlayer(EntityId who)
