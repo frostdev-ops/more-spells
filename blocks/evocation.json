@@ -156,6 +156,58 @@
       "kind": "debuff",
       "seconds": 6, "tickEvery": 1,
       "onTick": [ { "damage": { "shroud": 9, "flat": true }, "flinch": "none" } ]
+    },
+
+    // Drenching Orb (0.3.0): a soaked foe's lightning resistance drops by 25% for 10 s, so every lightning spell lands harder on it. As with
+    // Brittle above, the resist adds to the creature's own resistance: the text names the 25% the resist moves, not a damage share. A splash
+    // again restarts the 10 s; it never stacks a second Soaked. Lightning spells of every school combo with it (Thunderclap, Shatter,
+    // Lightning Bolt, Call Lightning, Shocking Darts, Thunder Strike).
+    "drenching-orb-soaked": {
+      "name": "Soaked",
+      "description": "Drenched to the skin: lightning resistance down by 25%.",
+      "kind": "debuff",
+      "seconds": 10,
+      "modifies": { "resist-lightning": -0.25 }
+    },
+    // Eternal Drenching Orb's Deep Soak: 15% more on top of Soaked, 40% in all, for the same 10 s.
+    "drenching-orb-drenched": {
+      "name": "Drenched",
+      "description": "Soaked through: lightning resistance down by a further 15%.",
+      "kind": "debuff",
+      "seconds": 10,
+      "modifies": { "resist-lightning": -0.15 }
+    }
+  },
+
+  "vfx": {
+    // Drenching Orb's ball of water: a clear blue core that wobbles, a sheen, and droplets shed behind it as it flies.
+    "drenching-orb-ball": {
+      "particles": [
+        { "burst": 1, "rate": 24, "maxCount": 4, "lifetime": 0.16, "speed": 0, "size": 0.55, "alpha": 0.55,
+          "color": "#7cc8ff", "intensity": 1.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 1, "rate": 30, "maxCount": 5, "lifetime": 0.12, "speed": 0, "size": 0.3, "alpha": 0.7,
+          "color": "#e8f8ff", "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 2, "rate": 70, "maxCount": 24, "lifetime": [0.25, 0.45], "shape": { "sphere": 0.25 }, "speed": [0.3, 0.9], "spread": "sphere",
+          "gravity": 6, "drag": 0.6, "align": "velocity", "stretch": 0.04, "size": { "linear": [0.09, 0.03] }, "alpha": { "linear": [0.9, 0] },
+          "color": ["#d8f2ff", "#5ab0ff", "#2f6fe0"], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" }
+      ]
+    },
+    // Where it bursts, 4 m across: a flat flash, a ring of spray thrown out and falling, droplets, and a low mist.
+    "drenching-orb-splash": {
+      "particles": [
+        { "burst": 1, "lifetime": 0.3, "speed": 0, "size": { "linear": [0.8, 4.6] }, "alpha": { "linear": [0.7, 0] },
+          "color": ["#e8f8ff", "#5ab0ff"], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 40, "lifetime": [0.45, 0.8], "shape": { "ring": 0.6 }, "spread": "outward", "speed": [4.5, 7.5], "drag": 1.4, "gravity": -9,
+          "align": "velocity", "stretch": 0.06, "size": { "linear": [0.16, 0.05] }, "alpha": { "linear": [0.95, 0] },
+          "color": ["#f0faff", "#8fd0ff", "#3a86ff"], "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "burst": 30, "lifetime": [0.5, 0.9], "shape": { "hemisphere": 0.5 }, "spread": "outward", "speed": [2, 5.5], "drag": 1, "gravity": -10,
+          "size": { "linear": [0.1, 0.03] }, "alpha": { "linear": [1, 0] },
+          "color": ["#ffffff", "#a8dcff"], "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" },
+        { "burst": 8, "lifetime": [0.7, 1.2], "shape": { "disc": 1.8 }, "speed": [0.3, 0.8], "spread": "outward", "roll": [0, 360], "spin": [-40, 40],
+          "size": { "linear": [1.2, 3] }, "color": ["#cfe9ff", "#8cc4f0"], "alpha": { "keys": [[0, 0], [0.2, 0.35], [1, 0]] },
+          "blend": "alpha", "texture": "vfx/smoke.png" }
+      ],
+      "light": { "color": "#8fd0ff", "radius": 6, "brightness": 1.4, "lifetime": 0.4, "fadeOut": 0.35, "fog": 0.2 }
     }
   },
 
@@ -306,6 +358,36 @@
         "damage": { "ice": 57 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+
+    // T2 (0.3.0, "Water Ball", asked for by sailia): an orb of water that bursts 4 m wide where it lands. The foes in the splash take a little
+    // ice (cold water) and are Soaked: 25% less lightning resistance for 10 s. The same splash puts out the flames on you and your allies
+    // (cleanses fire on friends: their Burning, Searing Strike's burn). A smaller hit than Frost Shard for a wider splash and the combo.
+    "drenching-orb": {
+      "name": "Drenching Orb",
+      "description": "An orb of water that bursts where it lands. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies.",
+      "level": 13,
+      "cast": { "manaCost": 50, "vfx": { "name": "cast-filament", "tint": "#7cc8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
+        "vfx": "drenching-orb-ball",
+        "onImpact": [
+          { "area": { "radius": 4, "affects": "enemies", "vfx": "drenching-orb-splash",
+              "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
+          { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 2, "Material_T2_Glow_Dust": 2, "Material_T2_Amber": 1 }
+      },
+      "eternal": {
+        "manaCost": 60,
+        "description": "An orb of water that bursts where it lands, harder than the plain spell. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies. It never runs out. Its last enhancement, Deep Soak, lowers it by 15% more.",
+        "damage": { "ice": 36 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "drenching-orb-deep-soak" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.drenching-orb": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
     },
 
@@ -583,6 +665,13 @@
       "value": "1s",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
       "onHit": [ { "applies": "thunderwave-stun" } ]
+    },
+    "drenching-orb-deep-soak": {
+      "name": "Deep Soak",
+      "description": "Enemies the splash hits are drenched too: their lightning resistance drops by 15% more for 10 seconds, 40% in all.",
+      "value": "15%",
+      "icon": "Perk_DamageMod_Lightning_All_Magical_5",
+      "onHit": [ { "applies": "drenching-orb-drenched" } ]
     },
     "frost-shard-splinters": {
       "name": "Splinters",
