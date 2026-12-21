@@ -7,18 +7,24 @@ using Kiln;
 namespace MoreSpells;
 
 /// <summary>
-/// The Alchemist lists the spells under one heading per school, the README's spell groups, in its Ammo tab beside the game's own spell
-/// headings. Each spell's charges sit next to its Eternal. Without this, each recipe follows the game item it copies: most Eternals
+/// The Alchemist lists the spells under one heading per school, the README's spell groups, in its Ammo tab after the game's own
+/// headings. Each spell's charges sit just before its Eternal. Without this, each recipe follows the game item it copies: most Eternals
 /// (from the Fireball Eternal) went under Fire, most charges (from the Ice Bolt) under Ice, the beams under Special (0.2.3, a player
-/// report). Kiln 32.38 gives a mod's own tab one unnamed list, so the headings go into the game's Ammo tab. Client only: the game's
-/// menu draws them the next time it is opened.
+/// report). Kiln 32.38 gives a mod's own tab one unnamed list, so the headings go into the game's Ammo tab. A recipe in a Kiln
+/// subcategory leaves the place kiln.content picked for it. Client only: the game's menu shows the headings the next time it is opened,
+/// and only those with a recipe the player can see.
 /// </summary>
 internal static class SpellMenu
 {
     /// <summary>The Alchemist's crafting menu (NPC_Crafter_Alchemist01).</summary>
     internal const uint Alchemist = 0xc86873f9;
 
-    /// <summary>The Ammo tab's index in the Alchemist's menu. The game's order is Supplies, Ammo, Production place, ... (CraftingGroups.Alchemist).</summary>
+    /// <summary>The Ammo tab's index among the Alchemist's own tabs, which Kiln counts in the game's data order: Supplies, Ammo,
+    /// Production place, ... (CraftingGroups.Alchemist lists them in that order). Checked against the game's menu data
+    /// (FbUiBundle menu.crafting.recipes, 2026-12): tab 1 is Ammo (a9502a9d-...), with 8 subcategories (an empty unnamed one, then
+    /// Fire, Heal, Ice, Lightning, Poison, Special, Throwables), so the 11 headings make 19 of the 30 a tab may hold (28 on older
+    /// builds). Kiln 32.38 has no API that finds a tab by its GUID. If a game update moved the tab, the headings would go into the tab
+    /// that has this index (Kiln puts an index past the last tab on the last one): the recipes stay listed and craftable.</summary>
     internal const int AmmoTab = 1;
 
     /// <summary>The headings in the menu's order and the spells under each, as the README's spell tables group them.</summary>
@@ -41,7 +47,7 @@ internal static class SpellMenu
 
     private static readonly object Gate = new();
     private static readonly List<CraftingMenuAddition> Placed = [];
-    private static string _placedKey = "";
+    private static string? _placedKey;   // the recipes Placed holds; null: none yet, or a placement that threw half-way
 
     internal static void Register(Mod mod)
     {
@@ -87,11 +93,13 @@ internal static class SpellMenu
                 if (key == _placedKey) return;   // the same recipes as last time: the headings are already there
                 foreach (var addition in Placed) addition.Dispose();
                 Placed.Clear();
-                _placedKey = key;
+                _placedKey = null;
                 foreach (var (heading, recipes) in headings)
                     if (Ui.Crafting.AddSubcategory(Alchemist, AmmoTab, heading, recipes) is { } addition) Placed.Add(addition);
-                log.Info($"more-spells: {Placed.Count} of {headings.Count} spell school headings in the Alchemist's Ammo tab"
-                    + (Placed.Count < headings.Count ? " (Kiln's log says why the rest were refused; those spells stay under the game's headings)" : ""));
+                _placedKey = key;
+                // Kiln checks the tab's room when the menu next opens: a heading refused then is only in kiln.log (kiln.craftmenu)
+                log.Info($"more-spells: {Placed.Count} of {headings.Count} spell school headings given to the Alchemist's Ammo tab; they show"
+                    + " when its menu next opens. kiln.log names any heading Kiln or the menu refused; its spells stay under the game's headings.");
             }
         }
         catch (Exception ex)

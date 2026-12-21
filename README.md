@@ -25,10 +25,10 @@ sounds on each client before play.
 - **Fly and Word of Recall say why they did nothing.** If Fly can't make you fly, or Word of Recall can't find your respawn point or carry
   you home, a chat line explains why and says when your charge came back. When the server's rules.json is what keeps flight off, Fly's
   message tells the host which setting allows it.
-- **The Alchemist lists the spells by school.** Its Ammo tab has a heading for each spell group below (Core Spells, Evocation, Greater
-  Evocation, Conjuration and so on), with each spell's charges next to its Eternal. Before, most Eternals sat under the game's Fire
-  heading and most charges under Ice. Reopen the Alchemist's menu after loading a world if the headings aren't there yet. The headings
-  are in English for now.
+- **The Alchemist lists the spells by school.** Its Ammo tab now has a heading for each spell group below (Core Spells, Evocation,
+  Greater Evocation, Conjuration and so on) after the game's own headings, with each spell's charges just before its Eternal. Before,
+  most Eternals sat under the game's Fire heading and most charges under Ice. As with the game's headings, one shows once the menu lists
+  one of its recipes. If the headings are missing, close the menu and open it again. The headings are in English for now.
 - Nothing changes for spell numbers, recipes or item IDs.
 
 ## What changed in 0.2.2

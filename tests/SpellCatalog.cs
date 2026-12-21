@@ -141,7 +141,8 @@ internal static class SpellCatalog
             "Guardians full contact budget changed");
     }
 
-    public static void LootAndTiers()
+    // Each ammo spell's level by its item name (more-spells.<spell>): the spell blocks and the four copies in content/core.json.
+    private static Dictionary<string, int> Levels()
     {
         var levels = new Dictionary<string, int>();
         foreach (var path in Directory.EnumerateFiles("blocks", "*.json"))
@@ -152,7 +153,15 @@ internal static class SpellCatalog
         foreach (var pair in Read("content/core.json").GetProperty("gear").EnumerateObject())
             if (!pair.Name.EndsWith("-eternal"))
                 levels.Add(pair.Name, pair.Value.GetProperty("levels")[0].GetInt32());
+        return levels;
+    }
 
+    /// <summary>The 66 ammo spells' keys ("fire-breath"), as the recipe names use them.</summary>
+    public static IEnumerable<string> Spells() => Levels().Keys.Select(k => k["more-spells.".Length..]);
+
+    public static void LootAndTiers()
+    {
+        var levels = Levels();
         var tables = Read("blocks/loot.json").GetProperty("lootTables");
         var found = new HashSet<string>();
         int[] minimum = [1, 12, 15, 21, 28, 37, 46, 56];

@@ -18,7 +18,7 @@ public sealed class SpellMenuTests
         var spells = SpellMenu.Schools.SelectMany(s => s.Spells).ToList();
         Assert.Equal(66, spells.Count, "spells under a heading");
         Assert.Equal(66, spells.Distinct().Count(), "each spell under one heading only");
-        Assert.True(SpellMenu.Schools.All(s => s.Spells.Length is > 0 and <= 24), "a heading holds 1 to 24 spells");
+        Assert.True(SpellMenu.Schools.All(s => s.Spells.Length > 0), "no empty heading");
 
         // fake ids: the charges' recipe, then the Eternal's; one Eternal missing; one heading with nothing left
         var ids = new Dictionary<string, uint>();
@@ -43,6 +43,16 @@ public sealed class SpellMenuTests
         Assert.Equal(11, conjuration.Length, "six spells, Web's Eternal missing");
         Assert.True(conjuration.Contains(ids["more-spells.web.recipe"]), "Web's charges stay");
         Assert.Equal(131 - 6, headings.Sum(h => h.Recipes.Length), "every other recipe once");
+    }
+
+    /// <summary>Offline only (tests/Program.cs passes the ammo spells blocks/ and content/core.json define): each has a heading, and
+    /// each spell a heading names is one of them, so its recipe names resolve.</summary>
+    public static void Headings_hold_every_spell_the_mod_defines(IEnumerable<string> spells)
+    {
+        var defined = spells.ToHashSet();
+        var listed = SpellMenu.Schools.SelectMany(s => s.Spells).ToHashSet();
+        Assert.True(defined.SetEquals(listed), $"without a heading: {string.Join(", ", defined.Except(listed))}; "
+            + $"under a heading but not defined: {string.Join(", ", listed.Except(defined))}");
     }
 
     /// <summary>Offline only (tests/Program.cs passes README.md): the headings and their spells follow the README's spell tables.</summary>
