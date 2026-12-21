@@ -5,6 +5,7 @@ var core = new CoreTests();
 var damage = new DamageTests();
 var conjuration = new GreaterConjurationTests();
 var evocation = new GreaterEvocationTests();
+var blink = new BlinkLookTests();
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
@@ -60,6 +61,12 @@ Action[] tests =
     core.Blink_never_lands_past_its_reach,
     core.Ice_Beam_freezes_a_foe_after_three_seconds_of_hits,
     core.Drain_Lifes_heal_glows_at_most_once_every_six_tenths_of_a_second,
+    blink.Each_jump_rushes_the_view_for_its_own_time,
+    blink.The_rush_slides_the_view_by_the_jump_and_keeps_its_turn,
+    blink.The_rush_widens_the_view_by_a_quarter_at_its_middle,
+    blink.The_streak_runs_from_where_they_stood_to_where_they_landed,
+    blink.The_rush_note_crosses_the_wire_unchanged,
+    () => BlinkLookTests.The_streak_look_fits_its_pieces(File.ReadAllText("blocks/impacts.json")),
     damage.Disintegrate_never_digs_in_or_near_a_base_or_while_the_bases_are_unknown,
     damage.Prismatic_Spray_moves_the_whole_hit_onto_one_element_and_only_its_status_follows,
     damage.A_Disintegrate_kill_is_its_casters_kill_of_what_it_struck_once,

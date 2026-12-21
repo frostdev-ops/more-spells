@@ -17,7 +17,7 @@
 //
 // Disintegrate's ray (its onImpact names the native DisintegrateRay with "run"): the bolt is too quick to see, so where it stops a red ray is
 // drawn back to the caster, a row of 2 m pieces (blocks/looks.json: disintegrate-ray) each turned along it. The native only posts the draw
-// to the tick thread (Vfx and World.Position are tick-thread APIs).
+// to the tick thread (Vfx and World.Position are tick-thread APIs). Blink's streak (BlinkLooks) uses the same row with longer pieces.
 using System.Numerics;
 using Kiln;
 
@@ -220,17 +220,19 @@ public static class DamageSpells
     }
 
     /// <summary>The pieces of a ray from <paramref name="start"/> to <paramref name="end"/>: each one's middle and the turn that lays its
-    /// up along the ray, evenly spaced and at most <see cref="RayPieceLength"/> apart, so the 2 m pieces meet. None for a ray under half a
-    /// metre; at most <see cref="MaxRayPieces"/>.</summary>
-    internal static List<(Vector3 Mid, Quaternion Turn)> RayPieces(Vector3 start, Vector3 end)
+    /// up along the ray, evenly spaced and at most <paramref name="pieceLength"/> apart (<see cref="RayPieceLength"/>), so pieces that long
+    /// meet. None for a ray under half a metre; at most <paramref name="maxPieces"/> (<see cref="MaxRayPieces"/>). Blink's streak
+    /// (BlinkLooks) lays longer pieces the same way.</summary>
+    internal static List<(Vector3 Mid, Quaternion Turn)> RayPieces(Vector3 start, Vector3 end, float pieceLength = RayPieceLength,
+        int maxPieces = MaxRayPieces)
     {
         var pieces = new List<(Vector3, Quaternion)>();
         var along = end - start;
         var length = along.Length();
-        if (!(length >= 0.5f) || !float.IsFinite(length)) return pieces;
+        if (!(length >= 0.5f) || !float.IsFinite(length) || !(pieceLength > 0) || maxPieces < 1) return pieces;
         var dir = along / length;
         var turn = GreaterEvocation.UpTo(dir);
-        var count = Math.Min(MaxRayPieces, (int)MathF.Ceiling(length / RayPieceLength));
+        var count = Math.Min(maxPieces, (int)MathF.Ceiling(length / pieceLength));
         var step = length / count;
         for (var i = 0; i < count; i++) pieces.Add((start + dir * (step * (i + 0.5f)), turn));
         return pieces;

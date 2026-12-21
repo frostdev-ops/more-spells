@@ -295,6 +295,28 @@
       ]
     },
 
+    // Blink's and Dimension Door's streak (0.2.3): from where the caster stood to where they landed, 5 m pieces turned along it
+    // (BlinkLooks.Streak, the same row of pieces as Ray of Frost's ray, longer), in Blink's colours: a pale cyan core, motes that rush
+    // toward the landing, stretched by their speed, a soft blue-violet haze and a few sparks. Gone within 0.6 s. 25 particles a piece, at
+    // most 26 pieces (Dimension Door's 120 m): 650 at most, for half a second.
+    "blink-streak": {
+      "cullDistance": [100, 140],
+      "particles": [
+        {"burst": 10, "lifetime": [0.22, 0.4], "speed": 0, "shape": {"box": [0.03, 5.0, 0.03]},
+          "size": {"linear": [0.16, 0]}, "color": ["#f5fdff", "#c0feff"], "alpha": {"linear": [1, 0]},
+          "intensity": 2.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"},
+        {"burst": 8, "lifetime": [0.25, 0.45], "speed": [7, 12], "drag": 4, "shape": {"box": [0.08, 5.0, 0.08]},
+          "align": "velocity", "stretch": 0.09, "size": {"linear": [0.09, 0.02]}, "color": ["#7dabff", "#cb94ff"],
+          "alpha": {"keys": [[0, 0], [0.15, 1], [1, 0]]}, "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"},
+        {"burst": 5, "lifetime": [0.4, 0.6], "speed": 0, "shape": {"box": [0.1, 5.0, 0.1]},
+          "size": {"linear": [0.55, 0.2]}, "color": ["#b897ff", "#7dabff"], "alpha": {"keys": [[0, 0], [0.2, 0.42], [1, 0]]},
+          "intensity": 1.3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png"},
+        {"burst": 2, "lifetime": [0.35, 0.6], "speed": [0.2, 0.7], "spread": "sphere", "shape": {"box": [0.06, 5.0, 0.06]},
+          "roll": [0, 360], "spin": [-160, 160], "size": {"linear": [0.08, 0]}, "color": "#c0feff", "alpha": {"linear": [1, 0]},
+          "intensity": 2, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png"}
+      ]
+    },
+
     "impact-blink": {
       "particles": [
         {"burst": 26, "maxCount": 26, "lifetime": 0.41, "speed": 0, "align": "velocity", "stretch": 0.44,

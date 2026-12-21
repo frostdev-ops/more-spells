@@ -16,7 +16,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
-    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Build;Gameplay;Ui;Client;Creatures;Spawn;Chat;Testing;Audio;Camera</KilnServices>
+    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Build;Gameplay;Ui;Client;Creatures;Spawn;Chat;Testing;Audio;Camera;Network</KilnServices>
     <!-- Particle hooks that follow moving characters require the advanced manifest flag. -->
     <KilnAdvanced>true</KilnAdvanced>
     <KilnGameIds>None</KilnGameIds>

@@ -7,6 +7,7 @@
 // Dimension Door keeps its original fixed entrance preview. Every destination is checked for ground,
 // reach, headroom and line of sight including closed doors. Teleport must use that exact floor.
 // A failed jump refunds a known ammo charge once. Eternal casts never mint charges.
+// The jump's look (BlinkLooks): the caster's view rushes to the landing, and everyone sees a streak along the way.
 // GroundAim uses a checked ring or voxel-only rays: it is not Kiln's aim cache (kiln.AimPoint, the blocks' "at": "aim"), whose four ranges these
 // reaches don't take up.
 // Kiln's own teleport effect is not used: it sees no doors, lets the jump through when its sight ray is refused, searches 10 m for ground
@@ -573,11 +574,14 @@ public static class CoreSpells
     private static async Task MoveAsync(EntityId caster, JumpSpell spell, WorldPosition landing, string? refund)
     {
         TeleportResult result;
-        // Dimension Door leaves a doorway where they stood (DimensionPortals)
+        // Where they stood: Dimension Door leaves a doorway there (DimensionPortals), and every jump's look starts there (BlinkLooks)
+        var door = ReferenceEquals(spell, DoorJump);
         WorldPosition? from = null;
-        if (ReferenceEquals(spell, DoorJump))
-            try { from = Players.PositionOf(caster); }
-            catch (Exception ex) { _log?.Info($"more-spells: {spell.Name} for {caster}: no doorway, their place can't be read: {ex.Message}"); }
+        try { from = Players.PositionOf(caster); }
+        catch (Exception ex) { _log?.Info($"more-spells: {spell.Name} for {caster}: {(door ? "no doorway, " : "")}their place can't be read: {ex.Message}"); }
+        // The caster's game rushes its view to the landing. Told now: the game moves the body 2-3 steps after this call, so the view is on its
+        // way before the landing shows; a move the game refuses ends the rush (BlinkLooks.CancelRush below).
+        var rush = from is { } start ? BlinkLooks.Rush(caster, spell, start, landing) : 0u;
         try
         {
             result = await Teleport.To(caster, landing, new TeleportOptions { FindGround = false });
@@ -589,12 +593,14 @@ public static class CoreSpells
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: {spell.Name} for {caster}: {ex.Message}");
+            BlinkLooks.CancelRush(caster, rush);
             if (refund != null) await GiveAsync(caster, refund, 1);
             return;
         }
         if (!result.Moved)
         {
             _log?.Info($"more-spells: {spell.Name} for {caster} did not move them ({result.Reason})");
+            BlinkLooks.CancelRush(caster, rush);
             if (refund != null) await GiveAsync(caster, refund, 1);
             return;
         }
@@ -606,7 +612,11 @@ public static class CoreSpells
         {
             _log?.Warn($"more-spells: {spell.Name}'s flash for {caster}: {ex.Message}");
         }
-        if (from is { } left && _scheduler is { } scheduler) scheduler.Post(() => DimensionPortals.Open(caster, left, result.Position));
+        if (from is { } left)
+        {
+            BlinkLooks.Streak(left, result.Position);   // everyone sees the way they went
+            if (door && _scheduler is { } scheduler) scheduler.Post(() => DimensionPortals.Open(caster, left, result.Position));
+        }
     }
 
     /// <summary>Whether a landing at <paramref name="to"/> is within <paramref name="range"/> (and the slope's slack) of
