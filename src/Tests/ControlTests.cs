@@ -18,6 +18,18 @@ public sealed class ControlTests
         var rule = ControlSpells.FlightRules(true);
         Assert.True(rule.CharacterFlight == CharacterFlightMode.Unlimited);
         Assert.True(rule.FlightPose == FlightPose.Levitate);
+        // 0.3.0: a slow float, 3 m/s up and down (the game's 8 was far too fast), 7.5 while sprinting: the game's own x2.5 stays
+        foreach (var levitate in new[] { true, false })
+        {
+            var r = ControlSpells.FlightRules(levitate);
+            Assert.Equal<double?>(3.0, r.FlightVerticalSpeed, "Fly climbs and sinks at 3 m/s");
+            Assert.True(r.FlightVerticalSprintFactor == null, "the game's sprint factor stays");
+        }
+        // an older Kiln on the player's game holds the slower climb back, and Fly still flies
+        Assert.True(ControlSpells.SlowClimbDenied(["flightVerticalSpeedUnavailable"]));
+        Assert.True(ControlSpells.SlowClimbDenied(["flightVerticalSprintFactorUnavailable"]));
+        Assert.True(!ControlSpells.SlowClimbDenied(["characterFlight"]), "a host that forbids flight is a refusal, not a slow climb");
+        Assert.True(!ControlSpells.SlowClimbDenied([]));
     }
 
     [KilnTest]

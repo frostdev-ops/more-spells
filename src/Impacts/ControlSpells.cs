@@ -438,12 +438,19 @@ public static class ControlSpells
         finally { File.Delete(temp); }
     }
 
+    /// <summary>How fast Fly climbs (held jump) and sinks (held sneak), in m/s. The game's own is 8 (20 while sprinting), which players found
+    /// far too fast for a floating spell. The sprint factor stays the game's (x2.5: 7.5 m/s), so it is left unset.</summary>
+    internal const double FlightVerticalSpeed = 3;
+
     // The game still handles aim, staff charge and casting. Only choose a body pose while this rule
-    // owns flight. The dive pose is the fallback when the game lacks the upright idle.
+    // owns flight. The dive pose is the fallback when the game lacks the upright idle. Since Kiln 0.2.0-dev.33.23 the rule also slows the
+    // climb and the sink; a joined player whose game has an older Kiln keeps the game's 8 m/s (Denied names flightVerticalSpeedUnavailable),
+    // and still flies.
     internal static PlayerRules FlightRules(bool levitateAvailable) => new()
     {
         CharacterFlight = CharacterFlightMode.Unlimited,
-        FlightPose = levitateAvailable ? FlightPose.Levitate : FlightPose.Superman
+        FlightPose = levitateAvailable ? FlightPose.Levitate : FlightPose.Superman,
+        FlightVerticalSpeed = FlightVerticalSpeed,
     };
 
     private static void Fly(EntityId who, bool on)
@@ -470,7 +477,15 @@ public static class ControlSpells
         }
         LastCast.TryRemove((who, Flight), out _);
         Flights[who] = flight;
+        // Never a refusal: a player whose game can't take the slower climb (an older Kiln) flies at the game's own speed.
+        if (SlowClimbDenied(now.Denied))
+            _log?.Info($"more-spells: Fly for {who}: their game climbs and sinks at its own speed, not {FlightVerticalSpeed} m/s (denied: {string.Join(", ", now.Denied)})");
     }
+
+    /// <summary>Whether the rules in effect hold Fly's slower climb or sink back (a joined player's game with a Kiln older than
+    /// 0.2.0-dev.33.23). Fly still flies then.</summary>
+    internal static bool SlowClimbDenied(IEnumerable<string> denied) =>
+        denied.Any(d => d is "flightVerticalSpeedUnavailable" or "flightVerticalSprintFactorUnavailable");
 
     // ------------------------------------------------------------------------------------------------- refusals -----
 

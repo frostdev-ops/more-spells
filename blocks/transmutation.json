@@ -127,7 +127,7 @@
     // Fly: the character flies while it lasts, and no fall hurts; then a soft landing. The flight rule itself follows this status:
     // src/Impacts/ControlSpells.cs turns it on when the status is gained and off when it ends, by any way (BuffGainedEvent, BuffEndedEvent).
     "fly-flight": {
-      "name": "Fly", "description": "You fly: jump to climb, sneak to sink. Falls don't hurt you.",
+      "name": "Fly", "description": "You fly: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you.",
       "kind": "buff", "seconds": 30,
       "onExpire": [ { "applies": "fly-landing" } ]
     },
@@ -295,11 +295,12 @@
       }
     },
 
-    // T6, the caster: 30 s of flight, then 10 s of soft landing. The server's rules.json must have allowCharacterFlight on;
+    // T6, the caster: 30 s of flight, then 10 s of soft landing. Since 0.3.0 the flight climbs and sinks at 3 m/s (7.5 sprinting), not
+    // the game's 8 (20): ControlSpells.FlightRules. The server's rules.json must have allowCharacterFlight on;
     // where it is off the flight status is taken back and the ammo version's charge comes back (src/Impacts/ControlSpells.cs; an Eternal has none).
     "fly": {
       "name": "Fly", "level": 37,
-      "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
+      "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
       "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -307,7 +308,7 @@
       "eternal": {
         "damage": {},
         "name": "Eternal Fly", "level": 44, "manaCost": 88,
-        "description": "You fly for 30 seconds: jump to climb, sneak to sink. Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
+        "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "fly-wind-rider" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.fly": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Aquamarine_Dust": 6, "Material_T6_Pearl": 4 } }
