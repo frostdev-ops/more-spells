@@ -65,7 +65,7 @@ internal static class SpellVisuals
             }
         }
         Check(spells.Remove("orbital-strike"), "The creative spell must include VFX");
-        Check(spells.Count == 66, $"Checked only {spells.Count} distinct spells");
+        Check(spells.Count == 73, $"Checked only {spells.Count} distinct spells");
     }
 
     public static void SpellVolumes()

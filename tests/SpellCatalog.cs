@@ -75,7 +75,7 @@ internal static class SpellCatalog
             Item(name["more-spells.".Length..], item.GetProperty("guid").GetGuid(), recipe,
                 recipe.GetProperty("outputs")[0].GetProperty("count").GetInt32(), spent);
         }
-        Check(seen.Count == 132 && icons.Count == 0, $"Expected 66 pairs, found {seen.Count} items and {icons.Count} unused icons");
+        Check(seen.Count == 146 && icons.Count == 0, $"Expected 73 pairs, found {seen.Count} items and {icons.Count} unused icons");
     }
 
     // Pre-perk prices. The four native copies take their price from impactValues instead of a spell block.
@@ -105,7 +105,7 @@ internal static class SpellCatalog
             if (!name.EndsWith("-eternal"))
                 prices.Add(name["more-spells.".Length..], (Price(name), Price(name + "-eternal")));
         }
-        Check(prices.Count == 66, "Expected 66 priced pairs");
+        Check(prices.Count == 73, "Expected 73 priced pairs");
         foreach (var (name, (charge, eternal)) in prices)
             Check(charge > 0 && eternal >= charge && eternal <= 400, $"{name} mana {charge}/{eternal} outside the pre-perk budget");
         Check(prices["thorn-lash"].Charge is >= 34 and <= 50, "A pull with a bolt must be priced like a bolt");
@@ -156,7 +156,7 @@ internal static class SpellCatalog
         return levels;
     }
 
-    /// <summary>The 66 ammo spells' keys ("fire-breath"), as the recipe names use them.</summary>
+    /// <summary>The 73 ammo spells' keys ("fire-breath"), as the recipe names use them.</summary>
     public static IEnumerable<string> Spells() => Levels().Keys.Select(k => k["more-spells.".Length..]);
 
     public static void LootAndTiers()
@@ -186,7 +186,56 @@ internal static class SpellCatalog
             }
             Check(choices.Count >= 2, $"{name}: expected a selection of spells");
         }
-        Check(found.Count == 66 && found.SetEquals(levels.Keys), "Each ammo spell must be discoverable");
+        Check(found.Count == 73 && found.SetEquals(levels.Keys), "Each ammo spell must be discoverable");
+    }
+
+    // 0.3.0's seven new spells: what their texts promise, read from the blocks the game gets.
+    public static void NewSpellsOfThreeOh()
+    {
+        // Drenching Orb soaks the foes it splashes: 25% less lightning resistance for a while; the Eternal's Deep Soak adds to it.
+        var evocation = Read("blocks/evocation.json");
+        var statuses = evocation.GetProperty("statuses");
+        var orb = evocation.GetProperty("spells").GetProperty("drenching-orb");
+        var splash = orb.GetProperty("delivery").GetProperty("onImpact")[0].GetProperty("area");
+        var soakedName = splash.GetProperty("effects")[0].GetProperty("applies").GetString()!;
+        var soaked = statuses.GetProperty(soakedName);
+        Check(splash.GetProperty("affects").GetString() == "enemies" && soaked.GetProperty("kind").GetString() == "debuff" &&
+            soaked.GetProperty("modifies").GetProperty("resist-lightning").GetDouble() == -0.25 && soaked.GetProperty("seconds").GetDouble() >= 8,
+            "Drenching Orb must soak the foes it splashes: 25% less lightning resistance for a while");
+        var deep = evocation.GetProperty("perks").GetProperty("drenching-orb-deep-soak").GetProperty("onHit")[0]
+            .GetProperty("applies").GetString()!;
+        Check(deep != soakedName && statuses.GetProperty(deep).GetProperty("modifies")
+            .GetProperty("resist-lightning").GetDouble() < 0, "Deep Soak must be a second status, so it adds to Soaked instead of replacing it");
+
+        // The darts: Magic Missile's stream in four elements. Each Eternal hits about as much harder than its ammo spell as Magic Missile's.
+        var greater = Read("blocks/greater-evocation.json").GetProperty("spells");
+        double Hit(JsonElement spell, string kind) =>
+            spell.GetProperty("delivery").GetProperty("onHit")[0].GetProperty("damage").GetProperty(kind).GetDouble();
+        var missile = greater.GetProperty("magic-missile");
+        var lift = missile.GetProperty("eternal").GetProperty("damage").GetProperty("shroud").GetDouble() / Hit(missile, "shroud");
+        foreach (var (name, kind) in new[] { ("fire-darts", "fire"), ("frost-darts", "ice"), ("shocking-darts", "lightning"), ("venom-darts", "poison") })
+        {
+            var dart = greater.GetProperty(name);
+            var eternal = dart.GetProperty("eternal").GetProperty("damage").GetProperty(kind).GetDouble() / Hit(dart, kind);
+            Check(Math.Abs(eternal - lift) < 0.1, $"{name}: its Eternal should hit about {lift:0.00}x its ammo spell, as Magic Missile's ({eternal:0.00}x)");
+            Check(dart.GetProperty("level").GetInt32() > missile.GetProperty("level").GetInt32() &&
+                dart.GetProperty("cast").GetProperty("manaCost").GetInt32() > missile.GetProperty("cast").GetProperty("manaCost").GetInt32(),
+                $"{name}: an element on top of Magic Missile comes later and costs more");
+        }
+
+        // Warding Circle's and Resurrection's texts say the numbers the blocks and the code use.
+        var abjuration = Read("blocks/abjuration.json");
+        var circle = abjuration.GetProperty("spells").GetProperty("warding-circle");
+        var zone = circle.GetProperty("delivery");
+        var ward = abjuration.GetProperty("statuses").GetProperty(zone.GetProperty("effects")[0].GetProperty("applies").GetString()!);
+        var text = circle.GetProperty("description").GetString()!;
+        Check(text.Contains($"{zone.GetProperty("seconds").GetInt32()} seconds") && text.Contains($"Every {zone.GetProperty("tickEvery").GetInt32()} seconds") &&
+            text.Contains($"next {ward.GetProperty("absorbs").GetProperty("amount").GetInt32()} damage") && text.Contains("explosions"),
+            "Warding Circle's text must say its time, its pulse, its shield and that explosions count");
+        var raise = Read("blocks/healing.json").GetProperty("spells").GetProperty("resurrection");
+        foreach (var said in new[] { raise.GetProperty("description").GetString()!, raise.GetProperty("eternal").GetProperty("description").GetString()! })
+            Check(said.Contains($"within {MoreSpells.Resurrection.Reach:0} m") && said.Contains("half their health") &&
+                MoreSpells.Resurrection.HealthShare == 0.5f, "Resurrection's texts must say the reach and the health the code gives");
     }
 
     public static void RecallRefund()

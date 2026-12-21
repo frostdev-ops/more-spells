@@ -6,6 +6,7 @@ var damage = new DamageTests();
 var conjuration = new GreaterConjurationTests();
 var evocation = new GreaterEvocationTests();
 var blink = new BlinkLookTests();
+var raise = new ResurrectionTests();
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
@@ -81,6 +82,11 @@ Action[] tests =
     evocation.Call_Lightning_defers_only_unloaded_sky,
     evocation.Call_Lightning_picks_at_random_and_never_twice,
     evocation.The_meteors_fall_on_the_aim_point_and_a_ring_around_it,
+    raise.Resurrection_raises_only_the_nearest_downed_ally_within_thirty_metres,
+    raise.Mass_Revival_raises_every_downed_ally_in_reach_nearest_first_at_most_eight,
+    raise.With_nobody_to_raise_the_caster_is_told_why_and_only_an_ammo_cast_is_told_its_charge_came_back,
+    raise.Hallowed_Ground_stays_with_its_circle_for_every_pulse,
+    SpellCatalog.NewSpellsOfThreeOh,
 ];
 
 int failed = 0;

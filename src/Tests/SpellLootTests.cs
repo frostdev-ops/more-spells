@@ -106,6 +106,6 @@ public sealed class SpellLootTests
                 Assert.True(result[0].Count is >= 1 and <= 6, "sample size");
             }
         }
-        Assert.Equal(66, spells.Count, "all ammo spells in treasure");
+        Assert.Equal(73, spells.Count, "all ammo spells in treasure");
     }
 }

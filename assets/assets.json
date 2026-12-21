@@ -295,6 +295,16 @@
     },
     {
       "kind": "icon",
+      "guid": "a49aeed4-0ba9-5b13-80d8-7dfd88786b39",
+      "file": "icons/drenching-orb.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "3bd55d3e-0381-5a40-b969-ca363efbe5f0",
+      "file": "icons/drenching-orb-eternal.png"
+    },
+    {
+      "kind": "icon",
       "guid": "427fa204-c5fe-546d-becc-4314f7d8f0d7",
       "file": "icons/earthquake.png"
     },
@@ -365,6 +375,16 @@
     },
     {
       "kind": "icon",
+      "guid": "c4560df2-4f75-593c-8ccc-0069d9c3dd8d",
+      "file": "icons/fire-darts.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "b9113b06-6857-5bd0-9b98-870fcb3db3cf",
+      "file": "icons/fire-darts-eternal.png"
+    },
+    {
+      "kind": "icon",
       "guid": "7c32ff10-ce29-5ef3-998b-896de191cb30",
       "file": "icons/flaming-sphere.png"
     },
@@ -382,6 +402,16 @@
       "kind": "icon",
       "guid": "0da8f920-b2db-5afe-a179-096e5dcb846e",
       "file": "icons/fly-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "1ade01bb-d4c6-538a-9111-f6ae31853dfb",
+      "file": "icons/frost-darts.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "65c8ca7a-f762-513c-8c44-897c19ba24c1",
+      "file": "icons/frost-darts-eternal.png"
     },
     {
       "kind": "icon",
@@ -640,6 +670,16 @@
     },
     {
       "kind": "icon",
+      "guid": "dc2e23d6-9500-5508-a471-a44d53bf21f1",
+      "file": "icons/resurrection.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "d1e4e983-3fd4-5a53-bdbc-55b40e3f6173",
+      "file": "icons/resurrection-eternal.png"
+    },
+    {
+      "kind": "icon",
       "guid": "e208041e-ec01-5694-b843-4b320635ee1b",
       "file": "icons/scorching-ray.png"
     },
@@ -677,6 +717,16 @@
       "kind": "icon",
       "guid": "0033b639-0f1c-54bc-9e96-f99c58279891",
       "file": "icons/shatter-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "106e32fc-017d-55f2-93de-d4859827aa86",
+      "file": "icons/shocking-darts.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "5518a810-ac9b-5942-8ba0-8030a4c1d9b6",
+      "file": "icons/shocking-darts-eternal.png"
     },
     {
       "kind": "icon",
@@ -780,6 +830,16 @@
     },
     {
       "kind": "icon",
+      "guid": "9d242612-ad34-543c-a53a-73a07bf8eee8",
+      "file": "icons/venom-darts.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "c6e12fde-fc83-501e-adc3-99ab134c9508",
+      "file": "icons/venom-darts-eternal.png"
+    },
+    {
+      "kind": "icon",
       "guid": "a370221f-45f9-5e09-88a9-6e9942e003ed",
       "file": "icons/void-hunger.png"
     },
@@ -797,6 +857,16 @@
       "kind": "icon",
       "guid": "5e3058b8-dacb-54cf-bc1f-bf5a143af12d",
       "file": "icons/wall-of-fire-eternal.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "daacabec-c54f-5e09-8d1c-76d938accf7e",
+      "file": "icons/warding-circle.png"
+    },
+    {
+      "kind": "icon",
+      "guid": "7bde246f-6bf6-5f96-ad66-6217571b1ab4",
+      "file": "icons/warding-circle-eternal.png"
     },
     {
       "kind": "icon",

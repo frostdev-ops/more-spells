@@ -33,6 +33,9 @@
       "entries": [
         { "item": "more-spells.thunderclap", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.frost-shard", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.drenching-orb", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.frost-darts", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.fire-darts", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.elemental-ward", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.burning-hands", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.false-life", "countMin": 3, "countMax": 6 },
@@ -50,6 +53,8 @@
         { "item": "more-spells.false-life", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.eldritch-blast", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.frost-shard", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.frost-darts", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.fire-darts", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.faerie-fire", "countMin": 3, "countMax": 6 }
       ]
     },
@@ -62,6 +67,8 @@
         { "item": "more-spells.blink", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.shatter", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.scorching-ray", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.shocking-darts", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.venom-darts", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.moonbeam", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.searing-strike", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.heat-metal", "countMin": 3, "countMax": 6 },
@@ -77,6 +84,8 @@
         { "item": "more-spells.web", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.moonbeam", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.scorching-ray", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.shocking-darts", "countMin": 3, "countMax": 6 },
+        { "item": "more-spells.venom-darts", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.armor-of-agathys", "countMin": 3, "countMax": 6 }
       ]
     },
@@ -87,6 +96,7 @@
         { "item": "more-spells.stinking-cloud", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.lightning-bolt", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.healing-grove", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.resurrection", "countMin": 1, "countMax": 2 },
         { "item": "more-spells.haste", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.spiritual-weapon", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.ice-storm", "countMin": 3, "countMax": 6 },
@@ -110,6 +120,7 @@
       "entries": [
         { "item": "more-spells.conjure-animals", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.spirit-guardians", "countMin": 2, "countMax": 3 },
+        { "item": "more-spells.warding-circle", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.cone-of-cold", "countMin": 3, "countMax": 6 },
         { "item": "more-spells.cloudkill", "countMin": 2, "countMax": 3 },
         { "item": "more-spells.call-lightning", "countMin": 2, "countMax": 3 },

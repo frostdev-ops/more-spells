@@ -16,8 +16,8 @@ public sealed class SpellMenuTests
         Assert.Equal(11, SpellMenu.Schools.Length, "headings");
         Assert.Equal(11, SpellMenu.Schools.Select(s => s.Heading).Distinct().Count(), "distinct headings");
         var spells = SpellMenu.Schools.SelectMany(s => s.Spells).ToList();
-        Assert.Equal(66, spells.Count, "spells under a heading");
-        Assert.Equal(66, spells.Distinct().Count(), "each spell under one heading only");
+        Assert.Equal(73, spells.Count, "spells under a heading");
+        Assert.Equal(73, spells.Distinct().Count(), "each spell under one heading only");
         Assert.True(SpellMenu.Schools.All(s => s.Spells.Length > 0), "no empty heading");
 
         // fake ids: the charges' recipe, then the Eternal's; one Eternal missing; one heading with nothing left
@@ -42,7 +42,7 @@ public sealed class SpellMenuTests
         var conjuration = headings.Single(h => h.Heading == "Conjuration").Recipes;
         Assert.Equal(11, conjuration.Length, "six spells, Web's Eternal missing");
         Assert.True(conjuration.Contains(ids["more-spells.web.recipe"]), "Web's charges stay");
-        Assert.Equal(131 - 6, headings.Sum(h => h.Recipes.Length), "every other recipe once");
+        Assert.Equal(145 - 6, headings.Sum(h => h.Recipes.Length), "every other recipe once");
     }
 
     /// <summary>Offline only (tests/Program.cs passes the ammo spells blocks/ and content/core.json define): each has a heading, and
@@ -91,7 +91,7 @@ public sealed class SpellMenuTests
         Assert.True(loot.SetEquals(SpellMenu.Schools.SelectMany(s => s.Spells)), "the headings hold every spell found as loot");
         var headings = SpellMenu.Recipes(name => Content.Recipes.Get(name)?.Id);
         Assert.Equal(11, headings.Count, "headings");
-        Assert.Equal(132, headings.Sum(h => h.Recipes.Length), "a charge and an Eternal recipe per spell");
-        Assert.Equal(132, headings.SelectMany(h => h.Recipes).Distinct().Count(), "distinct recipe ids");
+        Assert.Equal(146, headings.Sum(h => h.Recipes.Length), "a charge and an Eternal recipe per spell");
+        Assert.Equal(146, headings.SelectMany(h => h.Recipes).Distinct().Count(), "distinct recipe ids");
     }
 }
