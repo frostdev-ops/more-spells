@@ -20,13 +20,14 @@ Update Kiln to 0.2.0-dev.33.23 or later first, then replace More Spells on the h
 their item IDs and recipes.
 
 - **Seven new spells**, thanks to sailia for the ideas. Each has an Eternal version with a signature perk of its own, drops from
-  chests and casters of its tier, is crafted at the Alchemist under its school and is in the `/spells` guide.
+  treasure chests of its tier (the four darts from enemy casters too), is crafted at the Alchemist under its school and is in the
+  `/spells` guide.
   - **Fire, Frost, Shocking and Venom Darts** (Greater Evocation, T2–T3): Magic Missile's held stream of homing darts in four
     elements. Fire Darts set foes burning, Frost Darts slow them by half, Shocking Darts slow them and make lightning hurt them more,
     and Venom Darts poison them for 5 seconds after the last dart.
-  - **Drenching Orb** (Evocation, T2): an orb of water that bursts where it lands. Foes in the splash are soaked for 10 seconds and
-    take 25% more lightning damage, so it sets up Shocking Darts, Lightning Bolt and Call Lightning. It also puts out the flames on you
-    and your allies.
+  - **Drenching Orb** (Evocation, T2): an orb of water that bursts where it lands. Foes in the splash are soaked: for 10 seconds
+    their lightning resistance drops by 25%, so it sets up Shocking Darts, Lightning Bolt and Call Lightning. It also puts out the
+    flames on you and your allies.
   - **Warding Circle** (Abjuration, T5): a wide circle on the ground where you aim. For 16 seconds, every 2 seconds, it gives you and
     every ally inside a shield that soaks the next 80 damage of any kind, explosions included. It is a shield, not a wall: arrows and
     spells still fly through.
@@ -182,7 +183,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Ray of Frost | T1 | A fast ray of cold that hurts and chills. | Deep Freeze: foes it hits take more ice damage for 4 seconds. |
 | Thunderclap | T2 | A crack of thunder that hits everything close and shoves it back. | Static Charge: each foe hit has a 1 in 4 chance to give you 25 mana back. |
 | Frost Shard | T2 | A shard of ice that bursts where it lands. | Splinters: a 35% chance to throw ice splinters at foes nearby. |
-| Drenching Orb | T2 | An orb of water that bursts where it lands; foes in the splash take 25% more lightning damage for 10 seconds. | Deep Soak: they are drenched too, 15% more. |
+| Drenching Orb | T2 | An orb of water that bursts where it lands; foes in the splash lose 25% lightning resistance for 10 seconds. | Deep Soak: they are drenched too, 15% more. |
 | Burning Hands | T2 | A fan of flame that sets foes alight. | Spreading Fire: a kill sets foes within 4 m alight. |
 | Thunderwave | T2 | A wave of thunder that throws everything near you back. | Ringing Ears: everything it hits is stunned for 1 second. |
 | Faerie Fire | T2 | Lights up a wide patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |

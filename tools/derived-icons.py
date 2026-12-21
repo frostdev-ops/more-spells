@@ -12,6 +12,8 @@ Each Eternal gets the badge, lifted from the set's 66 pairs (each pixel from a p
     python3 -I tools/derived-icons.py           # writes assets/icons/<spell>.png and <spell>-eternal.png
     python3 -I tools/derived-icons.py --check   # also proves the lifted badge rebuilds every existing Eternal
 Then python3 tools/spell-icons.py --write maps them. Needs Pillow and NumPy.
+It writes only those fourteen files, the same pictures each run.
+When a painted icon replaces one, take its spell out of NEW (and out of paint()) first, or the next run paints over it.
 """
 import argparse
 from pathlib import Path

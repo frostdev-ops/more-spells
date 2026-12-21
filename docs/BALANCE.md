@@ -61,14 +61,15 @@ The tables below still show 0.2.1 prices, with each 0.3.0 change noted in its ro
 
 Phase B of 0.3.0 adds seven spells, asked for by sailia: Magic Missile in four elements, a water ball, a bigger shield and a resurrection.
 Pairs are charge / Eternal. Every Eternal has four of the game's stat perks and a signature perk of its own last, costs at least its
-charge's mana, and is made from 20 charges plus rarer materials of a later tier.
+charge's mana, and is made from 20 charges plus rarer materials: a later tier's for the darts, as Magic Missile's, and the tier's own
+rarer ones for the other three, as their schools' other Eternals.
 
 | Spell | School, tier | Level | Mana | Power | What the cast buys |
 |---|---|---:|---:|---:|---|
 | Frost Darts | Greater Evocation, T2 | 12/24 | 15/30 | 12/17 ice | Magic Missile's homing stream; each dart slows the foe 50% for 2 s (the game's frost slow). |
 | Fire Darts | Greater Evocation, T2 | 13/25 | 15/30 | 12/17 fire | The same stream; each dart sets the game's Burning for 3 s. |
 | Shocking Darts | Greater Evocation, T3 | 17/30 | 17/34 | 14/20 lightning | Shocked for 3 s: 10% less lightning resistance and 15% slower, refreshed, never stacked. |
-| Venom Darts | Greater Evocation, T3 | 19/32 | 17/34 | 9/13 poison | Envenomed: 6 poison a second for 5 s, restarted by each dart, so 30 more after the last one. |
+| Venom Darts | Greater Evocation, T3 | 19/32 | 17/34 | 9/13 poison | Envenomed: 6 poison a second for 5 s, restarted by each dart, so up to 30 more after the last one. |
 | Drenching Orb | Evocation, T2 | 13 | 50/60 | 30/36 ice | A 4 m splash; Soaked foes have 25% less lightning resistance for 10 s. Puts out fire on your side in 4 m. |
 | Warding Circle | Abjuration, T5 | 31/33 | 120/140 | — | An 8 m circle up to 30 m away for 16 s: every 2 s an 80-point shield on each ally inside, up to 640 each. |
 | Resurrection | Healing, T4 | 25/27 | 60/75 | — | Raises the nearest downed ally within 30 m at half health, then 6 s of half damage taken. |
@@ -102,10 +103,11 @@ charge's mana, and is made from 20 charges plus rarer materials of a later tier.
   stacks with it, 35% in all and 50% with Deep Soak. T2, so it comes with the first lightning spells.
 - **Warding Circle** absorbs; it does not block (the owner chose the shield circle over a dome that stops projectiles). Kiln takes a
   hit from a shield after armour and resistances, whatever dealt it, so explosions count. The shield is renewed at full strength each
-  pulse ("refreshes": false), and lasts 2.5 s: long enough to bridge one pulse to the next, short enough to fade half a second after
-  you leave. 40 damage a second per ally is the ceiling, at most 640 each over the 16 s. That is T5 money: Spirit Guardians costs 145
-  and Mass Healing Word 68 for 90 health once; the game's Protective Barrier costs 260 at level 38 for a much larger pool. Shields
-  from several spells drain in the order they started, so it stacks with Mage Armor's Bulwark or False Life.
+  pulse ("refreshes": false), and lasts 2.5 s: long enough to bridge one pulse to the next, short enough to end half a second after
+  the first pulse you miss, so at most 2.5 s after you leave. Two circles over one ally never add up: each pulse of either replaces the
+  shield with a fresh 80. 40 damage a second per ally is the ceiling, at most 640 each over the 16 s. That is T5 money: Spirit
+  Guardians costs 145 and Mass Healing Word 68 for 90 health once; the game's Protective Barrier costs 260 at level 38 for a much
+  larger pool. Shields from several spells drain in the order they started, so it stacks with Mage Armor's Bulwark or False Life.
 - **Resurrection** is worth a slot although any heal now stands a downed player up (Kiln 33.23):
   - Reach: 30 m from you, in any direction. Healing Word reaches 25 m but only the ally in front of you; Mass Healing Word 15 m;
     Mass Cure Wounds 10 m; Healing Grove only those standing in it.
@@ -145,8 +147,8 @@ charge's mana, and is made from 20 charges plus rarer materials of a later tier.
 - **Resurrection's rules:**
   - The reach is measured in a straight line from you, height included.
   - "Nearest" picks among players who are downed now. The caster is never one; a dead caster can't cast.
-  - If Kiln can't revive on that server (`players.revive` off), or the ally got up or respawned before the spell reached them, you
-    are told why and the charge comes back.
+  - If Kiln can't revive on that server (`players.revive` off), the ally got up or respawned before the spell reached them, or the
+    revive itself failed, you are told which and the charge comes back, once. If Mass Revival raises at least one, nothing comes back.
   - The Eternal never gives anything back.
 - **Icons:** no painter was at hand, so `tools/derived-icons.py` makes the fourteen from the set's own paint (Magic Missile recoloured
   for the darts, Flaming Sphere as water, Elemental Ward in gold over Mass Healing Word's ripples, Moonbeam's light under a gold cross)

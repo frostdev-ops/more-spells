@@ -44,6 +44,7 @@ public static class Resurrection
     internal const string NoneInReachText = "No downed ally within 30 m to raise.";
     internal const string UnavailableText = "Raising the fallen isn't possible on this server.";
     internal const string AlreadyUpText = "Your ally was already up, or gone, when the spell reached them.";
+    internal const string FailedText = "The spell couldn't raise your ally.";
 
     private static Logger? _log;
     private static IDisposable? _subscription;
@@ -105,9 +106,18 @@ public static class Resurrection
                 Refuse(e.Caster, NoneInReachText, ammo);
                 return;
             }
-            var raising = new List<Task<PlayerReviveResult>>(targets.Count);
-            foreach (var t in targets) raising.Add(Players.Revive(t, HealthShare, e.Caster));
-            _ = FinishAsync(e.Caster, raising, ammo);
+            // Each revive starts on its own: one that can't start never refunds the ones already on their way (a partial Mass Revival).
+            var raising = new List<(EntityId Player, Task<PlayerReviveResult> Revive)>(targets.Count);
+            foreach (var t in targets)
+            {
+                try { raising.Add((t, Players.Revive(t, HealthShare, e.Caster))); }
+                catch (Exception ex)
+                {
+                    _log?.Info($"more-spells: Resurrection for {e.Caster} on {t}: {ex.Message}");
+                }
+            }
+            if (raising.Count > 0) _ = FinishAsync(e.Caster, raising, ammo);
+            else Refuse(e.Caster, UnavailableText, ammo);
         }
         catch (KilnUnavailableException ex)
         {
@@ -122,27 +132,37 @@ public static class Resurrection
     }
 
     // The revives answer about two steps later. A plain await from tick-thread code comes back on the tick thread (the mod's context).
-    private static async Task FinishAsync(EntityId caster, List<Task<PlayerReviveResult>> raising, bool ammo)
+    // Nobody raised: the charge comes back once, with the reason. An ally still downed means the revive itself failed, not that they got up.
+    private static async Task FinishAsync(EntityId caster, List<(EntityId Player, Task<PlayerReviveResult> Revive)> raising, bool ammo)
     {
         var raised = 0;
-        foreach (var task in raising)
+        var stillDown = false;
+        foreach (var (player, task) in raising)
         {
             PlayerReviveResult result;
             try { result = await task; }
             catch (Exception ex)
             {
-                _log?.Warn($"more-spells: Resurrection for {caster}: {ex.Message}");
+                _log?.Warn($"more-spells: Resurrection for {caster} on {player}: {ex.Message}");
+                stillDown |= StillDowned(player);
                 continue;
             }
             if (!result.Ok)
             {
                 _log?.Info($"more-spells: Resurrection for {caster}: {result}");
+                stillDown |= StillDowned(player);
                 continue;
             }
             raised++;
             await GiveSecondWindAsync(caster, result.Player);
         }
-        if (raised == 0) Refuse(caster, AlreadyUpText, ammo);
+        if (raised == 0) Refuse(caster, stillDown ? FailedText : AlreadyUpText, ammo);
+    }
+
+    private static bool StillDowned(EntityId player)
+    {
+        try { return Players.IsDowned(player); }
+        catch (Exception) { return false; }   // can't tell: say they got up, the likelier reason
     }
 
     private static async Task GiveSecondWindAsync(EntityId caster, EntityId player)

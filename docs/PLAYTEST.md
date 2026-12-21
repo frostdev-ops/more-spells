@@ -71,11 +71,14 @@ only the game can show.
     - Eternal Fire Darts: now and then a dart should burst and set foes within 2.5 m burning.
     - Eternal Frost Darts: now and then a dart should freeze its foe for a second; a boss should never freeze, and a foe frozen again
       soon should thaw sooner.
-    - Eternal Shocking Darts: now and then a spark should leap to the foes beside the target.
-    - Eternal Venom Darts: kill a foe standing in a group. The foes within 4 m should be poisoned.
+    - Eternal Shocking Darts: now and then a spark should leap to the foes beside the target. A spark's own hits should never set off
+      another spark.
+    - Eternal Venom Darts: kill a foe standing in a group. The foes within 4 m should be poisoned. A foe the venom finishes off
+      (after you stop) should spread nothing.
 11. **Drenching Orb (new).**
     - Throw it into a group. The splash should be about 4 m wide, and the foes in it should show Soaked for 10 seconds.
-    - Hit a soaked foe and a dry one with the same lightning spell: the soaked one should take about a quarter more.
+    - Hit a soaked foe and a dry one of the same kind with the same lightning spell: the soaked one should take more, about a quarter
+      more if the kind has no lightning resistance of its own (Kiln adds the 25% to the foe's own resistance). Note how much.
     - Stand in a fire, burning, and throw the orb at your feet: the burning should go out. Foes on fire should keep burning.
     - With Deep Soak on the Eternal, the foes should also show Drenched.
 12. **Warding Circle (new).**
@@ -84,8 +87,10 @@ only the game can show.
       full at the next pulse, every 2 seconds.
     - An explosion (a bomb, a meteor, a foe's blast) should hit the shield first.
     - Arrows and spells should still fly through the circle: it is a shield, not a wall.
-    - Walk out: the shield should fade within about half a second.
-    - With Hallowed Ground on the Eternal, standing in the circle while burning or poisoned should clear it at the next pulse.
+    - Walk out just after a pulse: the shield should stay until about half a second after the next pulse, at most 2.5 seconds.
+    - With Hallowed Ground on the Eternal, standing in the circle while burning or poisoned should clear it at the next pulse. A foe
+      burning inside the circle should keep burning.
+    - Two circles over one ally (two casters, or a recast): the shield should still read 80, never more.
     - Aiming at the sky or beyond 30 m should place no circle.
 13. **Resurrection (new; needs two players).**
     - Let the ally go down 20 m away and cast Resurrection without facing them. They should stand up where they lay at half their
@@ -94,7 +99,10 @@ only the game can show.
     - With nobody downed, or the downed ally more than 30 m away, the cast should raise no one, chat should say
       "Resurrection • No downed ally within 30 m to raise. Your charge came back." and the charge count should go back up by one.
       With the Eternal, the line should end after "to raise." and nothing should come back.
-    - Eternal with Mass Revival: with two allies downed in reach, both should get up.
+    - Second Wind should end by itself after 6 seconds. Raising the same ally again inside those 6 seconds should restart it, never
+      show two.
+    - Eternal with Mass Revival: with two allies downed in reach, both should get up. With one in reach and one 35 m away, only the near
+      one should get up, and chat should say nothing.
     - The host's `kiln.log` should have no More Spells warning about Resurrection.
 
 ## 0.2.3 checks

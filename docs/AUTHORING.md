@@ -52,8 +52,9 @@ levels and recipe handles. When playtesting, check a fresh chest, reopen the sam
 ## Icons and verification
 Keep one transparent 256 × 256 PNG per item in `assets/icons/`, using the spell key and the suffix `-eternal` for its twin.
 The 0.3.0 spells' icons (the four darts, Drenching Orb, Warding Circle, Resurrection) are made from the painted set by
-`python3 -I tools/derived-icons.py --check`: recoloured and combined, with the Eternal badge lifted from the existing pairs. Replace
-one with a painted icon of the same name at any time; the script only writes those fourteen files.
+`python3 -I tools/derived-icons.py --check`: recoloured and combined, with the Eternal badge lifted from the existing pairs. The script
+only writes those fourteen files. Replace one with a painted icon of the same name at any time, and take that spell out of the script's
+`NEW` list, or a rerun paints over it.
 Run `python3 tools/spell-icons.py --write` after adding or renaming spells. The manifest maps spell blocks by their
 stable Kiln item GUID and copied game spells by their explicit GUID in `content/core.json`. The SDK packs `assets/`,
 `vfx/` and `mod-icon.png`. Promotional images and their sources stay in `art/` outside the game package.

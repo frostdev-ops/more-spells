@@ -185,8 +185,9 @@
 
     // Warding Circle (0.3.0): what each pulse gives your side inside the circle. A shield that soaks 80 of any damage, explosions too (Kiln
     // takes a hit from the pool after armour and resistances, whatever dealt it). "refreshes": false: each pulse ends the last shield and
-    // starts a full one, so the pool is back to 80 every 2 s. 2.5 s: it bridges one pulse to the next and fades half a second after the last
-    // pulse, or after its holder leaves the circle. It is a shield that soaks hits, not a wall: arrows and spells still fly through.
+    // starts a full one, so the pool is back to 80 every 2 s. 2.5 s: it bridges one pulse to the next, and ends half a second after the pulse
+    // that no longer reaches its holder: 2.5 s after the circle's last pulse, at most 2.5 s after they leave it. It is a shield that soaks
+    // hits, not a wall: arrows and spells still fly through.
     "warding-circle-ward": {
       "name": "Warding Circle", "description": "The circle's ward soaks the next 80 damage you take, explosions too. It renews every 2 seconds while you stand in the circle.",
       "kind": "buff", "seconds": 2.5, "refreshes": false,

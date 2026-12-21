@@ -42,6 +42,8 @@ public sealed class DamageTests
         new("burning-hands", 13, 54, 52, "magicalFireDamage", ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 2)),
         new("thunderwave", 14, 65, 56, "magicalLightningDamage", ("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 2)),
         new("frost-shard", 12, 58, 48, "magicalIceDamage", ("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 1), ("Material_T1_Salt", 3)),
+        // 0.3.0: the splash's ice is the main hit (its area is the delivery's first damage)
+        new("drenching-orb", 13, 50, 30, "magicalIceDamage", ("Material_T1_Salt", 2), ("Material_T2_Glow_Dust", 2), ("Material_T2_Amber", 1)),
         new("faerie-fire", 14, 56, null, null, ("Material_T2_Glow_Dust", 3), ("Material_T2_Amber", 1), ("Material_T2_CorruptedBoarTusk", 1)),
         new("shatter", 16, 80, 80, "magicalLightningDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 2)),
         new("lightning-bolt", 22, 108, 95, "magicalLightningDamage", ("Material_T4_Lapislazuli", 2), ("Material_T4_Nitrate", 2), ("Material_T4_Sulfur", 1)),
@@ -68,7 +70,7 @@ public sealed class DamageTests
         ("heat-metal-scorch", 10), ("heat-metal-disarmed", 4), ("void-hunger-drag", 2),
         ("chill-touch-withered", 6), ("ray-of-frost-brittle", 4), ("thunderwave-stun", 1), ("shatter-cracked", 6), ("ice-storm-frozen", 1.5),
         ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2), ("sunburst-aura", 15), ("sunburst-healing-light-aura", 15),
-        ("thunderclap-static", 1), ("void-hunger-fed", 10),
+        ("thunderclap-static", 1), ("void-hunger-fed", 10), ("drenching-orb-soaked", 10), ("drenching-orb-drenched", 10),
     ];
 
     /// <param name="Name">The spell's block; its eternal twin is <c>Name-eternal</c>.</param>
@@ -86,6 +88,7 @@ public sealed class DamageTests
         new("burning-hands", 2, 64, 62, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "burning-hands-spreading-fire"),
         new("thunderwave", 2, 76, 66, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "thunderwave-ringing-ears"),
         new("frost-shard", 2, 70, 57, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "frost-shard-splinters"),
+        new("drenching-orb", 2, 60, 36, ["Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2"], "drenching-orb-deep-soak"),
         // no damage of its own: mana, health and stamina, not damage or crits
         new("faerie-fire", 2, 66, null, ["Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2"], "faerie-fire-exposed-mark"),
         new("shatter", 3, 94, 94, ["Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "shatter-crack"),

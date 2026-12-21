@@ -159,8 +159,9 @@
     },
 
     // Drenching Orb (0.3.0): a soaked foe's lightning resistance drops by 25% for 10 s, so every lightning spell lands harder on it. As with
-    // Brittle above, the resist adds to the creature's own resistance: the text names the 25% the resist moves, not a damage share. A splash
-    // again restarts the 10 s; it never stacks a second Soaked. Lightning spells of every school combo with it (Thunderclap, Shatter,
+    // Brittle above, the resist adds to the creature's own resistance, so the damage it adds depends on the creature; unlike Brittle's, the
+    // text names a number, the 25% the resistance moves (as Hunter's Mark's), never a damage share. A splash again restarts the 10 s; it never
+    // stacks a second Soaked. Lightning spells of every school combo with it (Thunderclap, Shatter,
     // Lightning Bolt, Call Lightning, Shocking Darts, Thunder Strike).
     "drenching-orb-soaked": {
       "name": "Soaked",
