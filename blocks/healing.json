@@ -64,12 +64,12 @@
   },
 
   "statuses": {
-    // Bless: a minute of +10% damage (melee, ranged, magic) and 10% less damage taken.
+    // Bless: a minute of +10% damage (melee, ranged, magic) and 20% less damage taken (10% before 0.3.0).
     "bless-blessing": {
-      "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 10% less damage taken.",
+      "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 20% less damage taken.",
       "kind": "buff", "seconds": 60,
       "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
-                    "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
+                    "resist-physical": 0.2, "resist-magical": 0.2, "resist-poison": 0.2 }
     },
     // Eternal Bless: the same minute, and 5 points more critical chance on melee, ranged and magic hits.
     "bless-fortune-edge": {
@@ -155,22 +155,24 @@
       }
     },
 
-    // T4, Healing Grove: a zone of radius 5 m at the ground cursor for 12 s: 12 health a second to your side inside it (144 in all).
-    // Balm uses the same friends and ticks as the heal. A second cast would read the cursor again after the player moved.
+    // T4, Healing Grove: a zone of radius 8 m at the ground cursor for 12 s: 16 health a second to your side inside it (192 in all),
+    // plus 1 a second for every 5 points of the caster's Intelligence, at most 24 more (GroveHeal, src/Impacts/SupportSpells.cs): 40 a
+    // second, 480 in all, from 120 Intelligence. Balm uses the same friends and ticks as the heal. A second cast would read the cursor
+    // again after the player moved.
     "healing-grove": {
       "name": "Healing Grove",
-      "description": "Grow a healing grove on the chosen ground for 12 seconds. You and your allies recover 12 health each second inside it.",
+      "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second).",
       "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
-      "delivery": { "type": "zone", "radius": 5, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
+      "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
-        "effects": [ { "heal": 12, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
+        "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
       "level": 23,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
       "eternal": {
         "damage": {},
         "level": 27, "manaCost": 72,
-        "description": "Grow a healing grove on the chosen ground for 12 seconds. You and your allies recover 12 health each second inside it. It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second). It never runs out. Its last enhancement, Balm, also stops bleeding.",
         "onCast": [ { "run": "more-spells.GroveCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "bleed" ] } ],
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
@@ -182,7 +184,7 @@
     // T2: a minute of Blessed for everyone on your side within 10 m, you included.
     "bless": {
       "name": "Bless",
-      "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken.",
+      "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken.",
       "cast": { "manaCost": 44, "vfx": { "name": "mending-bud", "tint": "#ffbe60" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffae54", "size": 0.66667, "offset": [0, 0.08, 0] },
         "effects": [ { "applies": "bless-blessing" } ] },
@@ -192,7 +194,7 @@
       "eternal": {
         "damage": {},
         "level": 15, "manaCost": 52,
-        "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 10% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
+        "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Increase_Crit_Chance_Magic_2", "bless-fortune" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }

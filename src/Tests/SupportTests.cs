@@ -35,8 +35,8 @@ public sealed class SupportTests
         new("mass-cure-wounds", 37, 95, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 1), ("Material_T6_Aquamarine_Dust", 2)], 38, 110),
         // martial
         new("hunters-mark", 14, 30, [("Material_T2_Amber", 2), ("Material_T2_CorruptedBoarTusk", 2), ("Material_T2_Glow_Dust", 1)], 15, 35),
-        new("searing-strike", 16, 42, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 50),
-        new("thunder-strike", 17, 36, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 44),
+        new("searing-strike", 16, 48, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 56),
+        new("thunder-strike", 17, 44, [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)], 17, 52),
     ];
 
     /// <summary>The statuses the spells own (each is a game buff), by block name.</summary>
@@ -45,7 +45,7 @@ public sealed class SupportTests
         "mage-armor-ward", "mage-armor-bulwark-shield",
         "elemental-ward-resist", "elemental-ward-siphon-shield",
         "greater-invisibility-veil", "greater-invisibility-ambush-edge",
-        "spirit-guardians-aura", "spirit-guardians-slow", "spirit-guardians-grace-aura",
+        "spirit-guardians-aura", "spirit-guardians-slow", "spirit-guardians-ward", "spirit-guardians-grace-aura",
         "lesser-restoration-purity-ward",
         "bless-blessing", "bless-fortune-edge",
         "healing-word-safeguard-shield", "mass-healing-word-quickening-haste",
@@ -181,25 +181,44 @@ public sealed class SupportTests
         Assert.True(cureEffect.Removes is null or { Count: 0 }, "and lists no buff id");
     }
 
-    /// <summary>The two Strikes run their hit themselves: the next melee or ranged hit, once, with no C# (this mod's code no longer watches
-    /// hits, and the shock status the C# applied is gone). Their Eternals' second statuses are the same trigger.</summary>
+    /// <summary>Bless (0.3.0): 10% more melee, ranged and magic damage, and 20% less physical, magical and poison damage taken (10% before).</summary>
     [KilnTest]
-    public void Strikes_are_one_melee_or_ranged_hit_that_uses_the_status_up()
+    public void Bless_gives_ten_percent_more_damage_and_twenty_percent_less_damage_taken()
+    {
+        var bless = Model<StatusBlock>("bless-blessing");
+        foreach (var stat in new[] { Stat.MeleeDamage, Stat.RangedDamage, Stat.MagicDamage })
+            Assert.InRange(bless.Modifies[stat], 0.0999, 0.1001, $"{stat}: 10% more");
+        foreach (var stat in new[] { Stat.ResistPhysical, Stat.ResistMagical, Stat.ResistPoison })
+            Assert.InRange(bless.Modifies[stat], 0.1999, 0.2001, $"{stat}: 20% less taken");
+    }
+
+    /// <summary>The two Strikes run their hits themselves, with no C#: since 0.3.0 every melee or ranged hit for 12 s (no hit count, nothing
+    /// used up), with less on each hit than the old single hit, and a quick 0.5 s cast. Their Eternals' second statuses are the same trigger.</summary>
+    [KilnTest]
+    public void Strikes_are_every_melee_or_ranged_hit_for_twelve_seconds()
     {
         foreach (var name in new[] { "searing-strike-ready", "thunder-strike-ready", "searing-strike-spread-ready", "thunder-strike-arc-ready" })
         {
-            var hit = Assert.NotNull(Model<StatusBlock>(name).OnHitDealt, $"{name}: runs on the hit it deals");
-            Assert.Equal(1, hit.Hits ?? 0, $"{name}: one hit");
-            Assert.True(hit.Consume, $"{name}: the hit uses it up");
+            var status = Model<StatusBlock>(name);
+            var hit = Assert.NotNull(status.OnHitDealt, $"{name}: runs on the hits it deals");
+            Assert.Null(hit.Hits, $"{name}: every hit, not a count");
+            Assert.True(!hit.Consume, $"{name}: no hit uses it up");
+            Assert.InRange(status.Seconds, 11.999, 12.001, $"{name}: 12 seconds");
             Assert.Equal(AttackCategories.Melee | AttackCategories.Ranged, hit.Attacks, $"{name}: melee and ranged hits only, never a spell");
             Assert.True(hit.Effects.Count > 0, $"{name}: something happens on the hit");
         }
+        foreach (var name in new[] { "searing-strike", "thunder-strike" })
+            Assert.InRange(Model<SpellBlock>(name).Cast.ChargeSeconds ?? 0, 0.499, 0.501, $"{name}: a 0.5 s cast");
         Assert.True(Blocks.Find("thunder-strike-shock", Mod) is null, "the shock status the old code applied is gone");
         var burn = FirstEffect(Model<StatusBlock>("searing-strike-ready").OnHitDealt!.Effects, "Searing Strike's hit");
         Assert.True(burn.Applies is not null, "Searing Strike's hit sets the target burning");
-        Assert.True(burn.Damage is not null, "and adds its fire");
+        Assert.Equal(10f, Assert.NotNull(burn.Damage, "and adds its fire").Fire, "10 fire a hit");
+        var burning = Model<StatusBlock>("searing-strike-burn");
+        Assert.InRange(burning.Seconds, 4.499, 4.501, "the burn: four ticks");
+        Assert.Equal(4f, FirstEffect(burning.OnTick!, "the burn's tick").Damage?.Fire ?? 0, "4 fire a second");
         var thunder = FirstEffect(Model<StatusBlock>("thunder-strike-ready").OnHitDealt!.Effects, "Thunder Strike's hit");
-        Assert.True(thunder.Damage is not null && thunder.Knockback != Knockback.None, "Thunder Strike's hit adds lightning and throws the target back");
+        Assert.Equal(15f, Assert.NotNull(thunder.Damage, "Thunder Strike's hit adds lightning").Lightning, "15 lightning a hit");
+        Assert.Equal(Knockback.Small, thunder.Knockback, "a small push on every hit, not the old big throw");
     }
 
     /// <summary>Healing Word heals one: the ally in front, or the caster when there is none. Not both, as the first version did.</summary>
@@ -320,8 +339,8 @@ public sealed class SupportTests
         Assert.Equal(5f, area.Radius, "5 m");
         Assert.Equal(AreaAffects.Enemies, area.Affects, "foes only");
         var arc = Assert.NotNull(FirstEffect(area.Effects, "the arc's hit").Damage, "the arc deals damage");
-        Assert.Equal(25f, arc.Lightning, "25 lightning");
-        Assert.Equal(25f, arc.Total, "and nothing else");
+        Assert.Equal(8f, arc.Lightning, "8 lightning");
+        Assert.Equal(8f, arc.Total, "and nothing else");
     }
 
     /// <summary>The live check, with a player in the game (skipped with nobody): Mage Armor's ward and Greater Invisibility's veil go on as

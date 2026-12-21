@@ -17,7 +17,7 @@ public sealed class SpiritGuardianTests
         for (int i = 0; i < heads.Length; ++i)
         {
             var head = heads[i]!;
-            Assert.InRange(head[1], 3, 4);
+            Assert.InRange(head[1], 4, 5);   // inside the 6.5 m circle (0.3.0; 3-4 m in the old 5 m one)
             Assert.InRange(Math.Abs(head[4] - i * Math.Tau / 3), 0, 0.001);
             Assert.InRange(Math.Abs(head[3] * 11.8 - 5 * Math.Tau / 3), 0, 0.001);
         }
@@ -34,12 +34,29 @@ public sealed class SpiritGuardianTests
         {
             var buff = Assert.NotNull((Blocks.Find("spirit-guardians-" + status, "more-spells") as BlockHandle<StatusBlock>)?.Block);
             Assert.True(buff.Refreshes && buff.Seconds == 30 && buff.TickEvery == 1);
-            var pulse = Assert.NotNull(buff.OnTick?.Single().Inline?.Area);
-            Assert.True(pulse.Radius == 5 && pulse.Affects == target);
+            var pulse = Assert.NotNull(buff.OnTick?.First().Inline?.Area);
+            Assert.True(pulse.Radius == 6.5f && pulse.Affects == target, $"{status}: 6.5 m");
             Assert.Equal(look, pulse.Effects.Single().Inline?.Vfx?.Name ?? "");
         }
         foreach (var name in new[] { "spirit-arrival", "spirit-halo", "spirit-verdict", "spirit-fetter", "spirit-mercy" })
             Assert.NotNull(Blocks.Find(name, "more-spells"), name);
+    }
+
+    /// <summary>0.3.0: the aura's second pulse wards your side in the same circle, you included: 10% less damage for 2 s, renewed each second.
+    /// A ward and not a heal, so the Eternal's Grace stays the healing one.</summary>
+    [KilnTest]
+    public void Guardians_ward_your_side_in_the_same_circle()
+    {
+        var aura = Assert.NotNull((Blocks.Find("spirit-guardians-aura", "more-spells") as BlockHandle<StatusBlock>)?.Block);
+        Assert.Equal(2, aura.OnTick?.Count ?? 0, "a pulse for the foes and one for your side");
+        var friends = Assert.NotNull(aura.OnTick![1].Inline?.Area, "the second pulse is an area");
+        Assert.True(friends.Radius == 6.5f && friends.Affects == AreaAffects.Friends, "your side, 6.5 m");
+        var ward = Assert.NotNull((Blocks.Find("spirit-guardians-ward", "more-spells") as BlockHandle<StatusBlock>)?.Block, "the ward");
+        Assert.NotNull(friends.Effects.Single().Inline?.Applies, "the pulse applies the ward");
+        Assert.InRange(ward.Seconds, 1.999, 2.001, "2 s, renewed by every pulse");
+        foreach (var stat in new[] { Stat.ResistPhysical, Stat.ResistMagical, Stat.ResistPoison })
+            Assert.InRange(ward.Modifies[stat], 0.0999, 0.1001, $"{stat}: 10% less");
+        Assert.True(ward.OnTick is null or { Count: 0 }, "the ward heals nothing: healing is Grace's");
     }
 
     [KilnTest(TimeoutSeconds = 40)]

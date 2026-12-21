@@ -27,12 +27,14 @@ public enum SupportAction
     Marked,
     /// <summary>An Eternal of this mod was released: its signature is due if the attribute read its number.</summary>
     Cast,
+    /// <summary>A Healing Grove tick healed someone: add the caster's Intelligence bonus (<see cref="SupportSpells.GroveBonus"/>).</summary>
+    GroveHeal,
 }
 
 /// <summary>A native or a spell event posts this for the tick thread to handle.</summary>
 /// <param name="Action">What was asked.</param>
 /// <param name="Who">The caster, or whoever has the status.</param>
-/// <param name="Other">The target, for a mark; none otherwise.</param>
+/// <param name="Other">The target, for a mark or a grove's heal; none otherwise.</param>
 /// <param name="Item">The spell's item id, for a cast; 0 otherwise.</param>
 /// <param name="Signature">For a cast: the caster's <c>more-spells:support-signature</c> at the release, read then so a spell swapped a step
 /// later can't change it; 0 otherwise.</param>
@@ -42,7 +44,7 @@ public sealed class SupportActionEvent(SupportAction Action, EntityId Who, Entit
     public SupportAction Action { get; } = Action;
     /// <summary>The caster, or whoever has the status.</summary>
     public EntityId Who { get; } = Who;
-    /// <summary>The target of a mark.</summary>
+    /// <summary>The target of a mark or of a grove's heal.</summary>
     public EntityId Other { get; } = Other;
     /// <summary>The spell's item id, for a cast.</summary>
     public uint Item { get; } = Item;
@@ -95,6 +97,18 @@ public static class SupportSpells
         new(12, "searing-strike", "searing-strike-spread", "searing-strike-spread-cast"),
         new(13, "thunder-strike", "thunder-strike-arc", "thunder-strike-arc-cast"),
     ];
+
+    /// <summary>Healing Grove's heal a second before the caster's Intelligence: the "heal" of its zone's effect (blocks/healing.json).</summary>
+    public const int GroveHealBase = 16;
+    /// <summary>Healing Grove gives 1 more health a second for every this many points of its caster's Intelligence...</summary>
+    public const int GrovePointsPerHealth = 5;
+    /// <summary>...and at most this many more (from 120 Intelligence: 40 a second in all). The spell's texts say both.</summary>
+    public const int GroveBonusMost = 24;
+
+    /// <summary>The health a Healing Grove tick adds to its own heal for a caster with <paramref name="intelligence"/> points: 1 for every
+    /// <see cref="GrovePointsPerHealth"/>, at most <see cref="GroveBonusMost"/>. 0 without Intelligence (or when it can't be read).</summary>
+    public static int GroveBonus(double intelligence) =>
+        intelligence >= GrovePointsPerHealth ? (int)Math.Min(GroveBonusMost, Math.Floor(intelligence / GrovePointsPerHealth)) : 0;
 
     private static Logger? _log;
     private static readonly List<IDisposable> Subscriptions = [];
@@ -152,6 +166,15 @@ public static class SupportSpells
 
     internal static bool RememberBalm(uint zone, EntityId caster, double signature, long now) =>
         GreaterEvocation.RememberZone(zone, caster, InForce(signature, BalmCode), now);
+
+    /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); the caster's Intelligence bonus is
+    /// added on the tick thread, where the attribute can be read.</summary>
+    [ImpactNative("GroveHeal")]
+    public static bool GroveHealTick(EntityId caster, EntityId target)
+    {
+        if (!caster.IsNone && !target.IsNone) Events.Enqueue(new SupportActionEvent(SupportAction.GroveHeal, caster, target));
+        return true;
+    }
 
     /// <summary>The "greater-invisibility-veil" status began; its owner is the target.</summary>
     [ImpactNative("GreaterInvisibilityOn")]
@@ -240,12 +263,21 @@ public static class SupportSpells
                 case SupportAction.InvisibleOff: Veil(e.Who, false); break;
                 case SupportAction.Marked: Remember(e.Who, e.Other); break;
                 case SupportAction.Cast: Cast(e.Who, e.Item, e.Signature); break;
+                case SupportAction.GroveHeal: GroveBonusHeal(e.Who, e.Other); break;
             }
         }
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: {e.Action} for {e.Who}: {ex.Message}");
         }
+    }
+
+    // Healing Grove's Intelligence bonus: the caster's Intelligence now (null when the caster is gone or the attributes can't be read here:
+    // no bonus), and never on someone who died since the tick (a heal would raise them).
+    private static void GroveBonusHeal(EntityId caster, EntityId target)
+    {
+        var bonus = GroveBonus(AttributeValues.Read(caster, GameAttributes.Intelligence)?.Value ?? 0);
+        if (bonus > 0 && Combat.GetHealth(target) is { Dead: false }) Combat.Heal(target, bonus);
     }
 
     // Greater Invisibility: the hold on enemy aim is Combat.Shelter. One per player: a status applied again takes the new hold first and

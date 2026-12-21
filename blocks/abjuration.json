@@ -40,7 +40,7 @@
     },
     // Code 5.
     "spirit-guardians-grace": {
-      "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 5 m, 8 health a second.",
+      "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 6.5 m, 8 health a second.",
       "value": "8", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
     }
@@ -119,18 +119,27 @@
         "effects": [ { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest" } } ] }
     },
 
-    // Only the buff deals damage. Each pulse queries the holder's current location and faction.
+    // Only the buff deals damage. Each pulse queries the holder's current location and faction. Since 0.3.0 the circle is 6.5 m (was 5),
+    // and each pulse also wards your side inside it, you included: 10% less damage taken for 2 s, renewed every second. A ward, not a
+    // heal, so the Eternal's Grace (8 health a second) stays its own thing.
     // The moving spirits in CharacterEffects are independent of combat, even if nobody sees them.
     "spirit-guardians-aura": {
-      "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 5 m.",
+      "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 6.5 m and warding your side there.",
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
-        { "area": { "radius": 5, "affects": "enemies", "effects": [
+        { "area": { "radius": 6.5, "affects": "enemies", "effects": [
           { "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
             "vfx": { "name": "spirit-verdict", "slot": "chest" },
             "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
-        ] } }
+        ] } },
+        { "area": { "radius": 6.5, "affects": "friends", "effects": [ { "applies": "spirit-guardians-ward" } ] } }
       ]
+    },
+    // What the aura gives your side inside it: 10% less physical, magical and poison damage taken for 2 s; the aura renews it every second.
+    "spirit-guardians-ward": {
+      "name": "Spirit Ward", "description": "Guardian spirits stand between you and harm: 10% less damage taken.",
+      "kind": "buff", "seconds": 2,
+      "modifies": { "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
     },
     // A third slower for 2 s: the aura renews it every second.
     "spirit-guardians-slow": {
@@ -140,10 +149,10 @@
     },
     // Grace is granted only through the enhanced Eternal's signature.
     "spirit-guardians-grace-aura": {
-      "name": "Grace", "description": "The spirits mend your side within 5 m: 8 health a second.",
+      "name": "Grace", "description": "The spirits mend your side within 6.5 m: 8 health a second.",
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
-        { "area": { "radius": 5, "affects": "friends",
+        { "area": { "radius": 6.5, "affects": "friends",
           "effects": [ { "heal": 8, "vfx": { "name": "spirit-mercy", "slot": "chest" } } ] } }
       ]
     },
@@ -240,10 +249,10 @@
       }
     },
 
-    // T5: 10 shroud a second and a slow, to every enemy within 5 m of you, for 30 s.
+    // T5: 10 shroud a second and a slow, to every enemy within 6.5 m of you, for 30 s; your side there takes 10% less damage.
     "spirit-guardians": {
       "name": "Spirit Guardians",
-      "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m.",
+      "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage.",
       "cast": { "manaCost": 145, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
@@ -253,7 +262,7 @@
       "eternal": {
         "damage": {},
         "level": 30, "manaCost": 180,
-        "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 5 m. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
+        "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }

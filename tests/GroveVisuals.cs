@@ -47,6 +47,27 @@ internal static class GroveVisuals
         }
     }
 
+    // Healing Grove's heal: the zone's own number, plus 1 a second for every 5 points of the caster's Intelligence up to 24 more
+    // (SupportSpells.GroveBonus, run by the GroveHeal native on each tick). The texts say the base and the most a second.
+    public static void IntelligenceHeal()
+    {
+        var spell = Read("healing").GetProperty("spells").GetProperty("healing-grove");
+        var tick = spell.GetProperty("delivery").GetProperty("effects")[0];
+        if (tick.GetProperty("heal").GetInt32() != MoreSpells.SupportSpells.GroveHealBase ||
+            tick.GetProperty("run").GetString() != "more-spells.GroveHeal")
+            throw new InvalidDataException("The grove's tick must run GroveHeal and heal the base the code adds to.");
+        foreach (var (intelligence, bonus) in new[] { (0d, 0), (4.9, 0), (5, 1), (37, 7), (60, 12), (119.9, 23), (120, 24), (400, 24),
+                     (-10, 0), (double.NaN, 0) })
+            if (MoreSpells.SupportSpells.GroveBonus(intelligence) != bonus)
+                throw new InvalidDataException($"Intelligence {intelligence} should add {bonus} a second");
+        var most = MoreSpells.SupportSpells.GroveHealBase + MoreSpells.SupportSpells.GroveBonusMost;
+        var said = $"recover {MoreSpells.SupportSpells.GroveHealBase} health each second inside it, plus 1 for every " +
+            $"{MoreSpells.SupportSpells.GrovePointsPerHealth} points of your Intelligence (at most {most} a second)";
+        foreach (var text in new[] { spell, spell.GetProperty("eternal") })
+            if (!text.GetProperty("description").GetString()!.Contains(said))
+                throw new InvalidDataException($"Healing Grove's text must say '{said}'");
+    }
+
     private static double[] Constants(JsonElement p)
     {
         var shader = p.GetProperty("shader");

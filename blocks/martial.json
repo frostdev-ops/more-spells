@@ -2,7 +2,7 @@
   // Martial: spells that help a fighter, cast from a staff. See docs/BALANCE.md.
   // Code: src/Impacts/SupportSpells.cs. Hunter's Mark's native records who marked what, and a kill of a marked creature gives the marker
   // 10 mana there (Abilities.Attributes.Add, once per death). The two Strikes need no code: their "ready" status runs its hit itself
-  // (onHitDealt: the next melee or ranged hit, then the status is gone). The blocks name the natives with "run".
+  // (onHitDealt with no "hits": every melee or ranged hit while it lasts). The blocks name the natives with "run".
   //
   // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
   // perks and a signature perk (the "perks" section) that makes the spell do one more thing. How a signature works: see the top of
@@ -20,14 +20,14 @@
     },
     // Code 12.
     "searing-strike-spread": {
-      "name": "Spreading Flame", "description": "The fire of Searing Strike also sets every foe within 3 m of the one you hit burning.",
+      "name": "Spreading Flame", "description": "While Searing Strike lasts, each hit also sets every foe within 3 m of the one you hit burning.",
       "value": "3", "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 12 }
     },
     // Code 13.
     "thunder-strike-arc": {
-      "name": "Arc", "description": "Thunder Strike also sends lightning through every foe within 5 m of the one you hit, that one too: 25 lightning damage each.",
-      "value": "25", "icon": "Perk_DamageMod_Lightning_All_Magical_10",
+      "name": "Arc", "description": "While Thunder Strike lasts, each hit also sends lightning through every foe within 5 m of the one you hit, that one too: 8 lightning damage each.",
+      "value": "8", "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 13 }
     }
   },
@@ -54,46 +54,48 @@
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
     },
 
-    // Searing Strike: ready for 30 s, or until the next melee or ranged hit takes it (the hit counts when it takes health from what it hits;
-    // a spell or a tool does not). The hit does 30 fire damage at once and sets what it hit burning.
+    // Searing Strike: 12 s in which every melee or ranged hit burns (a hit counts when it takes health from what it hits; a spell or a
+    // tool does not). Each hit does 10 fire damage at once and sets what it hit burning; a burning foe hit again burns from the start.
     "searing-strike-ready": {
-      "name": "Searing Strike", "description": "Your next melee or ranged hit burns: extra fire damage, and the target is set alight.",
-      "kind": "buff", "seconds": 30,
-      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
-        "effects": [ { "damage": { "fire": 30, "flat": true }, "flinch": "none",
+      "name": "Searing Strike", "description": "Your melee and ranged hits burn: extra fire damage, and the target is set alight.",
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
           "vfx": { "name": "mending-sear", "slot": "chest" },
           "applies": "searing-strike-burn" } ] }
     },
-    // What it puts on its target: 8 fire a second for 6 s (48 in all; 6.5 s so the sixth tick lands before it ends). Dealt as the one who struck.
-    // It is a fire debuff, so Lesser Restoration and any other cleanse of fire takes it off.
+    // What it puts on its target: 4 fire a second for 4 s (16 in all; 4.5 s so the fourth tick lands before it ends). Dealt as the one who
+    // struck. Each new hit starts it over (a status applied again restarts its timer). It is a fire debuff, so Lesser Restoration and any
+    // other cleanse of fire takes it off.
     "searing-strike-burn": {
       "name": "Burning", "description": "Searing fire eats at it.",
-      "kind": "debuff", "seconds": 6.5, "tickEvery": 1, "look": "fire", "tags": [ "fire" ],
-      "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "none" } ]
+      "kind": "debuff", "seconds": 4.5, "tickEvery": 1, "look": "fire", "tags": [ "fire" ],
+      "onTick": [ { "damage": { "fire": 4, "flat": true }, "flinch": "none" } ]
     },
-    // Eternal Searing Strike: a second "ready" status, the same 30 s and the same next hit; it sets every foe within 3 m of what was hit burning.
+    // Eternal Searing Strike: a second "ready" status, the same 12 s and the same hits; each sets every foe within 3 m of what was hit burning.
     "searing-strike-spread-ready": {
-      "name": "Spreading Flame", "description": "Your next melee or ranged hit also sets every foe within 3 m of the target alight.",
-      "kind": "buff", "seconds": 30,
-      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+      "name": "Spreading Flame", "description": "Your melee and ranged hits also set every foe within 3 m of the target alight.",
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
     },
 
-    // Thunder Strike: the same, with 45 lightning and a heavy knockback.
+    // Thunder Strike: the same 12 s, every hit with 15 lightning and a small knockback (a big one on every hit would push a melee
+    // fighter's foe out of reach).
     "thunder-strike-ready": {
-      "name": "Thunder Strike", "description": "Your next melee or ranged hit thunders: extra lightning damage, and a heavy knockback.",
-      "kind": "buff", "seconds": 30,
-      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
-        "effects": [ { "damage": { "lightning": 45, "flat": true }, "knockback": "big", "flinch": "heavy",
+      "name": "Thunder Strike", "description": "Your melee and ranged hits thunder: extra lightning damage, and they push the target back.",
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
           "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
     },
-    // Eternal Thunder Strike: a second "ready" status; the next hit's lightning also arcs, 25 to every foe within 5 m of what was hit.
+    // Eternal Thunder Strike: a second "ready" status, the same 12 s; each hit's lightning also arcs, 8 to every foe within 5 m of what was hit.
     "thunder-strike-arc-ready": {
-      "name": "Arc", "description": "Your next melee or ranged hit also sends lightning through every foe within 5 m of the target, the target too: 25 lightning damage each.",
-      "kind": "buff", "seconds": 30,
-      "onHitDealt": { "hits": 1, "consume": true, "attacks": "melee, ranged",
+      "name": "Arc", "description": "Your melee and ranged hits also send lightning through every foe within 5 m of the target, the target too: 8 lightning damage each.",
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 5, "affects": "enemies",
-          "effects": [ { "damage": { "lightning": 25, "flat": true }, "flinch": "light",
+          "effects": [ { "damage": { "lightning": 8, "flat": true }, "flinch": "light",
             "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
     }
   },
@@ -119,11 +121,11 @@
       }
     },
 
-    // T3, Searing Smite.
+    // T3, Searing Smite. A quick cast (0.5 s, the default bolt's is 1 s): it is a fighter's buff, cast between blows.
     "searing-strike": {
       "name": "Searing Strike",
-      "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds.",
-      "cast": { "manaCost": 42, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds.",
+      "cast": { "manaCost": 48, "chargeSeconds": 0.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
       "level": 16,
@@ -131,19 +133,19 @@
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
         "damage": {},
-        "level": 17, "manaCost": 50,
-        "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 30 fire damage and sets the target burning: 8 fire a second for 6 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
+        "level": 17, "manaCost": 56,
+        "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
       }
     },
 
-    // T3, Thunderous Smite.
+    // T3, Thunderous Smite. The same quick 0.5 s cast.
     "thunder-strike": {
       "name": "Thunder Strike",
-      "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back.",
-      "cast": { "manaCost": 36, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back.",
+      "cast": { "manaCost": 44, "chargeSeconds": 0.5, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
       "level": 17,
@@ -151,8 +153,8 @@
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
         "damage": {},
-        "level": 17, "manaCost": 44,
-        "description": "For 30 seconds, or until it lands, your next melee or ranged hit adds 45 lightning damage and throws the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
+        "level": 17, "manaCost": 52,
+        "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }

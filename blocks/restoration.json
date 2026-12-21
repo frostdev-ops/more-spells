@@ -39,39 +39,39 @@
           "shader": { "file": "shaders/build/grove.spv", "constants": [4, 15, 2.2, -0.45, 0, 0.45, 0.34, 1] } }
       ]
     },
-    // Six staggered shoots. Stem, leaves and flower tips share growth constants.
+    // Nine staggered shoots across the 8 m grove. Stem, leaves and flower tips share growth constants.
     // The ground contour is separate so none of these need a horizontal card.
     "mending-grove": {
       "particles": [
-        { "burst": 148, "maxCount": 148, "lifetime": 12, "speed": 0,
+        { "burst": 222, "maxCount": 222, "lifetime": 12, "speed": 0,
           "size": 0.076, "align": "velocity", "stretch": 0.42,
           "alpha": { "keys": [[0, 0], [0.065, 0.7], [0.91, 0.61], [1, 0]] },
           "color": ["#7effb8", "#46e7a6", "#c8fc9d"], "intensity": 1.56, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [0, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
-        { "burst": 60, "maxCount": 60, "lifetime": 12, "speed": 0,
+          "shader": { "file": "shaders/build/grove.spv", "constants": [0, 8, 2.95, 1.23, 9, -0.45, 0.2, 0.94] } },
+        { "burst": 90, "maxCount": 90, "lifetime": 12, "speed": 0,
           "size": 0.23, "align": "velocity", "stretch": 0.08,
           "alpha": { "keys": [[0, 0], [0.075, 0.78], [0.93, 0.69], [1, 0]] },
           "color": ["#7bd999", "#acff86", "#65fba3", "#ffdf75"], "intensity": 1.38, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [1, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
-        { "burst": 33, "maxCount": 33, "lifetime": 12, "speed": 0,
+          "shader": { "file": "shaders/build/grove.spv", "constants": [1, 8, 2.95, 1.23, 9, -0.45, 0.2, 0.94] } },
+        { "burst": 50, "maxCount": 50, "lifetime": 12, "speed": 0,
           "size": 0.17, "align": "velocity", "stretch": 0.17,
           "alpha": { "keys": [[0, 0], [0.046, 0], [0.11, 0.79], [0.93, 0.74], [1, 0]] },
           "color": ["#ffe485", "#fff5be", "#ffa951"], "intensity": 1.73, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [2, 5, 2.95, 1.23, 6, -0.45, 0.2, 0.94] } },
-        { "burst": 41, "maxCount": 41, "lifetime": 12, "speed": 0, "size": 0.127,
+          "shader": { "file": "shaders/build/grove.spv", "constants": [2, 8, 2.95, 1.23, 9, -0.45, 0.2, 0.94] } },
+        { "burst": 62, "maxCount": 62, "lifetime": 12, "speed": 0, "size": 0.127,
           "alpha": { "keys": [[0, 0], [0.12, 0.87], [0.94, 0.9], [1, 0]] },
           "color": ["#fff5b4", "#ffe17f", "#fffcc6"], "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 5, 2.45, 0.82, 0, 0.45, 0.34, 1] } },
-        { "burst": 23, "maxCount": 23, "lifetime": 12, "speed": 0, "size": 0.091, "spin": [-45, 55],
+          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 8, 2.45, 0.82, 0, 0.45, 0.34, 1] } },
+        { "burst": 35, "maxCount": 35, "lifetime": 12, "speed": 0, "size": 0.091, "spin": [-45, 55],
           "alpha": { "keys": [[0, 0], [0.12, 0.96], [0.95, 0.88], [1, 0]] },
           "color": "#a5ffe1", "intensity": 2.05, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 5, 1.73, -0.64, 0, 0.35, 0.23, 1] } },
-        { "burst": 32, "lifetime": 1.37, "speed": 0, "size": [0.02, 0.22, 0.12, 0.02], "roll": [0, 360], "spin": [-140, 140],
+          "shader": { "file": "shaders/build/grove.spv", "constants": [3, 8, 1.73, -0.64, 0, 0.35, 0.23, 1] } },
+        { "burst": 48, "lifetime": 1.37, "speed": 0, "size": [0.02, 0.22, 0.12, 0.02], "roll": [0, 360], "spin": [-140, 140],
           "alpha": [0, 0.72, 0.76, 0], "color": ["#b0ffdf", "#fdffa8"],
           "intensity": 1.67, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png",
-          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 5, 1.34, 0.47, 0, 0.2, 0.4, 1] } }
+          "shader": { "file": "shaders/build/grove.spv", "constants": [4, 8, 1.34, 0.47, 0, 0.2, 0.4, 1] } }
       ],
-      "light": { "offset": [0, 1.16, 0], "color": "#a6ffbd", "radius": 5.7, "brightness": 1.16, "lifetime": 12,
+      "light": { "offset": [0, 1.16, 0], "color": "#a6ffbd", "radius": 8.8, "brightness": 1.16, "lifetime": 12,
         "fadeIn": 0.69, "fadeOut": 1.1, "flicker": 0.034, "fog": 0.12 }
     },
     // A modest spiral on each recipient for the first three quarters of each second.

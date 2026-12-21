@@ -18,6 +18,7 @@ Action[] tests =
     FieldVolumes.GroundedFields,
     GasFields.MaxHealthShares,
     GroveVisuals.RestorationVolumes,
+    GroveVisuals.IntelligenceHeal,
     MissileVisuals.RapidFireAndGroundEffects,
     MeteorVisuals.NativeMeteor,
     OrbitalAudio.PositionalMix,
