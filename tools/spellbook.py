@@ -6,7 +6,8 @@
 Every number and text comes from the blocks, content/core.json and blocks/loot.json, so the page says what the game does:
   - school and order: the Spells tab's headings (src/SpellMenu.cs, i18n/en.json "menu/<key>")
   - tier: the treasure-t<N> loot table that holds the charges; caster: any caster-t<N> table holds them
-  - effect: the charges' description; perk/bonus: the Eternal's signature perk (its last perk, a block of this mod)
+  - effect: the charges' description; perk/bonus: the Eternal's signature perk, the one perk in its list that is a block of this mod
+    (core spells: the blocks/core.json perk whose GUID the content/core.json Eternal item lists)
   - mana/eterMana: the cast's mana cost (core spells: the item rule impactValues.ManaCost)
   - recipe/eternal/makes: the two Alchemist recipes, with the game's English item names from Kiln's catalog
 The catalog is the one `kiln lint` reads (~/.local/share/kiln/catalog/client.json).
@@ -15,8 +16,10 @@ import json
 import pathlib
 import re
 import sys
+import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+BLOCKS_NS = uuid.UUID('6f6d2a44-53c1-5c52-9d51-0a3c6e1f2b77')   # Kiln's block GUIDs: uuid5(this, '<mod>:<kind>:<name>')
 
 
 def jsonc(path):
@@ -125,7 +128,8 @@ def main(catalog_path, out_path):
                 item = 'more-spells.' + key
                 if item not in core_items:
                     raise SystemExit(f'{key} is in the Spells tab but has no block or core item')
-                found = [p for p in core_perks if p.startswith(key + '-')]   # blocks/core.json holds the core signatures
+                listed_perks = core_items[item + '-eternal']['perks']   # blocks/core.json holds the core signatures
+                found = [p for p in core_perks if str(uuid.uuid5(BLOCKS_NS, f'more-spells:perk:{p}')) in listed_perks]
                 if len(found) != 1:
                     raise SystemExit(f'{key}: expected one signature perk block, found {found}')
                 perk = perks[found[0]]
