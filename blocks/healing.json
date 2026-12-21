@@ -136,7 +136,7 @@
     "resurrection-second-wind": {
       "name": "Second Wind", "description": "You were raised from the brink: you take half damage for a moment.",
       "texts": {
-        "fr": { "name": "Second souffle", "description": "Vous avez été relevé au bord du gouffre : vous subissez moitié moins de dégâts pendant un instant." },
+        "fr": { "name": "Second souffle", "description": "Vous avez été ramené du bord du gouffre : vous subissez moitié moins de dégâts pendant un instant." },
         "de": { "name": "Zweiter Atem", "description": "Du wurdest vom Abgrund zurückgeholt: Für einen Moment erleidest du nur halben Schaden." }
       },
       "kind": "buff", "seconds": 6,

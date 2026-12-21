@@ -47,7 +47,7 @@
       "name": "Guardian Spirit",
       "description": "While Eternal Spiritual Weapon is your selected spell, you heal 6 health each time you are hit.",
       "texts": {
-        "fr": { "name": "Esprit gardien", "description": "Tant que Arme spirituelle éternelle est votre sort sélectionné, vous récupérez 6 points de vie chaque fois que vous êtes touché." },
+        "fr": { "name": "Esprit gardien", "description": "Tant qu'Arme spirituelle éternelle est votre sort sélectionné, vous récupérez 6 points de vie chaque fois que vous êtes touché." },
         "de": { "name": "Schutzgeist", "description": "Solange Ewige Spirituelle Waffe dein gewählter Zauber ist, heilst du dich jedes Mal um 6 Lebenspunkte, wenn du getroffen wirst." }
       },
       "value": "6", "icon": "Perk_Skill_Level_Mage_TotemMastery_1",
@@ -115,7 +115,7 @@
     "goodberry-berry-fed": {
       "name": "Goodberry", "description": "A little health comes back every few seconds for a minute.",
       "texts": {
-        "fr": { "name": "Baie nourricière", "description": "Un peu de santé revient toutes les quelques secondes pendant une minute." },
+        "fr": { "name": "Baie nourricière", "description": "Un peu de santé revient régulièrement pendant une minute." },
         "de": { "name": "Gute Beere", "description": "Eine Minute lang kehrt alle paar Sekunden ein wenig Gesundheit zurück." }
       },
       "kind": "buff", "seconds": 60, "tickEvery": 3,

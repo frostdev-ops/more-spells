@@ -34,7 +34,7 @@
       "name": "Scorched",
       "description": "Red-hot metal: burned every second.",
       "texts": {
-        "fr": { "name": "Calciné", "description": "Métal chauffé au rouge : brûle chaque seconde." },
+        "fr": { "name": "Roussi", "description": "Métal chauffé au rouge : brûle chaque seconde." },
         "de": { "name": "Versengt", "description": "Rotglühendes Metall: brennt jede Sekunde." }
       },
       "kind": "debuff",
@@ -99,7 +99,7 @@
         "manaCost": 42,
         "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
         "texts": {
-          "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort simple, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
+          "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort ordinaire, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
           "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der einfache Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
         },
         "damage": { "shroud": 38 },
@@ -113,7 +113,7 @@
       "name": "Heat Metal",
       "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
       "texts": {
-        "fr": { "name": "Métal chauffé", "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, un coup de feu chaque seconde, et une fois sur quatre le métal devient trop chaud pour être tenu : l'ennemi ne peut plus attaquer pendant 4 secondes." },
+        "fr": { "name": "Métal chauffé", "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, avec des dégâts de feu chaque seconde, et une fois sur quatre le métal devient trop chaud pour être tenu : l'ennemi ne peut plus attaquer pendant 4 secondes." },
         "de": { "name": "Glühendes Metall", "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, jede Sekunde ein Feuertreffer, und in einem von vier Fällen wird das Metall zu heiß zum Halten: Der Gegner kann 4 Sekunden lang nicht angreifen." }
       },
       "level": 16,
@@ -219,7 +219,7 @@
         "manaCost": 235,
         "description": "A thin red ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "texts": {
-          "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort simple. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
+          "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort ordinaire. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
           "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der einfache Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
         },
         "damage": { "shroud": 225 },

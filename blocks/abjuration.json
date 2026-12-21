@@ -58,7 +58,7 @@
     "spirit-guardians-grace": {
       "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 6.5 m, 8 health a second.",
       "texts": {
-        "fr": { "name": "Grâce", "description": "Les esprits d'Esprits gardiens soignent aussi votre camp à moins de 6,5 m, 8 points de vie par seconde." },
+        "fr": { "name": "Grâce", "description": "Les Esprits gardiens soignent aussi votre camp à moins de 6,5 m, 8 points de vie par seconde." },
         "de": { "name": "Gnade", "description": "Die Geister von Schutzgeister heilen auch deine Seite im Umkreis von 6,5 m, 8 Lebenspunkte pro Sekunde." }
       },
       "value": "8", "icon": "Perk_Recharge_Health_T4",
@@ -386,7 +386,7 @@
         "level": 38, "manaCost": 135,
         "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
         "texts": {
-          "fr": { "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser. Il ne s'épuise jamais. Sa dernière amélioration, Embuscade, fait de votre premier coup qui suit un coup critique.", "name": "Invisibilité supérieure éternelle" },
+          "fr": { "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser. Il ne s'épuise jamais. Sa dernière amélioration, Embuscade, fait de votre coup suivant un coup critique.", "name": "Invisibilité supérieure éternelle" },
           "de": { "description": "Sechs Sekunden lang können Gegner dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen. Er verbraucht sich nie. Seine letzte Aufwertung, Hinterhalt, macht deinen ersten Treffer danach zu einem kritischen Treffer.", "name": "Ewige Mächtige Unsichtbarkeit" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
