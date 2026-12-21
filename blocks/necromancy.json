@@ -10,7 +10,8 @@
       "name": "Withered",
       "description": "A grave chill: heals it receives are halved.",
       "texts": {
-        "fr": { "name": "Flétri", "description": "Un froid sépulcral : les soins qu'il reçoit sont réduits de moitié." }
+        "fr": { "name": "Flétri", "description": "Un froid sépulcral : les soins qu'il reçoit sont réduits de moitié." },
+        "de": { "name": "Verdorrt", "description": "Eine Grabeskälte: Heilungen, die es erhält, werden halbiert." }
       },
       "kind": "debuff",
       "seconds": 6
@@ -22,7 +23,8 @@
     "heat-metal-disarmed": {
       "name": "Too Hot to Hold", "description": "Its weapon is too hot to hold: it can't attack.",
       "texts": {
-        "fr": { "name": "Trop chaud", "description": "Son arme est trop chaude pour être tenue : il ne peut pas attaquer." }
+        "fr": { "name": "Trop chaud", "description": "Son arme est trop chaude pour être tenue : il ne peut pas attaquer." },
+        "de": { "name": "Zu heiß zum Halten", "description": "Seine Waffe ist zu heiß zum Halten: Es kann nicht angreifen." }
       },
       "kind": "debuff", "seconds": 4,
       "onApply": [ { "run": "more-spells.HeatMetalDisarm" } ],
@@ -32,7 +34,8 @@
       "name": "Scorched",
       "description": "Red-hot metal: burned every second.",
       "texts": {
-        "fr": { "name": "Calciné", "description": "Métal chauffé au rouge : brûle chaque seconde." }
+        "fr": { "name": "Calciné", "description": "Métal chauffé au rouge : brûle chaque seconde." },
+        "de": { "name": "Versengt", "description": "Rotglühendes Metall: brennt jede Sekunde." }
       },
       "kind": "debuff",
       "seconds": 10, "tickEvery": 1, "look": "fire",
@@ -45,7 +48,8 @@
       "name": "Fed",
       "description": "The void fed you mana. No more until it has been quiet for a while.",
       "texts": {
-        "fr": { "name": "Repu", "description": "Le néant vous a nourri de mana. Plus rien tant qu'il n'est pas resté calme un moment." }
+        "fr": { "name": "Repu", "description": "Le néant vous a nourri de mana. Plus rien tant qu'il n'est pas resté calme un moment." },
+        "de": { "name": "Gesättigt", "description": "Die Leere hat dich mit Mana gespeist. Nichts mehr, bis es eine Weile ruhig war." }
       },
       "kind": "buff",
       "seconds": 10,
@@ -57,7 +61,8 @@
       "name": "Void Hunger",
       "description": "Held by the dark: moves slower.",
       "texts": {
-        "fr": { "name": "Faim du néant", "description": "Retenu par les ténèbres : se déplace plus lentement." }
+        "fr": { "name": "Faim du néant", "description": "Retenu par les ténèbres : se déplace plus lentement." },
+        "de": { "name": "Hunger der Leere", "description": "Von der Finsternis gehalten: bewegt sich langsamer." }
       },
       "kind": "debuff",
       "seconds": 2, "look": "frost",
@@ -72,7 +77,8 @@
       "name": "Chill Touch",
       "description": "A ghostly hand of shroud strikes what you aim at. For six seconds, heals on the target do half as much.",
       "texts": {
-        "fr": { "name": "Contact glacial", "description": "Une main spectrale de Brume frappe ce que vous visez. Pendant six secondes, les soins sur la cible sont deux fois moins efficaces." }
+        "fr": { "name": "Contact glacial", "description": "Une main spectrale de Brume frappe ce que vous visez. Pendant six secondes, les soins sur la cible sont deux fois moins efficaces." },
+        "de": { "name": "Kalte Hand", "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst. Sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark." }
       },
       "level": 8,
       "cast": { "manaCost": 36, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
@@ -93,7 +99,8 @@
         "manaCost": 42,
         "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
         "texts": {
-          "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort simple, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" }
+          "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort simple, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
+          "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der einfache Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
         },
         "damage": { "shroud": 38 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
@@ -106,7 +113,8 @@
       "name": "Heat Metal",
       "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
       "texts": {
-        "fr": { "name": "Métal chauffé", "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, un coup de feu chaque seconde, et une fois sur quatre le métal devient trop chaud pour être tenu : l'ennemi ne peut plus attaquer pendant 4 secondes." }
+        "fr": { "name": "Métal chauffé", "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, un coup de feu chaque seconde, et une fois sur quatre le métal devient trop chaud pour être tenu : l'ennemi ne peut plus attaquer pendant 4 secondes." },
+        "de": { "name": "Glühendes Metall", "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, jede Sekunde ein Feuertreffer, und in einem von vier Fällen wird das Metall zu heiß zum Halten: Der Gegner kann 4 Sekunden lang nicht angreifen." }
       },
       "level": 16,
       "cast": { "manaCost": 68, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
@@ -126,7 +134,8 @@
         "manaCost": 80,
         "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, one time in four the enemy can't attack for 4 seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
         "texts": {
-          "fr": { "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, une fois sur quatre l'ennemi ne peut plus attaquer pendant 4 secondes, et la chaleur bondit sur les ennemis à moins de 5 mètres. Il ne s'épuise jamais.", "name": "Métal chauffé éternel" }
+          "fr": { "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, une fois sur quatre l'ennemi ne peut plus attaquer pendant 4 secondes, et la chaleur bondit sur les ennemis à moins de 5 mètres. Il ne s'épuise jamais.", "name": "Métal chauffé éternel" },
+          "de": { "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, in einem von vier Fällen kann der Gegner 4 Sekunden lang nicht angreifen, und die Hitze springt auf Gegner im Umkreis von 5 Metern über. Er verbraucht sich nie.", "name": "Ewiges Glühendes Metall" }
         },
         "damage": { "fire": 30 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
@@ -139,7 +148,8 @@
       "name": "Void Hunger",
       "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
       "texts": {
-        "fr": { "name": "Faim du néant", "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti." }
+        "fr": { "name": "Faim du néant", "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti." },
+        "de": { "name": "Hunger der Leere", "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt." }
       },
       "level": 30,
       "cast": { "aim": "ground", "manaCost": 155, "animation": "lob" },
@@ -162,7 +172,8 @@
         "manaCost": 195,
         "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
         "texts": {
-          "fr": { "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti. Le tenir renforce votre magie de Brume et de glace, et ses mises à mort vous rendent un peu de mana. Il ne s'épuise jamais.", "name": "Faim du néant éternelle" }
+          "fr": { "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti. Le tenir renforce votre magie de Brume et de glace, et ses mises à mort vous rendent un peu de mana. Il ne s'épuise jamais.", "name": "Faim du néant éternelle" },
+          "de": { "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt. Solange du ihn hältst, wird deine Miasma- und Eismagie stärker, und seine Todesstöße geben dir etwas Mana zurück. Er verbraucht sich nie.", "name": "Ewiger Hunger der Leere" }
         },
         "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
@@ -182,7 +193,8 @@
       "name": "Disintegrate",
       "description": "A thin red ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
       "texts": {
-        "fr": { "name": "Désintégration", "description": "Un fin rayon rouge qui défait ce qu'il frappe. Un seul coup inflige d'énormes dégâts de Brume, et ce qu'il tue tombe en poussière. Là où il touche un sol meuble loin des bases, il creuse un petit trou." }
+        "fr": { "name": "Désintégration", "description": "Un fin rayon rouge qui défait ce qu'il frappe. Un seul coup inflige d'énormes dégâts de Brume, et ce qu'il tue tombe en poussière. Là où il touche un sol meuble loin des bases, il creuse un petit trou." },
+        "de": { "name": "Auflösung", "description": "Ein dünner roter Strahl, der auflöst, was er trifft. Ein Treffer verursacht enormen Miasmaschaden, und was er tötet, zerfällt zu Staub. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein." }
       },
       "level": 38,
       "cast": { "manaCost": 195, "vfx": { "name": "cast-filament", "tint": "#ff4838" } },
@@ -207,7 +219,8 @@
         "manaCost": 235,
         "description": "A thin red ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "texts": {
-          "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort simple. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" }
+          "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort simple. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
+          "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der einfache Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
         },
         "damage": { "shroud": 225 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
@@ -221,7 +234,8 @@
       "name": "Circle of Death",
       "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends.",
       "texts": {
-        "fr": { "name": "Cercle de mort", "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis." }
+        "fr": { "name": "Cercle de mort", "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis." },
+        "de": { "name": "Todeskreis", "description": "Eine Welle des Todes breitet sich in einem riesigen Kreis um dich aus. Sie reißt mit Miasmaschaden an jedem Gegner darin und verschont deine Freunde." }
       },
       "level": 47,
       "cast": { "manaCost": 260, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
@@ -240,7 +254,8 @@
         "manaCost": 305,
         "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends. A kill sends a second, smaller wave out from the body. It never runs out.",
         "texts": {
-          "fr": { "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis. Une mise à mort lance une seconde vague, plus petite, depuis le corps. Il ne s'épuise jamais.", "name": "Cercle de mort éternel" }
+          "fr": { "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis. Une mise à mort lance une seconde vague, plus petite, depuis le corps. Il ne s'épuise jamais.", "name": "Cercle de mort éternel" },
+          "de": { "description": "Eine Welle des Todes breitet sich in einem riesigen Kreis um dich aus. Sie reißt mit Miasmaschaden an jedem Gegner darin und verschont deine Freunde. Ein Todesstoß schickt eine zweite, kleinere Welle vom Körper aus. Er verbraucht sich nie.", "name": "Ewiger Todeskreis" }
         },
         "damage": { "shroud": 205 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
@@ -259,7 +274,8 @@
       "name": "Life Taken",
       "description": "When Chill Touch kills, you heal 30 health.",
       "texts": {
-        "fr": { "name": "Vie prise", "description": "Quand Contact glacial tue, vous récupérez 30 points de vie." }
+        "fr": { "name": "Vie prise", "description": "Quand Contact glacial tue, vous récupérez 30 points de vie." },
+        "de": { "name": "Genommenes Leben", "description": "Tötet Kalte Hand, heilst du 30 Lebenspunkte." }
       },
       "value": "30",
       "icon": "Perk_DamageMod_Fog_All_Magical_5",
@@ -269,7 +285,8 @@
       "name": "Spreading Heat",
       "description": "The heat jumps to every enemy within 5 metres of the one you hit, and they start to burn too.",
       "texts": {
-        "fr": { "name": "Chaleur propagée", "description": "La chaleur bondit sur chaque ennemi à moins de 5 mètres de celui que vous touchez, et ils se mettent à brûler eux aussi." }
+        "fr": { "name": "Chaleur propagée", "description": "La chaleur bondit sur chaque ennemi à moins de 5 mètres de celui que vous touchez, et ils se mettent à brûler eux aussi." },
+        "de": { "name": "Übergreifende Hitze", "description": "Die Hitze springt auf jeden Gegner im Umkreis von 5 Metern um den getroffenen über, und auch sie fangen an zu brennen." }
       },
       "value": "5",
       "icon": "Perk_DamageMod_Fire_All_Magical_5",
@@ -279,7 +296,8 @@
       "name": "Feast",
       "description": "When the Void Hunger kills, you get 40 mana back, then none until 10 seconds pass without a kill.",
       "texts": {
-        "fr": { "name": "Festin", "description": "Quand Faim du néant tue, vous récupérez 40 points de mana, puis plus rien tant que 10 secondes ne sont pas passées sans mise à mort." }
+        "fr": { "name": "Festin", "description": "Quand Faim du néant tue, vous récupérez 40 points de mana, puis plus rien tant que 10 secondes ne sont pas passées sans mise à mort." },
+        "de": { "name": "Festmahl", "description": "Tötet Hunger der Leere, erhältst du 40 Mana zurück, dann nichts mehr, bis 10 Sekunden ohne Todesstoß vergangen sind." }
       },
       "value": "40",
       "icon": "Perk_Mana_Cost_Mod_5",
@@ -289,7 +307,8 @@
       "name": "Reclaimed",
       "description": "When Disintegrate kills, you get 108 mana back.",
       "texts": {
-        "fr": { "name": "Reprise", "description": "Quand Désintégration tue, vous récupérez 108 points de mana." }
+        "fr": { "name": "Reprise", "description": "Quand Désintégration tue, vous récupérez 108 points de mana." },
+        "de": { "name": "Zurückgewonnen", "description": "Tötet Auflösung, erhältst du 108 Mana zurück." }
       },
       "value": "108",
       "icon": "Perk_Mana_Cost_Mod_6",
@@ -299,7 +318,8 @@
       "name": "Last Breath",
       "description": "When the circle kills, a second wave bursts from the body: enemies within 5 metres take 35 shroud damage.",
       "texts": {
-        "fr": { "name": "Dernier souffle", "description": "Quand le cercle tue, une seconde vague jaillit du corps : les ennemis à moins de 5 mètres subissent 35 dégâts de Brume." }
+        "fr": { "name": "Dernier souffle", "description": "Quand le cercle tue, une seconde vague jaillit du corps : les ennemis à moins de 5 mètres subissent 35 dégâts de Brume." },
+        "de": { "name": "Letzter Atem", "description": "Tötet der Kreis, bricht eine zweite Welle aus dem Körper hervor: Gegner im Umkreis von 5 Metern erleiden 35 Miasmaschaden." }
       },
       "value": "35",
       "icon": "Perk_DamageMod_Fog_All_Magical_10",

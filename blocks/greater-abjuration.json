@@ -16,7 +16,8 @@
     "false-life-ward": {
       "name": "False Life", "description": "Borrowed vitality soaks the next 30 damage you take.",
       "texts": {
-        "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez." }
+        "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez." },
+        "de": { "name": "Falsches Leben", "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest." }
       },
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#f4eedcff", "amount": 30 }
@@ -27,7 +28,8 @@
     "armor-of-agathys-frost": {
       "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
       "texts": {
-        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti." }
+        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti." },
+        "de": { "name": "Rüstung des Agathys", "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird verlangsamt." }
       },
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
@@ -45,7 +47,8 @@
       "name": "Vital Surge",
       "description": "Borrowed vitality: +40 max health while Eternal False Life is your selected spell.",
       "texts": {
-        "fr": { "name": "Élan vital", "description": "Vitalité d'emprunt : +40 de santé maximale tant que Simulacre de vie éternel est votre sort sélectionné." }
+        "fr": { "name": "Élan vital", "description": "Vitalité d'emprunt : +40 de santé maximale tant que Simulacre de vie éternel est votre sort sélectionné." },
+        "de": { "name": "Lebensschub", "description": "Geliehene Lebenskraft: +40 maximale Gesundheit, solange Ewiges Falsches Leben dein gewählter Zauber ist." }
       },
       "value": "40",
       "icon": "Perk_Max_Adder_Health_T4",
@@ -56,7 +59,8 @@
       "name": "Hoarfrost",
       "description": "Enemies that hit you take 5 ice damage and are slowed for 3 seconds, whether or not the shell still holds.",
       "texts": {
-        "fr": { "name": "Givre", "description": "Les ennemis qui vous frappent subissent 5 dégâts de glace et sont ralentis pendant 3 secondes, que la carapace tienne encore ou non." }
+        "fr": { "name": "Givre", "description": "Les ennemis qui vous frappent subissent 5 dégâts de glace et sont ralentis pendant 3 secondes, que la carapace tienne encore ou non." },
+        "de": { "name": "Raureif", "description": "Gegner, die dich treffen, erleiden 5 Eisschaden und werden 3 Sekunden lang verlangsamt, ob die Hülle noch hält oder nicht." }
       },
       "icon": "Perk_Resistance_Ice_T1",
       "onHitTaken": [ { "damage": { "ice": 5, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
@@ -70,7 +74,8 @@
       "name": "False Life", "level": 13,
       "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it.",
       "texts": {
-        "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge." }
+        "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge." },
+        "de": { "name": "Falsches Leben", "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Erneutes Wirken füllt sie wieder auf." }
       },
       "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
@@ -85,7 +90,8 @@
         "manaCost": 24,
         "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it. It never runs out.",
         "texts": {
-          "fr": { "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Simulacre de vie éternel" }
+          "fr": { "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Simulacre de vie éternel" },
+          "de": { "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Erneutes Wirken füllt sie wieder auf. Er verbraucht sich nie.", "name": "Ewiges Falsches Leben" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -99,7 +105,8 @@
       "name": "Armor of Agathys", "level": 17,
       "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it.",
       "texts": {
-        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge." }
+        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge." },
+        "de": { "name": "Rüstung des Agathys", "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird 3 Sekunden lang verlangsamt. Erneutes Wirken füllt sie wieder auf." }
       },
       "cast": { "manaCost": 35, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
       "delivery": {
@@ -114,7 +121,8 @@
         "manaCost": 42,
         "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it. It never runs out.",
         "texts": {
-          "fr": { "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Armure d'Agathys éternelle" }
+          "fr": { "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Armure d'Agathys éternelle" },
+          "de": { "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird 3 Sekunden lang verlangsamt. Erneutes Wirken füllt sie wieder auf. Er verbraucht sich nie.", "name": "Ewige Rüstung des Agathys" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

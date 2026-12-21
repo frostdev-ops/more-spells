@@ -8,7 +8,8 @@
       "like": "Ammo_T7_Spell_Fire_Ball_lvl45_Eternal",
       "description": "Creative only. A celestial lance sears the ground. A second pulse descends and erupts, tearing a crater 40 metres across. Aim outdoors, away from bases. Removes terrain.",
       "texts": {
-        "fr": { "name": "Frappe orbitale", "description": "Mode créatif uniquement. Une lance céleste brûle le sol. Une seconde impulsion descend et explose, creusant un cratère de 40 mètres de large. Visez en extérieur, loin des bases. Retire du terrain." }
+        "fr": { "name": "Frappe orbitale", "description": "Mode créatif uniquement. Une lance céleste brûle le sol. Une seconde impulsion descend et explose, creusant un cratère de 40 mètres de large. Visez en extérieur, loin des bases. Retire du terrain." },
+        "de": { "name": "Orbitalschlag", "description": "Nur im Kreativmodus. Eine himmlische Lanze versengt den Boden. Ein zweiter Impuls fährt herab und bricht hervor, er reißt einen Krater von 40 Metern Durchmesser auf. Ziele im Freien, fern von Basen. Entfernt Gelände." }
       },
       "cast": { "animation": "lob", "chargeSeconds": 1.25, "vfx": { "name": "ward-flare", "tint": "#ffce66" }, "manaCost": 0, "aim": "ground", "aimRange": 100, "aimRadius": 20 },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.OrbitalStrike" } ] }
@@ -19,13 +20,13 @@
     // A stationary zone starts at its spawn transform. Tick interval exceeds its life, so each enemy is hit once.
     "orbital-ignition": {
       "name": "Orbital Strike · Solar lance", "aim": "self",
-      "texts": { "fr": { "name": "Frappe orbitale · Lance solaire" } },
+      "texts": { "fr": { "name": "Frappe orbitale · Lance solaire" }, "de": { "name": "Orbitalschlag · Sonnenlanze" } },
       "delivery": { "type": "zone", "radius": 6, "ahead": 0, "seconds": 0.1, "tickEvery": 0.5, "affects": "enemies",
         "effects": [ { "damage": { "fire": 450, "flat": true }, "flinch": "heavy", "vfx": "impact-spark" } ] }
     },
     "orbital-blast": {
       "name": "Orbital Strike · Starfall", "aim": "self",
-      "texts": { "fr": { "name": "Frappe orbitale · Chute d'étoiles" } },
+      "texts": { "fr": { "name": "Frappe orbitale · Chute d'étoiles" }, "de": { "name": "Orbitalschlag · Sternenfall" } },
       "delivery": { "type": "zone", "radius": 35, "ahead": 0, "seconds": 0.1, "tickEvery": 0.5, "affects": "enemies",
         "effects": [ { "damage": { "fire": 3500, "lightning": 1500, "flat": true }, "flinch": "heavy",
           "vfx": { "name": "impact-voltage", "size": 1.3, "tint": "#ffe2ac" } } ] }

@@ -10,7 +10,8 @@
         "displayName": "Fire Breath",
         "description": "Breathe a stream of fire from your staff for as long as you hold the cast. It sets what it touches burning.",
         "texts": {
-          "fr": { "name": "Souffle de feu", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche." }
+          "fr": { "name": "Souffle de feu", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche." },
+          "de": { "name": "Feueratem", "description": "Atme einen Feuerstrom aus deinem Magierstab, solange du den Zauber hältst. Er setzt in Brand, was er berührt." }
         }
       },
       {
@@ -20,7 +21,8 @@
         "displayName": "Eternal Fire Breath",
         "description": "Breathe a stream of fire from your staff for as long as you hold the cast. It sets what it touches burning, and it never runs out.",
         "texts": {
-          "fr": { "name": "Souffle de feu éternel", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche, et il ne s'épuise jamais." }
+          "fr": { "name": "Souffle de feu éternel", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche, et il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Feueratem", "description": "Atme einen Feuerstrom aus deinem Magierstab, solange du den Zauber hältst. Er setzt in Brand, was er berührt, und er verbraucht sich nie." }
         },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
@@ -37,7 +39,8 @@
         "displayName": "Ice Beam",
         "description": "A beam of cold for as long as you hold the cast. It hurts and slows what it touches, and a foe held in it for 3 seconds freezes in place for a moment.",
         "texts": {
-          "fr": { "name": "Rayon de glace", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant." }
+          "fr": { "name": "Rayon de glace", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant." },
+          "de": { "name": "Eisstrahl", "description": "Ein Kältestrahl, solange du den Zauber hältst. Er verletzt und verlangsamt, was er berührt, und ein Gegner, der 3 Sekunden darin bleibt, friert kurz auf der Stelle ein." }
         }
       },
       {
@@ -47,7 +50,8 @@
         "displayName": "Eternal Ice Beam",
         "description": "A beam of cold for as long as you hold the cast. It hurts and slows what it touches, and a foe held in it for 3 seconds freezes in place for a moment. It never runs out.",
         "texts": {
-          "fr": { "name": "Rayon de glace éternel", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant. Il ne s'épuise jamais." }
+          "fr": { "name": "Rayon de glace éternel", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Eisstrahl", "description": "Ein Kältestrahl, solange du den Zauber hältst. Er verletzt und verlangsamt, was er berührt, und ein Gegner, der 3 Sekunden darin bleibt, friert kurz auf der Stelle ein. Er verbraucht sich nie." }
         },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
@@ -65,7 +69,8 @@
         "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
         "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning.",
         "texts": {
-          "fr": { "name": "Météore", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche." }
+          "fr": { "name": "Météore", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche." },
+          "de": { "name": "Meteor", "description": "Rufe brennende Meteore auf bis zu fünf Gegner herab. Jeder geht dort, wo er einschlägt, in Flammen auf und setzt in Brand, was er trifft." }
         }
       },
       {
@@ -76,7 +81,8 @@
         "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
         "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning. It never runs out.",
         "texts": {
-          "fr": { "name": "Météore éternel", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche. Il ne s'épuise jamais." }
+          "fr": { "name": "Météore éternel", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Meteor", "description": "Rufe brennende Meteore auf bis zu fünf Gegner herab. Jeder geht dort, wo er einschlägt, in Flammen auf und setzt in Brand, was er trifft. Er verbraucht sich nie." }
         },
         "perks": [
           "db477c9e-d600-4b05-a0bc-7aa0855a9ed2",
@@ -93,7 +99,8 @@
         "displayName": "Drain Life",
         "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you.",
         "texts": {
-          "fr": { "name": "Drain de vie", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne." }
+          "fr": { "name": "Drain de vie", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne." },
+          "de": { "name": "Lebensentzug", "description": "Ein blutroter Strahl, der allem, was er berührt, das Leben entzieht. Ein Viertel des Schadens, den er anrichtet, heilt dich." }
         }
       },
       {
@@ -103,7 +110,8 @@
         "displayName": "Eternal Drain Life",
         "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you, and it never runs out.",
         "texts": {
-          "fr": { "name": "Drain de vie éternel", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne, et il ne s'épuise jamais." }
+          "fr": { "name": "Drain de vie éternel", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne, et il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Lebensentzug", "description": "Ein blutroter Strahl, der allem, was er berührt, das Leben entzieht. Ein Viertel des Schadens, den er anrichtet, heilt dich, und er verbraucht sich nie." }
         },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",

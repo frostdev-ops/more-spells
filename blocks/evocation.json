@@ -15,7 +15,8 @@
       "name": "Brittle",
       "description": "Chilled to the bone: takes more ice damage.",
       "texts": {
-        "fr": { "name": "Fragile", "description": "Glacé jusqu'aux os : subit plus de dégâts de glace." }
+        "fr": { "name": "Fragile", "description": "Glacé jusqu'aux os : subit plus de dégâts de glace." },
+        "de": { "name": "Spröde", "description": "Bis auf die Knochen durchgefroren: erleidet mehr Eisschaden." }
       },
       "kind": "debuff",
       "seconds": 4, "look": "frost",
@@ -28,7 +29,8 @@
       "name": "Rattled",
       "description": "Stunned by thunder: a creature cannot act, a player cannot move.",
       "texts": {
-        "fr": { "name": "Ébranlé", "description": "Paralysé par le tonnerre : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+        "fr": { "name": "Ébranlé", "description": "Paralysé par le tonnerre : une créature ne peut pas agir, un joueur ne peut pas bouger." },
+        "de": { "name": "Erschüttert", "description": "Vom Donner betäubt: Eine Kreatur kann nicht handeln, ein Spieler sich nicht bewegen." }
       },
       "kind": "debuff",
       "seconds": 1, "controls": "stun"
@@ -39,7 +41,8 @@
       "name": "Faerie Fire",
       "description": "Outlined in light: takes more damage.",
       "texts": {
-        "fr": { "name": "Lueurs féeriques", "description": "Entouré de lumière : subit plus de dégâts." }
+        "fr": { "name": "Lueurs féeriques", "description": "Entouré de lumière : subit plus de dégâts." },
+        "de": { "name": "Feenfeuer", "description": "Von Licht umrissen: erleidet mehr Schaden." }
       },
       "kind": "debuff",
       "seconds": 6,
@@ -52,7 +55,8 @@
       "name": "Cracked",
       "description": "Cracked by sound: takes more physical damage.",
       "texts": {
-        "fr": { "name": "Fêlé", "description": "Fêlé par le son : subit plus de dégâts physiques." }
+        "fr": { "name": "Fêlé", "description": "Fêlé par le son : subit plus de dégâts physiques." },
+        "de": { "name": "Gesprungen", "description": "Vom Schall zersprungen: erleidet mehr physischen Schaden." }
       },
       "kind": "debuff",
       "seconds": 6,
@@ -65,7 +69,8 @@
       "name": "Static Charge",
       "description": "Thunder gave mana back. No more for a moment.",
       "texts": {
-        "fr": { "name": "Charge statique", "description": "Le tonnerre a rendu du mana. Plus rien pendant un instant." }
+        "fr": { "name": "Charge statique", "description": "Le tonnerre a rendu du mana. Plus rien pendant un instant." },
+        "de": { "name": "Statische Ladung", "description": "Der Donner hat Mana zurückgegeben. Einen Moment lang nicht mehr." }
       },
       "kind": "buff",
       "seconds": 1,
@@ -77,7 +82,8 @@
       "name": "Frozen",
       "description": "Frozen solid: a creature cannot act, a player cannot move.",
       "texts": {
-        "fr": { "name": "Gelé", "description": "Complètement gelé : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+        "fr": { "name": "Gelé", "description": "Complètement gelé : une créature ne peut pas agir, un joueur ne peut pas bouger." },
+        "de": { "name": "Eingefroren", "description": "Fest eingefroren: Eine Kreatur kann nicht handeln, ein Spieler sich nicht bewegen." }
       },
       "kind": "debuff",
       "seconds": 1.5, "look": "frost", "controls": "stun"
@@ -90,7 +96,8 @@
       "name": "Frozen",
       "description": "Frozen in place: a creature cannot act, a player cannot move.",
       "texts": {
-        "fr": { "name": "Gelé", "description": "Gelé sur place : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+        "fr": { "name": "Gelé", "description": "Gelé sur place : une créature ne peut pas agir, un joueur ne peut pas bouger." },
+        "de": { "name": "Eingefroren", "description": "An Ort und Stelle eingefroren: Eine Kreatur kann nicht handeln, ein Spieler sich nicht bewegen." }
       },
       "kind": "debuff",
       "seconds": 2, "look": "frost", "controls": "stun"
@@ -99,7 +106,8 @@
       "name": "Frozen Solid",
       "description": "Frozen in place: a creature cannot act, a player cannot move. The ice shatters when it thaws.",
       "texts": {
-        "fr": { "name": "Pris dans la glace", "description": "Gelé sur place : une créature ne peut pas agir, un joueur ne peut pas bouger. La glace vole en éclats quand elle dégèle." }
+        "fr": { "name": "Pris dans la glace", "description": "Gelé sur place : une créature ne peut pas agir, un joueur ne peut pas bouger. La glace vole en éclats quand elle dégèle." },
+        "de": { "name": "Zu Eis erstarrt", "description": "An Ort und Stelle eingefroren: Eine Kreatur kann nicht handeln, ein Spieler sich nicht bewegen. Das Eis zerspringt, wenn es taut." }
       },
       "kind": "debuff",
       "seconds": 2, "look": "frost", "controls": "stun",
@@ -119,7 +127,8 @@
       "name": "Dazzled",
       "description": "Blinded by sunlight: a creature cannot act, a player cannot move.",
       "texts": {
-        "fr": { "name": "Ébloui", "description": "Aveuglé par la lumière du soleil : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+        "fr": { "name": "Ébloui", "description": "Aveuglé par la lumière du soleil : une créature ne peut pas agir, un joueur ne peut pas bouger." },
+        "de": { "name": "Geblendet", "description": "Vom Sonnenlicht geblendet: Eine Kreatur kann nicht handeln, ein Spieler sich nicht bewegen." }
       },
       "kind": "debuff",
       "seconds": 2, "look": "fire", "controls": "stun"
@@ -131,7 +140,8 @@
     "sunburst-aura": {
       "name": "Sunburst", "description": "Searing sunlight pours from you, burning every enemy within 8 m.",
       "texts": {
-        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous et brûle chaque ennemi à moins de 8 m." }
+        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous et brûle chaque ennemi à moins de 8 m." },
+        "de": { "name": "Sonnenexplosion", "description": "Sengendes Sonnenlicht strömt aus dir und verbrennt jeden Gegner im Umkreis von 8 m." }
       },
       "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
       "onTick": [
@@ -147,7 +157,8 @@
     "sunburst-healing-light-aura": {
       "name": "Healing Light", "description": "Each enemy burning in your sunlight heals you 3 health a second.",
       "texts": {
-        "fr": { "name": "Lumière guérisseuse", "description": "Chaque ennemi qui brûle dans votre lumière vous soigne de 3 points de vie par seconde." }
+        "fr": { "name": "Lumière guérisseuse", "description": "Chaque ennemi qui brûle dans votre lumière vous soigne de 3 points de vie par seconde." },
+        "de": { "name": "Heilendes Licht", "description": "Jeder Gegner, der in deinem Sonnenlicht brennt, heilt dich um 3 Lebenspunkte pro Sekunde." }
       },
       "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
       "onTick": [
@@ -162,7 +173,8 @@
       "name": "Faerie Fire",
       "description": "Outlined in light: takes more damage.",
       "texts": {
-        "fr": { "name": "Lueurs féeriques", "description": "Entouré de lumière : subit plus de dégâts." }
+        "fr": { "name": "Lueurs féeriques", "description": "Entouré de lumière : subit plus de dégâts." },
+        "de": { "name": "Feenfeuer", "description": "Von Licht umrissen: erleidet mehr Schaden." }
       },
       "kind": "debuff",
       "seconds": 2.5,
@@ -176,7 +188,8 @@
       "name": "Shocked",
       "description": "Jolted by lightning: moves slower.",
       "texts": {
-        "fr": { "name": "Électrisé", "description": "Secoué par la foudre : se déplace plus lentement." }
+        "fr": { "name": "Électrisé", "description": "Secoué par la foudre : se déplace plus lentement." },
+        "de": { "name": "Geschockt", "description": "Vom Blitz durchzuckt: bewegt sich langsamer." }
       },
       "kind": "debuff",
       "seconds": 3,
@@ -186,7 +199,8 @@
       "name": "Venom",
       "description": "Poisoned by the spray.",
       "texts": {
-        "fr": { "name": "Venin", "description": "Empoisonné par les embruns." }
+        "fr": { "name": "Venin", "description": "Empoisonné par les embruns." },
+        "de": { "name": "Gift", "description": "Vom Sprühregen vergiftet." }
       },
       "kind": "debuff",
       "seconds": 6, "tickEvery": 1, "look": "poison",
@@ -196,7 +210,8 @@
       "name": "Withering",
       "description": "Shroud eats at the body.",
       "texts": {
-        "fr": { "name": "Flétrissure", "description": "La Brume ronge le corps." }
+        "fr": { "name": "Flétrissure", "description": "La Brume ronge le corps." },
+        "de": { "name": "Verfall", "description": "Miasma zehrt am Körper." }
       },
       "kind": "debuff",
       "seconds": 6, "tickEvery": 1,
@@ -212,7 +227,8 @@
       "name": "Soaked",
       "description": "Drenched to the skin: lightning resistance down by 25%.",
       "texts": {
-        "fr": { "name": "Trempé", "description": "Trempé jusqu'aux os : résistance à la foudre réduite de 25 %." }
+        "fr": { "name": "Trempé", "description": "Trempé jusqu'aux os : résistance à la foudre réduite de 25 %." },
+        "de": { "name": "Durchnässt", "description": "Bis auf die Haut nass: Blitzresistenz um 25 % gesenkt." }
       },
       "kind": "debuff",
       "seconds": 10,
@@ -223,7 +239,8 @@
       "name": "Drenched",
       "description": "Soaked through: lightning resistance down by a further 15%.",
       "texts": {
-        "fr": { "name": "Détrempé", "description": "Trempé de part en part : résistance à la foudre réduite de 15 % de plus." }
+        "fr": { "name": "Détrempé", "description": "Trempé de part en part : résistance à la foudre réduite de 15 % de plus." },
+        "de": { "name": "Klatschnass", "description": "Völlig durchweicht: Blitzresistenz um weitere 15 % gesenkt." }
       },
       "kind": "debuff",
       "seconds": 10,
@@ -269,7 +286,8 @@
       "name": "Ray of Frost",
       "description": "A thin, fast ray of cold. It hurts and chills what it strikes.",
       "texts": {
-        "fr": { "name": "Rayon de givre", "description": "Un rayon de froid fin et rapide. Il blesse et refroidit ce qu'il frappe." }
+        "fr": { "name": "Rayon de givre", "description": "Un rayon de froid fin et rapide. Il blesse et refroidit ce qu'il frappe." },
+        "de": { "name": "Froststrahl", "description": "Ein dünner, schneller Kältestrahl. Er verletzt und unterkühlt, was er trifft." }
       },
       "level": 6,
       "cast": { "manaCost": 40, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
@@ -293,7 +311,8 @@
         "manaCost": 48,
         "description": "A thin, fast ray of cold, harder than the plain spell. It hurts and chills what it strikes, and a chilled target turns brittle and takes more ice damage. It never runs out.",
         "texts": {
-          "fr": { "description": "Un rayon de froid fin et rapide, plus puissant que le sort ordinaire. Il blesse et refroidit ce qu'il frappe, et une cible refroidie devient fragile et subit plus de dégâts de glace. Il ne s'épuise jamais.", "name": "Rayon de givre éternel" }
+          "fr": { "description": "Un rayon de froid fin et rapide, plus puissant que le sort ordinaire. Il blesse et refroidit ce qu'il frappe, et une cible refroidie devient fragile et subit plus de dégâts de glace. Il ne s'épuise jamais.", "name": "Rayon de givre éternel" },
+          "de": { "description": "Ein dünner, schneller Kältestrahl, stärker als der gewöhnliche Zauber. Er verletzt und unterkühlt, was er trifft, und ein unterkühltes Ziel wird spröde und erleidet mehr Eisschaden. Er verbraucht sich nie.", "name": "Ewiger Froststrahl" }
         },
         "damage": { "ice": 36 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "ray-of-frost-deep-freeze" ],
@@ -306,7 +325,8 @@
       "name": "Thunderclap",
       "description": "A sharp crack of thunder around you. It hits everything close and shoves it back a little.",
       "texts": {
-        "fr": { "name": "Coup de tonnerre", "description": "Un claquement de tonnerre sec autour de vous. Il frappe tout ce qui est proche et le repousse un peu." }
+        "fr": { "name": "Coup de tonnerre", "description": "Un claquement de tonnerre sec autour de vous. Il frappe tout ce qui est proche et le repousse un peu." },
+        "de": { "name": "Donnerschlag", "description": "Ein scharfes Donnerkrachen um dich herum. Es trifft alles in der Nähe und stößt es ein wenig zurück." }
       },
       "level": 12,
       "cast": { "manaCost": 48, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
@@ -325,7 +345,8 @@
         "manaCost": 58,
         "description": "A sharp crack of thunder around you, harder than the plain spell. It hits everything close and shoves it back a little, and a hit may give you mana back. It never runs out.",
         "texts": {
-          "fr": { "description": "Un claquement de tonnerre sec autour de vous, plus puissant que le sort ordinaire. Il frappe tout ce qui est proche et le repousse un peu, et un coup peut vous rendre du mana. Il ne s'épuise jamais.", "name": "Coup de tonnerre éternel" }
+          "fr": { "description": "Un claquement de tonnerre sec autour de vous, plus puissant que le sort ordinaire. Il frappe tout ce qui est proche et le repousse un peu, et un coup peut vous rendre du mana. Il ne s'épuise jamais.", "name": "Coup de tonnerre éternel" },
+          "de": { "description": "Ein scharfes Donnerkrachen um dich herum, stärker als der gewöhnliche Zauber. Es trifft alles in der Nähe und stößt es ein wenig zurück, und ein Treffer kann dir Mana zurückgeben. Er verbraucht sich nie.", "name": "Ewiger Donnerschlag" }
         },
         "damage": { "lightning": 54 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderclap-static-charge" ],
@@ -338,7 +359,8 @@
       "name": "Burning Hands",
       "description": "A fan of flame from your open hands. It burns what it hits and sets it alight.",
       "texts": {
-        "fr": { "name": "Mains brûlantes", "description": "Un éventail de flammes jaillit de vos mains ouvertes. Il brûle ce qu'il touche et l'embrase." }
+        "fr": { "name": "Mains brûlantes", "description": "Un éventail de flammes jaillit de vos mains ouvertes. Il brûle ce qu'il touche et l'embrase." },
+        "de": { "name": "Brennende Hände", "description": "Ein Fächer aus Flammen aus deinen offenen Händen. Er verbrennt, was er trifft, und setzt es in Brand." }
       },
       "level": 13,
       // A flash in the hand, a bank of flames along the aim (the delivery turns with it in 32.37), then coals at contact.
@@ -358,7 +380,8 @@
         "manaCost": 64,
         "description": "A fan of flame from your open hands, hotter than the plain spell. It burns what it hits and sets it alight, and a kill spreads the fire to enemies near it. It never runs out.",
         "texts": {
-          "fr": { "description": "Un éventail de flammes jaillit de vos mains ouvertes, plus chaud que le sort ordinaire. Il brûle ce qu'il touche et l'embrase, et une mise à mort propage le feu aux ennemis proches. Il ne s'épuise jamais.", "name": "Mains brûlantes éternelles" }
+          "fr": { "description": "Un éventail de flammes jaillit de vos mains ouvertes, plus chaud que le sort ordinaire. Il brûle ce qu'il touche et l'embrase, et une mise à mort propage le feu aux ennemis proches. Il ne s'épuise jamais.", "name": "Mains brûlantes éternelles" },
+          "de": { "description": "Ein Fächer aus Flammen aus deinen offenen Händen, heißer als der gewöhnliche Zauber. Er verbrennt, was er trifft, und setzt es in Brand, und ein Todesstoß überträgt das Feuer auf Gegner in der Nähe. Er verbraucht sich nie.", "name": "Ewige Brennende Hände" }
         },
         "damage": { "fire": 62 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "burning-hands-spreading-fire" ],
@@ -371,7 +394,8 @@
       "name": "Thunderwave",
       "description": "A wave of thunder rolls out from you and throws everything near you back.",
       "texts": {
-        "fr": { "name": "Vague tonnante", "description": "Une vague de tonnerre déferle depuis vous et repousse tout ce qui vous entoure." }
+        "fr": { "name": "Vague tonnante", "description": "Une vague de tonnerre déferle depuis vous et repousse tout ce qui vous entoure." },
+        "de": { "name": "Donnerwoge", "description": "Eine Donnerwoge rollt von dir aus und schleudert alles in deiner Nähe zurück." }
       },
       "level": 14,
       "cast": { "manaCost": 65, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
@@ -390,7 +414,8 @@
         "manaCost": 76,
         "description": "A wave of thunder rolls out from you, harder than the plain spell, and throws everything near you back. What it hits is stunned for a second. It never runs out.",
         "texts": {
-          "fr": { "description": "Une vague de tonnerre déferle depuis vous, plus puissante que le sort ordinaire, et repousse tout ce qui vous entoure. Ce qu'elle frappe est paralysé pendant une seconde. Il ne s'épuise jamais.", "name": "Vague tonnante éternelle" }
+          "fr": { "description": "Une vague de tonnerre déferle depuis vous, plus puissante que le sort ordinaire, et repousse tout ce qui vous entoure. Ce qu'elle frappe est paralysé pendant une seconde. Il ne s'épuise jamais.", "name": "Vague tonnante éternelle" },
+          "de": { "description": "Eine Donnerwoge rollt von dir aus, stärker als der gewöhnliche Zauber, und schleudert alles in deiner Nähe zurück. Was sie trifft, ist eine Sekunde lang betäubt. Er verbraucht sich nie.", "name": "Ewige Donnerwoge" }
         },
         "damage": { "lightning": 66 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderwave-ringing-ears" ],
@@ -403,7 +428,8 @@
       "name": "Frost Shard",
       "description": "A shard of ice that bursts where it lands, hurting and chilling everything near.",
       "texts": {
-        "fr": { "name": "Éclat de givre", "description": "Un éclat de glace qui explose là où il tombe, blessant et refroidissant tout ce qui est proche." }
+        "fr": { "name": "Éclat de givre", "description": "Un éclat de glace qui explose là où il tombe, blessant et refroidissant tout ce qui est proche." },
+        "de": { "name": "Frostsplitter", "description": "Ein Eissplitter, der beim Aufschlag zerbirst und alles in der Nähe verletzt und unterkühlt." }
       },
       "level": 12,
       "cast": { "manaCost": 58, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
@@ -435,7 +461,8 @@
         "manaCost": 70,
         "description": "A shard of ice that bursts where it lands, harder than the plain spell, hurting and chilling everything near. A hit may throw ice splinters. It never runs out.",
         "texts": {
-          "fr": { "description": "Un éclat de glace qui explose là où il tombe, plus puissant que le sort ordinaire, blessant et refroidissant tout ce qui est proche. Un coup peut projeter des esquilles de glace. Il ne s'épuise jamais.", "name": "Éclat de givre éternel" }
+          "fr": { "description": "Un éclat de glace qui explose là où il tombe, plus puissant que le sort ordinaire, blessant et refroidissant tout ce qui est proche. Un coup peut projeter des esquilles de glace. Il ne s'épuise jamais.", "name": "Éclat de givre éternel" },
+          "de": { "description": "Ein Eissplitter, der beim Aufschlag zerbirst, stärker als der gewöhnliche Zauber, und alles in der Nähe verletzt und unterkühlt. Ein Treffer kann Eissplitter verstreuen. Er verbraucht sich nie.", "name": "Ewiger Frostsplitter" }
         },
         "damage": { "ice": 57 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
@@ -450,7 +477,8 @@
       "name": "Drenching Orb",
       "description": "An orb of water that bursts where it lands. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies.",
       "texts": {
-        "fr": { "name": "Orbe détrempant", "description": "Un orbe d'eau qui éclate là où il tombe. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés." }
+        "fr": { "name": "Orbe détrempant", "description": "Un orbe d'eau qui éclate là où il tombe. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés." },
+        "de": { "name": "Durchnässende Kugel", "description": "Eine Wasserkugel, die beim Aufschlag platzt. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten." }
       },
       "level": 13,
       "cast": { "manaCost": 50, "vfx": { "name": "cast-filament", "tint": "#7cc8ff" } },
@@ -471,7 +499,8 @@
         "manaCost": 60,
         "description": "An orb of water that bursts where it lands, harder than the plain spell. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies. It never runs out. Its last enhancement, Deep Soak, lowers it by 15% more.",
         "texts": {
-          "fr": { "description": "Un orbe d'eau qui éclate là où il tombe, plus puissant que le sort ordinaire. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés. Il ne s'épuise jamais. Sa dernière amélioration, Trempage profond, la baisse de 15 % de plus.", "name": "Orbe détrempant éternel" }
+          "fr": { "description": "Un orbe d'eau qui éclate là où il tombe, plus puissant que le sort ordinaire. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés. Il ne s'épuise jamais. Sa dernière amélioration, Trempage profond, la baisse de 15 % de plus.", "name": "Orbe détrempant éternel" },
+          "de": { "description": "Eine Wasserkugel, die beim Aufschlag platzt, stärker als der gewöhnliche Zauber. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten. Er verbraucht sich nie. Seine letzte Aufwertung, Tiefe Nässe, senkt sie um weitere 15 %.", "name": "Ewige Durchnässende Kugel" }
         },
         "damage": { "ice": 36 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "drenching-orb-deep-soak" ],
@@ -484,7 +513,8 @@
       "name": "Faerie Fire",
       "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it.",
       "texts": {
-        "fr": { "name": "Lueurs féeriques", "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent." }
+        "fr": { "name": "Lueurs féeriques", "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent." },
+        "de": { "name": "Feenfeuer", "description": "Licht markiert Gegner auf einer weiten Bodenfläche, auf die du zielst. Sie erleiden mehr Schaden, solange sie darin stehen." }
       },
       "level": 14,
       "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
@@ -505,7 +535,8 @@
         "manaCost": 66,
         "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
         "texts": {
-          "fr": { "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent. Quiconque vous frappe est marqué lui aussi, plus longtemps et plus fortement. Il ne s'épuise jamais.", "name": "Lueurs féeriques éternelles" }
+          "fr": { "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent. Quiconque vous frappe est marqué lui aussi, plus longtemps et plus fortement. Il ne s'épuise jamais.", "name": "Lueurs féeriques éternelles" },
+          "de": { "description": "Licht markiert Gegner auf einer weiten Bodenfläche, auf die du zielst. Sie erleiden mehr Schaden, solange sie darin stehen. Wer dich trifft, wird ebenfalls markiert, länger und stärker. Er verbraucht sich nie.", "name": "Ewiges Feenfeuer" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
@@ -517,7 +548,8 @@
       "name": "Shatter",
       "description": "A deafening burst of sound hits and staggers enemies on the ground where you aim.",
       "texts": {
-        "fr": { "name": "Fracassement", "description": "Une explosion sonore assourdissante frappe et fait chanceler les ennemis sur le sol que vous visez." }
+        "fr": { "name": "Fracassement", "description": "Une explosion sonore assourdissante frappe et fait chanceler les ennemis sur le sol que vous visez." },
+        "de": { "name": "Zersplittern", "description": "Ein ohrenbetäubender Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln." }
       },
       "level": 16,
       "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
@@ -534,7 +566,8 @@
         "manaCost": 94,
         "description": "A stronger burst of sound hits and staggers enemies on the ground where you aim. They take more physical damage for a while. It never runs out.",
         "texts": {
-          "fr": { "description": "Une explosion sonore plus forte frappe et fait chanceler les ennemis sur le sol que vous visez. Ils subissent plus de dégâts physiques pendant un moment. Il ne s'épuise jamais.", "name": "Fracassement éternel" }
+          "fr": { "description": "Une explosion sonore plus forte frappe et fait chanceler les ennemis sur le sol que vous visez. Ils subissent plus de dégâts physiques pendant un moment. Il ne s'épuise jamais.", "name": "Fracassement éternel" },
+          "de": { "description": "Ein stärkerer Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln. Eine Weile erleiden sie mehr physischen Schaden. Er verbraucht sich nie.", "name": "Ewiges Zersplittern" }
         },
         "damage": { "lightning": 94 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
@@ -547,7 +580,8 @@
       "name": "Lightning Bolt",
       "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
       "texts": {
-        "fr": { "name": "Éclair", "description": "Un éclair le long d'une ligne. Il traverse jusqu'à huit ennemis et frappe chacun d'eux." }
+        "fr": { "name": "Éclair", "description": "Un éclair le long d'une ligne. Il traverse jusqu'à huit ennemis et frappe chacun d'eux." },
+        "de": { "name": "Blitz", "description": "Ein Blitz entlang einer Linie. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen." }
       },
       "level": 22,
       "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
@@ -567,7 +601,8 @@
         "manaCost": 128,
         "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
         "texts": {
-          "fr": { "description": "Un éclair le long d'une ligne, plus puissant que le sort ordinaire. Il traverse jusqu'à huit ennemis et frappe chacun d'eux, et un coup peut se ramifier vers les ennemis proches. Il ne s'épuise jamais.", "name": "Éclair éternel" }
+          "fr": { "description": "Un éclair le long d'une ligne, plus puissant que le sort ordinaire. Il traverse jusqu'à huit ennemis et frappe chacun d'eux, et un coup peut se ramifier vers les ennemis proches. Il ne s'épuise jamais.", "name": "Éclair éternel" },
+          "de": { "description": "Ein Blitz entlang einer Linie, stärker als der gewöhnliche Zauber. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen, und ein Treffer kann auf Gegner in der Nähe überspringen. Er verbraucht sich nie.", "name": "Ewiger Blitz" }
         },
         "damage": { "lightning": 112 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
@@ -583,7 +618,8 @@
       "name": "Ice Storm",
       "description": "Ice bursts from the ground where you aim. Hail falls for four seconds, hurting and slowing enemies in the storm.",
       "texts": {
-        "fr": { "name": "Tempête de grêle", "description": "La glace jaillit du sol là où vous visez. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête." }
+        "fr": { "name": "Tempête de grêle", "description": "La glace jaillit du sol là où vous visez. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête." },
+        "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
       "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
@@ -608,7 +644,8 @@
         "manaCost": 160,
         "description": "Ice bursts from the ground where you aim, briefly freezing enemies. Hail falls for four seconds, hurting and slowing enemies in the storm. It never runs out.",
         "texts": {
-          "fr": { "description": "La glace jaillit du sol là où vous visez et gèle brièvement les ennemis. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête. Il ne s'épuise jamais.", "name": "Tempête de grêle éternelle" }
+          "fr": { "description": "La glace jaillit du sol là où vous visez et gèle brièvement les ennemis. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête. Il ne s'épuise jamais.", "name": "Tempête de grêle éternelle" },
+          "de": { "description": "Eis bricht aus dem Boden, wo du hinzielst, und friert Gegner kurz ein. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm. Er verbraucht sich nie.", "name": "Ewiger Eissturm" }
         },
         "damage": { "ice": 72 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
@@ -621,7 +658,8 @@
       "name": "Cone of Cold",
       "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
       "texts": {
-        "fr": { "name": "Cône de froid", "description": "Un souffle de froid mortel. Il blesse et ralentit tout ce qui se trouve devant vous, et peut le geler sur place un instant." }
+        "fr": { "name": "Cône de froid", "description": "Un souffle de froid mortel. Il blesse et ralentit tout ce qui se trouve devant vous, et peut le geler sur place un instant." },
+        "de": { "name": "Kältekegel", "description": "Ein Stoß tödlicher Kälte. Er verletzt und verlangsamt alles vor dir und kann es für einen Moment an Ort und Stelle einfrieren." }
       },
       "level": 29,
       // a frost flash in the hand, the frost bat's snowstorm laid 6 m out along the aim (vfxAhead, 32.37), and the icicle burst on each
@@ -647,7 +685,8 @@
         "manaCost": 164,
         "description": "A wide blast of killing cold, harder than the plain spell. It hurts and slows everything in front of you and may freeze it in place. A hit may also freeze a creature solid, and the ice shatters around it when it thaws. It never runs out.",
         "texts": {
-          "fr": { "description": "Un large souffle de froid mortel, plus puissant que le sort ordinaire. Il blesse et ralentit tout ce qui se trouve devant vous et peut le geler sur place. Un coup peut aussi geler complètement une créature, et la glace vole en éclats autour d'elle quand elle dégèle. Il ne s'épuise jamais.", "name": "Cône de froid éternel" }
+          "fr": { "description": "Un large souffle de froid mortel, plus puissant que le sort ordinaire. Il blesse et ralentit tout ce qui se trouve devant vous et peut le geler sur place. Un coup peut aussi geler complètement une créature, et la glace vole en éclats autour d'elle quand elle dégèle. Il ne s'épuise jamais.", "name": "Cône de froid éternel" },
+          "de": { "description": "Ein weiter Stoß tödlicher Kälte, stärker als der gewöhnliche Zauber. Er verletzt und verlangsamt alles vor dir und kann es an Ort und Stelle einfrieren. Ein Treffer kann eine Kreatur auch zu festem Eis erstarren lassen, und das Eis zerspringt um sie herum, wenn es taut. Er verbraucht sich nie.", "name": "Ewiger Kältekegel" }
         },
         "damage": { "ice": 130 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
@@ -661,7 +700,8 @@
       "name": "Prismatic Spray",
       "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
       "texts": {
-        "fr": { "name": "Embruns prismatiques", "description": "Un éventail de couleurs changeantes. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard : feu, glace, foudre, poison ou Brume." }
+        "fr": { "name": "Embruns prismatiques", "description": "Un éventail de couleurs changeantes. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard : feu, glace, foudre, poison ou Brume." },
+        "de": { "name": "Prismatischer Sprühregen", "description": "Ein Fächer wechselnder Farben. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen: Feuer, Eis, Blitz, Gift oder Miasma." }
       },
       "level": 37,
       // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
@@ -697,7 +737,8 @@
         "manaCost": 215,
         "description": "A fan of shifting colours, harder than the plain spell. Each enemy in it is struck by one element chosen at random, and then by lightning as well. It never runs out.",
         "texts": {
-          "fr": { "description": "Un éventail de couleurs changeantes, plus puissant que le sort ordinaire. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard, puis aussi par la foudre. Il ne s'épuise jamais.", "name": "Embruns prismatiques éternels" }
+          "fr": { "description": "Un éventail de couleurs changeantes, plus puissant que le sort ordinaire. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard, puis aussi par la foudre. Il ne s'épuise jamais.", "name": "Embruns prismatiques éternels" },
+          "de": { "description": "Ein Fächer wechselnder Farben, stärker als der gewöhnliche Zauber. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen und danach auch noch vom Blitz. Er verbraucht sich nie.", "name": "Ewiger Prismatischer Sprühregen" }
         },
         "damage": { "fire": 188 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
@@ -713,7 +754,8 @@
       "name": "Sunburst",
       "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment.",
       "texts": {
-        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant." }
+        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant." },
+        "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Blitz betäubt sie für einen Moment." }
       },
       "level": 46,
       "cast": { "manaCost": 245, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
@@ -737,7 +779,8 @@
         "manaCost": 285,
         "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment. It never runs out. Its last enhancement, Healing Light, heals you for each enemy in the light.",
         "texts": {
-          "fr": { "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant. Il ne s'épuise jamais. Sa dernière amélioration, Lumière guérisseuse, vous soigne pour chaque ennemi dans la lumière.", "name": "Éclat du soleil éternel" }
+          "fr": { "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant. Il ne s'épuise jamais. Sa dernière amélioration, Lumière guérisseuse, vous soigne pour chaque ennemi dans la lumière.", "name": "Éclat du soleil éternel" },
+          "de": { "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Blitz betäubt sie für einen Moment. Er verbraucht sich nie. Seine letzte Aufwertung, Heilendes Licht, heilt dich für jeden Gegner im Licht.", "name": "Ewige Sonnenexplosion" }
         },
         "damage": {},
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
@@ -750,7 +793,7 @@
     // What Eternal Sunburst's signature perk casts with it (src/Impacts/SupportSpells.cs, code 14): no cost, no key; only the code casts it.
     "sunburst-healing-light-cast": {
       "name": "Healing Light", "aim": "self",
-      "texts": { "fr": { "name": "Lumière guérisseuse" } },
+      "texts": { "fr": { "name": "Lumière guérisseuse" }, "de": { "name": "Heilendes Licht" } },
       "delivery": { "type": "self", "effects": [ { "applies": "sunburst-healing-light-aura" } ] }
     }
   },
@@ -765,7 +808,8 @@
       "name": "Deep Freeze",
       "description": "Enemies the ray hits turn brittle for 4 seconds and take more ice damage.",
       "texts": {
-        "fr": { "name": "Gel profond", "description": "Les ennemis touchés par le rayon deviennent fragiles pendant 4 secondes et subissent plus de dégâts de glace." }
+        "fr": { "name": "Gel profond", "description": "Les ennemis touchés par le rayon deviennent fragiles pendant 4 secondes et subissent plus de dégâts de glace." },
+        "de": { "name": "Tiefkühlung", "description": "Vom Strahl getroffene Gegner werden 4 Sekunden lang spröde und erleiden mehr Eisschaden." }
       },
       "value": "4s",
       "icon": "Perk_DamageMod_Ice_All_Magical_5",
@@ -775,7 +819,8 @@
       "name": "Static Charge",
       "description": "Each enemy the clap hits has a 1 in 4 chance to give you 25 mana back, at most once a second.",
       "texts": {
-        "fr": { "name": "Charge statique", "description": "Chaque ennemi touché par le claquement a 1 chance sur 4 de vous rendre 25 points de mana, au plus une fois par seconde." }
+        "fr": { "name": "Charge statique", "description": "Chaque ennemi touché par le claquement a 1 chance sur 4 de vous rendre 25 points de mana, au plus une fois par seconde." },
+        "de": { "name": "Statische Ladung", "description": "Jeder Gegner, den der Donnerschlag trifft, gibt dir mit einer Chance von 1 zu 4 25 Mana zurück, höchstens einmal pro Sekunde." }
       },
       "value": "25%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
@@ -785,7 +830,8 @@
       "name": "Spreading Fire",
       "description": "When the flames kill, the fire jumps to enemies within 4 metres and sets them alight for 5 seconds.",
       "texts": {
-        "fr": { "name": "Feu propagé", "description": "Quand les flammes tuent, le feu passe aux ennemis à moins de 4 mètres et les embrase pendant 5 secondes." }
+        "fr": { "name": "Feu propagé", "description": "Quand les flammes tuent, le feu passe aux ennemis à moins de 4 mètres et les embrase pendant 5 secondes." },
+        "de": { "name": "Übergreifendes Feuer", "description": "Töten die Flammen, springt das Feuer auf Gegner im Umkreis von 4 Metern über und setzt sie 5 Sekunden lang in Brand." }
       },
       "value": "5s",
       "icon": "Perk_DamageMod_Fire_All_Magical_5",
@@ -803,7 +849,8 @@
       "name": "Ringing Ears",
       "description": "Everything the wave hits is stunned for 1 second.",
       "texts": {
-        "fr": { "name": "Oreilles bourdonnantes", "description": "Tout ce que la vague frappe est paralysé pendant 1 seconde." }
+        "fr": { "name": "Oreilles bourdonnantes", "description": "Tout ce que la vague frappe est paralysé pendant 1 seconde." },
+        "de": { "name": "Klingende Ohren", "description": "Alles, was die Woge trifft, ist 1 Sekunde lang betäubt." }
       },
       "value": "1s",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
@@ -813,7 +860,8 @@
       "name": "Deep Soak",
       "description": "Enemies the splash hits are drenched too: their lightning resistance drops by 15% more for 10 seconds, 40% in all.",
       "texts": {
-        "fr": { "name": "Trempage profond", "description": "Les ennemis éclaboussés sont aussi détrempés : leur résistance à la foudre baisse de 15 % de plus pendant 10 secondes, 40 % en tout." }
+        "fr": { "name": "Trempage profond", "description": "Les ennemis éclaboussés sont aussi détrempés : leur résistance à la foudre baisse de 15 % de plus pendant 10 secondes, 40 % en tout." },
+        "de": { "name": "Tiefe Nässe", "description": "Vom Wasser getroffene Gegner werden auch klatschnass: Ihre Blitzresistenz sinkt 10 Sekunden lang um weitere 15 %, insgesamt um 40 %." }
       },
       "value": "15%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
@@ -823,7 +871,8 @@
       "name": "Splinters",
       "description": "Each enemy the shard hits has a 35% chance to throw ice splinters: enemies within 3 metres take 30 ice damage.",
       "texts": {
-        "fr": { "name": "Esquilles", "description": "Chaque ennemi touché par l'éclat a 35 % de chances de projeter des esquilles de glace : les ennemis à moins de 3 mètres subissent 30 dégâts de glace." }
+        "fr": { "name": "Esquilles", "description": "Chaque ennemi touché par l'éclat a 35 % de chances de projeter des esquilles de glace : les ennemis à moins de 3 mètres subissent 30 dégâts de glace." },
+        "de": { "name": "Splitter", "description": "Jeder Gegner, den der Splitter trifft, verstreut mit einer Chance von 35 % Eissplitter: Gegner im Umkreis von 3 Metern erleiden 30 Eisschaden." }
       },
       "value": "35%",
       "icon": "Perk_DamageMod_Ice_All_Magical_5",
@@ -842,7 +891,8 @@
       "name": "Exposed",
       "description": "Whoever hits you is outlined in light for 6 seconds and takes more damage.",
       "texts": {
-        "fr": { "name": "Exposé", "description": "Quiconque vous frappe est entouré de lumière pendant 6 secondes et subit plus de dégâts." }
+        "fr": { "name": "Exposé", "description": "Quiconque vous frappe est entouré de lumière pendant 6 secondes et subit plus de dégâts." },
+        "de": { "name": "Entblößt", "description": "Wer dich trifft, wird 6 Sekunden lang von Licht umrissen und erleidet mehr Schaden." }
       },
       "value": "6s",
       "icon": "Perk_Mana_Cost_Mod_5",
@@ -852,7 +902,8 @@
       "name": "Crack",
       "description": "Enemies the burst hits take more physical damage for 6 seconds.",
       "texts": {
-        "fr": { "name": "Fêlure", "description": "Les ennemis touchés par l'explosion subissent plus de dégâts physiques pendant 6 secondes." }
+        "fr": { "name": "Fêlure", "description": "Les ennemis touchés par l'explosion subissent plus de dégâts physiques pendant 6 secondes." },
+        "de": { "name": "Riss", "description": "Vom Schallstoß getroffene Gegner erleiden 6 Sekunden lang mehr physischen Schaden." }
       },
       "value": "6s",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
@@ -862,7 +913,8 @@
       "name": "Fork",
       "description": "Each enemy the bolt hits has a 35% chance to fork: enemies within 4 metres of it take 40 lightning damage.",
       "texts": {
-        "fr": { "name": "Ramification", "description": "Chaque ennemi touché par l'éclair a 35 % de chances de le ramifier : les ennemis à moins de 4 mètres de lui subissent 40 dégâts de foudre." }
+        "fr": { "name": "Ramification", "description": "Chaque ennemi touché par l'éclair a 35 % de chances de le ramifier : les ennemis à moins de 4 mètres de lui subissent 40 dégâts de foudre." },
+        "de": { "name": "Verästelung", "description": "Jeder Gegner, den der Blitz trifft, lässt ihn mit einer Chance von 35 % überspringen: Gegner im Umkreis von 4 Metern um ihn erleiden 40 Blitzschaden." }
       },
       "value": "35%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
@@ -877,7 +929,8 @@
       "name": "Flash Freeze",
       "description": "The opening burst freezes every enemy it catches for 1.5 seconds.",
       "texts": {
-        "fr": { "name": "Gel éclair", "description": "L'éclatement initial gèle chaque ennemi qu'il atteint pendant 1,5 seconde." }
+        "fr": { "name": "Gel éclair", "description": "L'éclatement initial gèle chaque ennemi qu'il atteint pendant 1,5 seconde." },
+        "de": { "name": "Schockfrost", "description": "Der erste Ausbruch friert jeden Gegner, den er erfasst, 1,5 Sekunden lang ein." }
       },
       "value": "1.5s",
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
@@ -887,7 +940,8 @@
       "name": "Shatter",
       "description": "Each enemy the blast hits has a 40% chance to freeze solid for 2 seconds. When it thaws the ice shatters: enemies within 3 metres take 70 ice damage.",
       "texts": {
-        "fr": { "name": "Éclatement", "description": "Chaque ennemi touché par le souffle a 40 % de chances d'être complètement gelé pendant 2 secondes. Quand il dégèle, la glace vole en éclats : les ennemis à moins de 3 mètres subissent 70 dégâts de glace." }
+        "fr": { "name": "Éclatement", "description": "Chaque ennemi touché par le souffle a 40 % de chances d'être complètement gelé pendant 2 secondes. Quand il dégèle, la glace vole en éclats : les ennemis à moins de 3 mètres subissent 70 dégâts de glace." },
+        "de": { "name": "Zerbersten", "description": "Jeder Gegner, den der Stoß trifft, erstarrt mit einer Chance von 40 % 2 Sekunden lang zu Eis. Wenn es taut, zerspringt das Eis: Gegner im Umkreis von 3 Metern erleiden 70 Eisschaden." }
       },
       "value": "40%",
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
@@ -897,7 +951,8 @@
       "name": "Second Colour",
       "description": "Every enemy the spray hits is also struck by lightning for 45 damage and shocked, so it slows for 3 seconds.",
       "texts": {
-        "fr": { "name": "Seconde couleur", "description": "Chaque ennemi touché par les embruns est aussi frappé par la foudre pour 45 dégâts et électrisé, ce qui le ralentit pendant 3 secondes." }
+        "fr": { "name": "Seconde couleur", "description": "Chaque ennemi touché par les embruns est aussi frappé par la foudre pour 45 dégâts et électrisé, ce qui le ralentit pendant 3 secondes." },
+        "de": { "name": "Zweite Farbe", "description": "Jeder Gegner, den der Sprühregen trifft, wird außerdem für 45 Schaden vom Blitz getroffen und geschockt, sodass er 3 Sekunden lang verlangsamt ist." }
       },
       "value": "45",
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
@@ -909,7 +964,8 @@
       "name": "Healing Light",
       "description": "While Sunburst shines, each enemy burning in it heals you 3 health a second.",
       "texts": {
-        "fr": { "name": "Lumière guérisseuse", "description": "Tant qu'Éclat du soleil brille, chaque ennemi qui y brûle vous soigne de 3 points de vie par seconde." }
+        "fr": { "name": "Lumière guérisseuse", "description": "Tant qu'Éclat du soleil brille, chaque ennemi qui y brûle vous soigne de 3 points de vie par seconde." },
+        "de": { "name": "Heilendes Licht", "description": "Solange Sonnenexplosion leuchtet, heilt dich jeder Gegner, der darin brennt, um 3 Lebenspunkte pro Sekunde." }
       },
       "value": "3",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",

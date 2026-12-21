@@ -13,7 +13,8 @@
     "ice-beam-freeze": {
       "name": "Frozen", "description": "Frozen in place for a moment.",
       "texts": {
-        "fr": { "name": "Gelé", "description": "Gelé sur place pendant un instant." }
+        "fr": { "name": "Gelé", "description": "Gelé sur place pendant un instant." },
+        "de": { "name": "Eingefroren", "description": "Für einen Moment an Ort und Stelle eingefroren." }
       },
       "kind": "debuff", "seconds": 1.5, "look": "frost",
       "controls": "stun", "tags": ["frost", "stun"]
@@ -22,7 +23,8 @@
     "blink-eternal-slipstream-haste": {
       "name": "Slipstream", "description": "You move 30% faster.",
       "texts": {
-        "fr": { "name": "Sillage", "description": "Vous vous déplacez 30 % plus vite." }
+        "fr": { "name": "Sillage", "description": "Vous vous déplacez 30 % plus vite." },
+        "de": { "name": "Windschatten", "description": "Du bewegst dich um 30 % schneller." }
       },
       "kind": "buff", "seconds": 4,
       "modifies": { "move-speed": 0.3 }
@@ -35,7 +37,8 @@
       "name": "Wildfire",
       "description": "A foe you kill bursts into flame and sets those close to it burning.",
       "texts": {
-        "fr": { "name": "Feu sauvage", "description": "Un ennemi que vous tuez s'embrase et met le feu à ceux qui l'entourent." }
+        "fr": { "name": "Feu sauvage", "description": "Un ennemi que vous tuez s'embrase et met le feu à ceux qui l'entourent." },
+        "de": { "name": "Lauffeuer", "description": "Ein Gegner, den du tötest, geht in Flammen auf und setzt die in seiner Nähe in Brand." }
       },
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_Fireball_1",
@@ -46,7 +49,8 @@
       "name": "Shatter",
       "description": "A foe you kill shatters into ice that hurts and slows those close to it.",
       "texts": {
-        "fr": { "name": "Éclatement", "description": "Un ennemi que vous tuez vole en éclats de glace qui blessent et ralentissent ceux qui l'entourent." }
+        "fr": { "name": "Éclatement", "description": "Un ennemi que vous tuez vole en éclats de glace qui blessent et ralentissent ceux qui l'entourent." },
+        "de": { "name": "Zerbersten", "description": "Ein Gegner, den du tötest, zerspringt in Eis, das die in seiner Nähe verletzt und verlangsamt." }
       },
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
       "onKill": [ { "area": { "radius": 4, "vfx": { "name": "impact-fracture", "size": 1.33 },
@@ -57,7 +61,8 @@
       "name": "Aftershock",
       "description": "Your hits have a 20% chance to stun the foe for 2 seconds.",
       "texts": {
-        "fr": { "name": "Réplique", "description": "Vos coups ont 20 % de chances de paralyser l'ennemi pendant 2 secondes." }
+        "fr": { "name": "Réplique", "description": "Vos coups ont 20 % de chances de paralyser l'ennemi pendant 2 secondes." },
+        "de": { "name": "Nachbeben", "description": "Deine Treffer haben eine Chance von 20 %, den Gegner 2 Sekunden lang zu betäuben." }
       },
       "value": "20%",
       "icon": "Perk_RangedCombat_Charge_Duration_10",
@@ -68,7 +73,8 @@
       "name": "Soul Harvest",
       "description": "Each foe you kill gives you 30 mana.",
       "texts": {
-        "fr": { "name": "Moisson d'âmes", "description": "Chaque ennemi que vous tuez vous rend 30 points de mana." }
+        "fr": { "name": "Moisson d'âmes", "description": "Chaque ennemi que vous tuez vous rend 30 points de mana." },
+        "de": { "name": "Seelenernte", "description": "Jeder Gegner, den du tötest, gibt dir 30 Mana." }
       },
       "value": "30",
       "icon": "Perk_Mana_Cost_Mod_10",
@@ -79,7 +85,8 @@
       "name": "Slipstream",
       "description": "When you are hit, a 20% chance to move 30% faster for 4 seconds.",
       "texts": {
-        "fr": { "name": "Sillage", "description": "Quand vous êtes touché, 20 % de chances de vous déplacer 30 % plus vite pendant 4 secondes." }
+        "fr": { "name": "Sillage", "description": "Quand vous êtes touché, 20 % de chances de vous déplacer 30 % plus vite pendant 4 secondes." },
+        "de": { "name": "Windschatten", "description": "Wenn du getroffen wirst, eine Chance von 20 %, dich 4 Sekunden lang um 30 % schneller zu bewegen." }
       },
       "value": "20%",
       "icon": "Perk_Max_Adder_Stamina_T6",
@@ -101,7 +108,8 @@
       "name": "Blink", "level": 16,
       "description": "Aim at the ground up to 25 m away and release to jump to the final ring position. If you can't get there, you keep the charge.",
       "texts": {
-        "fr": { "name": "Clignotement", "description": "Visez le sol jusqu'à 25 m et relâchez pour sauter à la dernière position de l'anneau. Si vous ne pouvez pas y aller, vous gardez la charge." }
+        "fr": { "name": "Clignotement", "description": "Visez le sol jusqu'à 25 m et relâchez pour sauter à la dernière position de l'anneau. Si vous ne pouvez pas y aller, vous gardez la charge." },
+        "de": { "name": "Blinzeln", "description": "Ziele auf den Boden bis zu 25 m entfernt und lass los, um zur letzten Position des Rings zu springen. Kommst du dort nicht hin, behältst du die Ladung." }
       },
       "cast": { "manaCost": 44, "aim": "ground", "aimRange": 25, "aimRadius": 1, "vfx": "blink-thread" },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": { "name": "impact-blink", "offset": [0, 0.12, 0] } } ] },
@@ -112,7 +120,8 @@
         "name": "Eternal Blink", "level": 38, "manaCost": 56,
         "description": "Aim at the ground up to 35 m away and release to jump to the final ring position. It never runs out.",
         "texts": {
-          "fr": { "name": "Clignotement éternel", "description": "Visez le sol jusqu'à 35 m et relâchez pour sauter à la dernière position de l'anneau. Il ne s'épuise jamais." }
+          "fr": { "name": "Clignotement éternel", "description": "Visez le sol jusqu'à 35 m et relâchez pour sauter à la dernière position de l'anneau. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiges Blinzeln", "description": "Ziele auf den Boden bis zu 35 m entfernt und lass los, um zur letzten Position des Rings zu springen. Er verbraucht sich nie." }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_RangedCombat_Charge_Duration_10", "Perk_Mana_Cost_Mod_5", "Perk_Mana_Cost_Mod_10",
                    "blink-eternal-slipstream" ],

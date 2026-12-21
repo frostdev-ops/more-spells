@@ -118,7 +118,8 @@
     "cloudkill-choked": {
       "name": "Choking Gas", "description": "Poison gas fills the lungs: it moves 35% slower.",
       "texts": {
-        "fr": { "name": "Gaz suffocant", "description": "Le gaz toxique emplit les poumons : il se déplace 35 % plus lentement." }
+        "fr": { "name": "Gaz suffocant", "description": "Le gaz toxique emplit les poumons : il se déplace 35 % plus lentement." },
+        "de": { "name": "Würgendes Gas", "description": "Giftgas füllt die Lungen: Es bewegt sich um 35 % langsamer." }
       },
       "kind": "debuff", "seconds": 1.5, "look": "poison",
       "modifies": { "move-speed": -0.35 }
@@ -127,7 +128,8 @@
     "cloudkill-miasma-poison": {
       "name": "Miasma", "description": "Poisoned by foul gas: 6 poison damage a second, and it moves 25% slower.",
       "texts": {
-        "fr": { "name": "Miasme", "description": "Empoisonné par un gaz fétide : 6 dégâts de poison par seconde, et il se déplace 25 % plus lentement." }
+        "fr": { "name": "Miasme", "description": "Empoisonné par un gaz fétide : 6 dégâts de poison par seconde, et il se déplace 25 % plus lentement." },
+        "de": { "name": "Faulgas", "description": "Von fauligem Gas vergiftet: 6 Giftschaden pro Sekunde, und es bewegt sich um 25 % langsamer." }
       },
       "kind": "debuff", "seconds": 4, "tickEvery": 1, "look": "poison",
       "modifies": { "move-speed": -0.25 },
@@ -138,7 +140,8 @@
     "conjure-animals-hunted": {
       "name": "Hunted", "description": "Marked for the pack: it takes more damage.",
       "texts": {
-        "fr": { "name": "Traqué", "description": "Désigné à la meute : il subit plus de dégâts." }
+        "fr": { "name": "Traqué", "description": "Désigné à la meute : il subit plus de dégâts." },
+        "de": { "name": "Gejagt", "description": "Für das Rudel markiert: Es erleidet mehr Schaden." }
       },
       "kind": "debuff", "seconds": 6,
       "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 }
@@ -147,7 +150,8 @@
     "blade-barrier-gashed": {
       "name": "Gashed", "description": "Bleeding from deep cuts: 8 cut damage a second.",
       "texts": {
-        "fr": { "name": "Entaillé", "description": "Saigne de profondes entailles : 8 dégâts tranchants par seconde." }
+        "fr": { "name": "Entaillé", "description": "Saigne de profondes entailles : 8 dégâts tranchants par seconde." },
+        "de": { "name": "Aufgeschlitzt", "description": "Blutet aus tiefen Schnitten: 8 Schnittschaden pro Sekunde." }
       },
       "kind": "debuff", "seconds": 5, "tickEvery": 1,
       "onTick": [ { "damage": { "cut": 8, "flat": true }, "flinch": "none" } ]
@@ -160,7 +164,8 @@
       "name": "Miasma",
       "description": "Enemies that hit you are poisoned and slowed for 4 seconds.",
       "texts": {
-        "fr": { "name": "Miasme", "description": "Les ennemis qui vous frappent sont empoisonnés et ralentis pendant 4 secondes." }
+        "fr": { "name": "Miasme", "description": "Les ennemis qui vous frappent sont empoisonnés et ralentis pendant 4 secondes." },
+        "de": { "name": "Faulgas", "description": "Gegner, die dich treffen, werden 4 Sekunden lang vergiftet und verlangsamt." }
       },
       "icon": "Perk_Resistance_Poison_T1",
       "onHitTaken": [ { "applies": { "status": "cloudkill-miasma-poison", "seconds": 4 } } ]
@@ -171,7 +176,8 @@
       "name": "Pack Tactics",
       "description": "Enemies that hit you are marked for 6 seconds: they take more damage, from you and your wolves.",
       "texts": {
-        "fr": { "name": "Tactique de meute", "description": "Les ennemis qui vous frappent sont marqués pendant 6 secondes : ils subissent plus de dégâts, de votre part et de celle de vos loups." }
+        "fr": { "name": "Tactique de meute", "description": "Les ennemis qui vous frappent sont marqués pendant 6 secondes : ils subissent plus de dégâts, de votre part et de celle de vos loups." },
+        "de": { "name": "Rudeltaktik", "description": "Gegner, die dich treffen, werden 6 Sekunden lang markiert: Sie erleiden mehr Schaden, durch dich und deine Wölfe." }
       },
       "value": "6s",
       "icon": "Perk_Max_Adder_Health_T7",
@@ -182,7 +188,8 @@
       "name": "Razor Ward",
       "description": "Enemies that hit you bleed for 5 seconds.",
       "texts": {
-        "fr": { "name": "Garde tranchante", "description": "Les ennemis qui vous frappent saignent pendant 5 secondes." }
+        "fr": { "name": "Garde tranchante", "description": "Les ennemis qui vous frappent saignent pendant 5 secondes." },
+        "de": { "name": "Klingenschutz", "description": "Gegner, die dich treffen, bluten 5 Sekunden lang." }
       },
       "icon": "Perk_Resistance_Cut_T1",
       "onHitTaken": [ { "applies": { "status": "blade-barrier-gashed", "seconds": 5 } } ]
@@ -193,7 +200,8 @@
       "name": "Slipstream",
       "description": "Eternal Dimension Door's cast takes 35% less time.",
       "texts": {
-        "fr": { "name": "Sillage", "description": "L'incantation de Porte dimensionnelle éternelle prend 35 % de temps en moins." }
+        "fr": { "name": "Sillage", "description": "L'incantation de Porte dimensionnelle éternelle prend 35 % de temps en moins." },
+        "de": { "name": "Windschatten", "description": "Das Wirken von Ewige Dimensionstür dauert 35 % kürzer." }
       },
       "value": "35%",
       "icon": "Perk_RangedCombat_Charge_Duration_10",
@@ -205,7 +213,8 @@
       "name": "Tremor",
       "description": "A foe killed by the first shock sends out a tremor that hurts and knocks down those within 5 m.",
       "texts": {
-        "fr": { "name": "Secousse", "description": "Un ennemi tué par la première secousse déclenche un tremblement qui blesse et renverse ceux qui se trouvent à moins de 5 m." }
+        "fr": { "name": "Secousse", "description": "Un ennemi tué par la première secousse déclenche un tremblement qui blesse et renverse ceux qui se trouvent à moins de 5 m." },
+        "de": { "name": "Erschütterung", "description": "Ein vom ersten Stoß getöteter Gegner löst ein Beben aus, das alle im Umkreis von 5 m verletzt und umwirft." }
       },
       "icon": "Perk_DamageMod_Blunt_All_Physical_10",
       "onKill": [ { "area": { "radius": 5, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 5 } },
@@ -216,7 +225,8 @@
       "name": "Stone Skin",
       "description": "Your skin hardens to stone: +20 physical armor while Eternal Shape Earth is your selected spell.",
       "texts": {
-        "fr": { "name": "Peau de pierre", "description": "Votre peau durcit comme la pierre : +20 d'armure physique tant que Façonnage de la terre éternel est votre sort sélectionné." }
+        "fr": { "name": "Peau de pierre", "description": "Votre peau durcit comme la pierre : +20 d'armure physique tant que Façonnage de la terre éternel est votre sort sélectionné." },
+        "de": { "name": "Steinhaut", "description": "Deine Haut verhärtet sich zu Stein: +20 physische Rüstung, solange Ewige Erdformung dein gewählter Zauber ist." }
       },
       "value": "20",
       "icon": "Perk_Resistance_Blunt_T1",
@@ -235,7 +245,8 @@
       "name": "Cloudkill", "level": 29,
       "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower.",
       "texts": {
-        "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." }
+        "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
+        "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
       "cast": { "manaCost": 150, "animation": "lob" },
       "delivery": {
@@ -252,7 +263,8 @@
         "manaCost": 180,
         "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower. It never runs out.",
         "texts": {
-          "fr": { "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement. Il ne s'épuise jamais.", "name": "Nuage mortel éternel" }
+          "fr": { "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement. Il ne s'épuise jamais.", "name": "Nuage mortel éternel" },
+          "de": { "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer. Er verbraucht sich nie.", "name": "Ewige Todeswolke" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T1", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -268,7 +280,8 @@
       "name": "Conjure Animals", "level": 28,
       "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up.",
       "texts": {
-        "fr": { "name": "Invocation d'animaux", "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée." }
+        "fr": { "name": "Invocation d'animaux", "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée." },
+        "de": { "name": "Tierbeschwörung", "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen." }
       },
       "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": {
@@ -285,7 +298,8 @@
         "manaCost": 135,
         "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up. It never runs out.",
         "texts": {
-          "fr": { "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée. Il ne s'épuise jamais.", "name": "Invocation d'animaux éternelle" }
+          "fr": { "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée. Il ne s'épuise jamais.", "name": "Invocation d'animaux éternelle" },
+          "de": { "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen. Er verbraucht sich nie.", "name": "Ewige Tierbeschwörung" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -303,7 +317,8 @@
       "name": "Blade Barrier", "level": 37,
       "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
       "texts": {
-        "fr": { "name": "Barrière de lames", "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes." }
+        "fr": { "name": "Barrière de lames", "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes." },
+        "de": { "name": "Klingenbarriere", "description": "Ein Ring wirbelnder Schwerter kreist 15 Sekunden lang um dich. Gegner, durch die die Klingen fahren, erleiden jede halbe Sekunde 12 Schnittschaden." }
       },
       "cast": { "manaCost": 150, "vfx": { "name": "cast-sparks", "tint": "#d0e0ff" } },
       "delivery": {
@@ -317,7 +332,8 @@
         "manaCost": 180,
         "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second. It never runs out.",
         "texts": {
-          "fr": { "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes. Il ne s'épuise jamais.", "name": "Barrière de lames éternelle" }
+          "fr": { "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes. Il ne s'épuise jamais.", "name": "Barrière de lames éternelle" },
+          "de": { "description": "Ein Ring wirbelnder Schwerter kreist 15 Sekunden lang um dich. Gegner, durch die die Klingen fahren, erleiden jede halbe Sekunde 12 Schnittschaden. Er verbraucht sich nie.", "name": "Ewige Klingenbarriere" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T1", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -344,7 +360,8 @@
       "name": "Dimension Door", "level": 38,
       "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, and a glowing door stands where you left and where you landed for 20 seconds: anyone who walks into one comes out of the other. If you can't get there (a wall or a closed door in the way, no room to stand), you keep the charge.",
       "texts": {
-        "fr": { "name": "Porte dimensionnelle", "description": "Visez le sol jusqu'à 120 m et un anneau marque l'endroit. Après une longue incantation, vous y apparaissez, et une porte lumineuse se dresse pendant 20 secondes là où vous êtes parti et là où vous êtes arrivé : quiconque entre dans l'une ressort par l'autre. Si vous ne pouvez pas y aller (un mur ou une porte fermée sur le chemin, pas de place pour se tenir debout), vous gardez la charge." }
+        "fr": { "name": "Porte dimensionnelle", "description": "Visez le sol jusqu'à 120 m et un anneau marque l'endroit. Après une longue incantation, vous y apparaissez, et une porte lumineuse se dresse pendant 20 secondes là où vous êtes parti et là où vous êtes arrivé : quiconque entre dans l'une ressort par l'autre. Si vous ne pouvez pas y aller (un mur ou une porte fermée sur le chemin, pas de place pour se tenir debout), vous gardez la charge." },
+        "de": { "name": "Dimensionstür", "description": "Ziele auf den Boden bis zu 120 m entfernt, und ein Ring markiert die Stelle. Nach einem langen Wirken trittst du dort hervor, und 20 Sekunden lang steht dort, wo du aufgebrochen und wo du angekommen bist, eine leuchtende Tür: Wer in die eine geht, kommt aus der anderen heraus. Kommst du dort nicht hin (eine Wand oder eine geschlossene Tür im Weg, kein Platz zum Stehen), behältst du die Ladung." }
       },
       "cast": { "manaCost": 110, "chargeSeconds": 2.5, "aim": "ground", "aimRange": 120, "aimRadius": 2, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
       "delivery": {
@@ -362,7 +379,8 @@
         "manaCost": 130,
         "description": "Aim at the ground up to 120 m away and a ring marks the spot. After a long cast you step out there, unless a wall or a closed door is in the way or there is no room to stand, and a glowing door stands at both ends for 20 seconds: anyone who walks into one comes out of the other. It never runs out.",
         "texts": {
-          "fr": { "description": "Visez le sol jusqu'à 120 m et un anneau marque l'endroit. Après une longue incantation, vous y apparaissez, sauf si un mur ou une porte fermée bloque le chemin ou s'il n'y a pas de place pour se tenir debout, et une porte lumineuse se dresse aux deux extrémités pendant 20 secondes : quiconque entre dans l'une ressort par l'autre. Il ne s'épuise jamais.", "name": "Porte dimensionnelle éternelle" }
+          "fr": { "description": "Visez le sol jusqu'à 120 m et un anneau marque l'endroit. Après une longue incantation, vous y apparaissez, sauf si un mur ou une porte fermée bloque le chemin ou s'il n'y a pas de place pour se tenir debout, et une porte lumineuse se dresse aux deux extrémités pendant 20 secondes : quiconque entre dans l'une ressort par l'autre. Il ne s'épuise jamais.", "name": "Porte dimensionnelle éternelle" },
+          "de": { "description": "Ziele auf den Boden bis zu 120 m entfernt, und ein Ring markiert die Stelle. Nach einem langen Wirken trittst du dort hervor, außer eine Wand oder eine geschlossene Tür ist im Weg oder es gibt keinen Platz zum Stehen, und an beiden Enden steht 20 Sekunden lang eine leuchtende Tür: Wer in die eine geht, kommt aus der anderen heraus. Er verbraucht sich nie.", "name": "Ewige Dimensionstür" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Recharge_Mana_T7", "Perk_Max_Adder_Mana_T7", "Perk_Max_Adder_Stamina_T7", "dimension-door-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -382,7 +400,8 @@
       "name": "Earthquake", "level": 46,
       "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
       "texts": {
-        "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." }
+        "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
+        "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
       "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
       "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
@@ -400,7 +419,8 @@
         "manaCost": 320,
         "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A harder first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance. It never runs out.",
         "texts": {
-          "fr": { "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse plus violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent. Il ne s'épuise jamais.", "name": "Tremblement de terre éternel" }
+          "fr": { "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse plus violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent. Il ne s'épuise jamais.", "name": "Tremblement de terre éternel" },
+          "de": { "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein härterer erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht. Er verbraucht sich nie.", "name": "Ewiges Erdbeben" }
         },
         "damage": { "blunt": 135 },
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor" ],
@@ -420,7 +440,8 @@
       "name": "Shape Earth", "level": 6,
       "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
       "texts": {
-        "fr": { "name": "Façonnage de la terre", "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire." }
+        "fr": { "name": "Façonnage de la terre", "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire." },
+        "de": { "name": "Erdformung", "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst." }
       },
       "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
       "delivery": {
@@ -436,7 +457,8 @@
         "manaCost": 12,
         "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build. It never runs out.",
         "texts": {
-          "fr": { "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire. Il ne s'épuise jamais.", "name": "Façonnage de la terre éternel" }
+          "fr": { "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire. Il ne s'épuise jamais.", "name": "Façonnage de la terre éternel" },
+          "de": { "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst. Er verbraucht sich nie.", "name": "Ewige Erdformung" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

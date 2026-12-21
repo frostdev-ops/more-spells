@@ -18,7 +18,8 @@
     "mage-armor-bulwark": {
       "name": "Bulwark", "description": "Mage Armor also puts a shield on you that soaks the first 50 damage you take.",
       "texts": {
-        "fr": { "name": "Rempart", "description": "Armure du mage vous pose aussi un bouclier qui absorbe les 50 premiers points de dégâts que vous subissez." }
+        "fr": { "name": "Rempart", "description": "Armure du mage vous pose aussi un bouclier qui absorbe les 50 premiers points de dégâts que vous subissez." },
+        "de": { "name": "Bollwerk", "description": "Magierrüstung legt dir auch einen Schild auf, der die ersten 50 Schaden abfängt, die du erleidest." }
       },
       "value": "50", "icon": "Perk_Skill_Level_Mage_ArcaneDeflection_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 1 }
@@ -27,7 +28,8 @@
     "elemental-ward-siphon": {
       "name": "Siphon", "description": "Elemental Ward also puts a shield on you that soaks the first 60 fire, ice, lightning and poison damage you take, and heals you a little for each hit it soaks.",
       "texts": {
-        "fr": { "name": "Siphon", "description": "Protection élémentaire vous pose aussi un bouclier qui absorbe les 60 premiers points de dégâts de feu, de glace, de foudre et de poison que vous subissez, et vous soigne un peu pour chaque coup absorbé." }
+        "fr": { "name": "Siphon", "description": "Protection élémentaire vous pose aussi un bouclier qui absorbe les 60 premiers points de dégâts de feu, de glace, de foudre et de poison que vous subissez, et vous soigne un peu pour chaque coup absorbé." },
+        "de": { "name": "Entzug", "description": "Elementarschutz legt dir auch einen Schild auf, der die ersten 60 Feuer-, Eis-, Blitz- und Giftschaden abfängt, die du erleidest, und dich für jeden abgefangenen Treffer ein wenig heilt." }
       },
       "value": "60", "icon": "Perk_Resistance_Ice_T1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 2 }
@@ -36,7 +38,8 @@
     "lesser-restoration-purity": {
       "name": "Purity", "description": "Everyone Lesser Restoration reaches resists fire, ice and poison for 5 seconds: 90% less damage from them.",
       "texts": {
-        "fr": { "name": "Pureté", "description": "Tous ceux que Restauration partielle atteint résistent au feu, à la glace et au poison pendant 5 secondes : 90 % de dégâts en moins de leur part." }
+        "fr": { "name": "Pureté", "description": "Tous ceux que Restauration partielle atteint résistent au feu, à la glace et au poison pendant 5 secondes : 90 % de dégâts en moins de leur part." },
+        "de": { "name": "Reinheit", "description": "Alle, die Schwache Genesung erreicht, widerstehen 5 Sekunden lang Feuer, Eis und Gift: 90 % weniger Schaden durch sie." }
       },
       "value": "5s", "icon": "Perk_Skill_Level_Mage_Healer_2",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 3 }
@@ -45,7 +48,8 @@
     "greater-invisibility-ambush": {
       "name": "Ambush", "description": "Greater Invisibility also makes your first hit in the next 6 seconds a critical hit.",
       "texts": {
-        "fr": { "name": "Embuscade", "description": "Invisibilité supérieure fait aussi de votre premier coup dans les 6 secondes suivantes un coup critique." }
+        "fr": { "name": "Embuscade", "description": "Invisibilité supérieure fait aussi de votre premier coup dans les 6 secondes suivantes un coup critique." },
+        "de": { "name": "Hinterhalt", "description": "Mächtige Unsichtbarkeit macht auch deinen ersten Treffer in den nächsten 6 Sekunden zu einem kritischen Treffer." }
       },
       "value": "6s", "icon": "Perk_Increase_Crit_Chance_Magic_5",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 4 }
@@ -54,7 +58,8 @@
     "spirit-guardians-grace": {
       "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 6.5 m, 8 health a second.",
       "texts": {
-        "fr": { "name": "Grâce", "description": "Les esprits d'Esprits gardiens soignent aussi votre camp à moins de 6,5 m, 8 points de vie par seconde." }
+        "fr": { "name": "Grâce", "description": "Les esprits d'Esprits gardiens soignent aussi votre camp à moins de 6,5 m, 8 points de vie par seconde." },
+        "de": { "name": "Gnade", "description": "Die Geister von Schutzgeister heilen auch deine Seite im Umkreis von 6,5 m, 8 Lebenspunkte pro Sekunde." }
       },
       "value": "8", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
@@ -64,7 +69,8 @@
     "warding-circle-hallowed-ground": {
       "name": "Hallowed Ground", "description": "Each pulse of Warding Circle also cleanses burning, poison and frost from your side inside it.",
       "texts": {
-        "fr": { "name": "Terre sacrée", "description": "Chaque pulsation de Cercle de protection purifie aussi votre camp à l'intérieur des brûlures, du poison et du gel." }
+        "fr": { "name": "Terre sacrée", "description": "Chaque pulsation de Cercle de protection purifie aussi votre camp à l'intérieur des brûlures, du poison et du gel." },
+        "de": { "name": "Geweihter Boden", "description": "Jeder Puls von Schutzkreis reinigt deine Seite darin auch von Verbrennung, Gift und Frost." }
       },
       "value": "2s", "icon": "Perk_Skill_Level_Mage_Healer_2",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 15 }
@@ -94,27 +100,27 @@
     // What the signature perks cast when their Eternal is cast: no cost, no cooldown, no key. Only the code casts them.
     "mage-armor-bulwark-cast": {
       "name": "Bulwark", "aim": "self",
-      "texts": { "fr": { "name": "Rempart" } },
+      "texts": { "fr": { "name": "Rempart" }, "de": { "name": "Bollwerk" } },
       "delivery": { "type": "self", "effects": [ { "applies": "mage-armor-bulwark-shield" } ] }
     },
     "elemental-ward-siphon-cast": {
       "name": "Siphon", "aim": "self",
-      "texts": { "fr": { "name": "Siphon" } },
+      "texts": { "fr": { "name": "Siphon" }, "de": { "name": "Entzug" } },
       "delivery": { "type": "self", "effects": [ { "applies": "elemental-ward-siphon-shield" } ] }
     },
     "lesser-restoration-purity-cast": {
       "name": "Purity", "aim": "self",
-      "texts": { "fr": { "name": "Pureté" } },
+      "texts": { "fr": { "name": "Pureté" }, "de": { "name": "Reinheit" } },
       "delivery": { "type": "around", "radius": 8, "affects": "friends", "effects": [ { "applies": "lesser-restoration-purity-ward" } ] }
     },
     "greater-invisibility-ambush-cast": {
       "name": "Ambush", "aim": "self",
-      "texts": { "fr": { "name": "Embuscade" } },
+      "texts": { "fr": { "name": "Embuscade" }, "de": { "name": "Hinterhalt" } },
       "delivery": { "type": "self", "effects": [ { "applies": "greater-invisibility-ambush-edge" } ] }
     },
     "spirit-guardians-grace-cast": {
       "name": "Grace", "aim": "self",
-      "texts": { "fr": { "name": "Grâce" } },
+      "texts": { "fr": { "name": "Grâce" }, "de": { "name": "Gnade" } },
       "delivery": { "type": "self", "effects": [ { "applies": "spirit-guardians-grace-aura" } ] }
     }
   },
@@ -124,7 +130,8 @@
     "mage-armor-ward": {
       "name": "Mage Armor", "description": "A faint shimmer of force turns blows aside: more physical and magical armor.",
       "texts": {
-        "fr": { "name": "Armure du mage", "description": "Un léger miroitement de force détourne les coups : plus d'armure physique et magique." }
+        "fr": { "name": "Armure du mage", "description": "Un léger miroitement de force détourne les coups : plus d'armure physique et magique." },
+        "de": { "name": "Magierrüstung", "description": "Ein schwaches Schimmern aus Kraft lenkt Hiebe ab: mehr physische und magische Rüstung." }
       },
       "kind": "buff", "seconds": 600,
       "modifies": { "physical-armor": 15, "magical-armor": 15 }
@@ -133,7 +140,8 @@
     "mage-armor-bulwark-shield": {
       "name": "Bulwark", "description": "A shield of force soaks the next 50 damage you take.",
       "texts": {
-        "fr": { "name": "Rempart", "description": "Un bouclier de force absorbe les 50 prochains points de dégâts que vous subissez." }
+        "fr": { "name": "Rempart", "description": "Un bouclier de force absorbe les 50 prochains points de dégâts que vous subissez." },
+        "de": { "name": "Bollwerk", "description": "Ein Schild aus Kraft fängt die nächsten 50 Schaden ab, die du erleidest." }
       },
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#9b7bffff", "amount": 50 }
@@ -143,7 +151,8 @@
     "elemental-ward-resist": {
       "name": "Elemental Ward", "description": "The elements break on you: half the damage from fire, ice, lightning and poison.",
       "texts": {
-        "fr": { "name": "Protection élémentaire", "description": "Les éléments se brisent sur vous : moitié moins de dégâts de feu, de glace, de foudre et de poison." }
+        "fr": { "name": "Protection élémentaire", "description": "Les éléments se brisent sur vous : moitié moins de dégâts de feu, de glace, de foudre et de poison." },
+        "de": { "name": "Elementarschutz", "description": "Die Elemente brechen sich an dir: halber Schaden durch Feuer, Eis, Blitz und Gift." }
       },
       "kind": "buff", "seconds": 6,
       "modifies": { "resist-fire": 0.5, "resist-ice": 0.5, "resist-lightning": 0.5, "resist-poison": 0.5 }
@@ -152,7 +161,8 @@
     "elemental-ward-siphon-shield": {
       "name": "Siphon", "description": "A shield soaks the next 60 fire, ice, lightning and poison damage you take, and each hit it soaks heals you 6.",
       "texts": {
-        "fr": { "name": "Siphon", "description": "Un bouclier absorbe les 60 prochains points de dégâts de feu, de glace, de foudre et de poison que vous subissez, et chaque coup absorbé vous rend 6 points de vie." }
+        "fr": { "name": "Siphon", "description": "Un bouclier absorbe les 60 prochains points de dégâts de feu, de glace, de foudre et de poison que vous subissez, et chaque coup absorbé vous rend 6 points de vie." },
+        "de": { "name": "Entzug", "description": "Ein Schild fängt die nächsten 60 Feuer-, Eis-, Blitz- und Giftschaden ab, die du erleidest, und jeder abgefangene Treffer heilt dich um 6." }
       },
       "kind": "buff", "seconds": 6, "refreshes": false,
       "absorbs": { "color": "#7fe0c8ff", "amount": 60, "types": [ "fire", "ice", "lightning", "poison" ],
@@ -167,7 +177,8 @@
     "greater-invisibility-veil": {
       "name": "Greater Invisibility", "description": "Enemies can't see you: they lose track of you, and their attacks can't hurt you.",
       "texts": {
-        "fr": { "name": "Invisibilité supérieure", "description": "Les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." }
+        "fr": { "name": "Invisibilité supérieure", "description": "Les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." },
+        "de": { "name": "Mächtige Unsichtbarkeit", "description": "Gegner können dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen." }
       },
       "kind": "buff", "seconds": 6, "invisible": true,
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
@@ -178,7 +189,8 @@
     "greater-invisibility-ambush-edge": {
       "name": "Ambush", "description": "Your next hit is a critical hit.",
       "texts": {
-        "fr": { "name": "Embuscade", "description": "Votre prochain coup est un coup critique." }
+        "fr": { "name": "Embuscade", "description": "Votre prochain coup est un coup critique." },
+        "de": { "name": "Hinterhalt", "description": "Dein nächster Treffer ist ein kritischer Treffer." }
       },
       "kind": "buff", "seconds": 6,
       "modifies": { "crit-chance-melee": 1, "crit-chance-ranged": 1, "crit-chance-magic": 1 },
@@ -193,7 +205,8 @@
     "spirit-guardians-aura": {
       "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 6.5 m and warding your side there.",
       "texts": {
-        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous, blessant et ralentissant chaque ennemi à moins de 6,5 m et protégeant votre camp qui s'y trouve." }
+        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous, blessant et ralentissant chaque ennemi à moins de 6,5 m et protégeant votre camp qui s'y trouve." },
+        "de": { "name": "Schutzgeister", "description": "Geister kreisen um dich, verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m und schützen deine Seite dort." }
       },
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
@@ -209,7 +222,8 @@
     "spirit-guardians-ward": {
       "name": "Spirit Ward", "description": "Guardian spirits stand between you and harm: 10% less damage taken.",
       "texts": {
-        "fr": { "name": "Garde spirituelle", "description": "Des esprits gardiens s'interposent entre vous et le danger : 10 % de dégâts subis en moins." }
+        "fr": { "name": "Garde spirituelle", "description": "Des esprits gardiens s'interposent entre vous et le danger : 10 % de dégâts subis en moins." },
+        "de": { "name": "Geisterschutz", "description": "Schutzgeister stellen sich zwischen dich und den Schaden: 10 % weniger erlittener Schaden." }
       },
       "kind": "buff", "seconds": 2,
       "modifies": { "resist-physical": 0.1, "resist-magical": 0.1, "resist-poison": 0.1 }
@@ -218,7 +232,8 @@
     "spirit-guardians-slow": {
       "name": "Hindered", "description": "The spirits drag at it: it moves a third slower.",
       "texts": {
-        "fr": { "name": "Entravé", "description": "Les esprits le retiennent : il se déplace un tiers plus lentement." }
+        "fr": { "name": "Entravé", "description": "Les esprits le retiennent : il se déplace un tiers plus lentement." },
+        "de": { "name": "Behindert", "description": "Die Geister zerren daran: Es bewegt sich um ein Drittel langsamer." }
       },
       "kind": "debuff", "seconds": 2, "tags": [ "slow" ],
       "modifies": { "move-speed": -0.33 }
@@ -227,7 +242,8 @@
     "spirit-guardians-grace-aura": {
       "name": "Grace", "description": "The spirits mend your side within 6.5 m: 8 health a second.",
       "texts": {
-        "fr": { "name": "Grâce", "description": "Les esprits soignent votre camp à moins de 6,5 m : 8 points de vie par seconde." }
+        "fr": { "name": "Grâce", "description": "Les esprits soignent votre camp à moins de 6,5 m : 8 points de vie par seconde." },
+        "de": { "name": "Gnade", "description": "Die Geister heilen deine Seite im Umkreis von 6,5 m: 8 Lebenspunkte pro Sekunde." }
       },
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
@@ -244,7 +260,8 @@
     "warding-circle-ward": {
       "name": "Warding Circle", "description": "The circle's ward soaks the next 80 damage you take, explosions too. It renews every 2 seconds while you stand in the circle.",
       "texts": {
-        "fr": { "name": "Cercle de protection", "description": "La protection du cercle absorbe les 80 prochains points de dégâts que vous subissez, explosions comprises. Elle se renouvelle toutes les 2 secondes tant que vous restez dans le cercle." }
+        "fr": { "name": "Cercle de protection", "description": "La protection du cercle absorbe les 80 prochains points de dégâts que vous subissez, explosions comprises. Elle se renouvelle toutes les 2 secondes tant que vous restez dans le cercle." },
+        "de": { "name": "Schutzkreis", "description": "Der Schutz des Kreises fängt die nächsten 80 Schaden ab, die du erleidest, auch von Explosionen. Er erneuert sich alle 2 Sekunden, solange du im Kreis stehst." }
       },
       "kind": "buff", "seconds": 2.5, "refreshes": false,
       "absorbs": { "color": "#ffd98aff", "amount": 80 }
@@ -254,7 +271,8 @@
     "lesser-restoration-purity-ward": {
       "name": "Purified", "description": "You resist fire, ice and poison: 90% less damage from them.",
       "texts": {
-        "fr": { "name": "Purifié", "description": "Vous résistez au feu, à la glace et au poison : 90 % de dégâts en moins de leur part." }
+        "fr": { "name": "Purifié", "description": "Vous résistez au feu, à la glace et au poison : 90 % de dégâts en moins de leur part." },
+        "de": { "name": "Gereinigt", "description": "Du widerstehst Feuer, Eis und Gift: 90 % weniger Schaden durch sie." }
       },
       "kind": "buff", "seconds": 5,
       "modifies": { "resist-fire": 0.9, "resist-ice": 0.9, "resist-poison": 0.9 }
@@ -267,7 +285,8 @@
       "name": "Mage Armor",
       "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
       "texts": {
-        "fr": { "name": "Armure du mage", "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique." }
+        "fr": { "name": "Armure du mage", "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique." },
+        "de": { "name": "Magierrüstung", "description": "Ein Schutz aus Kraft legt sich für zehn Minuten über dich: +15 physische und +15 magische Rüstung." }
       },
       "cast": { "manaCost": 24, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
@@ -280,7 +299,8 @@
         "level": 10, "manaCost": 38,
         "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
         "texts": {
-          "fr": { "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique. Il ne s'épuise jamais. Sa dernière amélioration, Rempart, ajoute un bouclier.", "name": "Armure du mage éternelle" }
+          "fr": { "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique. Il ne s'épuise jamais. Sa dernière amélioration, Rempart, ajoute un bouclier.", "name": "Armure du mage éternelle" },
+          "de": { "description": "Ein Schutz aus Kraft legt sich für zehn Minuten über dich: +15 physische und +15 magische Rüstung. Er verbraucht sich nie. Seine letzte Aufwertung, Bollwerk, fügt einen Schild hinzu.", "name": "Ewige Magierrüstung" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -293,7 +313,8 @@
       "name": "Elemental Ward",
       "description": "For six seconds you take half damage from fire, ice, lightning and poison.",
       "texts": {
-        "fr": { "name": "Protection élémentaire", "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison." }
+        "fr": { "name": "Protection élémentaire", "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison." },
+        "de": { "name": "Elementarschutz", "description": "Sechs Sekunden lang erleidest du nur den halben Schaden durch Feuer, Eis, Blitz und Gift." }
       },
       "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#59d6ff" } },
       "delivery": { "type": "self",
@@ -306,7 +327,8 @@
         "level": 15, "manaCost": 42,
         "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
         "texts": {
-          "fr": { "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison. Il ne s'épuise jamais. Sa dernière amélioration, Siphon, ajoute un bouclier.", "name": "Protection élémentaire éternelle" }
+          "fr": { "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison. Il ne s'épuise jamais. Sa dernière amélioration, Siphon, ajoute un bouclier.", "name": "Protection élémentaire éternelle" },
+          "de": { "description": "Sechs Sekunden lang erleidest du nur den halben Schaden durch Feuer, Eis, Blitz und Gift. Er verbraucht sich nie. Seine letzte Aufwertung, Entzug, fügt einen Schild hinzu.", "name": "Ewiger Elementarschutz" }
         },
         "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T1", "elemental-ward-siphon" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -320,7 +342,8 @@
       "name": "Lesser Restoration",
       "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding.",
       "texts": {
-        "fr": { "name": "Restauration partielle", "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements." }
+        "fr": { "name": "Restauration partielle", "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements." },
+        "de": { "name": "Schwache Genesung", "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt." }
       },
       "cast": { "manaCost": 35, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "mending-wave", "size": 0.53333, "tint": "#79f8ff", "offset": [0, 0.09, 0] },
@@ -335,7 +358,8 @@
         "level": 17, "manaCost": 50,
         "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
         "texts": {
-          "fr": { "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements. Il ne s'épuise jamais. Sa dernière amélioration, Pureté, les fait résister au feu, à la glace et au poison pendant 5 secondes.", "name": "Restauration partielle éternelle" }
+          "fr": { "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements. Il ne s'épuise jamais. Sa dernière amélioration, Pureté, les fait résister au feu, à la glace et au poison pendant 5 secondes.", "name": "Restauration partielle éternelle" },
+          "de": { "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt. Er verbraucht sich nie. Seine letzte Aufwertung, Reinheit, macht sie 5 Sekunden lang widerstandsfähig gegen Feuer, Eis und Gift.", "name": "Ewige Schwache Genesung" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T1", "lesser-restoration-purity" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -348,7 +372,8 @@
       "name": "Greater Invisibility",
       "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
       "texts": {
-        "fr": { "name": "Invisibilité supérieure", "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." }
+        "fr": { "name": "Invisibilité supérieure", "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." },
+        "de": { "name": "Mächtige Unsichtbarkeit", "description": "Sechs Sekunden lang können Gegner dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen." }
       },
       "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
       "delivery": { "type": "self",
@@ -361,7 +386,8 @@
         "level": 38, "manaCost": 135,
         "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
         "texts": {
-          "fr": { "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser. Il ne s'épuise jamais. Sa dernière amélioration, Embuscade, fait de votre premier coup qui suit un coup critique.", "name": "Invisibilité supérieure éternelle" }
+          "fr": { "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser. Il ne s'épuise jamais. Sa dernière amélioration, Embuscade, fait de votre premier coup qui suit un coup critique.", "name": "Invisibilité supérieure éternelle" },
+          "de": { "description": "Sechs Sekunden lang können Gegner dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen. Er verbraucht sich nie. Seine letzte Aufwertung, Hinterhalt, macht deinen ersten Treffer danach zu einem kritischen Treffer.", "name": "Ewige Mächtige Unsichtbarkeit" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -374,7 +400,8 @@
       "name": "Spirit Guardians",
       "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage.",
       "texts": {
-        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins." }
+        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins." },
+        "de": { "name": "Schutzgeister", "description": "30 Sekunden lang kreisen Geister um dich und verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m. Du und deine Verbündeten dort erleidet 10 % weniger Schaden." }
       },
       "cast": { "manaCost": 145, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self",
@@ -387,7 +414,8 @@
         "level": 30, "manaCost": 180,
         "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
         "texts": {
-          "fr": { "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins. Il ne s'épuise jamais. Sa dernière amélioration, Grâce, leur fait aussi soigner votre camp.", "name": "Esprits gardiens éternels" }
+          "fr": { "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins. Il ne s'épuise jamais. Sa dernière amélioration, Grâce, leur fait aussi soigner votre camp.", "name": "Esprits gardiens éternels" },
+          "de": { "description": "30 Sekunden lang kreisen Geister um dich und verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m. Du und deine Verbündeten dort erleidet 10 % weniger Schaden. Er verbraucht sich nie. Seine letzte Aufwertung, Gnade, lässt sie auch deine Seite heilen.", "name": "Ewige Schutzgeister" }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -403,7 +431,8 @@
       "name": "Warding Circle",
       "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too.",
       "texts": {
-        "fr": { "name": "Cercle de protection", "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises." }
+        "fr": { "name": "Cercle de protection", "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises." },
+        "de": { "name": "Schutzkreis", "description": "Ein weiter Kreis aus schützendem Licht auf dem gewählten Boden, 16 Sekunden lang. Alle 2 Sekunden schirmt er dich und jeden Verbündeten darin ab: Der Schild fängt die nächsten 80 Schaden ab, auch von Explosionen." }
       },
       "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "cast-filament", "tint": "#ffd98a" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
@@ -417,7 +446,8 @@
         "level": 33, "manaCost": 140,
         "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too. It never runs out. Its last enhancement, Hallowed Ground, also cleanses burning, poison and frost at each pulse.",
         "texts": {
-          "fr": { "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises. Il ne s'épuise jamais. Sa dernière amélioration, Terre sacrée, purifie aussi des brûlures, du poison et du gel à chaque pulsation.", "name": "Cercle de protection éternel" }
+          "fr": { "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises. Il ne s'épuise jamais. Sa dernière amélioration, Terre sacrée, purifie aussi des brûlures, du poison et du gel à chaque pulsation.", "name": "Cercle de protection éternel" },
+          "de": { "description": "Ein weiter Kreis aus schützendem Licht auf dem gewählten Boden, 16 Sekunden lang. Alle 2 Sekunden schirmt er dich und jeden Verbündeten darin ab: Der Schild fängt die nächsten 80 Schaden ab, auch von Explosionen. Er verbraucht sich nie. Seine letzte Aufwertung, Geweihter Boden, reinigt bei jedem Puls auch von Verbrennung, Gift und Frost.", "name": "Ewiger Schutzkreis" }
         },
         "onCast": [ { "run": "more-spells.WardCircleCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "poison", "fire", "frost" ] } ],
