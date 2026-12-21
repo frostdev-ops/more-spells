@@ -70,29 +70,36 @@ public sealed class OrbitalStrike
     private static bool Allowed(EntityId who) =>
         Players.Available && Players.Find(who) is { InGame: true, IsDead: false } && Creative.IsOn(who);
 
-    private static void Tell(EntityId who, string message)
+    // Each line in the caster's language (src/Texts.cs): a key of i18n/en.json, or a ChatLine (a key and an error's own words).
+    private static void Tell(EntityId who, string key, params object?[] args) => Say(who, language => Texts.Get(language, key, args));
+    private static void Tell(EntityId who, ChatLine line) => Say(who, line.In);
+
+    private static void Say(EntityId who, Func<string, string> text)
     {
-        if (Chat.Available && Players.Available && Players.IsPlayer(who)) Chat.Tell(who, $"Orbital Strike • {message}");
+        if (!Chat.Available || !Players.Available || !Players.IsPlayer(who)) return;
+        var language = Texts.LanguageOf(who);
+        Chat.Tell(who, $"{Texts.SpellName(language, Name, "Orbital Strike")} • {text(language)}");
     }
 
     // A separate command keeps the item out of loot, recipe discovery and /spells tiers.
     private void Give(CommandContext c)
     {
+        var language = c.Source.IsPlayer ? Texts.LanguageOf(c.Source.Player) : Texts.En;
         if (!c.Source.IsPlayer || !Allowed(c.Source.Player))
         {
-            c.Reply("Orbital Strike is only available to players in creative mode.");
+            c.Reply(Texts.Get(language, "orbital/creative-only"));
             return;
         }
         var who = c.Source.Player;
         if (!Items.Available || Blocks.Find(Name, "more-spells") is not SpellHandle item ||
             Items.Read(who) is not { Initialized: true } bag)
         {
-            c.Reply("Wait for the world and your inventory to finish loading.");
+            c.Reply(Texts.Get(language, "orbital/loading"));
             return;
         }
         if (bag.Slots.Any(s => s.Item.Value == item.Id && s.Count > 0) || !_giving.Add(who))
         {
-            c.Reply("You already have Orbital Strike. Select it with a staff equipped.");
+            c.Reply(Texts.Get(language, "orbital/have"));
             return;
         }
         _ = GiveOne(who, new ItemId(item.Id));
@@ -103,31 +110,32 @@ public sealed class OrbitalStrike
         try
         {
             var result = await Items.Give(who, id);
-            Tell(who, result.Ok ? "Equip a staff and aim at open ground. The blast removes terrain." : result.Message);
+            if (result.Ok) Tell(who, "orbital/given");
+            else Say(who, _ => result.Message);   // Kiln's own words
         }
-        catch (Exception e) { Tell(who, e.Message); }
+        catch (Exception e) { Say(who, _ => e.Message); }
         finally { _giving.Remove(who); }
     }
 
     private void Begin(EntityId who)
     {
-        if (!Allowed(who)) { Tell(who, "Creative mode is required."); return; }
+        if (!Allowed(who)) { Tell(who, "orbital/creative"); return; }
         if (_active != null || Environment.TickCount64 < _ready)
         {
-            Tell(who, "The sky is still clearing. Wait a moment before casting again.");
+            Tell(who, "orbital/clearing");
             return;
         }
         try
         {
             if (GroundAim.At(who, Reach) is not { OnGround: true } aim || aim.Distance > Reach + 0.5)
             {
-                Tell(who, "Aim at open ground within 100 m.");
+                Tell(who, "orbital/aim");
                 return;
             }
             var ground = Queries.GroundBelow(Above(aim.Position, 2), 7);
             if (!ground.Ok || ground.Hit is not { } hit)
             {
-                Tell(who, "Aim at a loaded ground surface.");
+                Tell(who, "orbital/ground");
                 return;
             }
             var center = hit.Position;
@@ -135,7 +143,7 @@ public sealed class OrbitalStrike
             _active = new Strike(who, center);
             _ = Run(_active);
         }
-        catch (Exception e) { Tell(who, $"Could not lock the target. {e.Message}"); }
+        catch (Exception e) { Tell(who, "orbital/lock-failed", e.Message); }
     }
 
     internal static WorldPosition Above(WorldPosition at, double height) => at with { Y = at.Y + height };
@@ -259,9 +267,9 @@ public sealed class OrbitalStrike
     internal static string? SkyRefusal(CellBox column, Voxel[]? sky)
     {
         if (column.IsEmpty || sky == null || sky.LongLength != column.Count)
-            return "The sky above the target hasn't loaded yet.";
+            return "orbital/sky-loading";
         // Unpainted building blocks can have zero fill and report IsAir.
-        return sky.Any(v => !v.IsAir || v.IsBuilding) ? "Choose open sky above the beam." : null;
+        return sky.Any(v => !v.IsAir || v.IsBuilding) ? "orbital/sky-blocked" : null;
     }
 
     // Match the seventeen fans of ejecta in orbital.hlsl. The returns are cosmetic.
@@ -330,7 +338,7 @@ public sealed class OrbitalStrike
                         s.Job = null;
                         if (!result.Succeeded)
                         {
-                            Tell(s.Caster, $"The terrain edit stopped. {result.Reason}");
+                            Tell(s.Caster, "orbital/edit-stopped", result.Reason);
                             _log.Warn($"Orbital Strike job failed: {result.Reason}, rollback complete: {result.RollbackComplete}");
                             return;
                         }
@@ -338,7 +346,7 @@ public sealed class OrbitalStrike
                     }
                     else if (elapsed > (exploded ? 18000 : ImpactMs))
                     {
-                        Tell(s.Caster, "The ground was too slow to respond. Stopping the strike.");
+                        Tell(s.Caster, "orbital/ground-slow");
                         return;
                     }
                 }
@@ -405,7 +413,7 @@ public sealed class OrbitalStrike
         catch (Exception e)
         {
             _log.Warn($"Orbital Strike stopped: {e.Message}");
-            Tell(s.Caster, "Could not finish the strike.");
+            Tell(s.Caster, "orbital/failed");
         }
         finally { Abort(s); }
     }

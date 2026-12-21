@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
+using System.Text;
 using Kiln;
 
 namespace MoreSpells;
@@ -29,7 +31,7 @@ internal sealed class SpellGuide
         Events.On<ItemsReceivedEvent>(guide.OnReceived);
     }
 
-    // One private prompt when looting charges. Skip crafting, refunds and players who already know the command.
+    // One private prompt when looting charges, in the player's language. Skip crafting, refunds and players who already know the command.
     private void OnReceived(ItemsReceivedEvent e)
     {
         if (e.Kind != ReceivedKind.Inventory || _introduced.Contains(e.Player) || !Chat.Available || !Items.Available) return;
@@ -37,31 +39,38 @@ internal sealed class SpellGuide
         // Only charge items have an Eternal recipe. Goodberries, for example, are food.
         if (key == null || !key.StartsWith("more-spells.", StringComparison.Ordinal)
             || !Content.Ready || !Content.Available || Content.Recipes.Get(key + "-eternal.recipe") == null) return;
-        if (Chat.Tell(e.Player, $"Equip a staff to cast {e.DisplayName}. For both Alchemist recipes, type {Commands.Prefix}spells {e.DisplayName}."))
+        var game = Texts.GameLanguageOf(e.Player);
+        var language = Texts.LanguageFor(game);
+        var name = SpellName(key, e.Item, game, language) ?? e.DisplayName;
+        if (Chat.Tell(e.Player, Texts.Get(language, "guide/found", name, $"{Commands.Prefix}spells {name}")))
             _introduced.Add(e.Player);
     }
 
     private void Show(CommandContext c)
     {
+        var game = c.Source.IsPlayer ? Texts.GameLanguageOf(c.Source.Player) : null;
+        var language = Texts.LanguageFor(game);
+        string T(string key, params object?[] args) => Texts.Get(language, key, args);
         if (c.Source.IsPlayer) _introduced.Add(c.Source.Player);
         var command = Commands.Prefix + "spells";
+        var example = T("guide/example");
         var query = string.Join(' ', c.Args).Trim();
         if (query.Length == 0)
         {
-            c.Reply("Search treasure chests, fallen casters and mage sarcophagi in the Hollow Halls. Equip a staff to cast.");
-            c.Reply("Craft charges at the Alchemist. Bring 20 charges and rare materials for the Eternal version.");
-            c.Reply($"Try {command} T1 for a tier or {command} Hold Person for both recipes.");
+            c.Reply(T("guide/where"));
+            c.Reply(T("guide/craft"));
+            c.Reply(T("guide/try", command, example));
             return;
         }
         if (!Content.Ready || !Items.Available)
         {
-            c.Reply("Spell recipes are still loading. Try again once the world is ready.");
+            c.Reply(T("guide/loading"));
             return;
         }
         var search = Normalize(query);
         if (search.Length == 0)
         {
-            c.Reply($"Try {command} T1 or {command} Hold Person.");
+            c.Reply(T("guide/try-short", command, example));
             return;
         }
         var matches = new List<(int Tier, string Key, string Name)>();
@@ -73,44 +82,88 @@ internal sealed class SpellGuide
                 var key = entry.Item.Value;
                 if (!key.StartsWith("more-spells.", StringComparison.Ordinal)) continue;
                 var spell = Normalize(key["more-spells.".Length..]);
-                if (search != $"t{tier}" && !spell.Contains(search, StringComparison.Ordinal)) continue;
-                var name = Items.Lookup(key)?.DisplayName ?? spell;
+                var info = Items.Lookup(key);
+                var english = info?.DisplayName ?? spell;
+                var name = info == null ? english : SpellName(key, info.Id, game, language) ?? english;
+                // the block name, the English name or the name in the player's language
+                if (search != $"t{tier}" && !spell.Contains(search, StringComparison.Ordinal)
+                    && !Normalize(english).Contains(search, StringComparison.Ordinal) && !Normalize(name).Contains(search, StringComparison.Ordinal))
+                    continue;
                 matches.Add((tier, key, name));
             }
         }
         if (matches.Count == 0)
         {
-            c.Reply($"No matching spell. Try {command} T1 through {command} T7 or part of a spell name.");
+            c.Reply(T("guide/none", command));
             return;
         }
-        var match = matches.FirstOrDefault(s => Normalize(s.Name) == search);
+        var match = matches.FirstOrDefault(s => Normalize(s.Name) == search || Normalize(s.Key["more-spells.".Length..]) == search);
         if (matches.Count == 1) match = matches[0];
         if (match.Key == null)
         {
             foreach (var group in matches.GroupBy(s => s.Tier))
-                c.Reply($"T{group.Key} · Loot level {SpellLoot.Levels(group.Key)} · {string.Join(", ", group.Select(s => s.Name).Order())}");
+                c.Reply(T("guide/tier", group.Key, SpellLoot.Levels(group.Key), string.Join(", ", group.Select(s => s.Name).Order())));
             return;
         }
         var caster = Blocks.Find($"caster-t{match.Tier}", "more-spells") as LootTableHandle;
-        var sources = caster?.Block.Entries.Any(e => e.Item.Value == match.Key) == true
-            ? " Also drops from mages, banshees and necromancers." : "";
-        c.Reply($"{match.Name} · T{match.Tier} · Loot level {SpellLoot.Levels(match.Tier)} · Search treasure chests and Hollow Halls mage sarcophagi.{sources}");
-        c.Reply("Alchemist · " + Recipe(match.Key, "Charges"));
-        c.Reply(Recipe(match.Key + "-eternal", "Eternal"));
+        var sources = caster?.Block.Entries.Any(e => e.Item.Value == match.Key) == true ? " " + T("guide/casters") : "";
+        c.Reply(T("guide/spell", match.Name, match.Tier, SpellLoot.Levels(match.Tier)) + sources);
+        c.Reply(T("guide/alchemist") + " · " + Recipe(match.Key, T("guide/charges"), game, language));
+        c.Reply(Recipe(match.Key + "-eternal", T("guide/eternal"), game, language));
     }
 
+    /// <summary>A spell item's name in the player's language: the game's text for it (Kiln reads the blocks' and content's "texts"), else
+    /// the mod's own table (a new item's name in another language is null until the world runs, Kiln 33.23); null for English.</summary>
+    private static string? SpellName(string key, ItemId item, string? game, string language)
+    {
+        if (language == Texts.En) return null;
+        try
+        {
+            if (Items.DisplayNameIn(item, game) is { Length: > 0 } shown) return shown;
+        }
+        catch (Exception)
+        {
+            // the table below
+        }
+        var spell = key["more-spells.".Length..];
+        var eternal = spell.EndsWith("-eternal", StringComparison.Ordinal);
+        var block = eternal ? spell[..^"-eternal".Length] : spell;
+        return Texts.Translation(language, $"spells/{block}{(eternal ? "/eternal" : "")}/name")
+            ?? Texts.Translation(language, $"content/{key}/name");
+    }
+
+    /// <summary>A name or search as the guide compares them: lower case, without accents, apostrophes and hyphens, and without the word
+    /// that makes it the Eternal (English "Eternal ...", German "Ewiger ...", French "... éternel").</summary>
     internal static string Normalize(string text)
     {
-        var name = text.ToLowerInvariant().Replace("’", "").Replace("'", "").Replace('-', ' ');
-        return name.StartsWith("eternal ", StringComparison.Ordinal) ? name[8..].Trim() : name;
+        var name = new string(text.Normalize(NormalizationForm.FormD).Where(ch => CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+            .ToArray()).ToLowerInvariant().Replace("’", "").Replace("'", "").Replace('-', ' ').Trim();
+        foreach (var prefix in Prefixes)
+            if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..].Trim();
+        foreach (var suffix in Suffixes)
+            if (name.EndsWith(suffix, StringComparison.Ordinal)) return name[..^suffix.Length].Trim();
+        return name;
     }
 
-    private static string Recipe(string key, string label)
+    private static readonly string[] Prefixes = ["eternal ", "ewiger ", "ewige ", "ewiges "];
+    private static readonly string[] Suffixes = [" eternelles", " eternels", " eternelle", " eternel"];
+
+    private static string Recipe(string key, string label, string? game, string language)
     {
-        if (!Content.Available) return $"{label} · Recipe data unavailable.";
+        if (!Content.Available) return $"{label} · {Texts.Get(language, "guide/no-data")}";
         var recipe = Content.Recipes.Get(key + ".recipe");
-        if (recipe == null || recipe.Outputs.Count == 0) return $"{label} · Recipe unavailable here.";
-        var ingredients = recipe.Inputs.Select(i => $"{i.Count} × {Items.DisplayName(i.Item) ?? i.Item.ToString()}");
+        if (recipe == null || recipe.Outputs.Count == 0) return $"{label} · {Texts.Get(language, "guide/no-recipe")}";
+        var ingredients = recipe.Inputs.Select(i => $"{i.Count} × {IngredientName(i.Item, game, language)}");
         return $"{label} × {recipe.Outputs[0].Count} · {string.Join(", ", ingredients)}";
+    }
+
+    // The game's name for a material in the player's language where Kiln has it (a game client hosting the world); English otherwise
+    // (a dedicated server reads no game texts of other languages).
+    private static string IngredientName(ItemId item, string? game, string language)
+    {
+        string? name = null;
+        try { if (language != Texts.En) name = Items.DisplayNameIn(item, game); }
+        catch (Exception) { name = null; }
+        return name is { Length: > 0 } ? name : Items.DisplayName(item) ?? item.ToString();
     }
 }

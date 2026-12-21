@@ -48,10 +48,17 @@ public sealed class ResurrectionTests
     public void With_nobody_to_raise_the_caster_is_told_why_and_only_an_ammo_cast_is_told_its_charge_came_back()
     {
         Assert.Equal("Resurrection • No downed ally within 30 m to raise. Your charge came back.",
-            ControlSpells.RefusalText(Resurrection.Name, Resurrection.NoneInReachText, refunded: true), "an ammo cast");
+            ControlSpells.RefusalText(Texts.En, ControlSpells.Raise, Resurrection.Name, Resurrection.NoneInReachText, refunded: true), "an ammo cast");
         Assert.Equal("Resurrection • No downed ally within 30 m to raise.",
-            ControlSpells.RefusalText(Resurrection.Name, Resurrection.NoneInReachText, refunded: false), "an Eternal's cast");
-        Assert.True(Resurrection.NoneInReachText.Contains($"{Resurrection.Reach:0} m", StringComparison.Ordinal), "the text names the code's reach");
+            ControlSpells.RefusalText(Texts.En, ControlSpells.Raise, Resurrection.Name, Resurrection.NoneInReachText, refunded: false), "an Eternal's cast");
+        // 0.3.0: in the caster's language; each names the code's reach
+        Assert.Equal("Résurrection • Aucun allié à terre à moins de 30 m à relever. Votre charge vous est rendue.",
+            ControlSpells.RefusalText(Texts.Fr, ControlSpells.Raise, Resurrection.Name, Resurrection.NoneInReachText, refunded: true), "in French");
+        Assert.Equal("Auferstehung • Kein niedergestreckter Verbündeter im Umkreis von 30 m, den du wiederbeleben könntest.",
+            ControlSpells.RefusalText(Texts.De, ControlSpells.Raise, Resurrection.Name, Resurrection.NoneInReachText, refunded: false), "in German");
+        foreach (var language in new[] { Texts.En, Texts.Fr, Texts.De })
+            Assert.True(Texts.Get(language, Resurrection.NoneInReachText).Contains($"{Resurrection.Reach:0} m", StringComparison.Ordinal),
+                $"the {language} text names the code's reach");
         Assert.True(ControlSpells.Raise == "resurrection", "the cast note is kept under the spell's block name");
     }
 

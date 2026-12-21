@@ -41,10 +41,11 @@ public static class Resurrection
     /// <summary>Mass Revival raises at most this many at once (Enshrouded worlds hold 16 players; 8 is more than any fight downs at once).</summary>
     public const int MassMost = 8;
 
-    internal const string NoneInReachText = "No downed ally within 30 m to raise.";
-    internal const string UnavailableText = "Raising the fallen isn't possible on this server.";
-    internal const string AlreadyUpText = "Your ally was already up, or gone, when the spell reached them.";
-    internal const string FailedText = "The spell couldn't raise your ally.";
+    // Why nobody was raised: keys of i18n/en.json, said in each caster's language (src/Texts.cs).
+    internal const string NoneInReachText = "chat/raise-none";
+    internal const string UnavailableText = "chat/raise-unavailable";
+    internal const string AlreadyUpText = "chat/raise-already-up";
+    internal const string FailedText = "chat/raise-failed";
 
     private static Logger? _log;
     private static IDisposable? _subscription;
@@ -181,7 +182,7 @@ public static class Resurrection
 
     private static void Refuse(EntityId caster, string why, bool ammo)
     {
-        ControlSpells.TellRefusal(caster, Name, why, ammo);
+        ControlSpells.TellRefusal(caster, ControlSpells.Raise, Name, why, ammo);
         if (ammo) _ = ControlSpells.GiveRaiseBackAsync(caster);
     }
 }

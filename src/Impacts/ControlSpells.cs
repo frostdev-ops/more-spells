@@ -191,10 +191,10 @@ public static class ControlSpells
                 case ControlAction.DisarmOn: Disarm(e.Who, true); break;
                 case ControlAction.DisarmOff: Disarm(e.Who, false); break;
                 case ControlAction.RecallBlocked or ControlAction.RecallBlockedRefunded:
-                    TellRefusal(e.Who, RecallName, RecallBlockedText, e.Action == ControlAction.RecallBlockedRefunded);
+                    TellRefusal(e.Who, Recall, RecallName, RecallBlockedText, e.Action == ControlAction.RecallBlockedRefunded);
                     break;
                 case ControlAction.RecallFailed or ControlAction.RecallFailedRefunded:
-                    TellRefusal(e.Who, RecallName, RecallFailedText, e.Action == ControlAction.RecallFailedRefunded);
+                    TellRefusal(e.Who, Recall, RecallName, RecallFailedText, e.Action == ControlAction.RecallFailedRefunded);
                     break;
             }
         }
@@ -363,7 +363,7 @@ public static class ControlSpells
         if (home is null)
         {
             _log?.Info($"more-spells: Word of Recall for {who}: no respawn point known{(ammo ? ", charge returned" : "")}");
-            TellRefusal(who, RecallName, RecallNoHomeText, ammo);
+            TellRefusal(who, Recall, RecallName, RecallNoHomeText, ammo);
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
@@ -371,7 +371,7 @@ public static class ControlSpells
         if (jump == 0)
         {
             _log?.Warn($"more-spells: Word of Recall: the jump status is not defined{(ammo ? ", charge returned" : "")}");
-            TellRefusal(who, RecallName, RecallFailedText, ammo);
+            TellRefusal(who, Recall, RecallName, RecallFailedText, ammo);
             if (ammo) _ = GiveBackAsync(who, _recallItems);
             return;
         }
@@ -473,7 +473,7 @@ public static class ControlSpells
             var hostOff = now.Denied.Contains("characterFlight");
             var off = hostOff ? "this server does not allow flight" : $"flight is off here (denied: {string.Join(", ", now.Denied)})";
             _log?.Info($"more-spells: Fly for {who}: {off}, status taken back{(ammo ? ", charge returned" : "")}");
-            TellRefusal(who, "Fly", hostOff ? FlightOffText : FlightUnavailableText, ammo, hostOff ? FlightOffHint : null);
+            TellRefusal(who, Flight, FlyName, hostOff ? FlightOffText : FlightUnavailableText, ammo, hostOff ? FlightOffHint : null);
             _ = Abilities.RemoveBuff(who, _flightId);
             if (ammo) _ = GiveBackAsync(who, _flyItems);
             return;
@@ -492,25 +492,31 @@ public static class ControlSpells
 
     // ------------------------------------------------------------------------------------------------- refusals -----
 
-    private const string RecallName = "Word of Recall";
-    internal const string RecallNoHomeText = "Your respawn point couldn't be found, so you stay where you are.";
-    internal const string RecallFailedText = "The way home couldn't be opened, so you stay where you are.";
-    internal const string RecallBlockedText = "You couldn't be carried home just now. Try again in a moment.";
-    internal const string FlightOffText = "This server doesn't allow flying, so you stay on the ground.";
-    internal const string FlightOffHint = "The host can allow it with \"allowCharacterFlight\": true in Kiln's rules.json.";
-    internal const string FlightUnavailableText = "Flying can't be turned on for you here, so you stay on the ground.";
+    // The spells' English names; Texts.SpellName gives each player's language. The lines are keys of i18n/en.json (src/Texts.cs).
+    internal const string RecallName = "Word of Recall", FlyName = "Fly";
+    internal const string RecallNoHomeText = "chat/recall-no-home";
+    internal const string RecallFailedText = "chat/recall-failed";
+    internal const string RecallBlockedText = "chat/recall-blocked";
+    internal const string FlightOffText = "chat/fly-off";
+    internal const string FlightOffHint = "chat/fly-off-hint";
+    internal const string FlightUnavailableText = "chat/fly-unavailable";
+    internal const string RefundedText = "chat/refunded";
 
-    /// <summary>The chat line that tells a player why <paramref name="spell"/> did nothing, and whether its charge came back.</summary>
-    internal static string RefusalText(string spell, string why, bool refunded, string? hint = null) =>
-        $"{spell} • {why}{(refunded ? " Your charge came back." : "")}{(hint is null ? "" : " " + hint)}";
+    /// <summary>The chat line in <paramref name="language"/> (<see cref="Texts.LanguageFor"/>) that tells a player why
+    /// <paramref name="spell"/> (its block name; <paramref name="name"/> in English) did nothing, and whether its charge came back.
+    /// <paramref name="why"/> and <paramref name="hint"/> are keys of i18n/en.json.</summary>
+    internal static string RefusalText(string language, string spell, string name, string why, bool refunded, string? hint = null) =>
+        $"{Texts.SpellName(language, spell, name)} • {Texts.Get(language, why)}"
+        + (refunded ? " " + Texts.Get(language, RefundedText) : "") + (hint is null ? "" : " " + Texts.Get(language, hint));
 
-    /// <summary>Tells <paramref name="who"/> in chat why their spell did nothing. Tick thread; never throws (a line nobody gets changes
-    /// nothing else).</summary>
-    internal static void TellRefusal(EntityId who, string spell, string why, bool refunded, string? hint = null)
+    /// <summary>Tells <paramref name="who"/> in chat, in their game's language, why their spell did nothing. Tick thread; never throws
+    /// (a line nobody gets changes nothing else).</summary>
+    internal static void TellRefusal(EntityId who, string spell, string name, string why, bool refunded, string? hint = null)
     {
         try
         {
-            if (Chat.Available && Players.Available && Players.IsPlayer(who)) Chat.Tell(who, RefusalText(spell, why, refunded, hint));
+            if (Chat.Available && Players.Available && Players.IsPlayer(who))
+                Chat.Tell(who, RefusalText(Texts.LanguageOf(who), spell, name, why, refunded, hint));
         }
         catch (Exception ex)
         {

@@ -14,16 +14,18 @@ internal static class OrbitalCrater
     private const double Cell = 0.5;
     private const int Height = 8192;
 
-    internal static bool CanCarve(EntityId actor, WorldPosition target, out string reason)
+    // A refusal is a key of i18n/en.json ("" when there is none), said in the caster's language (src/Texts.cs).
+    internal static bool CanCarve(EntityId actor, WorldPosition target, out ChatLine reason)
     {
         try
         {
-            reason = Check(Players.Find(actor), target, out _, out _);
-            return reason.Length == 0;
+            var refusal = Check(Players.Find(actor), target, out _, out _);
+            reason = new ChatLine(refusal);
+            return refusal.Length == 0;
         }
         catch (Exception e)
         {
-            reason = $"Cannot check the terrain: {e.Message}";
+            reason = new ChatLine("orbital/check-failed", e.Message);
             return false;
         }
     }
@@ -31,14 +33,16 @@ internal static class OrbitalCrater
     // Each phase has a separate journal entry. A successful return means queued. The caller tracks
     // Completed (including rollback) and Progress.CellsChanged and cancels the job on teardown.
     internal static bool TryStart(EntityId actor, WorldPosition target, bool final,
-        [NotNullWhen(true)] out BuildJob? job, out string reason)
+        [NotNullWhen(true)] out BuildJob? job, out ChatLine reason)
     {
         job = null;
+        reason = default;
         try
         {
             var caster = Players.Find(actor);
-            reason = Check(caster, target, out var origin, out var full);
-            if (reason.Length != 0) return false;
+            var refused = Check(caster, target, out var origin, out var full);
+            reason = new ChatLine(refused);
+            if (refused.Length != 0) return false;
             var box = final ? full : Bounds(origin, target, false);
             BuildJob? queued = null;
             long checkedOffset = -1;
@@ -50,7 +54,8 @@ internal static class OrbitalCrater
                 if (checkedOffset != offset)
                 {
                     var refusal = Protection(Players.Find(actor), target, full, caster);
-                    if (refusal.Length != 0) throw new InvalidOperationException(refusal);
+                    // the job's reason, which the caster reads after "The terrain edit stopped.": English, as Kiln's own reasons
+                    if (refusal.Length != 0) throw new InvalidOperationException(Texts.Get(Texts.En, refusal));
                     checkedOffset = offset;
                 }
                 return Cut(origin, target, final, cell, before);
@@ -61,7 +66,7 @@ internal static class OrbitalCrater
         }
         catch (Exception e)
         {
-            reason = $"Cannot start the crater: {e.Message}";
+            reason = new ChatLine("orbital/start-failed", e.Message);
             return false;
         }
     }
@@ -80,12 +85,12 @@ internal static class OrbitalCrater
         full = default;
         if (!Build.Available || !Build.JobsAvailable || Build.Status is not { World: true, Read: true, Write: true }
             || Build.Grid is not { } grid)
-            return "Terrain editing is unavailable.";
-        if (!TryBounds(grid, target, out full)) return "The crater would reach beyond the terrain grid.";
+            return "orbital/no-terrain";
+        if (!TryBounds(grid, target, out full)) return "orbital/off-grid";
         origin = grid.Origin;
         var refusal = Protection(caster, target, full);
         if (refusal.Length != 0) return refusal;
-        return Build.IsLoaded(full) ? "" : "The whole crater must be on loaded ground. Try again in a few seconds.";
+        return Build.IsLoaded(full) ? "" : "orbital/unloaded";
     }
 
     // A connection can leave and its slot can be reused during a job. Only the original player can finish it.
@@ -100,25 +105,25 @@ internal static class OrbitalCrater
     // Disintegrate. Read fresh base data for each slice. Build also checks every write.
     private static string Protection(Player? player, WorldPosition target, CellBox full, Player? original = null)
     {
-        if (player is null || !Creative.IsOn(player.Entity)) return "Orbital Strike requires creative mode.";
+        if (player is null || !Creative.IsOn(player.Entity)) return "orbital/needs-creative";
         var actor = player.Entity;
         // Same local-host check as Kiln's creative menu. A dedicated server has no local host.
         var host = Client.Available && Client.IsHosting && Client.HasLocalPlayer ? Client.LocalPlayer : default;
-        if (!CanEdit(player, host, original)) return "The caster needs permission to edit the world.";
+        if (!CanEdit(player, host, original)) return "orbital/no-permission";
         if (!Build.Available || !Bases.Available || !Capabilities.Is("build.zones") || !ClearOfBases(target, Bases.All, Build.Bases))
-            return "The crater is too close to a base or base boundaries are unavailable.";
-        if (!Build.PlacementAvailable || !Gameplay.Available) return "Area protection checks are unavailable.";
+            return "orbital/near-base";
+        if (!Build.PlacementAvailable || !Gameplay.Available) return "orbital/no-protection-check";
         var min = Build.CornerOf(full.Min);
         var max = Build.CornerOf(full.End);
         // NoBuildStrict is the game's temporary item-placement exclusion around each NPC,
         // including hostile targets. Keep the map exclusions and all actual edit protections.
         if (!TerrainAllowed(Build.CheckPlacementZones(min, max, min, max)))
-            return "The crater reaches a no-build zone or the edge of the world.";
+            return "orbital/no-build-zone";
         // The bowl fits inside the radius sphere. Include a full cell diagonal for partly cut edge cells.
         const double reach = Radius + 2 * Cell;
         if (Gameplay.IsDeniedInSphere(actor, target, reach, GameplayActions.Terraform, out _)
             || Gameplay.IsDeniedInSphere(actor, target, reach, GameplayActions.Build, out _))
-            return "The crater overlaps protected ground.";
+            return "orbital/protected";
         return "";
     }
 

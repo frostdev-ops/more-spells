@@ -229,12 +229,22 @@ public sealed class ControlTests
     [KilnTest]
     public void A_refused_Word_of_Recall_or_Fly_tells_the_player_why()
     {
-        Assert.Equal("Fly • " + ControlSpells.FlightOffText + " Your charge came back. " + ControlSpells.FlightOffHint,
-            ControlSpells.RefusalText("Fly", ControlSpells.FlightOffText, true, ControlSpells.FlightOffHint), "an ammo Fly refused: why, refund, how to allow it");
-        Assert.Equal("Fly • " + ControlSpells.FlightUnavailableText,
-            ControlSpells.RefusalText("Fly", ControlSpells.FlightUnavailableText, false), "an Eternal Fly held off by no build hook or another rule set: no rules.json hint");
-        Assert.Equal("Word of Recall • " + ControlSpells.RecallBlockedText,
-            ControlSpells.RefusalText("Word of Recall", ControlSpells.RecallBlockedText, false), "an Eternal recall refused: no refund line");
+        Assert.Equal("Fly • This server doesn't allow flying, so you stay on the ground. Your charge came back. The host can allow it with"
+            + " \"allowCharacterFlight\": true in Kiln's rules.json.",
+            ControlSpells.RefusalText(Texts.En, ControlSpells.Flight, ControlSpells.FlyName, ControlSpells.FlightOffText, true, ControlSpells.FlightOffHint),
+            "an ammo Fly refused: why, refund, how to allow it");
+        Assert.Equal("Fly • " + Texts.Get(Texts.En, ControlSpells.FlightUnavailableText),
+            ControlSpells.RefusalText(Texts.En, ControlSpells.Flight, ControlSpells.FlyName, ControlSpells.FlightUnavailableText, false),
+            "an Eternal Fly held off by no build hook or another rule set: no rules.json hint");
+        Assert.Equal("Word of Recall • You couldn't be carried home just now. Try again in a moment.",
+            ControlSpells.RefusalText(Texts.En, ControlSpells.Recall, ControlSpells.RecallName, ControlSpells.RecallBlockedText, false),
+            "an Eternal recall refused: no refund line");
+        // 0.3.0: in the player's language, the spell's name too; the rules.json setting stays as the host writes it
+        var french = ControlSpells.RefusalText(Texts.Fr, ControlSpells.Flight, ControlSpells.FlyName, ControlSpells.FlightOffText, true, ControlSpells.FlightOffHint);
+        Assert.True(french.StartsWith("Vol • ", StringComparison.Ordinal) && french.Contains("\"allowCharacterFlight\": true", StringComparison.Ordinal),
+            $"French: {french}");
+        Assert.Equal("Wort der Rückkehr • " + Texts.Get(Texts.De, ControlSpells.RecallBlockedText),
+            ControlSpells.RefusalText(Texts.De, ControlSpells.Recall, ControlSpells.RecallName, ControlSpells.RecallBlockedText, false), "German");
         foreach (var (status, native, refunds) in new[] { ("word-of-recall-jump", "RecallBlocked", false), ("word-of-recall-jump-ammo", "RecallBlockedAmmo", true) })
         {
             var block = Assert.NotNull(Blocks.Find(status, Mod) as BlockHandle<StatusBlock>, $"the status {status}").Block;

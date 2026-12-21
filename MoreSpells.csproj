@@ -30,6 +30,9 @@
     <None Remove="art/**" />
     <None Remove="docs/**" />
     <None Remove="dist/**" />
+    <!-- The mod's lines in English, French and German (src/Texts.cs; tools/translations.py writes the blocks' share into blocks/). -->
+    <None Remove="i18n/**" />
+    <EmbeddedResource Include="i18n/*.json" LogicalName="i18n/%(Filename)%(Extension)" />
     <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.23" />
   </ItemGroup>
 </Project>
