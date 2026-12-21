@@ -17,6 +17,8 @@ Action[] tests =
     GroundZoneChecks.Targeting,
     FieldVolumes.GroundedFields,
     GasFields.MaxHealthShares,
+    AuraSpells.Sunburst,
+    AuraSpells.Strikes,
     GroveVisuals.RestorationVolumes,
     GroveVisuals.IntelligenceHeal,
     MissileVisuals.RapidFireAndGroundEffects,

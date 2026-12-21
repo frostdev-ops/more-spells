@@ -355,7 +355,7 @@ public sealed class DamageTests
         Assert.Equal("#fff2b0", Assert.NotNull(burn.Vfx, "the burn's VFX").Tint, "tint");
     }
 
-    /// <summary>0.3.0: Sunburst is a 15 s aura on the caster, built as Spirit Guardians: each second 35 flat fire to every enemy within 8 m of
+    /// <summary>0.3.0: Sunburst is a 15 s aura on the caster, built as Spirit Guardians: each second 35 flat fire, no flinch, to every enemy within 8 m of
     /// where the caster is now; a recast starts it over. Healing Light (code 14) is a second aura the Eternal's cast adds: 3 health a second to
     /// the caster for each enemy in the same 8 m.</summary>
     [KilnTest]
@@ -368,6 +368,7 @@ public sealed class DamageTests
         Assert.Equal(AreaAffects.Enemies, area.Affects, "enemies only");
         var damage = Assert.NotNull(area.Effects.Single().Inline?.Damage, "the burn");
         Assert.True(damage.Flat && damage.Fire == 35 && damage.Total == 35, "35 flat fire, nothing else");
+        Assert.True(area.Effects.Single().Inline?.Flinch == Flinch.None, "the burns don't flinch: one every second would hold every foe near");
         var sun = Assert.NotNull(Typed<SpellBlock>("sunburst").Delivery as SelfBlock, "on the caster");
         Assert.True(sun.Effects.Single().Inline?.Applies?.Status.Name?.EndsWith("sunburst-aura") == true, "the cast puts the aura on");
         Assert.InRange(Assert.NotNull(sun.Effects.Single().Inline?.Area, "the flash").Radius, 7.999, 8.001, "the flash reaches as far as the burns");

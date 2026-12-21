@@ -37,7 +37,7 @@ the same.
 - **Sunburst** is now 15 seconds of sunlight around you: every foe within 8 m burns for 35 fire a second, and the first flash stuns
   them as before. Eternal Sunburst's Healing Light heals you 3 a second for each foe in the light.
 - **Wall of Fire** stands where you aim, up to 30 m away: a 15 m wall from side to side across your view, level, that follows the
-  ground's slope. With nothing to aim at on the ground it does not cast.
+  ground's slope. With no ground in reach under your aim, no wall rises, and the cast is still used up.
 
 See [BALANCE.md](docs/BALANCE.md#030) for every old and new number and the reasons.
 

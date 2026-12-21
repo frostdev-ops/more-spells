@@ -415,7 +415,8 @@
     // T5: a wall of fire for 15 seconds where you aim (up to 30 m away), 15 m from side to side across the way you face, level whatever
     // the aim's pitch, each 2 m stretch standing on the ground under it up to 6 m above or below the aim point (Kiln 0.2.0-dev.33.23's
     // walls: across, facing level, followsGround). 0.2.x ran it 15 m straight out from 2 m ahead of you. 18 a second plus Burning.
-    // The cursor's ring is the wall's span (7.5 m: the wall runs across its middle). No aim on the ground: no wall, and the cast is refused.
+    // The cursor's ring is the wall's span (7.5 m: the wall runs across its middle). No ground in reach under the aim: no wall, and the cast is
+    // still spent (Kiln skips the delivery after the costs are paid; "onFail": [] only reports it).
     "wall-of-fire": {
       "name": "Wall of Fire", "level": 30,
       "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it.",

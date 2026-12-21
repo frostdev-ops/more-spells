@@ -99,14 +99,15 @@
     },
     // Sunburst (0.3.0): 15 s of sunlight on the caster, built as Spirit Guardians is: each second it burns every enemy within 8 m of
     // wherever the caster is now for 35 fire (flat, as every tick is), and flares on the caster so the light is seen. Applied again it
-    // starts over (a recast never stacks two). 525 in all to a foe that stays in it.
+    // starts over (a recast never stacks two). 525 in all to a foe that stays in it. The burns don't flinch, as Spirit Guardians' pulses and
+    // Wall of Fire's burns don't: a flinch every second would hold everything within 8 m for 15 s; the opening flash's stun is the control.
     "sunburst-aura": {
       "name": "Sunburst", "description": "Searing sunlight pours from you, burning every enemy within 8 m.",
       "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
       "onTick": [
         { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest", "tint": "#fff2b0" },
           "area": { "radius": 8, "affects": "enemies", "effects": [
-            { "damage": { "fire": 35, "flat": true }, "flinch": "light",
+            { "damage": { "fire": 35, "flat": true }, "flinch": "none",
               "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" } }
           ] } }
       ]

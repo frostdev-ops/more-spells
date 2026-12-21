@@ -197,8 +197,8 @@
   "spells": {
     // T5, [Cloudkill]. A cloud 6 m in radius forms 4 m ahead, rolls on ahead at 0.8 m a second for 18 s (14.4 m in all, through whatever is in
     // the way: a zone is a place, not a body, and it keeps the height it was put at, so on a slope it drifts above or into the ground; under 15 m
-    // keeps that to what the cloud still covers on most hills): 18 poison a second plus 1.5% of the foe's maximum health (that share at most 15 a
-    // second, 6 on a boss: Kiln 0.2.0-dev.33.23's maxHealthShare) and a 35% slow to every enemy in it. 0.3.0: was 5 m, 15 s at 1 m a second,
+    // keeps that to what the cloud still covers on most hills): 18 poison a second plus 1.5% of the foe's maximum health (that share at most 12 a
+    // second, 5 on a boss: Kiln 0.2.0-dev.33.23's maxHealthShare) and a 35% slow to every enemy in it. 0.3.0: was 5 m, 15 s at 1 m a second,
     // 16 a second. 150 mana, as before (docs/BALANCE.md).
     // Eternal: the same cloud, Legendary at level 45, four perks and Miasma.
     "cloudkill": {

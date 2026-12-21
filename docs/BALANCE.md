@@ -21,9 +21,9 @@ charge. **Old → new**; pairs are charge / Eternal.
 | Call Lightning | Storm, bolts, stun | 20 s, a bolt every 2 s, 9 bolts of 40/60 → 12 s, every 1.5 s, 7 bolts of 52/78; fork 30 → 39 | The same total (360/540 → 364/546) in a shorter, quicker storm. Each bolt and fork stuns foes within 2.5 m of what it strikes for 1 s. |
 | Searing Strike | Hits, damage, cast, mana | Next hit within 30 s: 30 fire + 8/s burn for 6 s → every hit for 12 s: 10 fire + 4/s burn for 4 s (each hit restarts it); 1 s → 0.5 s cast; 42/50 → 48/56 mana | A buff for a fighter's whole flurry, not one swing. Ten hits make about 100 fire plus the burn. |
 | Thunder Strike | Hits, damage, push, cast, mana | Next hit within 30 s: 45 lightning, big knockback → every hit for 12 s: 15 lightning, small knockback, medium flinch; 0.5 s cast; 36/44 → 44/52 mana; Arc 25 → 8 each hit | A big throw on every hit would push a melee fighter's foe out of reach. |
-| Sunburst | Burst → aura | One 15 m burst of 145/170 (plus the staff's share) and a 2 s stun → 15 s of sunlight on you: 35 fire a second to every foe within 8 m (525 full contact); the first flash stuns them for 2 s, once | Built like Spirit Guardians. Mana stays 245/285. The aura has no hit of its own, so the Eternal's extra comes from its perks and Healing Light, as with Void Hunger. |
+| Sunburst | Burst → aura | One 15 m burst of 145/170 (plus the staff's share) and a 2 s stun → 15 s of sunlight on you: 35 fire a second to every foe within 8 m (525 full contact); the first flash stuns them for 2 s, once | Built like Spirit Guardians, and like it the burns don't flinch. Mana stays 245/285. The aura has no hit of its own, so the Eternal's extra comes from its perks and Healing Light, as with Void Hunger. |
 | Sunburst: Healing Light | Heal | 20 for each foe the burst hit, once → 3 a second for each foe in the 8 m light, for 15 s | A perk's onHit only sees the spell's own hit, not an aura's burns, so it is now signature code 14 (src/Impacts/SupportSpells.cs). |
-| Wall of Fire | Placement | 15 m straight ahead, from 2 m in front of you → a 15 m wall across the ground where you aim (up to 30 m away), level, each 2 m stretch on the ground up to 6 m above or below the aim | You can place the wall between you and a group. With no ground to aim at it does not cast. Damage is unchanged (18/27 a second plus Burning). |
+| Wall of Fire | Placement | 15 m straight ahead, from 2 m in front of you → a 15 m wall across the ground where you aim (up to 30 m away), level, each 2 m stretch on the ground up to 6 m above or below the aim | You can place the wall between you and a group. With no ground in reach under the aim no wall rises, and the cast is still spent. Damage is unchanged (18/27 a second plus Burning). |
 
 **Choices the owner left open:**
 
@@ -47,9 +47,13 @@ charge. **Old → new**; pairs are charge / Eternal.
 - **Sunburst:**
   - The reach is 8 m: near the caster, like Spirit Guardians at 6.5 m, but more for T7.
   - The opening stun stays, once, so the spell keeps its control.
+  - The burns don't flinch. The first build gave each burn a light flinch, which every second would hold everything within 8 m for the
+    whole 15 s; the review took it out. Spirit Guardians' pulses and Wall of Fire's burns don't flinch either.
 - **Wall of Fire:**
   - `maxGroundOffset` is 6 m (Kiln's default is 4), to cover a hillside.
   - The ground cursor's ring is 7.5 m, half the wall's length: the wall runs across the ring's middle.
+  - With no ground in reach under the aim, Kiln skips the wall after the cast's mana and charge are paid, and can't give them back there
+    (`"onFail": []` only reports it). A refund in `onFail` would also reach the Eternal, which has no charge to give back.
 
 The tables below still show 0.2.1 prices, with each 0.3.0 change noted in its row.
 

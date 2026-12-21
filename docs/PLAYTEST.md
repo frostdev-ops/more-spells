@@ -19,7 +19,7 @@ only the game can show.
 2. **Gas clouds.**
    - Cast Stinking Cloud and Cloudkill on one ordinary foe, one large foe and a boss.
    - Each tick's poison number should be higher on the large foe than on the small one, up to the cap: 15–23 for Stinking Cloud,
-     18–30 for Cloudkill.
+     18–30 for Cloudkill, before your damage bonuses and the foe's poison resistance (test with no poison or magic bonus worn).
    - On a boss it should be lower than that cap: at most 19 and 23.
    - Both clouds should look as wide as they hit: Stinking Cloud 7 m, Cloudkill 6 m.
    - Cloudkill should roll forward slowly for 18 seconds.
@@ -30,6 +30,7 @@ only the game can show.
    - Both casts should heal 16 a second. The high-Intelligence cast should add more on top, up to 40 a second in all.
    - The extra heal may show no number of its own: it is a silent heal.
    - The plants should spread to the edge.
+   - With a downed ally inside the grove, note whether its heal stands them up (since Kiln 0.2.0-dev.33.23 any heal does).
 5. **Bless and Spirit Guardians.**
    - Take the same hit with and without Bless: about 20% less with it.
    - Cast Spirit Guardians next to an ally. Spirit Ward should show on you both while you are within 6.5 m, and the same hit should do
@@ -47,18 +48,21 @@ only the game can show.
    - Spells should not trigger it.
    - The ember or storm hand should stay for the whole 12 seconds.
    - With the Eternals' enhancements, each hit should spread the burn within 3 m or arc 8 lightning within 5 m.
+   - With a fast weapon on Thunder Strike, a foe should still get attacks in: the flinch on every hit shouldn't hold it for the whole 12 s.
 8. **Sunburst.**
    - Cast it among foes. The flash should stun every foe within 8 m once.
    - For 15 seconds the caster should glow gold-white each second, and foes within 8 m should take 35 fire a second. Walking should
      carry the burning circle with you.
    - A recast should restart the aura, not stack a second one.
    - With Healing Light unlocked on the Eternal, health should rise each second by 3 for each foe in the light.
+   - The burns should not make foes flinch, so they keep attacking.
+   - Go down with the Eternal's sunlight on and foes beside you. The light should go out, and Healing Light should not stand you up.
 9. **Wall of Fire.**
    - Aim at ground 10–30 m away, first on flat ground and then across a slope or a ditch.
    - The wall should stand across your view, 15 m from side to side, level even when you aim up or down. Its fire should sit on the
      ground along the slope.
    - The ground ring should span the wall.
-   - Aiming at the sky or beyond 30 m should not cast.
+   - Aiming at the sky or beyond 30 m should raise no wall anywhere, not even in front of you (the mana and the charge are still used).
 
 ## 0.2.3 checks
 

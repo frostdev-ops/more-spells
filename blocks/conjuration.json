@@ -155,8 +155,8 @@
       }
     },
 
-    // T4, a zone 7 m in radius at the cursor, for 12 s: 15 poison a second plus 1% of the foe's maximum health (that share at most 12 a second,
-    // 5 on a boss: Kiln 0.2.0-dev.33.23's maxHealthShare), and a light flinch each time. 0.3.0: was 6 m, 10 s, 14 a second.
+    // T4, a zone 7 m in radius at the cursor, for 12 s: 15 poison a second plus 1% of the foe's maximum health (that share at most 8 a second,
+    // 4 on a boss: Kiln 0.2.0-dev.33.23's maxHealthShare), and a light flinch each time. 0.3.0: was 6 m, 10 s, 14 a second.
     "stinking-cloud": {
       "name": "Stinking Cloud", "level": 22,
       "description": "A wide, foul cloud hangs over the chosen ground for 12 seconds. Enemies in it take 15 poison damage a second plus 1% of their maximum health (at most 8 more, less on bosses) and stagger.",
