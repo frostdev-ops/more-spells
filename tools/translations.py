@@ -205,8 +205,11 @@ def edits_for(block, fields, texts, text, source_field):
         if texts:
             return [(key_start, node.end, render(texts, line_indent(text, key_start)))]
         index = block.members.index(existing)
-        start = block.members[index - 1][2].end if index > 0 else key_start
-        return [(start, node.end, "")]
+        if index > 0:  # from the end of the member before it: its comma goes too
+            return [(block.members[index - 1][2].end, node.end, "")]
+        # the first member: up to the next member's key, so no comma is left leading
+        end = block.members[1][1] if len(block.members) > 1 else node.end
+        return [(key_start, end, "")]
     if not texts:
         return []
     anchor = block.member(source_field("description") if "description" in fields and block.member(source_field("description"))
@@ -234,7 +237,7 @@ def main():
     en = english_texts()
     problems = []
     for language in LANGUAGES:
-        missing = [k for k in en if not (tables[language].get(k) or {}).get("text", "").strip()]
+        missing = [k for k in en if not ((tables[language].get(k) or {}).get("text") or "").strip()]
         stale = [k for k in en if k not in missing and tables[language][k].get("en") != en[k]]
         unused = [k for k in tables[language] if k not in en]
         for k in missing:

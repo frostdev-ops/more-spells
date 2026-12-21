@@ -49,7 +49,8 @@ Everything a player reads has French and German. English stays where it is: `nam
   KL109), when a translation's numbers or placeholders differ from the English (1.5 may be 1,5), or when the tables and the blocks
   disagree. `src/Tests/TextsTests.cs` checks the code's lines.
 - **Another language:** add `i18n/<lang>.json`, the language to `LANGUAGES` in `tools/translations.py` and `Languages` in
-  `tests/Translations.cs`, and to `Translated`, `LanguageFor` and `Ui` in `src/Texts.cs`.
+  `tests/Translations.cs`, to `Translated`, `LanguageFor`, `Table`, `Translation` and `Ui` in `src/Texts.cs`, and its word for
+  Eternal to `Prefixes` or `Suffixes` in `src/SpellGuide.cs` so `/spells` finds an Eternal by its name.
 - The Spells tab's headings are `SpellMenu.Schools`. A new school needs a `menu/<key>` line in `i18n/en.json` and the tables, and its
   `###` heading in the README in the same order.
 

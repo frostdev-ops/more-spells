@@ -67,7 +67,18 @@ internal static class Texts
     internal static string Get(string language, string key, params object?[] args)
     {
         var text = Translation(language, key) ?? EnglishOf(key) ?? key;
-        return args.Length == 0 ? text : string.Format(CultureInfo.InvariantCulture, text, args);
+        if (args.Length == 0) return text;
+        try
+        {
+            return string.Format(CultureInfo.InvariantCulture, text, args);
+        }
+        catch (FormatException)
+        {
+            // a stray brace in a translation: the English line instead of an exception in chat
+            var english = EnglishOf(key) ?? key;
+            try { return string.Format(CultureInfo.InvariantCulture, english, args); }
+            catch (FormatException) { return english; }
+        }
     }
 
     /// <summary>A spell's name (its block's "name", or "Eternal ..." for <c>spell</c> + "/eternal") in <paramref name="language"/>, or

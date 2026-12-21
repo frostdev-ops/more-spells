@@ -23,7 +23,8 @@ internal static class SpellMenu
 
     /// <summary>The game's tab whose icon the Spells tab shows: Ammo, where the game's own spells are (the menu counts the Alchemist's
     /// tabs in the game's data order: Supplies, Ammo, Production place, ...; FbUiBundle menu.crafting.recipes, 2026-12: tab 1 is Ammo,
-    /// a9502a9d-...). Also where the headings go when there is no room for the tab, found by its GUID when the menu is up.</summary>
+    /// a9502a9d-...). Also where the headings go when there is no room for the tab. Both find it by its GUID once the menu is up
+    /// (<see cref="AmmoIndex"/>); this index is the stand-in until then.</summary>
     internal const int AmmoTab = 1;
 
     /// <summary>A heading: its key in i18n/en.json (<c>menu/</c> + Key) and the spells under it, in the menu's order.</summary>
@@ -94,27 +95,33 @@ internal static class SpellMenu
     }
 
     /// <summary>The menu as <see cref="Place"/> lays it out: the Spells tab with one heading per school, or, without the tab,
-    /// the headings in the tab <paramref name="fallbackTab"/>. Returns where they went: "Spells" or the fallback's index. Separate from
+    /// the headings in the tab <paramref name="fallbackTab"/>. A tab that took no heading at all (Kiln refused each) is taken back, so no
+    /// empty tab stays, and the headings go to the fallback. Returns where they went: "Spells" or the fallback's index. Separate from
     /// the game's menu so a test can run it with a stand-in.</summary>
     internal static string Lay(IReadOnlyList<(School School, uint[] Recipes)> headings, IMenu menu, Func<int> fallbackTab)
     {
         if (menu.AddTab(TabLabel) is { } tab)
         {
-            foreach (var (school, recipes) in headings) menu.AddTo(tab, school.Label, recipes);
-            return "Spells";
+            var placed = 0;
+            foreach (var (school, recipes) in headings)
+                if (menu.AddTo(tab, school.Label, recipes)) placed++;
+            if (placed > 0) return "Spells";
+            menu.Remove(tab);
         }
         var index = fallbackTab();
         foreach (var (school, recipes) in headings) menu.AddAt(index, school.Label, recipes);
         return $"tab {index}";
     }
 
-    /// <summary>The three calls <see cref="Lay"/> makes on the game's menu.</summary>
+    /// <summary>The calls <see cref="Lay"/> makes on the game's menu.</summary>
     internal interface IMenu
     {
         /// <summary><see cref="Ui.Crafting.AddTab"/> at the Alchemist, no recipes of its own; null when it has no room.</summary>
         object? AddTab(UiText label);
-        /// <summary><see cref="Ui.Crafting.AddSubcategoryTo"/>.</summary>
-        void AddTo(object tab, UiText label, uint[] recipes);
+        /// <summary><see cref="Ui.Crafting.AddSubcategoryTo"/>; false when Kiln refused it.</summary>
+        bool AddTo(object tab, UiText label, uint[] recipes);
+        /// <summary>Takes back a tab <see cref="AddTab"/> gave.</summary>
+        void Remove(object tab);
         /// <summary><see cref="Ui.Crafting.AddSubcategory"/> at the Alchemist.</summary>
         void AddAt(int tab, UiText label, uint[] recipes);
     }
@@ -125,11 +132,19 @@ internal static class SpellMenu
         private CraftingMenuAddition? _tab;
 
         public object? AddTab(UiText label) =>
-            _tab = Ui.Crafting.AddTab(Alchemist, label, [], iconFromTab: AmmoTab);
+            _tab = Ui.Crafting.AddTab(Alchemist, label, [], iconFromTab: AmmoIndex());
 
-        public void AddTo(object tab, UiText label, uint[] recipes)
+        public bool AddTo(object tab, UiText label, uint[] recipes)
         {
-            if (Ui.Crafting.AddSubcategoryTo((CraftingMenuAddition)tab, label, recipes) is { } addition) Placed.Add(addition);
+            if (Ui.Crafting.AddSubcategoryTo((CraftingMenuAddition)tab, label, recipes) is not { } addition) return false;
+            Placed.Add(addition);
+            return true;
+        }
+
+        public void Remove(object tab)
+        {
+            ((CraftingMenuAddition)tab).Dispose();
+            if (ReferenceEquals(tab, _tab)) _tab = null;
         }
 
         public void AddAt(int tab, UiText label, uint[] recipes)
@@ -143,7 +158,8 @@ internal static class SpellMenu
         }
     }
 
-    // The Ammo tab's index as the menu shows it now, by its GUID; AmmoTab while the menu isn't up.
+    // The Ammo tab's index as the menu shows it now, by its GUID (the game's tabs come first, so it is also the index iconFromTab takes);
+    // AmmoTab while the menu isn't up.
     private static int AmmoIndex()
     {
         var ammo = CraftingGroupRef.Parse(CraftingGroups.Alchemist.Ammo).Group;

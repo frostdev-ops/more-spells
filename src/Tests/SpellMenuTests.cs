@@ -73,9 +73,15 @@ public sealed class SpellMenuTests
         Assert.Equal("tab 3", SpellMenu.Lay(headings, full, () => 3), "no room: the fallback");
         Assert.Equal(0, full.Tabs.Count, "no tab");
         Assert.True(full.Added.Count == 11 && full.Added.All(a => a.Where == "3"), "every heading in the Ammo tab");
+
+        // a tab Kiln gave but whose headings it all refused: taken back, no empty tab, and the headings go to the Ammo tab once each
+        var refused = new Menu(room: true, headingsInTab: false);
+        Assert.Equal("tab 1", SpellMenu.Lay(headings, refused, () => 1), "headings refused in the tab: the fallback");
+        Assert.Equal(0, refused.Tabs.Count, "the empty tab is taken back");
+        Assert.True(refused.Added.Count == 11 && refused.Added.All(a => a.Where == "1"), "every heading once, in the Ammo tab");
     }
 
-    private sealed class Menu(bool room) : SpellMenu.IMenu
+    private sealed class Menu(bool room, bool headingsInTab = true) : SpellMenu.IMenu
     {
         public readonly List<UiText> Tabs = [];
         public readonly List<(string Where, UiText Label, uint[] Recipes)> Added = [];
@@ -87,7 +93,14 @@ public sealed class SpellMenuTests
             return label;
         }
 
-        public void AddTo(object tab, UiText label, uint[] recipes) => Added.Add((Tabs.Contains(tab) ? "tab" : "?", label, recipes));
+        public bool AddTo(object tab, UiText label, uint[] recipes)
+        {
+            if (!headingsInTab) return false;
+            Added.Add((Tabs.Contains(tab) ? "tab" : "?", label, recipes));
+            return true;
+        }
+
+        public void Remove(object tab) => Tabs.Remove((UiText)tab);
         public void AddAt(int tab, UiText label, uint[] recipes) => Added.Add((tab.ToString(), label, recipes));
     }
 

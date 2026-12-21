@@ -34,8 +34,10 @@ public sealed class TextsTests
         Assert.Equal("rayon de givre", SpellGuide.Normalize("Rayon de givre éternel"), "French Eternal");
         Assert.Equal("eclair", SpellGuide.Normalize("Éclair"), "accents");
         Assert.Equal("wort der ruckkehr", SpellGuide.Normalize("Wort der Rückkehr"), "umlauts");
-        Assert.Equal(SpellGuide.Normalize("Immobilisation de personne"),
+        Assert.Equal(SpellGuide.Normalize(Texts.Get(Texts.Fr, "guide/example")),
             SpellGuide.Normalize(Texts.SpellName(Texts.Fr, "hold-person", "Hold Person")), "the French example names a spell");
+        Assert.Equal(SpellGuide.Normalize("Fléchettes de givre"), SpellGuide.Normalize("Flechettes de givre éternelles"), "French plural Eternal");
+        Assert.Equal("ewige", SpellGuide.Normalize("Ewige"), "the Eternal word alone is no name to strip");
         Assert.Equal(SpellGuide.Normalize(Texts.Get(Texts.De, "guide/example")),
             SpellGuide.Normalize(Texts.SpellName(Texts.De, "hold-person", "Hold Person")), "the German example names a spell");
     }
