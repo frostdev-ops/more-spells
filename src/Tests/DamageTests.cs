@@ -50,7 +50,8 @@ public sealed class DamageTests
         new("cone-of-cold", 29, 140, 110, "magicalIceDamage", ("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 1)),
         // the hit starts as fire and PrismaticRoll moves it onto a random element when the spell runs
         new("prismatic-spray", 37, 185, 160, "magicalFireDamage", ("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 2), ("Material_T6_Aquamarine_Dust", 2)),
-        new("sunburst", 46, 245, 145, "magicalFireDamage", ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
+        // since 0.3.0 an aura (a status's flat ticks): no hit of its own
+        new("sunburst", 46, 245, null, null, ("Material_T7_Moonstone", 2), ("Material_T7_Diamond_Dust", 2), ("Material_T7_LavaPlant_Magma_Gel", 2), ("Material_T7_Celesthium_Bar", 1)),
         // necromancy
         new("chill-touch", 8, 36, 32, "magicalFogDamage", ("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Bonemeal", 2), ("Material_T1_Salt", 1)),
         new("heat-metal", 16, 68, 25, "magicalFireDamage", ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 2), ("Material_T3_Fossilized_Bone_Dust", 1)),
@@ -66,7 +67,7 @@ public sealed class DamageTests
         ("prismatic-spray-shock", 3), ("prismatic-spray-venom", 6), ("prismatic-spray-withering", 6),
         ("heat-metal-scorch", 10), ("heat-metal-disarmed", 4), ("void-hunger-drag", 2),
         ("chill-touch-withered", 6), ("ray-of-frost-brittle", 4), ("thunderwave-stun", 1), ("shatter-cracked", 6), ("ice-storm-frozen", 1.5),
-        ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2),
+        ("cone-of-cold-freeze", 2), ("cone-of-cold-deep-freeze", 2), ("sunburst-stun", 2), ("sunburst-aura", 15), ("sunburst-healing-light-aura", 15),
         ("thunderclap-static", 1), ("void-hunger-fed", 10),
     ];
 
@@ -92,7 +93,7 @@ public sealed class DamageTests
         new("ice-storm", 4, 160, 72, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4"], "ice-storm-flash-freeze"),
         new("cone-of-cold", 5, 164, 130, ["Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5"], "cone-of-cold-shatter"),
         new("prismatic-spray", 6, 215, 188, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10"], "prismatic-spray-second-colour"),
-        new("sunburst", 7, 285, 170, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "sunburst-healing-light"),
+        new("sunburst", 7, 285, null, ["Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7"], "sunburst-healing-light"),
         new("chill-touch", 1, 42, 38, ["Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1"], "chill-touch-life-taken"),
         new("heat-metal", 3, 80, 30, ["Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3"], "heat-metal-spreading-heat"),
         // flat ticks: nothing to make bigger on the zone, so the twin's strength is its bonus and perks
@@ -330,14 +331,16 @@ public sealed class DamageTests
             // a Stun holds a creature still but only roots a player (PvP): the buff's text, which a stunned player reads, says so
             Assert.True(status.Description?.Contains("a player cannot move") == true, $"{name}: its text says what it does to a player ({status.Description})");
         }
-        // Cone of Cold: the freeze is a one in four chance on its hit; Sunburst's hit stuns every enemy it burns
+        // Cone of Cold: the freeze is a one in four chance on its hit; Sunburst's opening flash stuns every enemy within its 8 m, once
         var cone = (ConeBlock)Typed<SpellBlock>("cone-of-cold").Delivery;
         var then = Assert.NotNull(cone.Effects.Select(r => r.Inline).First(x => x?.Damage != null)!.Then?.Select(r => r.Inline).FirstOrDefault(x => x?.Chance != null), "the freeze chance");
         Assert.Equal(0.25, then!.Chance!.Value, "one in four");
         Assert.True(then.Applies!.Status.Name?.EndsWith("cone-of-cold-freeze") == true, "it freezes");
-        var sun = (AroundBlock)Typed<SpellBlock>("sunburst").Delivery;
-        var burn = Assert.NotNull(sun.Effects.Select(r => r.Inline).FirstOrDefault(x => x?.Damage != null), "Sunburst's hit");
-        Assert.True(burn!.Applies!.Status.Name?.EndsWith("sunburst-stun") == true, "it stuns");
+        var sun = Assert.NotNull(Typed<SpellBlock>("sunburst").Delivery as SelfBlock, "Sunburst: on the caster");
+        var flash = Assert.NotNull(sun.Effects.Single().Inline?.Area, "Sunburst's opening flash: an area");
+        Assert.True(flash.Effects.Single().Inline?.Applies?.Status.Name?.EndsWith("sunburst-stun") == true, "it stuns");
+        Assert.True(Typed<StatusBlock>("sunburst-aura").OnTick!.All(r => r.Inline?.Area?.Effects.All(e => e.Inline?.Applies == null) != false),
+            "the aura's burns stun nothing: only the flash does, once");
         // the deep freeze's ice shatters when it thaws: an area on expire
         Assert.True(Typed<StatusBlock>("cone-of-cold-deep-freeze").OnExpire?.Any(r => r.Inline?.Area != null) == true, "the ice shatters on expire");
     }
@@ -346,9 +349,41 @@ public sealed class DamageTests
     [KilnTest]
     public void Sunburst_light_is_tinted_gold_white()
     {
-        var sun = (AroundBlock)Typed<SpellBlock>("sunburst").Delivery;
-        var vfx = sun.Effects.Select(r => r.Inline?.Vfx).FirstOrDefault(v => v != null);
-        Assert.Equal("#fff2b0", Assert.NotNull(vfx, "the burn's VFX")!.Tint, "tint");
+        var pulse = Assert.NotNull(Typed<StatusBlock>("sunburst-aura").OnTick?.Single().Inline, "the aura's pulse");
+        Assert.Equal("#fff2b0", Assert.NotNull(pulse.Vfx, "the light on the caster").Tint, "tint");
+        var burn = Assert.NotNull(pulse.Area?.Effects.Single().Inline, "the burn");
+        Assert.Equal("#fff2b0", Assert.NotNull(burn.Vfx, "the burn's VFX").Tint, "tint");
+    }
+
+    /// <summary>0.3.0: Sunburst is a 15 s aura on the caster, built as Spirit Guardians: each second 35 flat fire to every enemy within 8 m of
+    /// where the caster is now; a recast starts it over. Healing Light (code 14) is a second aura the Eternal's cast adds: 3 health a second to
+    /// the caster for each enemy in the same 8 m.</summary>
+    [KilnTest]
+    public void Sunburst_is_an_aura_that_burns_every_enemy_near_the_caster_each_second()
+    {
+        var aura = Typed<StatusBlock>("sunburst-aura");
+        Assert.True(aura.Refreshes && aura.Seconds == 15 && aura.TickEvery == 1, "15 s, a pulse a second, a recast starts it over");
+        var area = Assert.NotNull(aura.OnTick?.Single().Inline?.Area, "the pulse is an area around the caster");
+        Assert.InRange(area.Radius, 7.999, 8.001, "8 m");
+        Assert.Equal(AreaAffects.Enemies, area.Affects, "enemies only");
+        var damage = Assert.NotNull(area.Effects.Single().Inline?.Damage, "the burn");
+        Assert.True(damage.Flat && damage.Fire == 35 && damage.Total == 35, "35 flat fire, nothing else");
+        var sun = Assert.NotNull(Typed<SpellBlock>("sunburst").Delivery as SelfBlock, "on the caster");
+        Assert.True(sun.Effects.Single().Inline?.Applies?.Status.Name?.EndsWith("sunburst-aura") == true, "the cast puts the aura on");
+        Assert.InRange(Assert.NotNull(sun.Effects.Single().Inline?.Area, "the flash").Radius, 7.999, 8.001, "the flash reaches as far as the burns");
+
+        var signature = SupportSpells.Signatures.Single(x => x.Spell == "sunburst");
+        Assert.Equal("sunburst-healing-light", signature.Perk, "Healing Light is Sunburst's signature");
+        var cast = Assert.NotNull(Blocks.Find(Assert.NotNull(signature.Ability, "its ability"), Mod) as BlockHandle<AbilityBlock>, "the ability").Block;
+        Assert.True((cast.Delivery as SelfBlock)?.Effects.Single().Inline?.Applies?.Status.Name?.EndsWith("sunburst-healing-light-aura") == true,
+            "the ability puts Healing Light on the caster");
+        var light = Typed<StatusBlock>("sunburst-healing-light-aura");
+        Assert.True(light.Seconds == aura.Seconds && light.TickEvery == aura.TickEvery, "it lasts and pulses as the sunlight does");
+        var heal = Assert.NotNull(light.OnTick?.Single().Inline?.Area, "an area");
+        Assert.True(heal.Radius == area.Radius && heal.Affects == AreaAffects.Enemies, "one heal for each enemy in the sunlight");
+        var each = Assert.NotNull(heal.Effects.Single().Inline, "the heal");
+        Assert.True(each.On == EffectOn.Caster && each.Heal == 3, "3 health to the caster");
+        Assert.True(Typed<PerkBlock>("sunburst-healing-light").OnHit is null or { Count: 0 }, "nothing left on the perk's own hit");
     }
 
     /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow; the zone's hail has the zone's radius.</summary>

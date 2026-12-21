@@ -97,6 +97,29 @@
       "kind": "debuff",
       "seconds": 2, "look": "fire", "controls": "stun"
     },
+    // Sunburst (0.3.0): 15 s of sunlight on the caster, built as Spirit Guardians is: each second it burns every enemy within 8 m of
+    // wherever the caster is now for 35 fire (flat, as every tick is), and flares on the caster so the light is seen. Applied again it
+    // starts over (a recast never stacks two). 525 in all to a foe that stays in it.
+    "sunburst-aura": {
+      "name": "Sunburst", "description": "Searing sunlight pours from you, burning every enemy within 8 m.",
+      "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
+      "onTick": [
+        { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest", "tint": "#fff2b0" },
+          "area": { "radius": 8, "affects": "enemies", "effects": [
+            { "damage": { "fire": 35, "flat": true }, "flinch": "light",
+              "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" } }
+          ] } }
+      ]
+    },
+    // Eternal Sunburst's Healing Light (code 14, cast by src/Impacts/SupportSpells.cs with the Eternal): the same 15 s, and each second every
+    // enemy within the sunlight's 8 m heals its caster 3 health.
+    "sunburst-healing-light-aura": {
+      "name": "Healing Light", "description": "Each enemy burning in your sunlight heals you 3 health a second.",
+      "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
+      "onTick": [
+        { "area": { "radius": 8, "affects": "enemies", "effects": [ { "on": "caster", "heal": 3 } ] } }
+      ]
+    },
 
     // Faerie Fire: the target glows and takes 15% more physical and magical damage (the spec's number). Re-applied every second while it
     // stands in the zone. Unproven: that a creature takes more from a negative resistance (DamageTests' LIVE_TESTS check only puts the
@@ -285,15 +308,15 @@
       }
     },
 
-    // T2: a patch of light on the ground. Whoever stands in it glows and takes more damage while it lasts.
+    // T2: a wide patch of light on the ground (8 m since 0.3.0). Whoever stands in it glows and takes more damage while it lasts.
     "faerie-fire": {
       "name": "Faerie Fire",
-      "description": "Light marks enemies on the ground where you aim. They take more damage while they stand in it.",
+      "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it.",
       "level": 14,
       "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
-        "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
+        "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
         "vfx": { "name": "impact-faerie-glade", "offset": [0, 0.12, 0] },
         "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
       },
@@ -306,7 +329,7 @@
       "eternal": {
         "damage": {},
         "manaCost": 66,
-        "description": "Light marks enemies on the ground where you aim. They take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
+        "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
@@ -475,24 +498,25 @@
       }
     },
 
-    // T7: [radiant: fire damage, gold-white light] a burst of sunlight around the caster. Burns and stuns for two seconds (Controls: Stun). Its hit stays well under the game's T7
-    // Fireball IV (302) and Chain Lightning (200): the reach and the stun on everything near are what it is for.
+    // T7: [radiant: fire damage, gold-white light] since 0.3.0 a 15 s aura of sunlight on the caster (the "sunburst-aura" status, built as
+    // Spirit Guardians is): 35 fire a second to every enemy within 8 m, 525 to one that stays. The cast still opens with the flash, which
+    // stuns the enemies within those 8 m for two seconds (Controls: Stun), once. 0.2.x was one 15 m burst of 145 (plus the staff's share)
+    // with that stun. No hit of its own, so no power in the tooltip; the Eternal's strength is its perks and Healing Light (as Void Hunger's).
     "sunburst": {
       "name": "Sunburst",
-      "description": "A burst of searing sunlight around you. It burns everything it touches and stuns it for a moment.",
+      "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment.",
       "level": 46,
       "cast": { "manaCost": 245, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "onCast": [
-        { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 15 } } }
+        { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 8 } } }
       ],
       "delivery": {
-        "type": "around", "radius": 15,
+        "type": "self",
         "effects": [
-          {
-            "damage": { "fire": 145 }, "flinch": "heavy",
-            "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" },
-            "applies": "sunburst-stun"
-          }
+          { "applies": "sunburst-aura",
+            "area": { "radius": 8, "affects": "enemies", "effects": [
+              { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" }, "applies": "sunburst-stun" }
+            ] } }
         ]
       },
       "recipe": {
@@ -501,11 +525,19 @@
       },
       "eternal": {
         "manaCost": 285,
-        "description": "A burst of searing sunlight around you, harder than the plain spell. It burns everything it touches and stuns it for a moment, and each enemy it burns heals you. It never runs out.",
-        "damage": { "fire": 170 },
+        "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment. It never runs out. Its last enhancement, Healing Light, heals you for each enemy in the light.",
+        "damage": {},
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.sunburst": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }
+    }
+  },
+
+  "abilities": {
+    // What Eternal Sunburst's signature perk casts with it (src/Impacts/SupportSpells.cs, code 14): no cost, no key; only the code casts it.
+    "sunburst-healing-light-cast": {
+      "name": "Healing Light", "aim": "self",
+      "delivery": { "type": "self", "effects": [ { "applies": "sunburst-healing-light-aura" } ] }
     }
   },
 
@@ -614,12 +646,14 @@
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "onHit": [ { "damage": { "lightning": 45, "flat": true }, "flinch": "none", "applies": "prismatic-spray-shock" } ]
     },
+    // Code 14 (src/Impacts/SupportSpells.cs): a perk's onHit sees only the spell's own hit, and the aura's burns are a status's, so the
+    // Eternal's cast casts "sunburst-healing-light-cast" while this is in force, as the support spells' signatures do.
     "sunburst-healing-light": {
       "name": "Healing Light",
-      "description": "Each enemy the sunburst burns heals you for 20 health.",
-      "value": "20",
+      "description": "While Sunburst shines, each enemy burning in it heals you 3 health a second.",
+      "value": "3",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
-      "onHit": [ { "on": "caster", "heal": 20 } ]
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 14 }
     }
   }
 }

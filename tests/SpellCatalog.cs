@@ -119,7 +119,7 @@ internal static class SpellCatalog
         // Every primary pulse must opt out of repeated staff power. Kiln scales flat hits with mul.
         foreach (var (name, kind, pulses, power, eternal) in new[] {
             ("moonbeam", "fire", 10, 20, 30), ("flaming-sphere", "fire", 60, 4, 6),
-            ("call-lightning", "lightning", 10, 40, 60), ("wall-of-fire", "fire", 15, 18, 27) })
+            ("call-lightning", "lightning", 8, 52, 78), ("wall-of-fire", "fire", 15, 18, 27) })
         {
             var spell = spells.GetProperty(name);
             var zone = spell.GetProperty("delivery");
@@ -132,7 +132,7 @@ internal static class SpellCatalog
             Check(unit == power && unit * multiplier == eternal, $"{name} pulse power changed");
             if (name == "call-lightning")
                 Check(spell.GetProperty("eternal").GetProperty("onHit")[0].GetProperty("damage")
-                    .GetProperty("lightning").GetDouble() * multiplier == 30, "Lightning fork should hit for half");
+                    .GetProperty("lightning").GetDouble() * multiplier == 39, "Lightning fork should hit for half");
         }
         var aura = Read("blocks/abjuration.json").GetProperty("statuses").GetProperty("spirit-guardians-aura");
         var pulse = aura.GetProperty("onTick")[0].GetProperty("area").GetProperty("effects")[0].GetProperty("damage");

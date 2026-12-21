@@ -32,7 +32,7 @@ public sealed class CoreTests
             "faerie-fire", "false-life", "feather-fall", "fly", "goodberry", "greater-invisibility",
             "gust-of-wind", "haste", "healing-grove", "healing-word", "hold-person", "hunters-mark",
             "lesser-restoration", "light", "longstrider", "mage-armor", "mass-cure-wounds", "mass-healing-word",
-            "meteor-swarm", "searing-strike", "shape-earth", "slow", "spirit-guardians", "spiritual-weapon",
+            "meteor-swarm", "searing-strike", "shape-earth", "slow", "spirit-guardians", "spiritual-weapon", "sunburst",
             "thunder-strike", "web", "word-of-recall"
         ];
         foreach (var spell in spells)

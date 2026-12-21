@@ -27,6 +27,19 @@ internal static class GroundZoneChecks
                 throw new InvalidDataException($"{name} must place its zone at the ground cursor and skip a missing aim");
         }
 
+        // Wall of Fire (0.3.0): a wall across the aim point, level, on the ground; the cursor's ring spans its length.
+        var wall = spells["wall-of-fire"];
+        var line = wall.GetProperty("delivery");
+        var aim = wall.GetProperty("cast");
+        if (aim.GetProperty("aim").GetString() != "ground" || line.GetProperty("at").GetString() != "aim" ||
+            !line.GetProperty("groundAim").GetBoolean() || line.TryGetProperty("ahead", out _) ||
+            line.GetProperty("onFail").GetArrayLength() != 0 || line.GetProperty("shape").GetString() != "line" ||
+            !line.GetProperty("across").GetBoolean() || line.GetProperty("facing").GetString() != "level" ||
+            !line.GetProperty("followsGround").GetBoolean() || line.GetProperty("maxGroundOffset").GetDouble() is < 0.5 or > 32 ||
+            aim.GetProperty("aimRadius").GetDouble() != line.GetProperty("length").GetDouble() / 2 ||
+            line.GetProperty("length").GetDouble() / line.GetProperty("vfxSpacing").GetDouble() > 16)
+            throw new InvalidDataException("Wall of Fire must stand across the ground cursor, level and on the ground");
+
         var grove = spells["healing-grove"];
         var twin = grove.GetProperty("eternal");
         var balm = twin.GetProperty("onHit")[0];

@@ -33,6 +33,15 @@
       "kind": "debuff",
       "seconds": 4, "tickEvery": 1, "look": "fire",
       "onTick": [ { "damage": { "fire": 14, "flat": true }, "flinch": "none" } ]
+    },
+    // Call Lightning (0.3.0): a bolt's thunder stuns every foe within 2.5 m of the one it strikes, that one too, for a second (a fork's
+    // too). Bosses shrug it off; a creature stunned again within 6 s is stunned half as long, then a quarter (Kiln's diminishing returns:
+    // every diminishing stun counts together), so a storm over one foe never holds it down. A Stun only roots a player.
+    "call-lightning-stun": {
+      "name": "Thunderstruck",
+      "description": "Stunned by a lightning strike: a creature cannot act, a player cannot move.",
+      "kind": "debuff",
+      "seconds": 1, "controls": "stun", "stunImmune": "boss", "stunDiminish": { "window": 6, "factor": 0.5 }
     }
   },
 
@@ -371,43 +380,50 @@
       }
     },
 
-    // T5: a storm over the ground where you aim (5 m) for 20 seconds. Every two seconds a bolt strikes one foe in it under open sky, picked at random
-    // (C#: the zone reaches every foe, LightningStrike lets the picked one through). The first bolt falls two seconds in. 40 per bolt. The Eternal multiplier scales its 20-point fork to 30.
+    // T5: a storm over the ground where you aim (5 m) for 12 seconds. Every 1.5 seconds a bolt strikes one foe in it under open sky, picked at
+    // random (C#: the zone reaches every foe, LightningStrike lets the picked one through), and stuns the foes within 2.5 m of it for a second.
+    // The first bolt falls 1.5 seconds in: 7 bolts of 52 (364; 0.2.x: 9 of 40 over 20 s, 360). The Eternal multiplier scales its 26-point fork to 39.
     "call-lightning": {
       "name": "Call Lightning", "level": 29,
-      "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe.",
+      "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe.",
       "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
         // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
-        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 20, "tickEvery": 2,
+        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 12, "tickEvery": 1.5,
         "vfx": "call-lightning-strike",
         "effects": [
-          { "run": "more-spells.LightningStrike", "damage": { "lightning": 40, "flat": true }, "flinch": "heavy", "vfx": "call-lightning-strike" }
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true }, "flinch": "heavy", "vfx": "call-lightning-strike",
+            "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
       "eternal": {
         "name": "Eternal Call Lightning", "level": 44, "manaCost": 245, "damage": { "mul": 1.5 },
-        "description": "A storm gathers over the ground where you aim and lasts 20 seconds. Every 2 seconds lightning strikes one foe under it, at random. A roof keeps foes safe. It never runs out.",
+        "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe. It never runs out.",
         "onCast": [ { "run": "more-spells.StormCast" } ],
-        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 20, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike" } ],
+        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 26, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike",
+          "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } } ],
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
       }
     },
 
-    // T5: a line of fire for 15 seconds, from 2 m ahead of you running 15 m straight on along your aim (Kiln's line runs along where the
-    // caster faces, not across it). 18 a second plus Burning.
+    // T5: a wall of fire for 15 seconds where you aim (up to 30 m away), 15 m from side to side across the way you face, level whatever
+    // the aim's pitch, each 2 m stretch standing on the ground under it up to 6 m above or below the aim point (Kiln 0.2.0-dev.33.23's
+    // walls: across, facing level, followsGround). 0.2.x ran it 15 m straight out from 2 m ahead of you. 18 a second plus Burning.
+    // The cursor's ring is the wall's span (7.5 m: the wall runs across its middle). No aim on the ground: no wall, and the cast is refused.
     "wall-of-fire": {
       "name": "Wall of Fire", "level": 30,
-      "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it.",
-      "cast": { "manaCost": 155, "animation": "lob" },
+      "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it.",
+      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5 },
       "delivery": {
-        "type": "zone", "shape": "line", "length": 15, "width": 2, "ahead": 2, "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
+        "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
+        "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,
+        "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
         "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
         "effects": [
           { "damage": { "fire": 18, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
@@ -417,7 +433,7 @@
         "needs": { "Material_T5_Amethyst": 1, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 } },
       "eternal": {
         "name": "Eternal Wall of Fire", "level": 45, "manaCost": 220, "damage": { "mul": 1.5 },
-        "description": "A line of fire runs 15 metres straight out ahead of you and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
+        "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
         "onCast": [ { "run": "more-spells.WallCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "wall-of-fire-inferno" } ],
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "wall-of-fire-roaring-wall" ],

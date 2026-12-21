@@ -6,10 +6,11 @@
 // handler's extra projectiles or cancellation survive. For a zone the Eternal's onCast runs in the same Impact
 // instance as its onHit, even if no enemy enters until long after the caster has switched spells.
 //
-// Call Lightning. The zone reaches every foe inside it every 2 s and calls LightningStrike for each; the natives only collect them. After that
+// Call Lightning. The zone reaches every foe inside it every 1.5 s and calls LightningStrike for each; the natives only collect them. After that
 // step the tick thread keeps those under open sky (a voxel ray 30 m straight up: no strike through a roof or a cave) and picks one at random,
-// with the perk a second one, for the next tick. So the first bolt falls 2 s after the cast, a foe that has left the storm by then is spared,
-// and a storm whose caster died or left strikes no more. Storms and their foes are capped.
+// with the perk a second one, for the next tick. So the first bolt falls 1.5 s after the cast, a foe that has left the storm by then is spared,
+// and a storm whose caster died or left strikes no more. Storms and their foes are capped. The stun around a struck foe is the block's
+// (an area on the bolt's effect), so it goes only where a bolt does.
 //
 // Meteor Swarm. Its cast posts the meteors to the tick thread: Players.AimPoint, then one meteor where the caster aims and the rest on a ring
 // around it, launched a quarter second apart. Each is this mod's own meteor (the "meteor-fall" and "meteor-impact" VFX of
@@ -81,8 +82,13 @@ public static class GreaterEvocation
     internal static readonly Guid Burning = new("6059524b-6e67-7c75-838a-91986977b728");
     internal const uint BurningId = 0x25e2886a;
 
-    /// <summary>Call Lightning: a new tick of a storm is a call this long after the last tick began (the zone ticks every 2 s).</summary>
-    internal const long StrikeWindowMs = 1500;
+    /// <summary>Call Lightning: a new tick of a storm is a call this long after the last tick began (the zone ticks every 1.5 s; one tick's calls
+    /// come in the same step).</summary>
+    internal const long StrikeWindowMs = 1000;
+    /// <summary>Call Lightning's zone tick, the block's tickEvery (blocks/greater-evocation.json); a lab test holds the two together.</summary>
+    internal const long StormTickMs = 1500;
+    /// <summary>How long the pick waits to ask the sky again when a foe's tile was not loaded: a quarter second before the next tick.</summary>
+    internal const long SkyRetryMs = StormTickMs - 250;
     /// <summary>How long a zone of these spells lives at most, with slack: a zone id seen again after this is a new zone.</summary>
     internal const long ZoneLifeMs = 22_000;
     private const int MaxStorms = 64, MaxFoesPerTick = 16, MaxZones = 256;
@@ -357,11 +363,11 @@ public static class GreaterEvocation
             }
 
             // A newly loaded tile can answer NotLoaded on the first sky query. Retry once
-            // before the next two-second strike, only if no target was already clear.
+            // before the next strike, only if no target was already clear.
             if (open.Count == 0 && pending.Count != 0)
             {
                 // Leave a quarter second for the pick to complete before the next tick.
-                await Later(1750);
+                await Later(SkyRetryMs);
                 lock (Gate)
                     if (!Storms.TryGetValue(zone, out var current) || current != storm || storm.TickAt != tick) return;
                 if (!Players.IsPlayer(storm.Caster) || Players.Find(storm.Caster) is not { IsDead: false }) return;

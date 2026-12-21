@@ -199,16 +199,16 @@
     // Two small flights weave through the glade at different heights. The outer fireflies fade by the last pulse.
     "impact-faerie-glade": {
       "particles": [
-        {"burst": 17, "maxCount": 17, "lifetime": 20, "speed": 0, "size": 0.19, "alpha": {"keys": [[0,0],[0.02,0.94],[0.96,0.93],[1,0]]},
+        {"burst": 27, "maxCount": 27, "lifetime": 20, "speed": 0, "size": 0.19, "alpha": {"keys": [[0,0],[0.02,0.94],[0.96,0.93],[1,0]]},
           "color": "#ff89db", "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 3.9, 0.58, 0.98, 0, 0.73, 1.44, 0.62]} },
-        {"burst": 14, "maxCount": 14, "lifetime": 20, "speed": 0, "size": 0.14, "alpha": {"keys": [[0,0],[0.02,1],[0.96,0.85],[1,0]]},
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 6.24, 0.58, 0.98, 0, 0.73, 1.44, 0.62]} },
+        {"burst": 22, "maxCount": 22, "lifetime": 20, "speed": 0, "size": 0.14, "alpha": {"keys": [[0,0],[0.02,1],[0.96,0.85],[1,0]]},
           "color": "#fff6ac", "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 2.72, 0.41, -1.16, 2.3, 0.82, 1.12, 0.46]} },
-        {"burst": 5, "lifetime": [1.1,1.9], "speed": [0.32,0.95], "shape": {"disc": 4.95, "inner": 3.85}, "rate": 9, "duration": 18.1, "maxCount": 24, "spread": {"cone": 25}, "gravity": 0.28, "roll": [-32,32], "spin": [-47,47],
+          "shader": {"file": "shaders/build/aura.spv", "constants": [2, 4.35, 0.41, -1.16, 2.3, 0.82, 1.12, 0.46]} },
+        {"burst": 8, "lifetime": [1.1,1.9], "speed": [0.32,0.95], "shape": {"disc": 7.92, "inner": 6.16}, "rate": 14, "duration": 18.1, "maxCount": 38, "spread": {"cone": 25}, "gravity": 0.28, "roll": [-32,32], "spin": [-47,47],
           "size": {"keys": [[0,0],[0.22,0.32],[0.68,0.22],[1,0]]}, "color": ["#ffedc2", "#ff94dc", "#ae77ff"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/impact-wing.png"},
-        {"burst": 16, "lifetime": [0.7,1.4], "speed": [0.5,1.4], "shape": {"disc": 4.9}, "rate": 21, "duration": 18.6, "maxCount": 45, "roll": [0,360], "spin": [-155,155],
+        {"burst": 26, "lifetime": [0.7,1.4], "speed": [0.5,1.4], "shape": {"disc": 7.84}, "rate": 34, "duration": 18.6, "maxCount": 72, "roll": [0,360], "spin": [-155,155],
           "size": {"linear": [0.12,0.02]}, "color": ["#fff7cf", "#ff83f4"], "alpha": {"keys": [[0,0],[0.18,0.8],[0.56,0.72],[1,0]]},
           "intensity": 2.1, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/sparkle.png"}
       ]

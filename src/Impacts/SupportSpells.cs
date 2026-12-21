@@ -80,7 +80,8 @@ public static class SupportSpells
     /// <param name="Ability">The ability block cast with the Eternal, or null for Hunter's Mark and Healing Grove.</param>
     public sealed record Signature(int Code, string Spell, string Perk, string? Ability);
 
-    /// <summary>All thirteen. The code of a spell is the number in its perk's comment in the blocks; change them together.</summary>
+    /// <summary>All fourteen. The code of a spell is the number in its perk's comment in the blocks; change them together. Sunburst (14) is an
+    /// evocation spell: since 0.3.0 its burns are an aura's, which a perk's onHit can't see, so its Healing Light is a signature too.</summary>
     public static readonly IReadOnlyList<Signature> Signatures =
     [
         new(1, "mage-armor", "mage-armor-bulwark", "mage-armor-bulwark-cast"),
@@ -96,6 +97,7 @@ public static class SupportSpells
         new(11, "hunters-mark", "hunters-mark-quarry", null),
         new(12, "searing-strike", "searing-strike-spread", "searing-strike-spread-cast"),
         new(13, "thunder-strike", "thunder-strike-arc", "thunder-strike-arc-cast"),
+        new(14, "sunburst", "sunburst-healing-light", "sunburst-healing-light-cast"),
     ];
 
     /// <summary>Healing Grove's heal a second before the caster's Intelligence: the "heal" of its zone's effect (blocks/healing.json).</summary>
@@ -203,7 +205,7 @@ public static class SupportSpells
     // A job thread, inside the server world's step: read, decide, post. A cast that is no Eternal of ours costs one dictionary read and
     // allocates nothing (every spell of every mod comes by here, channels once per tick).
     //
-    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these thirteen
+    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these fourteen
     // releases more than once, and a second signature would only refill or restart what the first gave), and never one that launches nothing
     // (cancelled by any handler before this one, which runs last). The ammo spells' items are not in the map, so they never cast a signature.
     // The attribute is read here, at the release: the perk follows the selected spell, so a swap after the release can't move it.

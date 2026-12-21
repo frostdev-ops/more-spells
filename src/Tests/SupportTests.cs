@@ -288,13 +288,13 @@ public sealed class SupportTests
     [KilnTest]
     public void The_signature_perks_grant_the_attribute_the_code_reads_and_every_signature_has_its_ability()
     {
-        Assert.Equal(Spells.Length, SupportSpells.Signatures.Count, "one signature for each spell");
+        Assert.Equal(Spells.Length + 1, SupportSpells.Signatures.Count, "one signature for each spell, and Sunburst's Healing Light (0.3.0)");
         Assert.Equal(SupportSpells.Signatures.Count, SupportSpells.Signatures.Select(s => s.Code).Distinct().Count(), "no two signatures share a number");
         var attribute = Assert.NotNull(Attributes.FindMod(SupportSpells.SignatureKey), "the mod attribute is defined (SupportSpells.Register)");
         Assert.Equal(SupportSpells.SignatureGuid, attribute.Guid, "the GUID the blocks name is the attribute's");
         foreach (var sig in SupportSpells.Signatures)
         {
-            Assert.True(Spells.Any(s => s.Name == sig.Spell), $"{sig.Spell} is one of the spells");
+            Assert.True(Spells.Any(s => s.Name == sig.Spell) || sig.Spell == "sunburst", $"{sig.Spell} is one of the spells");
             var perk = Model<PerkBlock>(sig.Perk);
             Assert.True(perk.Modifies.Any(m => m.Key.Attribute == SupportSpells.SignatureGuid && Math.Abs(m.Value - sig.Code) < 1e-9), $"{sig.Perk}: grants the attribute {sig.Code}");
             Assert.True(!string.IsNullOrWhiteSpace(perk.Description), $"{sig.Perk}: tells players what it does");

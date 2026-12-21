@@ -67,7 +67,7 @@ public sealed class GreaterEvocationTests
             [Fire10, ManaCost5, MagicCrit5, Fire5, "flaming-sphere-clinging-flame"], "9bf638c9-df5b-50e9-b92a-f70a9642538c",
             [("Material_T3_Bronze_Bar", 1), ("Material_T3_Fossilized_Bone_Dust", 1), ("Material_T3_Ammoniak_Gland", 3)],
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T4_Sulfur", 5)]),
-        new("call-lightning", 29, 175, 40, "magicalLightningDamage", 44, 245, 60,
+        new("call-lightning", 29, 175, 52, "magicalLightningDamage", 44, 245, 78,
             [Lightning10, ManaCost5, MagicCrit5, Lightning5, "call-lightning-forked-strike"], "9548cd5a-39c1-5762-bc1d-c4add9896e82",
             [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T5_ChitinPowder", 1), ("Material_T3_ShroudAdhesive", 1)],
             [("Material_T6_Aquamarine_Dust", 4), ("Material_T6_Gold_Bar", 2), ("Material_T6_Fog_Essence03_ShroudRelic", 2)]),
@@ -202,8 +202,33 @@ public sealed class GreaterEvocationTests
         Assert.Equal(10.0, moon.Seconds, "Moonbeam: ten seconds");
         var storm = Assert.NotNull(Handle("call-lightning").Block.Delivery as ZoneBlock, "Call Lightning is a zone");
         Assert.Equal(PlaceAt.Aim, storm.At, "Call Lightning: at the aim point");
-        Assert.Equal(20.0, storm.Seconds, "Call Lightning: twenty seconds");
-        Assert.Equal(2.0, storm.TickEvery, "Call Lightning: a strike every two seconds");
+        Assert.Equal(12.0, storm.Seconds, "Call Lightning: twelve seconds");
+        Assert.Equal(1.5, storm.TickEvery, "Call Lightning: a strike every second and a half");
+        Assert.Equal(GreaterEvocation.StormTickMs, (long)(storm.TickEvery * 1000), "the C# picks on the zone's own tick");
+        Assert.True(GreaterEvocation.StrikeWindowMs < GreaterEvocation.StormTickMs && GreaterEvocation.SkyRetryMs < GreaterEvocation.StormTickMs,
+            "a tick's calls are one tick, and the sky's second look is done before the next one");
+    }
+
+    /// <summary>0.3.0: each bolt (and the Eternal's fork) stuns every foe within 2.5 m of the one it strikes for a second; bosses shrug it off and a
+    /// creature stunned again soon is stunned for less.</summary>
+    [KilnTest]
+    public void Call_Lightning_stuns_the_foes_around_each_bolt()
+    {
+        var spell = Handle("call-lightning").Block;
+        var storm = Assert.NotNull(spell.Delivery as ZoneBlock, "Call Lightning is a zone");
+        var stun = Assert.NotNull(Blocks.Find("call-lightning-stun", Mod) as BlockHandle<StatusBlock>, "the stun").Block;
+        Assert.Equal(StatusControl.Stun, stun.Controls, "a Stun");
+        Assert.Equal(1.0, stun.Seconds, "a second");
+        Assert.True(stun.Description?.Contains("a player cannot move") == true, "its text says what it does to a player");
+        foreach (var (what, effects) in new[] { ("the bolt", storm.Effects), ("the fork", Assert.NotNull(spell.Eternal?.OnHit, "the fork")) })
+        {
+            var hit = Assert.NotNull(effects.Single().Inline, what);
+            Assert.True(hit.Run is not null, $"{what}: only the picked foe (the native)");
+            var area = Assert.NotNull(hit.Area, $"{what}: an area around the foe it strikes");
+            Assert.InRange(area.Radius, 2.499, 2.501, $"{what}: 2.5 m");
+            Assert.Equal(AreaAffects.Enemies, area.Affects, $"{what}: foes only");
+            Assert.True(area.Effects.Single().Inline?.Applies?.Status.Name?.EndsWith("call-lightning-stun") == true, $"{what}: stuns");
+        }
     }
 
     [KilnTest]
@@ -221,7 +246,15 @@ public sealed class GreaterEvocationTests
         Assert.Equal(AreaShape.Line, wall.Shape, "Wall of Fire: a line");
         Assert.Equal(15.0, wall.Length, "Wall of Fire: fifteen metres");
         Assert.True(wall.Width > 0 && wall.Width < wall.Length, "Wall of Fire: a line, longer than it is wide");
-        Assert.True(wall.Ahead > 0, "Wall of Fire: starts ahead of the caster, not on them");
+        // 0.3.0: a wall where the caster aims, across the way they face, level, on the ground (Kiln 0.2.0-dev.33.23's walls)
+        Assert.Equal(PlaceAt.Aim, wall.At, "Wall of Fire: at the aim point");
+        Assert.True(wall.GroundAim, "Wall of Fire: on the floor under the aim, or not at all");
+        Assert.True(wall.OnFail is { Count: 0 }, "Wall of Fire: no aim, no wall in front of the caster");
+        Assert.True(wall.Across, "Wall of Fire: across the way the caster faces");
+        Assert.Equal(ZoneFacing.Level, wall.Facing, "Wall of Fire: level whatever the aim's pitch");
+        Assert.True(wall.FollowsGround, "Wall of Fire: each stretch on the ground under it");
+        Assert.InRange(wall.MaxGroundOffset ?? ZoneBlock.DefaultGroundOffset, 5.999, 6.001, "Wall of Fire: ground up to 6 m above or below");
+        Assert.Equal(CastAim.Ground, Handle("wall-of-fire").Block.Cast.Aim, "Wall of Fire: a ground cursor");
         Assert.Equal(15.0, wall.Seconds, "Wall of Fire: fifteen seconds");
     }
 
@@ -317,7 +350,7 @@ public sealed class GreaterEvocationTests
     }
 
     /// <summary>Call Lightning's zone reaches every foe each tick: the first tick strikes nobody (the pick needs a tick), then only the picked
-    /// foe takes the bolt and the picked second foe the fork, each once a tick, and a tick two seconds on starts afresh.</summary>
+    /// foe takes the bolt and the picked second foe the fork, each once a tick, and a tick 1.5 s on starts afresh.</summary>
     [KilnTest]
     public void Call_Lightning_strikes_the_picked_foe_once_a_tick_and_forks_once()
     {
@@ -332,15 +365,15 @@ public sealed class GreaterEvocationTests
             Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 1_000, fork: false, pick: false), "the first tick: no bolt picked yet");
             Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 1_000, fork: false, pick: false), "nor for the second foe");
             GreaterEvocation.SetNext(zone, a, b);
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: false, pick: false), "the next tick: not the foe that was not picked");
-            Assert.True(GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "the picked foe takes the bolt");
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "once a tick");
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: true, pick: false), "the fork never goes to the foe it did not pick");
-            Assert.True(GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "the fork goes to the second foe");
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 3_000, fork: true, pick: false), "one fork a tick");
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 4_000, fork: false, pick: false), "a second later is still the same tick");
-            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 5_000, fork: false, pick: false), "a tick with no pick strikes nobody");
-            Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 5_000, fork: false, pick: false), "another storm counts for itself");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 2_500, fork: false, pick: false), "the next tick: not the foe that was not picked");
+            Assert.True(GreaterEvocation.TakeStrike(zone, caster, a, at, 2_500, fork: false, pick: false), "the picked foe takes the bolt");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 2_500, fork: false, pick: false), "once a tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 2_500, fork: true, pick: false), "the fork never goes to the foe it did not pick");
+            Assert.True(GreaterEvocation.TakeStrike(zone, caster, b, at, 2_500, fork: true, pick: false), "the fork goes to the second foe");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, b, at, 2_500, fork: true, pick: false), "one fork a tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 3_000, fork: false, pick: false), "half a second later is still the same tick");
+            Assert.True(!GreaterEvocation.TakeStrike(zone, caster, a, at, 4_000, fork: false, pick: false), "a tick with no pick strikes nobody");
+            Assert.True(!GreaterEvocation.TakeStrike(zone + 1, caster, c, at, 4_000, fork: false, pick: false), "another storm counts for itself");
         }
         finally { GreaterEvocation.Forget(caster); }
     }
