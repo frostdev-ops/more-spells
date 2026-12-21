@@ -5,7 +5,7 @@
 // after they have been out of both of its pair: the one who just came through stands in the far door and must step out of it first, so
 // nobody is bounced back and forth. A caster has one pair open: a new door closes their last. The look is the "dimension-door-portal"
 // VFX (blocks/greater-conjuration.json), played at each end from here for the pair's time. Going through a door looks like the spell's own
-// jump (BlinkLooks): the walker's view rushes to the far door for Dimension Door's 0.5 s, and everyone sees the streak between them.
+// jump (BlinkLooks): the walker's view rushes to the far door for Dimension Door's 0.5 s, and everyone nearby sees the streak.
 // The handler is static, so the mod must register this class once:
 //     DimensionPortals.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the tick handler with the mod; Register closes every pair and starts again.
@@ -166,8 +166,9 @@ public static class DimensionPortals
         }
     }
 
-    // Tick thread up to the await (Look), and back on it after: moves a player who walked into a door at from to the other door at to,
-    // with the spell's own look (BlinkLooks: the rush is told before the move, ended if the game refuses it; the streak once they moved).
+    // Tick thread up to the await (Look), and back on it after (Look runs under the mod's scheduler, which the await returns to): moves
+    // a player who walked into a door at from to the other door at to, with the spell's own look (BlinkLooks: the rush is told before
+    // the move, ended if the game refuses it; the streak once they moved).
     private static async Task MoveAsync(EntityId player, WorldPosition from, WorldPosition to)
     {
         var rush = BlinkLooks.Rush(player, CoreSpells.DoorJump, from, to);   // never throws
