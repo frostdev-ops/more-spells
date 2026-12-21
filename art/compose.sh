@@ -39,13 +39,14 @@ card() {
     \( -size "${h}x$((w/2))" gradient:'#04121c90-#04121c00' -rotate -90 \) -gravity west -composite \
     "${shade[@]}" "${text[@]}" -depth 8 -set title 'More Spells' "PNG24:$name.png"
 }
-caption='66 new staff spells for Enshrouded  ·  a Kiln mod'
+spells=73   # the progression spells in the README and the Spells tab (src/SpellMenu.cs)
+caption="$spells new staff spells for Enshrouded  ·  a Kiln mod"
 card thumb_1920x1080       1920 1080 hero     186 96 325 176 "$caption" 40 99 949
 card nexus_main_1280x720   1280  720 hero     124 64 217 117 "$caption" 27 66 633
 card nexus_banner_1920x480 1920  480 panorama 106 62 135 102
 card banner_1300x372       1300  372 panorama  72 42 112  69
-card github_social_1280x640 1280 640 hero     112 90 172 106 '66 staff spells for Enshrouded' 26 92 448
-card discord_1200x630      1200  630 hero     113 56 174 107 '66 spells and their Eternal twins' 24 58 450
+card github_social_1280x640 1280 640 hero     112 90 172 106 "$spells staff spells for Enshrouded" 26 92 448
+card discord_1200x630      1200  630 hero     113 56 174 107 "$spells spells and their Eternal twins" 24 58 450
 magick github_social_1280x640.png -sampling-factor 4:4:4 -interlace Plane -quality 92 github_social_1280x640.jpg
 
 # All layouts together, including launcher icon previews at 48 and 32 pixels.
