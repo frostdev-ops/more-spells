@@ -26,11 +26,13 @@ public sealed class SupportTests
         new("elemental-ward", 13, 30, [("Material_T2_Amber", 4), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 42),
         new("lesser-restoration", 16, 35, [("Material_T3_Fossilized_Bone_Dust", 3), ("Material_T3_Bronze_Bar", 1), ("Material_T3_Ammoniak_Gland", 1)], 17, 50),
         new("spirit-guardians", 29, 145, [("Material_T5_Amethyst", 3), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 10)], 30, 180),
+        new("warding-circle", 31, 120, [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 2), ("Material_T3_ShroudAdhesive", 4)], 33, 140),
         new("greater-invisibility", 37, 115, [("Material_T6_Gold_Bar", 1), ("Material_T6_Aquamarine_Dust", 2), ("Material_T6_Green_Vitriol_Dust", 1)], 38, 135),
         // healing
         new("healing-word", 13, 30, [("Material_T1_Bonemeal", 3), ("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 1)], 15, 36),
         new("bless", 14, 44, [("Material_T2_Amber", 3), ("Material_T2_Glow_Dust", 1), ("Material_T2_CorruptedBoarTusk", 1)], 15, 52),
         new("healing-grove", 23, 60, [("Material_T4_Lapislazuli", 4), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)], 27, 72),
+        new("resurrection", 25, 60, [("Material_T4_Lapislazuli", 3), ("Material_T4_FellMist", 2), ("Material_T4_Sulfur", 1)], 27, 75),
         new("mass-healing-word", 29, 68, [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T3_ShroudAdhesive", 6)], 30, 78),
         new("mass-cure-wounds", 37, 95, [("Material_T6_Gold_Bar", 1), ("Material_T6_Green_Vitriol_Dust", 1), ("Material_T6_Aquamarine_Dust", 2)], 38, 110),
         // martial
@@ -46,9 +48,9 @@ public sealed class SupportTests
         "elemental-ward-resist", "elemental-ward-siphon-shield",
         "greater-invisibility-veil", "greater-invisibility-ambush-edge",
         "spirit-guardians-aura", "spirit-guardians-slow", "spirit-guardians-ward", "spirit-guardians-grace-aura",
-        "lesser-restoration-purity-ward",
+        "lesser-restoration-purity-ward", "warding-circle-ward",
         "bless-blessing", "bless-fortune-edge",
-        "healing-word-safeguard-shield", "mass-healing-word-quickening-haste",
+        "healing-word-safeguard-shield", "mass-healing-word-quickening-haste", "resurrection-second-wind",
         "hunters-mark-mark",
         "searing-strike-ready", "searing-strike-burn", "searing-strike-spread-ready",
         "thunder-strike-ready", "thunder-strike-arc-ready",
@@ -310,12 +312,13 @@ public sealed class SupportTests
         Assert.True(!SupportSpells.InForce(6, 5) && !SupportSpells.InForce(1 + 5, 5), "another's number, or two at once: no signature");
     }
 
-    /// <summary>The shields refill on a recast (refreshes false: a second cast never adds a second pool), and Siphon's heal is a heal for the
+    /// <summary>The shields refill on a recast (refreshes false: a second cast never adds a second pool; Warding Circle's at each pulse), and Siphon's heal is a heal for the
     /// holder: no damage, so it can't feed a shield or another Siphon.</summary>
     [KilnTest]
     public void Shields_refill_on_a_recast_and_siphon_only_heals_its_holder()
     {
-        foreach (var (name, amount) in new[] { ("mage-armor-bulwark-shield", 50), ("elemental-ward-siphon-shield", 60), ("healing-word-safeguard-shield", 40) })
+        foreach (var (name, amount) in new[] { ("mage-armor-bulwark-shield", 50), ("elemental-ward-siphon-shield", 60), ("healing-word-safeguard-shield", 40),
+            ("warding-circle-ward", 80) })
         {
             var status = Model<StatusBlock>(name);
             Assert.True(!status.Refreshes, $"{name}: a recast refills the pool");

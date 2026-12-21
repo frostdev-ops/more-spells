@@ -10,8 +10,9 @@
 // The two Strikes need none: their "ready" status runs its hit itself (blocks/martial.json, onHitDealt).
 //
 // The Eternals' signatures: each Eternal's fifth enhancement (blocks, "perks") grants this mod's attribute "support-signature" the number of its
-// spell. Most signatures cast a separate ability. Hunter's Mark pays stamina from the mark. Healing Grove checks the perk once
-// inside its Eternal's delivery and cleanses on the same zone ticks as the heal.
+// spell. Most signatures cast a separate ability. Hunter's Mark pays stamina from the mark. Healing Grove and Warding Circle (0.3.0) check the
+// perk once inside their Eternal's delivery and cleanse on the same zone ticks as the heal or the shield. Resurrection (0.3.0) reads it inside
+// its own cast (Resurrection.cs).
 using Kiln;
 
 namespace MoreSpells;
@@ -69,6 +70,8 @@ public static class SupportSpells
     /// <summary>The key of the mod attribute the signature perks grant, as Kiln writes it: <c>more-spells:support-signature</c>.</summary>
     public const string SignatureKey = Mod + ":support-signature";
     internal const int BalmCode = 9;
+    /// <summary>Warding Circle's Hallowed Ground and Resurrection's Mass Revival (0.3.0): read in their own deliveries, like Balm.</summary>
+    internal const int HallowCode = 15, MassRevivalCode = 16;
     /// <summary>The GUID Kiln makes of <see cref="SignatureKey"/>: what the blocks' <c>modifies</c> name (the lint schema of 0.2.0-dev.32.37 takes no
     /// <c>mod:name</c> key there, and takes a GUID). A test holds the two together.</summary>
     public static readonly Guid SignatureGuid = new("0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f");
@@ -80,8 +83,9 @@ public static class SupportSpells
     /// <param name="Ability">The ability block cast with the Eternal, or null for Hunter's Mark and Healing Grove.</param>
     public sealed record Signature(int Code, string Spell, string Perk, string? Ability);
 
-    /// <summary>All fourteen. The code of a spell is the number in its perk's comment in the blocks; change them together. Sunburst (14) is an
-    /// evocation spell: since 0.3.0 its burns are an aura's, which a perk's onHit can't see, so its Healing Light is a signature too.</summary>
+    /// <summary>All sixteen. The code of a spell is the number in its perk's comment in the blocks; change them together. Sunburst (14) is an
+    /// evocation spell: since 0.3.0 its burns are an aura's, which a perk's onHit can't see, so its Healing Light is a signature too. Warding
+    /// Circle (15) and Resurrection (16) came in 0.3.0.</summary>
     public static readonly IReadOnlyList<Signature> Signatures =
     [
         new(1, "mage-armor", "mage-armor-bulwark", "mage-armor-bulwark-cast"),
@@ -98,6 +102,8 @@ public static class SupportSpells
         new(12, "searing-strike", "searing-strike-spread", "searing-strike-spread-cast"),
         new(13, "thunder-strike", "thunder-strike-arc", "thunder-strike-arc-cast"),
         new(14, "sunburst", "sunburst-healing-light", "sunburst-healing-light-cast"),
+        new(HallowCode, "warding-circle", "warding-circle-hallowed-ground", null),
+        new(MassRevivalCode, "resurrection", "resurrection-mass-revival", null),
     ];
 
     /// <summary>Healing Grove's heal a second before the caster's Intelligence: the "heal" of its zone's effect (blocks/healing.json).</summary>
@@ -164,10 +170,21 @@ public static class SupportSpells
     // Read the enhancement once per delivery. Swapping spells after release cannot add or remove Balm during the grove.
     [ImpactNative("GroveCast")]
     public static bool GroveCast(in NativeContext ctx, EntityId caster) =>
-        RememberBalm(ctx.ImpactId, caster, caster.IsNone ? 0 : _signature?.Get(caster) ?? 0, Environment.TickCount64);
+        RememberBalm(ctx.ImpactId, caster, SignatureOf(caster), Environment.TickCount64);
 
     internal static bool RememberBalm(uint zone, EntityId caster, double signature, long now) =>
         GreaterEvocation.RememberZone(zone, caster, InForce(signature, BalmCode), now);
+
+    // Warding Circle's the same way: Hallowed Ground stays with the circle it was cast with (its 16 s are inside the zone memory's 22).
+    [ImpactNative("WardCircleCast")]
+    public static bool WardCircleCast(in NativeContext ctx, EntityId caster) =>
+        RememberHallow(ctx.ImpactId, caster, SignatureOf(caster), Environment.TickCount64);
+
+    internal static bool RememberHallow(uint zone, EntityId caster, double signature, long now) =>
+        GreaterEvocation.RememberZone(zone, caster, InForce(signature, HallowCode), now);
+
+    /// <summary>The caster's signature attribute now: 0 for none, when it can't be read, or with the attribute undefined. Any thread.</summary>
+    internal static double SignatureOf(EntityId caster) => caster.IsNone ? 0 : _signature?.Get(caster) ?? 0;
 
     /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); the caster's Intelligence bonus is
     /// added on the tick thread, where the attribute can be read.</summary>
@@ -205,7 +222,7 @@ public static class SupportSpells
     // A job thread, inside the server world's step: read, decide, post. A cast that is no Eternal of ours costs one dictionary read and
     // allocates nothing (every spell of every mod comes by here, channels once per tick).
     //
-    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these fourteen
+    // Only a player's release counts, only the first release of a cast's sequence (EventIndex 0, or -1 when unknown: none of these sixteen
     // releases more than once, and a second signature would only refill or restart what the first gave), and never one that launches nothing
     // (cancelled by any handler before this one, which runs last). The ammo spells' items are not in the map, so they never cast a signature.
     // The attribute is read here, at the release: the perk follows the selected spell, so a swap after the release can't move it.
@@ -391,14 +408,15 @@ public static class SupportSpells
         }
     }
 
-    // Only signatures which need a separate release handler belong in the map. Balm already runs in the grove's delivery.
+    // Only signatures which need a separate release handler belong in the map. Balm, Hallowed Ground and Mass Revival run in their own
+    // spell's delivery.
     private static Dictionary<uint, Signature>? BuildEternals()
     {
         var map = new Dictionary<uint, Signature>();
         int missing = 0;
         foreach (var s in Signatures)
         {
-            if (s.Code == BalmCode) continue;
+            if (s.Code is BalmCode or HallowCode or MassRevivalCode) continue;
             if (Blocks.Find(s.Spell, Mod) is SpellHandle { Eternal: { } twin }) map[twin.Id] = s;
             else missing++;
         }

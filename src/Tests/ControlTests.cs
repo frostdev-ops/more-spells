@@ -254,13 +254,13 @@ public sealed class ControlTests
         Assert.True(ControlSpells.TracksCasts, "the SpellEvents.OnCast handler is on (without it no charge comes back)");
     }
 
-    /// <summary>Word of Recall and Fly share their statuses with their Eternals, so the cast decides a refund: only the ammo version gives a
+    /// <summary>Word of Recall, Fly and Resurrection (0.3.0) share their statuses or effects with their Eternals, so the cast decides a refund: only the ammo version gives a
     /// charge back, once per cast, and the last cast wins. Each player's casts are their own. Drives the rule with the spells' real item ids.</summary>
     [KilnTest]
-    public void Only_an_ammo_cast_of_Word_of_Recall_or_Fly_gives_a_charge_back_and_only_once()
+    public void Only_an_ammo_cast_of_Word_of_Recall_Fly_or_Resurrection_gives_a_charge_back_and_only_once()
     {
         EntityId a = new(0x7ff00001), b = new(0x7ff00002);
-        foreach (var name in new[] { ControlSpells.Recall, ControlSpells.Flight })
+        foreach (var name in new[] { ControlSpells.Recall, ControlSpells.Flight, ControlSpells.Raise })
         {
             var spell = Assert.NotNull(Blocks.Find(name, Mod) as SpellHandle, $"{name}: a spell block");
             var eternal = Assert.NotNull(spell.Eternal, $"{name}: its Eternal").Id;

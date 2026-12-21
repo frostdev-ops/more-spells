@@ -43,6 +43,32 @@
       "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 6.5 m, 8 health a second.",
       "value": "8", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
+    },
+    // Code 15 (0.3.0). Like Healing Grove's Balm: read once when the Eternal's circle is cast (WardCircleCast), then the circle's own pulses
+    // cleanse, so it stays with that circle however the caster swaps spells after.
+    "warding-circle-hallowed-ground": {
+      "name": "Hallowed Ground", "description": "Each pulse of Warding Circle also cleanses burning, poison and frost from your side inside it.",
+      "value": "2s", "icon": "Perk_Skill_Level_Mage_Healer_2",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 15 }
+    }
+  },
+
+  "vfx": {
+    // Warding Circle's 8 m circle for its 16 s: golden motes rising from the rim, quick sparks up the rim, and a few glints drifting over
+    // the ground inside it, with a soft light. Plain particles (no field shader), so the rim lights of GroundRim trace the real ground edge.
+    "warding-circle-field": {
+      "particles": [
+        { "rate": 70, "maxCount": 180, "lifetime": [1.6, 2.4], "shape": { "ring": 8 }, "spread": { "cone": 8 }, "speed": [0.5, 1.1],
+          "size": { "linear": [0.16, 0.04] }, "alpha": { "keys": [[0, 0], [0.2, 0.9], [1, 0]] },
+          "color": ["#fff3c8", "#ffd27a", "#bfe4ff"], "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 26, "maxCount": 48, "lifetime": [0.8, 1.4], "shape": { "ring": 8 }, "spread": { "cone": 4 }, "speed": [2, 3.2],
+          "align": "velocity", "stretch": 0.2, "size": 0.07, "alpha": { "linear": [0.8, 0] },
+          "color": "#ffe7a8", "intensity": 1.9, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png" },
+        { "rate": 20, "maxCount": 64, "lifetime": [2, 3], "shape": { "disc": 7.5 }, "spread": { "cone": 15 }, "speed": [0.2, 0.5],
+          "size": [0.05, 0.12], "alpha": { "keys": [[0, 0], [0.3, 0.7], [1, 0]] },
+          "color": ["#fff6da", "#bfe4ff"], "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png" }
+      ],
+      "light": { "color": "#ffe2a0", "radius": 9, "brightness": 1.1, "fadeIn": 0.3, "fadeOut": 0.6, "fog": 0.1 }
     }
   },
 
@@ -157,6 +183,16 @@
       ]
     },
 
+    // Warding Circle (0.3.0): what each pulse gives your side inside the circle. A shield that soaks 80 of any damage, explosions too (Kiln
+    // takes a hit from the pool after armour and resistances, whatever dealt it). "refreshes": false: each pulse ends the last shield and
+    // starts a full one, so the pool is back to 80 every 2 s. 2.5 s: it bridges one pulse to the next and fades half a second after the last
+    // pulse, or after its holder leaves the circle. It is a shield that soaks hits, not a wall: arrows and spells still fly through.
+    "warding-circle-ward": {
+      "name": "Warding Circle", "description": "The circle's ward soaks the next 80 damage you take, explosions too. It renews every 2 seconds while you stand in the circle.",
+      "kind": "buff", "seconds": 2.5, "refreshes": false,
+      "absorbs": { "color": "#ffd98aff", "amount": 80 }
+    },
+
     // Eternal Lesser Restoration: five seconds of 90% resistance to those three. Resistance, not immunity: 10% still gets through.
     "lesser-restoration-purity-ward": {
       "name": "Purified", "description": "You resist fire, ice and poison: 90% less damage from them.",
@@ -266,6 +302,32 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+      }
+    },
+
+    // T5 (0.3.0, "the bigger shield", asked for by sailia; the owner chose a circle that shields, not a dome that stops projectiles): an 8 m
+    // circle on the ground where you aim, up to 30 m away, for 16 s. Every 2 s (8 pulses, the first at once) it gives everyone on your side
+    // inside, you included, "warding-circle-ward": a shield that soaks 80, refilled at each pulse. At most 640 soaked per ally if they take
+    // 80 or more every 2 s. No ground under the aim: no circle, and the cast is spent, as every ground spell (onFail: [] only reports it).
+    "warding-circle": {
+      "name": "Warding Circle",
+      "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too.",
+      "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "cast-filament", "tint": "#ffd98a" } },
+      "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
+        "vfx": { "name": "warding-circle-field", "seconds": 16, "offset": [0, 0.12, 0] },
+        "effects": [ { "applies": "warding-circle-ward" } ] },
+      "level": 31,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T3_ShroudAdhesive": 4 } },
+      "eternal": {
+        "damage": {},
+        "level": 33, "manaCost": 140,
+        "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too. It never runs out. Its last enhancement, Hallowed Ground, also cleanses burning, poison and frost at each pulse.",
+        "onCast": [ { "run": "more-spells.WardCircleCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "poison", "fire", "frost" ] } ],
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "warding-circle-hallowed-ground" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.warding-circle": 20, "Material_T5_Amethyst": 12, "Material_T5_ChitinPowder": 8, "Material_T5_Obsidian": 4 } }
       }
     }
   }

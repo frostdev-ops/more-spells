@@ -5,8 +5,9 @@
 //     comes back. The ammo jump also refunds a later teleport refusal through its onFail block.
 //   - Fly's flight, which follows its status through the buff events: on when the status is gained, off when it ends however it ends. On a
 //     server that forbids flight the status is taken back and the ammo version's charge comes back.
-//   - Which version of Word of Recall and Fly a player cast (SpellEvents.OnCast): an Eternal shares its spell's statuses, so only the cast
-//     tells them apart, and an Eternal never gives a charge back.
+//   - Which version of Word of Recall, Fly and Resurrection a player cast (SpellEvents.OnCast): an Eternal shares its spell's statuses and
+//     effects, so only the cast tells them apart, and an Eternal never gives a charge back. Resurrection (Resurrection.cs) takes its note
+//     and uses the refusal line and the give-back below.
 //   - Haste's swing speed (two natives named by the blocks with "run").
 //   - The fall rule behind Feather Fall and Fly.
 //   - Telling the player in chat why Word of Recall or Fly did nothing (0.2.3): before, the only sign was a charge coming back.
@@ -63,7 +64,7 @@ public static class ControlSpells
     private const string ModId = "more-spells";
 
     /// <summary>The spells that can give a charge back, by block name.</summary>
-    internal const string Recall = "word-of-recall", Flight = "fly";
+    internal const string Recall = "word-of-recall", Flight = "fly", Raise = "resurrection";
 
     private static Logger? _log;
     private static IDisposable? _casts;
@@ -99,7 +100,7 @@ public static class ControlSpells
         try { _casts = SpellEvents.OnCast(OnCast, int.MinValue); }
         catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException)
         {
-            _log?.Warn($"more-spells: spell casts are not reported here, so Word of Recall and Fly give no charge back: {ex.Message}");
+            _log?.Warn($"more-spells: spell casts are not reported here, so Word of Recall, Fly and Resurrection give no charge back: {ex.Message}");
         }
     }
 
@@ -169,7 +170,7 @@ public static class ControlSpells
 
     /// <summary>A spell's two items: the ammo version (a cast spends a charge) and its Eternal twin (never spent).</summary>
     internal sealed record SpellItems(uint Ammo, uint Eternal);
-    private static volatile SpellItems? _recallItems, _flyItems;
+    private static volatile SpellItems? _recallItems, _flyItems, _raiseItems;
 
     // Which version of Word of Recall or Fly each player released last: true for the ammo version, false for the Eternal. Written by the cast
     // handler on the game's job threads, taken (read and removed) on the tick thread when the countdown or the flight decides, and dropped
@@ -277,21 +278,22 @@ public static class ControlSpells
         }
     }
 
-    /// <summary>Notes which version of Word of Recall or Fly a player released. The game's job threads: it only writes the note.</summary>
+    /// <summary>Notes which version of Word of Recall, Fly or Resurrection a player released. The game's job threads: it only writes the note.</summary>
     private static void OnCast(ref SpellCastEvent e)
     {
         if (e.IsCanceled || e.IsNpc || e.Caster.IsNone) return;
         NoteCast(e.Caster, e.Spell.Value);
     }
 
-    /// <summary>Notes <paramref name="item"/>'s cast by <paramref name="who"/> when it is one of Word of Recall's or Fly's two items; the last
-    /// cast wins. Any thread.</summary>
+    /// <summary>Notes <paramref name="item"/>'s cast by <paramref name="who"/> when it is one of Word of Recall's, Fly's or Resurrection's two
+    /// items; the last cast wins. Any thread.</summary>
     internal static void NoteCast(EntityId who, uint item)
     {
         if (item == 0) return;
         ResolveSpellItems();   // Blocks.Find gives a data file's block only once its plan is applied, after content ready
         Note(who, item, Recall, _recallItems);
         Note(who, item, Flight, _flyItems);
+        Note(who, item, Raise, _raiseItems);
     }
 
     private static void Note(EntityId who, uint item, string spell, SpellItems? items)
@@ -312,12 +314,13 @@ public static class ControlSpells
     /// start seen this session, the one case that jumps. Any end forgets the countdown. Tick thread.</summary>
     internal static bool CountdownRanOut(EntityId who, BuffEndReason reason) => Countdowns.Remove(who) && reason == BuffEndReason.Expired;
 
-    /// <summary>Finds the item ids of Word of Recall and Fly and their Eternals, once the blocks are in; until then it finds nothing and
+    /// <summary>Finds the item ids of Word of Recall, Fly and Resurrection and their Eternals, once the blocks are in; until then it finds nothing and
     /// is asked again. Any thread (Blocks.Find is safe on any thread; two threads finding the same ids at once write the same value).</summary>
     private static void ResolveSpellItems()
     {
         _recallItems ??= ItemsOf(Recall);
         _flyItems ??= ItemsOf(Flight);
+        _raiseItems ??= ItemsOf(Raise);
     }
 
     private static SpellItems? ItemsOf(string spell) =>
@@ -503,7 +506,7 @@ public static class ControlSpells
 
     /// <summary>Tells <paramref name="who"/> in chat why their spell did nothing. Tick thread; never throws (a line nobody gets changes
     /// nothing else).</summary>
-    private static void TellRefusal(EntityId who, string spell, string why, bool refunded, string? hint = null)
+    internal static void TellRefusal(EntityId who, string spell, string why, bool refunded, string? hint = null)
     {
         try
         {
@@ -519,6 +522,13 @@ public static class ControlSpells
     {
         try { return Players.Find(who); }
         catch (KilnUnavailableException) { return null; }   // no players service here: Word of Recall then does nothing
+    }
+
+    /// <summary>Gives one charge of Resurrection's ammo version back (<see cref="GiveBackAsync"/>). Tick thread.</summary>
+    internal static Task GiveRaiseBackAsync(EntityId who)
+    {
+        ResolveSpellItems();
+        return GiveBackAsync(who, _raiseItems);
     }
 
     /// <summary>Gives one charge of a spell's ammo version back, with the game's "+1" popup; with a full inventory it drops at their feet.</summary>

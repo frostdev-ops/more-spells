@@ -15,7 +15,8 @@ internal static class GroundRim
         ("ice-storm", 0x82e7ffff), ("healing-grove", 0x86ff8aff), ("slow", 0xffb363ff),
         ("web", 0xc0c9ffff), ("spike-growth", 0xb4e36cff), ("stinking-cloud", 0xcad535ff),
         ("faerie-fire", 0xff7be8ff), ("shatter", 0xffcc98ff), ("void-hunger", 0xbb73ffff),
-        ("moonbeam", 0xded4ffff), ("call-lightning", 0x8eb7ffff), ("earthquake", 0xff8839ff)
+        ("moonbeam", 0xded4ffff), ("call-lightning", 0x8eb7ffff), ("earthquake", 0xff8839ff),
+        ("warding-circle", 0xffd98aff)
     ];
 
     internal static void SelectGroundZones(Mod mod)

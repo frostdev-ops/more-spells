@@ -1,5 +1,5 @@
 {
-  // Healing: instant heals, a healing zone, and Bless. See docs/BALANCE.md.
+  // Healing: instant heals, a healing zone, Resurrection and Bless. See docs/BALANCE.md.
   // The game's heals to measure against: Heal Chain T2 (38 mana) heals about 70 a target and T5 (58 mana) about 155; Heal Channel T1 (8 mana)
   // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power.
   //
@@ -39,6 +39,12 @@
       "name": "Fortune", "description": "Bless also gives 5% more critical strike chance to everyone it blesses.",
       "value": "5%", "icon": "Perk_Increase_Crit_Chance_Magic_5",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 10 }
+    },
+    // Code 16 (0.3.0). Read in the cast itself (Resurrect, src/Impacts/Resurrection.cs), so a spell swapped after the release can't change it.
+    "resurrection-mass-revival": {
+      "name": "Mass Revival", "description": "Resurrection raises every downed ally within 30 m, not only the nearest.",
+      "value": "30", "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
+      "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 16 }
     }
   },
 
@@ -83,6 +89,15 @@
       "name": "Safeguard", "description": "A shield soaks the next 40 damage you take.",
       "kind": "buff", "seconds": 5, "refreshes": false,
       "absorbs": { "color": "#9dffb0ff", "amount": 40 }
+    },
+
+    // Resurrection (0.3.0): what the raised ally gets for 6 s, so the fight that downed them doesn't down them again at once. Half of all
+    // damage taken (physical, magical and poison: the three the game resists). Put on by Resurrection.cs once the revive came back Ok.
+    "resurrection-second-wind": {
+      "name": "Second Wind", "description": "You were raised from the brink: you take half damage for a moment.",
+      "kind": "buff", "seconds": 6,
+      "modifies": { "resist-physical": 0.5, "resist-magical": 0.5, "resist-poison": 0.5 },
+      "onApply": [ { "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffe9a8", "size": 1.3 } } ]
     },
 
     // Eternal Mass Healing Word: 40% faster for 3 s.
@@ -178,6 +193,29 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }
+      }
+    },
+
+    // T4 (0.3.0, asked for by sailia): raises the nearest downed ally within 30 m of you, at half their health (Players.Revive, the game's own
+    // revive with no hold: they also take your Shroud time, body heat and oxygen), and gives them Second Wind (half damage for 6 s). With no
+    // downed ally in reach it does nothing, says why in chat, and the ammo version's charge comes back (like Fly and Word of Recall). Any heal
+    // also stands a downed player up (Kiln 33.23); see docs/BALANCE.md "0.3.0 new spells" for why this is still worth a slot.
+    "resurrection": {
+      "name": "Resurrection",
+      "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. With no downed ally in reach, it says so and the charge comes back.",
+      "cast": { "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#ffe9a8" } },
+      "delivery": { "type": "self",
+        "effects": [ { "run": "more-spells.Resurrect", "vfx": { "name": "mending-wave", "tint": "#ffe3a0", "size": 0.5, "offset": [0, 0.08, 0] } } ] },
+      "level": 25,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 3, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 27, "manaCost": 75,
+        "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. It never runs out. Its last enhancement, Mass Revival, raises every downed ally in reach.",
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "resurrection-mass-revival" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.resurrection": 20, "Material_T4_Lapislazuli": 12, "Material_T4_FellMist": 4, "Material_T4_Nitrate": 6 } }
       }
     },
 

@@ -36,7 +36,7 @@ public sealed class GroundZoneTests
     public void Ground_cursors_match_the_zone_on_both_items()
     {
         foreach (var name in new[] { "healing-grove", "ice-storm", "faerie-fire", "shatter", "web", "spike-growth",
-            "stinking-cloud", "slow", "void-hunger", "moonbeam", "call-lightning", "earthquake", "flaming-sphere" })
+            "stinking-cloud", "slow", "void-hunger", "moonbeam", "call-lightning", "earthquake", "flaming-sphere", "warding-circle" })
         {
             var spell = Assert.NotNull(Blocks.Find(name, "more-spells") as SpellHandle, name);
             var zone = Assert.NotNull(spell.Block.Delivery as ZoneBlock, name);
