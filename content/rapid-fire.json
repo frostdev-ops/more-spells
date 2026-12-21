@@ -1,11 +1,19 @@
 {
   "format": 1,
-  "comment": "Bonestorm adds camera shake on every release. Ice Bolt adds another jolt whenever a dart stops. Silence these triggers only on the mod's copied channel and volley impacts. Both tiers share each delivery.",
+  "comment": "Bonestorm adds camera shake on every release. Ice Bolt adds another jolt whenever a dart stops. Silence these triggers only on the mod's copied channels and volley impacts: Magic Missile and its four elemental darts (0.3.0) each copy the channel. Both tiers share each delivery.",
   "sequences": {
-    "more-spells.magic-missile.cast": { "events[CameraShakeEvent#*].trauma": 0 }
+    "more-spells.magic-missile.cast": { "events[CameraShakeEvent#*].trauma": 0 },
+    "more-spells.fire-darts.cast": { "events[CameraShakeEvent#*].trauma": 0 },
+    "more-spells.frost-darts.cast": { "events[CameraShakeEvent#*].trauma": 0 },
+    "more-spells.shocking-darts.cast": { "events[CameraShakeEvent#*].trauma": 0 },
+    "more-spells.venom-darts.cast": { "events[CameraShakeEvent#*].trauma": 0 }
   },
   "templates": {
     "more-spells.magic-missile.impact": { "OnDestroy.cameraShake.trauma": 0 },
+    "more-spells.fire-darts.impact": { "OnDestroy.cameraShake.trauma": 0 },
+    "more-spells.frost-darts.impact": { "OnDestroy.cameraShake.trauma": 0 },
+    "more-spells.shocking-darts.impact": { "OnDestroy.cameraShake.trauma": 0 },
+    "more-spells.venom-darts.impact": { "OnDestroy.cameraShake.trauma": 0 },
     "more-spells.scorching-ray.impact": { "OnDestroy.cameraShake.trauma": 0 },
     "more-spells.eldritch-blast.impact": { "OnDestroy.cameraShake.trauma": 0 }
   }

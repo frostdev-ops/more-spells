@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Lab tests of the Greater Evocation spells: `kiln test more-spells`. They read back what blocks/greater-evocation.json became in the running
-// game's data, for each of the eight spells and its Eternal: the item, its level and mana, its power and damage kind, the recipe at the
+// game's data, for each of the twelve spells and its Eternal: the item, its level and mana, its power and damage kind, the recipe at the
 // Alchemist, the delivery's parts (the volley's count, the zone at the aim point, the sphere that moves, the line of fire), and the Eternal being
 // one Legendary item with four stat perks and its signature perk last. The rest run the C# directly: the item ids it derives, the Eternals'
 // volleys against the ammo blocks, the signature attributes' GUIDs (the perks name them), Call Lightning's strike and fork a tick, the
@@ -38,12 +38,13 @@ public sealed class GreaterEvocationTests
     /// <param name="EternalLevel">The Eternal's level.</param>
     /// <param name="EternalMana">Its mana cost.</param>
     /// <param name="EternalPower">Its main hit.</param>
-    /// <param name="Perks">Its stat perks (the game's GUIDs) and, last, its signature perk's block.</param>
-    /// <param name="Attribute">The GUID of the hidden attribute its signature perk grants.</param>
+    /// <param name="Perks">Its stat perks (the game's GUIDs, or the game's perk names "Perk_...") and, last, its signature perk's block.</param>
+    /// <param name="Attribute">The GUID of the hidden attribute its signature perk grants; null for the four darts (0.3.0), whose signatures
+    /// are plain onHit and onKill perks with no code.</param>
     /// <param name="Needs">What the ammo recipe takes.</param>
     /// <param name="EternalNeeds">What the Eternal's recipe takes besides the 20 ammo spells.</param>
     private sealed record Spell(string Name, int Level, int Mana, int? Power, string? Kind, int EternalLevel, int EternalMana, int? EternalPower,
-        object[] Perks, string Attribute, (string Item, int Count)[] Needs, (string Item, int Count)[] EternalNeeds);
+        object[] Perks, string? Attribute, (string Item, int Count)[] Needs, (string Item, int Count)[] EternalNeeds);
 
     private static readonly Spell[] Spells =
     [
@@ -51,6 +52,23 @@ public sealed class GreaterEvocationTests
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "magic-missile-extra-dart"], "ba17ae79-81df-599f-b44a-4bdc55ac8dcc",
             [("Material_T1_MushroomDrop_ShroudLiquid", 2), ("Material_T1_Resin", 2), ("Material_T1_Bonemeal", 1)],
             [("Material_T4_Lapislazuli", 3), ("Material_T4_Nitrate", 3), ("Material_T4_FellMist", 1)]),
+        // 0.3.0: Magic Missile's four elements (docs/BALANCE.md "0.3.0 new spells")
+        new("frost-darts", 12, 15, 12, "magicalIceDamage", 24, 30, 17,
+            ["Perk_DamageMod_Ice_All_Magical_10", ManaCost5, MagicCrit5, "Perk_DamageMod_Ice_All_Magical_5", "frost-darts-frostbite"], null,
+            [("Material_T2_Glow_Dust", 2), ("Material_T1_Salt", 2), ("Material_T2_Amber", 1)],
+            [("Material_T4_Lapislazuli", 3), ("Material_T4_Nitrate", 2), ("Material_T4_FellMist", 1)]),
+        new("fire-darts", 13, 15, 12, "magicalFireDamage", 25, 30, 17,
+            [Fire10, ManaCost5, MagicCrit5, Fire5, "fire-darts-flare"], null,
+            [("Material_T2_Amber", 2), ("Material_T1_Tar", 2), ("Material_T2_Glow_Dust", 1)],
+            [("Material_T4_Sulfur", 3), ("Material_T4_Lapislazuli", 2), ("Material_T4_FellMist", 1)]),
+        new("shocking-darts", 17, 17, 14, "magicalLightningDamage", 30, 34, 20,
+            [Lightning10, ManaCost5, MagicCrit5, Lightning5, "shocking-darts-chain-spark"], null,
+            [("Material_T3_Bronze_Bar", 2), ("Material_T3_Ammoniak_Gland", 1), ("Material_T3_Fossilized_Bone_Dust", 1)],
+            [("Material_T5_Amethyst", 2), ("Material_T5_Obsidian", 1), ("Material_T4_Nitrate", 3)]),
+        new("venom-darts", 19, 17, 9, "poisonDamage", 32, 34, 13,
+            [ManaCost5, MagicCrit5, "Perk_Increase_Crit_Damage_T3", "Perk_Recharge_Mana_T3", "venom-darts-contagion"], null,
+            [("Material_T3_CorrosiveBlood", 1), ("Material_T3_Fossilized_Bone_Dust", 2), ("Material_T3_Ammoniak_Gland", 1)],
+            [("Material_T5_Amethyst", 2), ("Material_T5_ChitinPowder", 2), ("Material_T4_FellMist", 2)]),
         new("eldritch-blast", 13, 52, 48, "magicalFogDamage", 28, 115, 64,
             [Shroud10, ManaCost5, MagicCrit5, Shroud5, "eldritch-blast-twin-bolt"], "3668706a-61a7-5680-b152-f74eb179e4af",
             [("Material_T2_Amber", 2), ("Material_T2_Glow_Dust", 2), ("Material_T2_CorruptedBoarTusk", 2)],
@@ -81,7 +99,18 @@ public sealed class GreaterEvocationTests
             [("Material_T7_LavaPlant_Magma_Gel", 10), ("Material_T7_Celesthium_Bar", 2), ("Material_T7_Sparkling_Dust", 3)]),
     ];
 
-    private static readonly string[] StatusBlocks = ["moonbeam-dazzle", "flaming-sphere-scorch", "wall-of-fire-inferno"];
+    private static readonly string[] StatusBlocks = ["moonbeam-dazzle", "flaming-sphere-scorch", "wall-of-fire-inferno",
+        "shocking-darts-shocked", "venom-darts-venom", "frost-darts-frozen"];
+
+    /// <summary>A perk of <see cref="Spell.Perks"/>: a GUID as is, a game perk's name ("Perk_...") from the game's perks, else this mod's block.</summary>
+    private static Guid PerkGuid(object perk, string who) => perk switch
+    {
+        Guid g => g,
+        string name when name.StartsWith("Perk_", StringComparison.Ordinal) =>
+            Assert.NotNull(Content.Perks.Get(name), $"{who}: the game's perk {name}").Guid,
+        string name => Assert.NotNull(Blocks.Find(name, Mod), $"{who}: perk block {name}").Guid,
+        _ => throw new ArgumentException($"{who}: a perk is a GUID or a name"),
+    };
 
     private static SpellHandle Handle(string name) =>
         Assert.NotNull(Blocks.Find(name, Mod) as SpellHandle, $"the spell block {name}");
@@ -173,8 +202,7 @@ public sealed class GreaterEvocationTests
             Assert.Equal(5, spell.Perks.Length, $"{name}: five enhancements");
             for (var i = 0; i < 5; i++)
             {
-                var want = spell.Perks[i] is Guid g ? g : Assert.NotNull(Blocks.Find((string)spell.Perks[i], Mod), $"{name}: perk block {spell.Perks[i]}").Guid;
-                Assert.Equal(want, data.Get($"perkReferences[{i}]").Guid, $"{name}: perk {i}");
+                Assert.Equal(PerkGuid(spell.Perks[i], name), data.Get($"perkReferences[{i}]").Guid, $"{name}: perk {i}");
             }
         }
     }
@@ -192,6 +220,14 @@ public sealed class GreaterEvocationTests
         var ray = Assert.NotNull(Handle("scorching-ray").Block.Delivery as ProjectileBlock, "Scorching Ray flies as a projectile");
         Assert.Equal(3, ray.Count, "Scorching Ray: three rays");
         Assert.True(ray.Spread > 0, "Scorching Ray: they fan out");
+        // 0.3.0: each dart flies as Magic Missile's does; only its hit, its status and its look are its element's
+        foreach (var name in new[] { "frost-darts", "fire-darts", "shocking-darts", "venom-darts" })
+        {
+            var dart = Assert.NotNull(Handle(name).Block.Delivery as ProjectileBlock, $"{name} flies as a projectile");
+            Assert.Equal(missile.Count, dart.Count, $"{name}: one dart a release, as Magic Missile");
+            Assert.Equal((double)missile.Speed, (double)dart.Speed, $"{name}: Magic Missile's speed");
+            Assert.NotNull(dart.Homing, $"{name}: they curve toward the target");
+        }
     }
 
     [KilnTest]
@@ -313,11 +349,11 @@ public sealed class GreaterEvocationTests
     [KilnTest]
     public void Every_signature_perk_names_the_GUID_of_the_attribute_the_code_reads()
     {
-        foreach (var spell in Spells)
+        foreach (var spell in Spells.Where(s => s.Attribute != null))
         {
             var attribute = Assert.NotNull(Attributes.FindMod($"{Mod}:{spell.Name}-signature"),
                 $"{spell.Name}: the signature attribute (GreaterEvocation.Register(this) in OnLoad)");
-            Assert.Equal(Guid.Parse(spell.Attribute), attribute.Guid, $"{spell.Name}: the attribute's GUID the perk grants");
+            Assert.Equal(Guid.Parse(spell.Attribute!), attribute.Guid, $"{spell.Name}: the attribute's GUID the perk grants");
             Assert.True(!attribute.Shown, $"{spell.Name}: the attribute is hidden");
             Assert.Equal(GreaterEvocation.SignatureName(spell.Name), attribute.DisplayName, $"{spell.Name}: named as its perk");
         }
