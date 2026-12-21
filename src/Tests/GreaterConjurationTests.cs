@@ -257,20 +257,25 @@ public sealed class GreaterConjurationTests
     }
 
     [KilnTest]
-    public void Cloudkill_is_a_poison_cloud_that_drifts_forward_for_fifteen_seconds()
+    public void Cloudkill_is_a_poison_cloud_that_drifts_forward_for_eighteen_seconds()
     {
         var spell = SpellOf("cloudkill");
         var zone = DeliveryOf<ZoneBlock>("cloudkill");
-        Assert.InRange((double)zone.Radius, 4.999, 5.001, "radius");
-        Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
+        Assert.InRange((double)zone.Radius, 5.999, 6.001, "radius");
+        Assert.InRange(zone.Seconds, 17.999, 18.001, "18 seconds");
         Assert.InRange(zone.TickEvery, 0.999, 1.001, "every second");
         var moves = Assert.NotNull(zone.Moves, "it drifts");
-        Assert.InRange((double)moves.Speed, 0.999, 1.001, "1 m a second: 15 m in all");
+        Assert.InRange((double)moves.Speed, 0.799, 0.801, "0.8 m a second: 14.4 m in all");
         Assert.True(moves.Toward == ZoneToward.Forward, "forward");
         Assert.True(!zone.FollowsCaster, "it does not follow the caster");
         var hit = Assert.NotNull(zone.Effects[0].Inline, "an inline effect");
-        Assert.InRange(Assert.NotNull(hit.Damage, "poison damage").Poison, 15.999, 16.001, "16 poison");
-        Assert.True(hit.Damage!.Flat, "a flat tick");
+        var damage = Assert.NotNull(hit.Damage, "poison damage");
+        Assert.InRange(damage.Poison, 17.999, 18.001, "18 poison");
+        Assert.True(damage.Flat, "a flat tick");
+        // 1.5% of the foe's maximum health, at most 12, at most 5 on a boss (Kiln's own arithmetic, as a hit takes it)
+        Assert.InRange(damage.MaxHealthShareFor(600, CreatureRank.Ordinary).Poison, 8.999f, 9.001f, "1.5% of 600");
+        Assert.InRange(damage.MaxHealthShareFor(50_000, CreatureRank.Ordinary).Poison, 11.999f, 12.001f, "capped at 12");
+        Assert.InRange(damage.MaxHealthShareFor(50_000, CreatureRank.Boss).Poison, 4.999f, 5.001f, "5 on a boss");
         Assert.NotNull(hit.Applies, "the choking slow");
         Assert.NotNull(zone.Vfx, "the cloud is drawn");
         Assert.NotNull(spell.Eternal, "it has an Eternal");

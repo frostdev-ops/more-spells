@@ -195,27 +195,29 @@
   },
 
   "spells": {
-    // T5, [Cloudkill]. A cloud 5 m in radius forms 4 m ahead, rolls on ahead at 1 m a second for 15 s (15 m in all, through whatever is in the way:
-    // a zone is a place, not a body, and it keeps the height it was put at, so on a slope it drifts above or into the ground; 15 m keeps that to
-    // what a 5 m cloud still covers on most hills): 16 poison a second and a 35% slow to every enemy in it. 150 mana: the budget of Void Hunger
-    // (24 a second, 10 s).
+    // T5, [Cloudkill]. A cloud 6 m in radius forms 4 m ahead, rolls on ahead at 0.8 m a second for 18 s (14.4 m in all, through whatever is in
+    // the way: a zone is a place, not a body, and it keeps the height it was put at, so on a slope it drifts above or into the ground; under 15 m
+    // keeps that to what the cloud still covers on most hills): 18 poison a second plus 1.5% of the foe's maximum health (that share at most 15 a
+    // second, 6 on a boss: Kiln 0.2.0-dev.33.23's maxHealthShare) and a 35% slow to every enemy in it. 0.3.0: was 5 m, 15 s at 1 m a second,
+    // 16 a second. 150 mana, as before (docs/BALANCE.md).
     // Eternal: the same cloud, Legendary at level 45, four perks and Miasma.
     "cloudkill": {
       "name": "Cloudkill", "level": 29,
-      "description": "A cloud of poison gas forms ahead of you and rolls forward for 15 seconds. Enemies in it take 16 poison damage a second and move 35% slower.",
+      "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower.",
       "cast": { "manaCost": 150, "animation": "lob" },
       "delivery": {
-        "type": "zone", "radius": 5, "ahead": 4, "seconds": 15, "tickEvery": 1,
-        "moves": { "speed": 1, "toward": "forward" },
+        "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
+        "moves": { "speed": 0.8, "toward": "forward" },
         "vfx": { "name": "field-cloudkill", "offset": [0, 0.23, 0] },
-        "effects": [ { "damage": { "poison": 16, "flat": true }, "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
+        "effects": [ { "damage": { "poison": 18, "flat": true, "maxHealthShare": { "poison": 0.015 }, "maxHealthCap": 12, "boss": { "maxHealthCap": 5 } },
+          "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 2 } },
       "eternal": {
         "level": 45,
         "manaCost": 180,
-        "description": "A cloud of poison gas forms ahead of you and rolls forward for 15 seconds. Enemies in it take 16 poison damage a second and move 35% slower. It never runs out.",
+        "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower. It never runs out.",
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T1", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.cloudkill": 20, "Material_T7_Moonstone": 4, "Material_T7_Diamond_Dust": 4, "Material_T7_Sparkling_Dust": 3 } }

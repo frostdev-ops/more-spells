@@ -24,8 +24,8 @@ internal static class FieldVolumes
         foreach (var (name, radius, seconds, path) in new[]
         {
             ("field-hail", 5, 4, 1), ("field-web", 4, 12, 2), ("field-void", 4.5, 10, 0),
-            ("field-dial", 5, 3, 3), ("field-briars", 4, 12, 5), ("field-quake", 15, 10, 4),
-            ("field-sporeshroud", 6, 10, 0)
+            ("field-dial", 5, 3, 3), ("field-briars", 5, 14, 5), ("field-quake", 15, 10, 4),
+            ("field-sporeshroud", 7, 12, 0)
         })
         {
             var field = fields.GetProperty(name);

@@ -85,16 +85,16 @@
     // Barbs break through. A dozen curling vines grow at different speeds among windblown leaves.
     "field-briars": {
       "particles": [
-        {"burst": 113, "maxCount": 113, "lifetime": 12, "speed": 0, "size": 0.15, "alpha": {"keys": [[0, 0], [0.04, 0.85], [0.88, 0.7], [1, 0]]}, "align": "velocity", "stretch": 0.94,
+        {"burst": 113, "maxCount": 113, "lifetime": 14, "speed": 0, "size": 0.15, "alpha": {"keys": [[0, 0], [0.04, 0.85], [0.88, 0.7], [1, 0]]}, "align": "velocity", "stretch": 0.94,
           "color": ["#e1ef9b", "#91b53d", "#567f31"], "intensity": 1.16, "emissive": 1, "blend": "additive", "texture": "vfx/impact-ice.png",
-          "shader": {"file": "shaders/build/field.spv", "constants": [3, 4, 1.04, 0, 0, 0, 0, 0]}},
-        {"burst": 113, "maxCount": 113, "lifetime": 12, "speed": 0, "size": 0.092, "alpha": {"keys": [[0, 0], [0.09, 0.91], [0.84, 0.72], [1, 0]]}, "align": "velocity", "stretch": 0.37,
+          "shader": {"file": "shaders/build/field.spv", "constants": [3, 5, 1.04, 0, 0, 0, 0, 0]}},
+        {"burst": 113, "maxCount": 113, "lifetime": 14, "speed": 0, "size": 0.092, "alpha": {"keys": [[0, 0], [0.09, 0.91], [0.84, 0.72], [1, 0]]}, "align": "velocity", "stretch": 0.37,
           "color": ["#ede882", "#a6d657", "#64a545"], "intensity": 1.56, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/weather.spv", "constants": [5, 4, 1.46, 12, 0.29, 0, 0, 0]}},
-        {"burst": 20, "rate": 8, "duration": 10, "maxCount": 34, "lifetime": [0.6, 1.3], "shape": {"disc": 3.91}, "speed": [0.23, 0.78], "spread": "up", "spin": [-100, 100], "size": 0.14, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]},
+          "shader": {"file": "shaders/build/weather.spv", "constants": [5, 5, 1.46, 12, 0.29, 0, 0, 0]}},
+        {"burst": 20, "rate": 8, "duration": 12, "maxCount": 34, "lifetime": [0.6, 1.3], "shape": {"disc": 4.89}, "speed": [0.23, 0.78], "spread": "up", "spin": [-100, 100], "size": 0.14, "alpha": {"keys": [[0, 0], [0.08, 0.9], [0.54, 0.66], [1, 0]]},
           "color": "#d3e195", "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/mending-leaf.png"}
       ],
-      "light": {"color": "#a3d855", "radius": 4.3, "brightness": 0.83, "offset": [0, 0.9, 0], "lifetime": 12, "fadeIn": 0.13, "fadeOut": 0.62, "fog": 0.12}
+      "light": {"color": "#a3d855", "radius": 5.4, "brightness": 0.83, "offset": [0, 0.9, 0], "lifetime": 14, "fadeIn": 0.13, "fadeOut": 0.62, "fog": 0.12}
     },
 
     // Fresh thorns and sap kick up briefly on a struck enemy.
@@ -110,27 +110,27 @@
     // Sickly sulphur pools under drifting layers of vapour. Small spores curl out of the miasma.
     "field-sporeshroud": {
       "particles": [
-        {"burst": 21, "rate": 14, "duration": 7.9, "maxCount": 52, "lifetime": [1.44, 2.1], "speed": 0, "size": [0.82, 3.5, 2.7], "alpha": {"keys": [[0, 0], [0.16, 0.59], [0.65, 0.42], [1, 0]]}, "roll": [0, 360], "spin": [-26, 26],
+        {"burst": 21, "rate": 14, "duration": 9.9, "maxCount": 52, "lifetime": [1.44, 2.1], "speed": 0, "size": [0.82, 3.5, 2.7], "alpha": {"keys": [[0, 0], [0.16, 0.59], [0.65, 0.42], [1, 0]]}, "roll": [0, 360], "spin": [-26, 26],
           "color": ["#adbc39", "#b59f34", "#957523"], "intensity": 1, "emissive": 0.32, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 6, 0.48, 0.35, 0.52, 0.87, 0.25, 0.67]}},
-        {"burst": 12, "rate": 9, "duration": 7.7, "maxCount": 34, "lifetime": [1.21, 2.3], "speed": 0, "size": [0.49, 2.8, 2.02], "alpha": {"keys": [[0, 0], [0.29, 0.31], [0.67, 0.19], [1, 0]]}, "spin": [-36, 36], "roll": [0, 360],
+          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 7, 0.48, 0.35, 0.52, 0.87, 0.25, 0.67]}},
+        {"burst": 12, "rate": 9, "duration": 9.7, "maxCount": 34, "lifetime": [1.21, 2.3], "speed": 0, "size": [0.49, 2.8, 2.02], "alpha": {"keys": [[0, 0], [0.29, 0.31], [0.67, 0.19], [1, 0]]}, "spin": [-36, 36], "roll": [0, 360],
           "color": ["#f4df63", "#de9a37"], "intensity": 1.27, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 6, 0.25, -0.35, 0.29, 0.89, 0.2, 1.43]}},
-        {"burst": 31, "rate": 23, "duration": 8.08, "maxCount": 78, "lifetime": [0.83, 1.92], "speed": 0, "size": [0.155, 0.04], "alpha": {"keys": [[0, 0], [0.18, 1], [0.74, 0.45], [1, 0]]},
+          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 7, 0.25, -0.35, 0.29, 0.89, 0.2, 1.43]}},
+        {"burst": 31, "rate": 23, "duration": 10.08, "maxCount": 78, "lifetime": [0.83, 1.92], "speed": 0, "size": [0.155, 0.04], "alpha": {"keys": [[0, 0], [0.18, 1], [0.74, 0.45], [1, 0]]},
           "color": ["#ffe376", "#b7d94e"], "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 6, 0.22, 0.39, 0.27, 0.97, 0.12, 2.55]}}
+          "shader": {"file": "shaders/build/weather.spv", "constants": [0, 7, 0.22, 0.39, 0.27, 0.97, 0.12, 2.55]}}
       ],
-      "light": {"color": "#e7c243", "radius": 5.2, "brightness": 1.1, "offset": [0, 1.22, 0], "lifetime": 10, "fadeIn": 0.13, "fadeOut": 0.51, "fog": 0.12}
+      "light": {"color": "#e7c243", "radius": 6.1, "brightness": 1.1, "offset": [0, 1.22, 0], "lifetime": 12, "fadeIn": 0.13, "fadeOut": 0.51, "fog": 0.12}
     },
 
     // Cloudkill moves each second. A fresh, short-lived green plume forms on the new centre at each step.
     "field-cloudkill": {
       "particles": [
-        {"burst": 17, "rate": 8, "duration": 0.55, "maxCount": 27, "lifetime": [0.67, 1.14], "shape": {"disc": 4.16}, "speed": [0.62, 1.76], "roll": [0, 360], "spin": [-35, 35], "size": {"linear": [1.84, 3.7]}, "alpha": {"keys": [[0, 0], [0.15, 0.49], [0.62, 0.3528], [1, 0]]},
+        {"burst": 17, "rate": 8, "duration": 0.55, "maxCount": 27, "lifetime": [0.67, 1.14], "shape": {"disc": 4.99}, "speed": [0.62, 1.76], "roll": [0, 360], "spin": [-35, 35], "size": {"linear": [1.84, 3.7]}, "alpha": {"keys": [[0, 0], [0.15, 0.49], [0.62, 0.3528], [1, 0]]},
           "color": ["#7bdd50", "#55ce7c", "#25a65d"], "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png"},
-        {"burst": 12, "rate": 4, "duration": 0.52, "maxCount": 16, "lifetime": [0.62, 0.92], "shape": {"disc": 4.5}, "speed": [0.64, 1.55], "roll": [0, 360], "spin": [-35, 35], "size": {"linear": [1.25, 2.2]}, "alpha": {"keys": [[0, 0], [0.15, 0.4], [0.62, 0.288], [1, 0]]},
+        {"burst": 12, "rate": 4, "duration": 0.52, "maxCount": 16, "lifetime": [0.62, 0.92], "shape": {"disc": 5.4}, "speed": [0.64, 1.55], "roll": [0, 360], "spin": [-35, 35], "size": {"linear": [1.25, 2.2]}, "alpha": {"keys": [[0, 0], [0.15, 0.4], [0.62, 0.288], [1, 0]]},
           "color": ["#c6fb57", "#68b941"], "intensity": 1.15, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/orbital-impact-billow.png"},
-        {"burst": 22, "lifetime": [0.42, 0.96], "shape": {"disc": 4.94}, "speed": [0.4, 2], "size": {"linear": [0.2, 0.04]}, "alpha": {"keys": [[0, 0], [0.15, 1], [0.62, 0.72], [1, 0]]},
+        {"burst": 22, "lifetime": [0.42, 0.96], "shape": {"disc": 5.93}, "speed": [0.4, 2], "size": {"linear": [0.2, 0.04]}, "alpha": {"keys": [[0, 0], [0.15, 1], [0.62, 0.72], [1, 0]]},
           "color": ["#edff8f", "#8dda42"], "intensity": 1.7, "emissive": 1, "blend": "additive", "sampler": "clamp", "texture": "vfx/glow.png"}
       ]
     },

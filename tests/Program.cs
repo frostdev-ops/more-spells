@@ -16,6 +16,7 @@ Action[] tests =
     SpellVisuals.AllSpellsHaveEffects,
     GroundZoneChecks.Targeting,
     FieldVolumes.GroundedFields,
+    GasFields.MaxHealthShares,
     GroveVisuals.RestorationVolumes,
     MissileVisuals.RapidFireAndGroundEffects,
     MeteorVisuals.NativeMeteor,
