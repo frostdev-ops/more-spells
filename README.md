@@ -31,7 +31,8 @@ sounds on each client before play.
   one of its recipes. If the headings are missing, close the menu and open it again. The headings are in English for now.
 - **Blink and Dimension Door rush your view to where you land.** Your body still arrives at once, but your view sweeps
   from where you stood to the landing, widening a little halfway (0.3 s for Blink and Eternal Blink, 0.5 s for Dimension Door and
-  its Eternal). Everyone nearby sees a brief blue and violet streak along the jump. If fast camera moves bother you, set `cameraRush`
+  its Eternal). Walking through a Dimension Door doorway does the same. Everyone nearby sees a brief blue and violet streak along the
+  jump. If fast camera moves bother you, set `cameraRush`
   to `false` in your own More Spells settings (`more-spells-client.json`); the streak stays.
 - Nothing changes for spell numbers, recipes or item IDs.
 

@@ -25,6 +25,9 @@
 // (Dimension Door's 120 m and the slope's slack), each gone within 0.6 s. The flashes at both ends stay where they were (the blocks'
 // impact-blink, MoveAsync's game flash).
 //
+// Dimension Door's doorways (DimensionPortals.MoveAsync) give a player who walks through one the same rush and streak, with Dimension
+// Door's time.
+//
 // Register on both sides from the mod's OnLoad: BlinkLooks.Register(this);
 using System.Numerics;
 using Kiln;

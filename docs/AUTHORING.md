@@ -155,7 +155,8 @@ The jump's look is `src/Impacts/BlinkLooks.cs`. When the server asks to move the
 `more-spells:jump` channel, or `Client.Post` for the host's own player), which rushes its view to the landing with
 `Camera.SetLocal`; a move the game refuses ends that rush. The channel is optional (`required: false`): it never keeps a player
 out, and a game without it shows no rush. The streak is `blink-streak` in `blocks/impacts.json`, laid in 5 m pieces along the
-jump like Ray of Frost's ray. Each player can turn the rush off (`cameraRush` in `more-spells-client.json`).
+jump like Ray of Frost's ray. Dimension Door's doorways (`src/Impacts/DimensionPortals.cs`) use the same rush and streak for
+anyone who walks through one. Each player can turn the rush off (`cameraRush` in `more-spells-client.json`).
 
 Word of Recall uses the game's respawn teleport. Only the ammo jump has an `onFail` refund. ControlSpells handles
 failure before the jump starts, including a missing respawn point.

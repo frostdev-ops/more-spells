@@ -4,7 +4,8 @@
 // other, with the game's teleport (Teleport.To, no ground search: both ends are places a player just stood). A portal moves a player only
 // after they have been out of both of its pair: the one who just came through stands in the far door and must step out of it first, so
 // nobody is bounced back and forth. A caster has one pair open: a new door closes their last. The look is the "dimension-door-portal"
-// VFX (blocks/greater-conjuration.json), played at each end from here for the pair's time.
+// VFX (blocks/greater-conjuration.json), played at each end from here for the pair's time. Going through a door looks like the spell's own
+// jump (BlinkLooks): the walker's view rushes to the far door for Dimension Door's 0.5 s, and everyone sees the streak between them.
 // The handler is static, so the mod must register this class once:
 //     DimensionPortals.Register(this);   // in MoreSpellsMod.OnLoad
 // Kiln drops the tick handler with the mod; Register closes every pair and starts again.
@@ -152,7 +153,7 @@ public static class DimensionPortals
                     WorldPosition? to;
                     lock (Gate) to = Through(pair, player.Entity, feet);
                     if (to is not { } dest) continue;
-                    _ = MoveAsync(player.Entity, dest);
+                    _ = MoveAsync(player.Entity, feet, dest);
                     break;   // one door a look
                 }
             }
@@ -165,23 +166,41 @@ public static class DimensionPortals
         }
     }
 
-    private static async Task MoveAsync(EntityId player, WorldPosition to)
+    // Tick thread up to the await (Look), and back on it after: moves a player who walked into a door at from to the other door at to,
+    // with the spell's own look (BlinkLooks: the rush is told before the move, ended if the game refuses it; the streak once they moved).
+    private static async Task MoveAsync(EntityId player, WorldPosition from, WorldPosition to)
     {
+        var rush = BlinkLooks.Rush(player, CoreSpells.DoorJump, from, to);   // never throws
+        TeleportResult result;
         try
         {
-            var result = await Teleport.To(player, to, new TeleportOptions { FindGround = false });
-            if (!result.Moved)
-            {
-                _log?.Info($"more-spells: Dimension Door's door did not move {player} ({result.Reason})");
-                return;
-            }
-            if (Vfx.Available) Vfx.PlayAt(VfxId.Game(CoreSpells.BlinkFlash), result.Position);
+            result = await Teleport.To(player, to, new TeleportOptions { FindGround = false });
         }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException)
+        {
+            return;   // the mod unloads
+        }
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: Dimension Door's door for {player}: {ex.Message}");
+            BlinkLooks.CancelRush(player, rush);
+            return;
         }
+        if (!result.Moved)
+        {
+            _log?.Info($"more-spells: Dimension Door's door did not move {player} ({result.Reason})");
+            BlinkLooks.CancelRush(player, rush);
+            return;
+        }
+        try
+        {
+            if (Vfx.Available) Vfx.PlayAt(VfxId.Game(CoreSpells.BlinkFlash), result.Position);
+        }
+        catch (Exception ex)
+        {
+            _log?.Warn($"more-spells: Dimension Door's door flash for {player}: {ex.Message}");
+        }
+        BlinkLooks.Streak(from, result.Position);   // never throws
     }
 
     // The doorways stand upright over each foot; Kiln clients as far off as the door's reach see them (the caster arrives 120 m away).
