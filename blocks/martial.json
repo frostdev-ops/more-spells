@@ -93,7 +93,7 @@
       "name": "Burning", "description": "Searing fire eats at it.",
       "texts": {
         "fr": { "name": "Embrasé", "description": "Un feu ardent le dévore." },
-        "de": { "name": "Brennend", "description": "Sengendes Feuer frisst sich hinein." }
+        "de": { "name": "Brennend", "description": "Sengendes Feuer zehrt an ihm." }
       },
       "kind": "debuff", "seconds": 4.5, "tickEvery": 1, "look": "fire", "tags": [ "fire" ],
       "onTick": [ { "damage": { "fire": 4, "flat": true }, "flinch": "none" } ]

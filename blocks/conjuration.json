@@ -94,7 +94,7 @@
       "name": "Snagged on Thorns", "description": "Thorns drag at it. It moves 40% slower.",
       "texts": {
         "fr": { "name": "Accroché aux épines", "description": "Des épines le retiennent. Il se déplace 40 % plus lentement." },
-        "de": { "name": "In Dornen verfangen", "description": "Dornen zerren daran. Es bewegt sich um 40 % langsamer." }
+        "de": { "name": "In Dornen verfangen", "description": "Dornen zerren an ihm. Es bewegt sich um 40 % langsamer." }
       },
       "kind": "debuff", "seconds": 1.5,
       "modifies": { "move-speed": -0.4 },
@@ -322,7 +322,7 @@
       "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",
       "texts": {
         "fr": { "name": "Mot de retour", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Si aucun point de réapparition n'est trouvé, le sort vous est rendu." },
-        "de": { "name": "Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Lässt sich kein Wiedererscheinungspunkt finden, bekommst du den Zauber zurück." }
+        "de": { "name": "Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Lässt sich kein Wiedereinstiegspunkt finden, bekommst du den Zauber zurück." }
       },
       "cast": { "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "tint": "#ffbc79", "offset": [0, 0.13, 0] }, "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },

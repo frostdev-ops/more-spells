@@ -56,7 +56,7 @@
       "description": "Cracked by sound: takes more physical damage.",
       "texts": {
         "fr": { "name": "Fêlé", "description": "Fêlé par le son : subit plus de dégâts physiques." },
-        "de": { "name": "Gesprungen", "description": "Vom Schall zersprungen: erleidet mehr physischen Schaden." }
+        "de": { "name": "Angeknackst", "description": "Vom Schall angeknackst: erleidet mehr physischen Schaden." }
       },
       "kind": "debuff",
       "seconds": 6,
@@ -755,7 +755,7 @@
       "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment.",
       "texts": {
         "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant." },
-        "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Blitz betäubt sie für einen Moment." }
+        "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment." }
       },
       "level": 46,
       "cast": { "manaCost": 245, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
@@ -780,7 +780,7 @@
         "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment. It never runs out. Its last enhancement, Healing Light, heals you for each enemy in the light.",
         "texts": {
           "fr": { "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant. Il ne s'épuise jamais. Sa dernière amélioration, Lumière guérisseuse, vous soigne pour chaque ennemi dans la lumière.", "name": "Éclat du soleil éternel" },
-          "de": { "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Blitz betäubt sie für einen Moment. Er verbraucht sich nie. Seine letzte Aufwertung, Heilendes Licht, heilt dich für jeden Gegner im Licht.", "name": "Ewige Sonnenexplosion" }
+          "de": { "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment. Er verbraucht sich nie. Seine letzte Aufwertung, Heilendes Licht, heilt dich für jeden Gegner im Licht.", "name": "Ewige Sonnenexplosion" }
         },
         "damage": {},
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
@@ -809,7 +809,7 @@
       "description": "Enemies the ray hits turn brittle for 4 seconds and take more ice damage.",
       "texts": {
         "fr": { "name": "Gel profond", "description": "Les ennemis touchés par le rayon deviennent fragiles pendant 4 secondes et subissent plus de dégâts de glace." },
-        "de": { "name": "Tiefkühlung", "description": "Vom Strahl getroffene Gegner werden 4 Sekunden lang spröde und erleiden mehr Eisschaden." }
+        "de": { "name": "Tiefer Frost", "description": "Vom Strahl getroffene Gegner werden 4 Sekunden lang spröde und erleiden mehr Eisschaden." }
       },
       "value": "4s",
       "icon": "Perk_DamageMod_Ice_All_Magical_5",
@@ -820,7 +820,7 @@
       "description": "Each enemy the clap hits has a 1 in 4 chance to give you 25 mana back, at most once a second.",
       "texts": {
         "fr": { "name": "Charge statique", "description": "Chaque ennemi touché par le claquement a 1 chance sur 4 de vous rendre 25 points de mana, au plus une fois par seconde." },
-        "de": { "name": "Statische Ladung", "description": "Jeder Gegner, den der Donnerschlag trifft, gibt dir mit einer Chance von 1 zu 4 25 Mana zurück, höchstens einmal pro Sekunde." }
+        "de": { "name": "Statische Ladung", "description": "Jeder Gegner, den der Donnerschlag trifft, gibt dir in 1 von 4 Fällen 25 Mana zurück, höchstens einmal pro Sekunde." }
       },
       "value": "25%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
@@ -892,7 +892,7 @@
       "description": "Whoever hits you is outlined in light for 6 seconds and takes more damage.",
       "texts": {
         "fr": { "name": "Exposé", "description": "Quiconque vous frappe est entouré de lumière pendant 6 secondes et subit plus de dégâts." },
-        "de": { "name": "Entblößt", "description": "Wer dich trifft, wird 6 Sekunden lang von Licht umrissen und erleidet mehr Schaden." }
+        "de": { "name": "Enthüllt", "description": "Wer dich trifft, wird 6 Sekunden lang von Licht umrissen und erleidet mehr Schaden." }
       },
       "value": "6s",
       "icon": "Perk_Mana_Cost_Mod_5",

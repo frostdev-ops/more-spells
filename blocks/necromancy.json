@@ -100,7 +100,7 @@
         "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
         "texts": {
           "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort ordinaire, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
-          "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der einfache Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
+          "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der gewöhnliche Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
         },
         "damage": { "shroud": 38 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
@@ -220,7 +220,7 @@
         "description": "A thin red ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
         "texts": {
           "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort ordinaire. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
-          "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der einfache Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
+          "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der gewöhnliche Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
         },
         "damage": { "shroud": 225 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
@@ -275,7 +275,7 @@
       "description": "When Chill Touch kills, you heal 30 health.",
       "texts": {
         "fr": { "name": "Vie prise", "description": "Quand Contact glacial tue, vous récupérez 30 points de vie." },
-        "de": { "name": "Genommenes Leben", "description": "Tötet Kalte Hand, heilst du 30 Lebenspunkte." }
+        "de": { "name": "Genommenes Leben", "description": "Tötet Kalte Hand, heilst du dich um 30 Lebenspunkte." }
       },
       "value": "30",
       "icon": "Perk_DamageMod_Fog_All_Magical_5",

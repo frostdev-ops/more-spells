@@ -145,7 +145,7 @@
       "description": "Foes in your Eternal Moonbeam move 35% slower, until 3 seconds after they leave it.",
       "texts": {
         "fr": { "name": "Clair de lune éblouissant", "description": "Les ennemis dans votre Rayon de lune éternel se déplacent 35 % plus lentement, jusqu'à 3 secondes après en être sortis." },
-        "de": { "name": "Blendendes Mondlicht", "description": "Gegner in deinem Ewigen Mondstrahl bewegen sich um 35 % langsamer, bis 3 Sekunden nachdem sie ihn verlassen haben." }
+        "de": { "name": "Blendendes Mondlicht", "description": "Gegner in deinem Ewigen Mondstrahl bewegen sich um 35 % langsamer, bis 3 Sekunden, nachdem sie ihn verlassen haben." }
       },
       "value": "3s",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
@@ -178,7 +178,7 @@
       "description": "Foes in your Eternal Wall of Fire also take 14 fire a second, until 4 seconds after they leave it.",
       "texts": {
         "fr": { "name": "Mur rugissant", "description": "Les ennemis dans votre Mur de feu éternel subissent aussi 14 dégâts de feu par seconde, jusqu'à 4 secondes après en être sortis." },
-        "de": { "name": "Tosende Wand", "description": "Gegner in deiner Ewigen Feuerwand erleiden außerdem 14 Feuerschaden pro Sekunde, bis 4 Sekunden nachdem sie sie verlassen haben." }
+        "de": { "name": "Tosende Wand", "description": "Gegner in deiner Ewigen Feuerwand erleiden außerdem 14 Feuerschaden pro Sekunde, bis 4 Sekunden, nachdem sie sie verlassen haben." }
       },
       "value": "4s",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",

@@ -59,7 +59,7 @@
       "name": "Grace", "description": "The spirits of Spirit Guardians also heal your side within 6.5 m, 8 health a second.",
       "texts": {
         "fr": { "name": "Grâce", "description": "Les Esprits gardiens soignent aussi votre camp à moins de 6,5 m, 8 points de vie par seconde." },
-        "de": { "name": "Gnade", "description": "Die Geister von Schutzgeister heilen auch deine Seite im Umkreis von 6,5 m, 8 Lebenspunkte pro Sekunde." }
+        "de": { "name": "Gnade", "description": "Die Schutzgeister heilen auch deine Seite im Umkreis von 6,5 m, 8 Lebenspunkte pro Sekunde." }
       },
       "value": "8", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 5 }
@@ -233,7 +233,7 @@
       "name": "Hindered", "description": "The spirits drag at it: it moves a third slower.",
       "texts": {
         "fr": { "name": "Entravé", "description": "Les esprits le retiennent : il se déplace un tiers plus lentement." },
-        "de": { "name": "Behindert", "description": "Die Geister zerren daran: Es bewegt sich um ein Drittel langsamer." }
+        "de": { "name": "Gebremst", "description": "Die Geister zerren an ihm: Es bewegt sich um ein Drittel langsamer." }
       },
       "kind": "debuff", "seconds": 2, "tags": [ "slow" ],
       "modifies": { "move-speed": -0.33 }

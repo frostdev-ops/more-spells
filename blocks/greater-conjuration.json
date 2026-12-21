@@ -201,7 +201,7 @@
       "description": "Eternal Dimension Door's cast takes 35% less time.",
       "texts": {
         "fr": { "name": "Sillage", "description": "L'incantation de Porte dimensionnelle éternelle prend 35 % de temps en moins." },
-        "de": { "name": "Windschatten", "description": "Das Wirken von Ewige Dimensionstür dauert 35 % kürzer." }
+        "de": { "name": "Windschatten", "description": "Ewige Dimensionstür braucht 35 % weniger Zeit zum Wirken." }
       },
       "value": "35%",
       "icon": "Perk_RangedCombat_Charge_Duration_10",
