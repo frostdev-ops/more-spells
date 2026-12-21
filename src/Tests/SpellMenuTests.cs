@@ -36,13 +36,59 @@ public sealed class SpellMenuTests
         }
         var headings = SpellMenu.Recipes(name => ids.TryGetValue(name, out var id) ? id : null);
         Assert.Equal(10, headings.Count, "a heading without recipes is skipped");
-        Assert.True(headings.All(h => h.Heading != "Martial"), "Martial has nothing left");
-        Assert.Equal("Core Spells", headings[0].Heading, "the README's order");
+        Assert.True(headings.All(h => h.School.Heading != "Martial"), "Martial has nothing left");
+        Assert.Equal("Core Spells", headings[0].School.Heading, "the README's order");
         Assert.True(headings[0].Recipes.SequenceEqual(new uint[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }), "charges, then the Eternal, per spell");
-        var conjuration = headings.Single(h => h.Heading == "Conjuration").Recipes;
+        var conjuration = headings.Single(h => h.School.Heading == "Conjuration").Recipes;
         Assert.Equal(11, conjuration.Length, "six spells, Web's Eternal missing");
         Assert.True(conjuration.Contains(ids["more-spells.web.recipe"]), "Web's charges stay");
         Assert.Equal(145 - 6, headings.Sum(h => h.Recipes.Length), "every other recipe once");
+    }
+
+    /// <summary>0.3.0 (Kiln 33.23): the headings go into a "Spells" tab of the mod's own, in the README's order, each with its recipes; the
+    /// tab and each heading are named in English, French and German. With no room for the tab, they go into the Ammo tab as before.</summary>
+    [KilnTest]
+    public void The_headings_go_into_a_Spells_tab_named_in_each_language()
+    {
+        uint next = 1;
+        var headings = SpellMenu.Schools.Select(s => (s, s.Spells.SelectMany(_ => new[] { next++, next++ }).ToArray())).ToList();
+        var menu = new Menu(room: true);
+        Assert.Equal("Spells", SpellMenu.Lay(headings, menu, () => throw new InvalidOperationException("no fallback with a tab")), "the tab");
+        Assert.Equal(1, menu.Tabs.Count, "one tab");
+        Assert.Equal("Spells", menu.Tabs[0].For("en-us"), "English");
+        Assert.Equal("Sorts", menu.Tabs[0].For("fr-fr"), "French");
+        Assert.Equal("Zauber", menu.Tabs[0].For("de-de"), "German");
+        Assert.Equal("Spells", menu.Tabs[0].For("pl-pl"), "another language: English");
+        Assert.Equal(11, menu.Added.Count, "a heading per school");
+        Assert.True(menu.Added.All(a => a.Where == "tab"), "all in the mod's tab");
+        Assert.True(menu.Added.Select(a => a.Label.For("en")).SequenceEqual(SpellMenu.Schools.Select(s => s.Heading)), "the README's order");
+        Assert.True(menu.Added.Select(a => a.Recipes).SequenceEqual(headings.Select(h => h.Item2)), "each with its recipes");
+        foreach (var language in Texts.Translated)
+            foreach (var school in SpellMenu.Schools)
+                Assert.True(Texts.Translation(language, "menu/" + school.Key) is { Length: > 0 }, $"{school.Heading} in {language}");
+        Assert.Equal("Nécromancie", menu.Added[9].Label.For("fr-fr"), "Necromancy in French");
+        Assert.Equal("Bannmagie", menu.Added[5].Label.For("de-de"), "Abjuration in German");
+
+        var full = new Menu(room: false);
+        Assert.Equal("tab 3", SpellMenu.Lay(headings, full, () => 3), "no room: the fallback");
+        Assert.Equal(0, full.Tabs.Count, "no tab");
+        Assert.True(full.Added.Count == 11 && full.Added.All(a => a.Where == "3"), "every heading in the Ammo tab");
+    }
+
+    private sealed class Menu(bool room) : SpellMenu.IMenu
+    {
+        public readonly List<UiText> Tabs = [];
+        public readonly List<(string Where, UiText Label, uint[] Recipes)> Added = [];
+
+        public object? AddTab(UiText label)
+        {
+            if (!room) return null;
+            Tabs.Add(label);
+            return label;
+        }
+
+        public void AddTo(object tab, UiText label, uint[] recipes) => Added.Add((Tabs.Contains(tab) ? "tab" : "?", label, recipes));
+        public void AddAt(int tab, UiText label, uint[] recipes) => Added.Add((tab.ToString(), label, recipes));
     }
 
     /// <summary>Offline only (tests/Program.cs passes the ammo spells blocks/ and content/core.json define): each has a heading, and
@@ -74,7 +120,7 @@ public sealed class SpellMenuTests
         Assert.Equal(SpellMenu.Schools.Length, sections.Count, "README spell groups");
         for (var i = 0; i < sections.Count; i++)
         {
-            var (heading, keys) = SpellMenu.Schools[i];
+            var (heading, keys) = (SpellMenu.Schools[i].Heading, SpellMenu.Schools[i].Spells);
             Assert.True(heading == sections[i].Name || heading == sections[i].Name + " Spells", $"heading {i}: {heading} for README's {sections[i].Name}");
             Assert.True(keys.SequenceEqual(sections[i].Spells), $"{heading}: {string.Join(", ", keys)} for README's {string.Join(", ", sections[i].Spells)}");
         }
