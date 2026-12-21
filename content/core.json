@@ -8,7 +8,10 @@
         "name": "more-spells.fire-breath",
         "base": "Ammo_T5_Spell_Fog_Beam_Channel_lvl30",
         "displayName": "Fire Breath",
-        "description": "Breathe a stream of fire from your staff for as long as you hold the cast. It sets what it touches burning."
+        "description": "Breathe a stream of fire from your staff for as long as you hold the cast. It sets what it touches burning.",
+        "texts": {
+          "fr": { "name": "Souffle de feu", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche." }
+        }
       },
       {
         "guid": "b08fc089-f259-514e-8fea-0cf041831041",
@@ -16,6 +19,9 @@
         "base": "Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal",
         "displayName": "Eternal Fire Breath",
         "description": "Breathe a stream of fire from your staff for as long as you hold the cast. It sets what it touches burning, and it never runs out.",
+        "texts": {
+          "fr": { "name": "Souffle de feu éternel", "description": "Soufflez un jet de feu depuis votre bâton tant que vous maintenez l'incantation. Il embrase ce qu'il touche, et il ne s'épuise jamais." }
+        },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
           "77cfe923-05e0-43c0-b76e-a615ee9853ba",
@@ -29,7 +35,10 @@
         "name": "more-spells.ice-beam",
         "base": "Ammo_T5_Spell_Fog_Beam_Channel_lvl30",
         "displayName": "Ice Beam",
-        "description": "A beam of cold for as long as you hold the cast. It hurts and slows what it touches, and a foe held in it for 3 seconds freezes in place for a moment."
+        "description": "A beam of cold for as long as you hold the cast. It hurts and slows what it touches, and a foe held in it for 3 seconds freezes in place for a moment.",
+        "texts": {
+          "fr": { "name": "Rayon de glace", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant." }
+        }
       },
       {
         "guid": "f66f337f-69e2-57c5-9021-46d29912b42f",
@@ -37,6 +46,9 @@
         "base": "Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal",
         "displayName": "Eternal Ice Beam",
         "description": "A beam of cold for as long as you hold the cast. It hurts and slows what it touches, and a foe held in it for 3 seconds freezes in place for a moment. It never runs out.",
+        "texts": {
+          "fr": { "name": "Rayon de glace éternel", "description": "Un rayon de froid tant que vous maintenez l'incantation. Il blesse et ralentit ce qu'il touche, et un ennemi qui y reste 3 secondes gèle sur place un instant. Il ne s'épuise jamais." }
+        },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
           "77cfe923-05e0-43c0-b76e-a615ee9853ba",
@@ -51,7 +63,10 @@
         "base": "Ammo_T4_Spell_Fog_Meteor_lvl27",
         "displayName": "Meteor",
         "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
-        "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning."
+        "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning.",
+        "texts": {
+          "fr": { "name": "Météore", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche." }
+        }
       },
       {
         "guid": "e4787300-c403-5569-b998-e0b9aadcc0fa",
@@ -60,6 +75,9 @@
         "displayName": "Eternal Meteor",
         "refs": { "equipment.placedEntity": "a214e845-242d-51e5-80a0-dc8e3f61a392" },
         "description": "Call down burning meteors on up to five foes. Each bursts into flame where it lands and sets what it hits burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Météore éternel", "description": "Faites tomber des météores ardents sur jusqu'à cinq ennemis. Chacun s'embrase là où il tombe et met le feu à ce qu'il touche. Il ne s'épuise jamais." }
+        },
         "perks": [
           "db477c9e-d600-4b05-a0bc-7aa0855a9ed2",
           "1e65847e-bbf4-44ac-958c-2a68057e0702",
@@ -73,7 +91,10 @@
         "name": "more-spells.drain-life",
         "base": "Ammo_T5_Spell_Fog_Beam_Channel_lvl30",
         "displayName": "Drain Life",
-        "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you."
+        "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you.",
+        "texts": {
+          "fr": { "name": "Drain de vie", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne." }
+        }
       },
       {
         "guid": "5e4d7518-c7bf-5952-b048-91392b7eb9d1",
@@ -81,6 +102,9 @@
         "base": "Ammo_T7_Spell_Fog_Beam_Channel_lvl45_Eternal",
         "displayName": "Eternal Drain Life",
         "description": "A blood-red beam that pulls the life out of what it touches. A quarter of the harm it does heals you, and it never runs out.",
+        "texts": {
+          "fr": { "name": "Drain de vie éternel", "description": "Un rayon rouge sang qui arrache la vie de ce qu'il touche. Un quart des dégâts qu'il inflige vous soigne, et il ne s'épuise jamais." }
+        },
         "perks": [
           "2434a4d7-14da-405c-a3e6-791851936acc",
           "77cfe923-05e0-43c0-b76e-a615ee9853ba",

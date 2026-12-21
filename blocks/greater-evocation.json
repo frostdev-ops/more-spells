@@ -19,6 +19,9 @@
     "shocking-darts-shocked": {
       "name": "Shocked",
       "description": "Jolted by lightning: lightning resistance down by 10%, and it moves slower.",
+      "texts": {
+        "fr": { "name": "Électrisé", "description": "Secoué par la foudre : résistance à la foudre réduite de 10 %, et il se déplace plus lentement." }
+      },
       "kind": "debuff",
       "seconds": 3,
       "modifies": { "resist-lightning": -0.1, "move-speed": -0.15 }
@@ -28,6 +31,9 @@
     "venom-darts-venom": {
       "name": "Envenomed",
       "description": "Venom in the blood: poison damage every second.",
+      "texts": {
+        "fr": { "name": "Envenimé", "description": "Du venin dans le sang : des dégâts de poison chaque seconde." }
+      },
       "kind": "debuff",
       "seconds": 5, "tickEvery": 1, "look": "poison",
       "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
@@ -37,6 +43,9 @@
     "frost-darts-frozen": {
       "name": "Frozen",
       "description": "Frozen solid: a creature cannot act, a player cannot move.",
+      "texts": {
+        "fr": { "name": "Gelé", "description": "Complètement gelé : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+      },
       "kind": "debuff",
       "seconds": 1, "look": "frost", "controls": "stun", "stunImmune": "boss", "stunDiminish": { "window": 6, "factor": 0.5 }
     },
@@ -45,6 +54,9 @@
     "moonbeam-dazzle": {
       "name": "Dazzled",
       "description": "Blinded by moonlight: moves slower.",
+      "texts": {
+        "fr": { "name": "Ébloui", "description": "Aveuglé par la lumière de la lune : se déplace plus lentement." }
+      },
       "kind": "debuff",
       "seconds": 3,
       "modifies": { "move-speed": -0.35 }
@@ -53,6 +65,9 @@
     "flaming-sphere-scorch": {
       "name": "Scorched",
       "description": "Fire clings on: burns for a while.",
+      "texts": {
+        "fr": { "name": "Roussi", "description": "Le feu s'accroche : brûle pendant un moment." }
+      },
       "kind": "debuff",
       "seconds": 6, "tickEvery": 1, "look": "fire",
       "onTick": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none" } ]
@@ -61,6 +76,9 @@
     "wall-of-fire-inferno": {
       "name": "Inferno",
       "description": "Caught in the heart of the wall: burns harder.",
+      "texts": {
+        "fr": { "name": "Brasier", "description": "Pris au cœur du mur : brûle plus fort." }
+      },
       "kind": "debuff",
       "seconds": 4, "tickEvery": 1, "look": "fire",
       "onTick": [ { "damage": { "fire": 14, "flat": true }, "flinch": "none" } ]
@@ -71,6 +89,9 @@
     "call-lightning-stun": {
       "name": "Thunderstruck",
       "description": "Stunned by a lightning strike: a creature cannot act, a player cannot move.",
+      "texts": {
+        "fr": { "name": "Foudroyé", "description": "Paralysé par un coup de foudre : une créature ne peut pas agir, un joueur ne peut pas bouger." }
+      },
       "kind": "debuff",
       "seconds": 1, "controls": "stun", "stunImmune": "boss", "stunDiminish": { "window": 6, "factor": 0.5 }
     }
@@ -82,6 +103,9 @@
     "magic-missile-extra-dart": {
       "name": "Twin Darts",
       "description": "Your Eternal Magic Missile looses two darts each time, not one.",
+      "texts": {
+        "fr": { "name": "Fléchettes jumelles", "description": "Votre Projectile magique éternel décoche deux fléchettes à chaque fois, et non une." }
+      },
       "value": "1",
       "icon": "Perk_DamageMod_Fog_All_Magical_10",
       "modifies": { "ba17ae79-81df-599f-b44a-4bdc55ac8dcc": 1 }
@@ -89,6 +113,9 @@
     "eldritch-blast-twin-bolt": {
       "name": "Twin Bolt",
       "description": "Your Eternal Eldritch Blast fires two bolts, not one.",
+      "texts": {
+        "fr": { "name": "Trait jumeau", "description": "Votre Décharge occulte éternelle tire deux traits, et non un." }
+      },
       "value": "1",
       "icon": "Perk_DamageMod_Fog_All_Magical_10",
       "modifies": { "3668706a-61a7-5680-b152-f74eb179e4af": 1 }
@@ -96,6 +123,9 @@
     "scorching-ray-extra-rays": {
       "name": "Fanned Rays",
       "description": "Your Eternal Scorching Ray fires five rays, not three.",
+      "texts": {
+        "fr": { "name": "Rayons en éventail", "description": "Votre Rayon ardent éternel tire cinq rayons, et non trois." }
+      },
       "value": "2",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "94e4c8ed-45a0-5309-b77a-dcfc161afa14": 1 }
@@ -103,6 +133,9 @@
     "moonbeam-dazzling-moonlight": {
       "name": "Dazzling Moonlight",
       "description": "Foes in your Eternal Moonbeam move 35% slower, until 3 seconds after they leave it.",
+      "texts": {
+        "fr": { "name": "Clair de lune éblouissant", "description": "Les ennemis dans votre Rayon de lune éternel se déplacent 35 % plus lentement, jusqu'à 3 secondes après en être sortis." }
+      },
       "value": "3s",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "08e64850-81b4-568a-b6ef-a7df0df121d4": 1 }
@@ -110,6 +143,9 @@
     "flaming-sphere-clinging-flame": {
       "name": "Clinging Flame",
       "description": "Foes your Eternal Flaming Sphere touches take 10 fire a second for 6 seconds after it moves on.",
+      "texts": {
+        "fr": { "name": "Flamme tenace", "description": "Les ennemis que touche votre Sphère de feu éternelle subissent 10 dégâts de feu par seconde pendant 6 secondes après son passage." }
+      },
       "value": "6s",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "9bf638c9-df5b-50e9-b92a-f70a9642538c": 1 }
@@ -117,6 +153,9 @@
     "call-lightning-forked-strike": {
       "name": "Forked Strike",
       "description": "Each bolt of your Eternal Call Lightning forks to a second foe under the storm.",
+      "texts": {
+        "fr": { "name": "Frappe ramifiée", "description": "Chaque éclair de votre Appel de la foudre éternel se ramifie vers un second ennemi sous l'orage." }
+      },
       "value": "1",
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "modifies": { "9548cd5a-39c1-5762-bc1d-c4add9896e82": 1 }
@@ -124,6 +163,9 @@
     "wall-of-fire-roaring-wall": {
       "name": "Roaring Wall",
       "description": "Foes in your Eternal Wall of Fire also take 14 fire a second, until 4 seconds after they leave it.",
+      "texts": {
+        "fr": { "name": "Mur rugissant", "description": "Les ennemis dans votre Mur de feu éternel subissent aussi 14 dégâts de feu par seconde, jusqu'à 4 secondes après en être sortis." }
+      },
       "value": "4s",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "c7e78ffd-9b24-50c5-8bc8-e26c885eddc9": 1 }
@@ -131,6 +173,9 @@
     "meteor-swarm-fifth-meteor": {
       "name": "Fifth Meteor",
       "description": "Your Eternal Meteor Swarm calls five meteors, not four: one where you aim and four around it.",
+      "texts": {
+        "fr": { "name": "Cinquième météore", "description": "Votre Nuée de météores éternelle appelle cinq météores, et non quatre : un là où vous visez et quatre autour." }
+      },
       "value": "1",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "3b459d6b-409c-5e8c-ac75-6cbedefc5f7d": 1 }
@@ -141,6 +186,9 @@
     "fire-darts-flare": {
       "name": "Flare",
       "description": "Each dart has a 15% chance to flare: enemies within 2.5 metres take 15 fire damage and catch fire for 3 seconds.",
+      "texts": {
+        "fr": { "name": "Embrasement", "description": "Chaque fléchette a 15 % de chances de s'embraser : les ennemis à moins de 2,5 mètres subissent 15 dégâts de feu et prennent feu pendant 3 secondes." }
+      },
       "value": "15%",
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "onHit": [
@@ -152,6 +200,9 @@
     "frost-darts-frostbite": {
       "name": "Frostbite",
       "description": "Each dart has a 10% chance to freeze the enemy solid for 1 second. Bosses never freeze, and an enemy frozen again within 6 seconds thaws sooner.",
+      "texts": {
+        "fr": { "name": "Engelure", "description": "Chaque fléchette a 10 % de chances de geler complètement l'ennemi pendant 1 seconde. Les boss ne gèlent jamais, et un ennemi gelé de nouveau dans les 6 secondes dégèle plus tôt." }
+      },
       "value": "10%",
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
       "onHit": [ { "chance": 0.1, "applies": "frost-darts-frozen" } ]
@@ -159,6 +210,9 @@
     "shocking-darts-chain-spark": {
       "name": "Chain Spark",
       "description": "Each dart has a 20% chance to leap: the enemy it hits and every enemy within 4 metres of it take 12 lightning damage and are shocked.",
+      "texts": {
+        "fr": { "name": "Étincelle en chaîne", "description": "Chaque fléchette a 20 % de chances de bondir : l'ennemi touché et chaque ennemi à moins de 4 mètres de lui subissent 12 dégâts de foudre et sont électrisés." }
+      },
       "value": "20%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "onHit": [
@@ -170,6 +224,9 @@
     "venom-darts-contagion": {
       "name": "Contagion",
       "description": "When the darts kill an enemy, its venom spreads: enemies within 4 metres are envenomed for 5 seconds.",
+      "texts": {
+        "fr": { "name": "Contagion", "description": "Quand les fléchettes tuent un ennemi, son venin se propage : les ennemis à moins de 4 mètres sont envenimés pendant 5 secondes." }
+      },
       "value": "4",
       "icon": "Perk_Increase_Crit_Damage_T3",
       "onKill": [
@@ -453,6 +510,9 @@
     "magic-missile": {
       "name": "Magic Missile", "level": 7, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes.",
+      "texts": {
+        "fr": { "name": "Projectile magique", "description": "Maintenez pour décocher un flot de fléchettes de Brume. Chaque fléchette se verrouille sur l'ennemi que vous visez et le poursuit où qu'il aille." }
+      },
       "cast": { "manaCost": 12 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
@@ -467,6 +527,9 @@
       "eternal": {
         "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 26, "damage": { "shroud": 16 },
         "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes. It never runs out.",
+        "texts": {
+          "fr": { "name": "Projectile magique éternel", "description": "Maintenez pour décocher un flot de fléchettes de Brume. Chaque fléchette se verrouille sur l'ennemi que vous visez et le poursuit où qu'il aille. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "magic-missile-extra-dart" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.magic-missile": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
@@ -480,6 +543,9 @@
     "fire-darts": {
       "name": "Fire Darts", "level": 13, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of fiery darts. Each dart locks on to the enemy you aim at, chases it down and sets it burning.",
+      "texts": {
+        "fr": { "name": "Fléchettes de feu", "description": "Maintenez pour décocher un flot de fléchettes ardentes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'embrase." }
+      },
       "cast": { "manaCost": 15 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
@@ -493,6 +559,9 @@
       "eternal": {
         "name": "Eternal Fire Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 25, "manaCost": 30, "damage": { "fire": 17 },
         "description": "Hold to loose a stream of fiery darts. Each dart locks on to the enemy you aim at, chases it down and sets it burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes de feu éternelles", "description": "Maintenez pour décocher un flot de fléchettes ardentes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'embrase. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "fire-darts-flare" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.fire-darts": 20, "Material_T4_Sulfur": 3, "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1 } }
@@ -503,6 +572,9 @@
     "frost-darts": {
       "name": "Frost Darts", "level": 12, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of frost darts. Each dart locks on to the enemy you aim at, chases it down and chills it, slowing it by half.",
+      "texts": {
+        "fr": { "name": "Fléchettes de givre", "description": "Maintenez pour décocher un flot de fléchettes de givre. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et le refroidit, ce qui le ralentit de moitié." }
+      },
       "cast": { "manaCost": 15 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
@@ -516,6 +588,9 @@
       "eternal": {
         "name": "Eternal Frost Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 24, "manaCost": 30, "damage": { "ice": 17 },
         "description": "Hold to loose a stream of frost darts. Each dart locks on to the enemy you aim at, chases it down and chills it, slowing it by half. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes de givre éternelles", "description": "Maintenez pour décocher un flot de fléchettes de givre. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et le refroidit, ce qui le ralentit de moitié. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Ice_All_Magical_5", "frost-darts-frostbite" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.frost-darts": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 2, "Material_T4_FellMist": 1 } }
@@ -526,6 +601,9 @@
     "shocking-darts": {
       "name": "Shocking Darts", "level": 17, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of crackling darts. Each dart locks on to the enemy you aim at, chases it down and shocks it: it moves slower and lightning hurts it more.",
+      "texts": {
+        "fr": { "name": "Fléchettes électrisantes", "description": "Maintenez pour décocher un flot de fléchettes crépitantes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'électrise : il se déplace plus lentement et la foudre le blesse davantage." }
+      },
       "cast": { "manaCost": 17 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
@@ -539,6 +617,9 @@
       "eternal": {
         "name": "Eternal Shocking Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 30, "manaCost": 34, "damage": { "lightning": 20 },
         "description": "Hold to loose a stream of crackling darts. Each dart locks on to the enemy you aim at, chases it down and shocks it: it moves slower and lightning hurts it more. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes électrisantes éternelles", "description": "Maintenez pour décocher un flot de fléchettes crépitantes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'électrise : il se déplace plus lentement et la foudre le blesse davantage. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "shocking-darts-chain-spark" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.shocking-darts": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T4_Nitrate": 3 } }
@@ -549,6 +630,9 @@
     "venom-darts": {
       "name": "Venom Darts", "level": 19, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
       "description": "Hold to loose a stream of venomous darts. Each dart locks on to the enemy you aim at, chases it down and poisons it for 6 damage a second, for 5 seconds after the last dart.",
+      "texts": {
+        "fr": { "name": "Fléchettes venimeuses", "description": "Maintenez pour décocher un flot de fléchettes venimeuses. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'empoisonne pour 6 dégâts par seconde, pendant 5 secondes après la dernière fléchette." }
+      },
       "cast": { "manaCost": 17 },
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
@@ -562,6 +646,9 @@
       "eternal": {
         "name": "Eternal Venom Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 32, "manaCost": 34, "damage": { "poison": 13 },
         "description": "Hold to loose a stream of venomous darts. Each dart locks on to the enemy you aim at, chases it down and poisons it for 6 damage a second, for 5 seconds after the last dart. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes venimeuses éternelles", "description": "Maintenez pour décocher un flot de fléchettes venimeuses. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'empoisonne pour 6 dégâts par seconde, pendant 5 secondes après la dernière fléchette. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T3", "Perk_Recharge_Mana_T3", "venom-darts-contagion" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.venom-darts": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
@@ -572,6 +659,9 @@
     "eldritch-blast": {
       "name": "Eldritch Blast", "level": 13,
       "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back.",
+      "texts": {
+        "fr": { "name": "Décharge occulte", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse." }
+      },
       "cast": { "manaCost": 52, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
@@ -584,6 +674,9 @@
       "eternal": {
         "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 115, "damage": { "shroud": 64 },
         "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back. It never runs out.",
+        "texts": {
+          "fr": { "name": "Décharge occulte éternelle", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "eldritch-blast-twin-bolt" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.eldritch-blast": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T5_Amethyst": 1 } }
@@ -594,6 +687,9 @@
     "scorching-ray": {
       "name": "Scorching Ray", "level": 16,
       "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning.",
+      "texts": {
+        "fr": { "name": "Rayon ardent", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase." }
+      },
       "cast": { "manaCost": 80, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
@@ -606,6 +702,9 @@
       "eternal": {
         "name": "Eternal Scorching Ray", "level": 31, "manaCost": 145, "damage": { "fire": 32 },
         "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Rayon ardent éternel", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "scorching-ray-extra-rays" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.scorching-ray": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 4 } }
@@ -616,6 +715,9 @@
     "moonbeam": {
       "name": "Moonbeam", "level": 16,
       "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it.",
+      "texts": {
+        "fr": { "name": "Rayon de lune", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent." }
+      },
       "cast": { "manaCost": 86, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
@@ -630,6 +732,9 @@
       "eternal": {
         "name": "Eternal Moonbeam", "level": 31, "manaCost": 138, "damage": { "mul": 1.5 },
         "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it. It never runs out.",
+        "texts": {
+          "fr": { "name": "Rayon de lune éternel", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent. Il ne s'épuise jamais." }
+        },
         "onCast": [ { "run": "more-spells.MoonbeamCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "moonbeam-dazzle" } ],
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "moonbeam-dazzling-moonlight" ],
@@ -644,6 +749,9 @@
     "flaming-sphere": {
       "name": "Flaming Sphere", "level": 17,
       "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
+      "texts": {
+        "fr": { "name": "Sphère de feu", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase." }
+      },
       "cast": { "manaCost": 96, "animation": "lob", "aim": "ground" },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
@@ -658,6 +766,9 @@
       "eternal": {
         "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 162, "damage": { "mul": 1.5 },
         "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Sphère de feu éternelle", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase. Il ne s'épuise jamais." }
+        },
         "onCast": [ { "run": "more-spells.SphereCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "flaming-sphere-scorch" } ],
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
@@ -672,6 +783,9 @@
     "call-lightning": {
       "name": "Call Lightning", "level": 29,
       "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe.",
+      "texts": {
+        "fr": { "name": "Appel de la foudre", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis." }
+      },
       "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
@@ -689,6 +803,9 @@
       "eternal": {
         "name": "Eternal Call Lightning", "level": 44, "manaCost": 245, "damage": { "mul": 1.5 },
         "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe. It never runs out.",
+        "texts": {
+          "fr": { "name": "Appel de la foudre éternel", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis. Il ne s'épuise jamais." }
+        },
         "onCast": [ { "run": "more-spells.StormCast" } ],
         "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 26, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike",
           "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } } ],
@@ -706,6 +823,9 @@
     "wall-of-fire": {
       "name": "Wall of Fire", "level": 30,
       "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it.",
+      "texts": {
+        "fr": { "name": "Mur de feu", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent." }
+      },
       "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5 },
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
@@ -721,6 +841,9 @@
       "eternal": {
         "name": "Eternal Wall of Fire", "level": 45, "manaCost": 220, "damage": { "mul": 1.5 },
         "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
+        "texts": {
+          "fr": { "name": "Mur de feu éternel", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent. Il ne s'épuise jamais." }
+        },
         "onCast": [ { "run": "more-spells.WallCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "wall-of-fire-inferno" } ],
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "wall-of-fire-roaring-wall" ],
@@ -736,6 +859,9 @@
     "meteor-swarm": {
       "name": "Meteor Swarm", "level": 46,
       "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",
+      "texts": {
+        "fr": { "name": "Nuée de météores", "description": "Quatre météores tombent du ciel : un là où vous visez, jusqu'à 40 mètres, et trois autour. Chacun brûle les ennemis proches de son point d'impact. Un toit les arrête." }
+      },
       "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": {
         "type": "self",
@@ -749,6 +875,9 @@
         "damage": {},
         "name": "Eternal Meteor Swarm", "level": 50, "manaCost": 390,
         "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them. It never runs out.",
+        "texts": {
+          "fr": { "name": "Nuée de météores éternelle", "description": "Quatre météores tombent du ciel : un là où vous visez, jusqu'à 40 mètres, et trois autour. Chacun brûle les ennemis proches de son point d'impact. Un toit les arrête. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "meteor-swarm-fifth-meteor" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.meteor-swarm": 20, "Material_T7_LavaPlant_Magma_Gel": 10, "Material_T7_Celesthium_Bar": 2, "Material_T7_Sparkling_Dust": 3 } }

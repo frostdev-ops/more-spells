@@ -13,36 +13,54 @@
     // Code 6.
     "healing-word-safeguard": {
       "name": "Safeguard", "description": "Healing Word also wraps the one it heals in a shield that soaks 40 damage for 5 seconds.",
+      "texts": {
+        "fr": { "name": "Sauvegarde", "description": "Mot de guérison enveloppe aussi celui qu'il soigne d'un bouclier qui absorbe 40 points de dégâts pendant 5 secondes." }
+      },
       "value": "40", "icon": "Perk_Skill_Level_Mage_Healer_2",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 6 }
     },
     // Code 7.
     "mass-healing-word-quickening": {
       "name": "Quickening", "description": "Mass Healing Word also makes everyone it reaches run 40% faster for 3 seconds.",
+      "texts": {
+        "fr": { "name": "Accélération", "description": "Mot de guérison de groupe fait aussi courir tous ceux qu'il atteint 40 % plus vite pendant 3 secondes." }
+      },
       "value": "3s", "icon": "Perk_Skill_Level_Mage_QuickCharge_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 7 }
     },
     // Code 8.
     "mass-cure-wounds-purge": {
       "name": "Purge", "description": "Mass Cure Wounds also cleanses poison and burning from everyone it reaches within 10 m.",
+      "texts": {
+        "fr": { "name": "Purge", "description": "Soins de groupe purifie aussi du poison et des brûlures tous ceux qu'il atteint à moins de 10 m." }
+      },
       "value": "10", "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 8 }
     },
     // Code 9.
     "healing-grove-balm": {
       "name": "Balm", "description": "Healing Grove also stops the bleeding of your side inside it, for its 12 seconds.",
+      "texts": {
+        "fr": { "name": "Baume", "description": "Bosquet guérisseur arrête aussi les saignements de votre camp à l'intérieur, pendant ses 12 secondes." }
+      },
       "value": "12s", "icon": "Perk_Recharge_Health_T4",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 9 }
     },
     // Code 10.
     "bless-fortune": {
       "name": "Fortune", "description": "Bless also gives 5% more critical strike chance to everyone it blesses.",
+      "texts": {
+        "fr": { "name": "Fortune", "description": "Bénédiction donne aussi 5 % de chances de coup critique en plus à tous ceux qu'elle bénit." }
+      },
       "value": "5%", "icon": "Perk_Increase_Crit_Chance_Magic_5",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 10 }
     },
     // Code 16 (0.3.0). Read in the cast itself (Resurrect, src/Impacts/Resurrection.cs), so a spell swapped after the release can't change it.
     "resurrection-mass-revival": {
       "name": "Mass Revival", "description": "Resurrection raises every downed ally within 30 m, not only the nearest.",
+      "texts": {
+        "fr": { "name": "Résurrection de masse", "description": "Résurrection relève tous les alliés à terre à moins de 30 m, et pas seulement le plus proche." }
+      },
       "value": "30", "icon": "Perk_Skill_Level_Mage_HealingRevive_1",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 16 }
     }
@@ -52,19 +70,23 @@
     // What the signature perks cast when their Eternal is cast (see the top of this file). Each one finds whom it reaches the way its spell does.
     "healing-word-safeguard-cast": {
       "name": "Safeguard",
+      "texts": { "fr": { "name": "Sauvegarde" } },
       "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
         "effects": [ { "applies": "healing-word-safeguard-shield" } ] }
     },
     "mass-healing-word-quickening-cast": {
       "name": "Quickening", "aim": "self",
+      "texts": { "fr": { "name": "Accélération" } },
       "delivery": { "type": "around", "radius": 15, "affects": "friends", "effects": [ { "applies": "mass-healing-word-quickening-haste" } ] }
     },
     "mass-cure-wounds-purge-cast": {
       "name": "Purge", "aim": "self",
+      "texts": { "fr": { "name": "Purge" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "cleanses": [ "poison", "fire" ] } ] }
     },
     "bless-fortune-cast": {
       "name": "Fortune", "aim": "self",
+      "texts": { "fr": { "name": "Fortune" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "effects": [ { "applies": "bless-fortune-edge" } ] }
     }
   },
@@ -73,6 +95,9 @@
     // Bless: a minute of +10% damage (melee, ranged, magic) and 20% less damage taken (10% before 0.3.0).
     "bless-blessing": {
       "name": "Blessed", "description": "A blessing sits on you: 10% more melee, ranged and magic damage, and 20% less damage taken.",
+      "texts": {
+        "fr": { "name": "Béni", "description": "Une bénédiction repose sur vous : 10 % de dégâts de mêlée, à distance et magiques en plus, et 20 % de dégâts subis en moins." }
+      },
       "kind": "buff", "seconds": 60,
       "modifies": { "melee-damage": 0.1, "ranged-damage": 0.1, "magic-damage": 0.1,
                     "resist-physical": 0.2, "resist-magical": 0.2, "resist-poison": 0.2 }
@@ -80,6 +105,9 @@
     // Eternal Bless: the same minute, and 5 points more critical chance on melee, ranged and magic hits.
     "bless-fortune-edge": {
       "name": "Fortune", "description": "Your hits are 5% more likely to be critical.",
+      "texts": {
+        "fr": { "name": "Fortune", "description": "Vos coups ont 5 % de chances de plus d'être critiques." }
+      },
       "kind": "buff", "seconds": 60,
       "modifies": { "crit-chance-melee": 0.05, "crit-chance-ranged": 0.05, "crit-chance-magic": 0.05 }
     },
@@ -87,6 +115,9 @@
     // Eternal Healing Word: a shield on whoever it healed. It soaks 40 and goes in 5 s, used or not.
     "healing-word-safeguard-shield": {
       "name": "Safeguard", "description": "A shield soaks the next 40 damage you take.",
+      "texts": {
+        "fr": { "name": "Sauvegarde", "description": "Un bouclier absorbe les 40 prochains points de dégâts que vous subissez." }
+      },
       "kind": "buff", "seconds": 5, "refreshes": false,
       "absorbs": { "color": "#9dffb0ff", "amount": 40 }
     },
@@ -95,6 +126,9 @@
     // damage taken (physical, magical and poison: the three the game resists). Put on by Resurrection.cs once the revive came back Ok.
     "resurrection-second-wind": {
       "name": "Second Wind", "description": "You were raised from the brink: you take half damage for a moment.",
+      "texts": {
+        "fr": { "name": "Second souffle", "description": "Vous avez été relevé au bord du gouffre : vous subissez moitié moins de dégâts pendant un instant." }
+      },
       "kind": "buff", "seconds": 6,
       "modifies": { "resist-physical": 0.5, "resist-magical": 0.5, "resist-poison": 0.5 },
       "onApply": [ { "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffe9a8", "size": 1.3 } } ]
@@ -103,6 +137,9 @@
     // Eternal Mass Healing Word: 40% faster for 3 s.
     "mass-healing-word-quickening-haste": {
       "name": "Quickened", "description": "You run 40% faster.",
+      "texts": {
+        "fr": { "name": "Accéléré", "description": "Vous courez 40 % plus vite." }
+      },
       "kind": "buff", "seconds": 3,
       "modifies": { "move-speed": 0.4 }
     }
@@ -113,6 +150,9 @@
     "healing-word": {
       "name": "Healing Word",
       "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you.",
+      "texts": {
+        "fr": { "name": "Mot de guérison", "description": "Un mot qui soigne l'allié face à vous, jusqu'à 25 m, de 60 points de vie. Sans allié devant vous, il vous soigne." }
+      },
       "cast": { "manaCost": 30, "vfx": { "name": "mending-bud", "tint": "#83f3c7" } },
       "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
         "effects": [ { "heal": 60, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#85ffca", "size": 1 } } ] },
@@ -123,6 +163,9 @@
         "damage": {},
         "level": 15, "manaCost": 36,
         "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you. It never runs out. Its last enhancement, Safeguard, adds a shield.",
+        "texts": {
+          "fr": { "description": "Un mot qui soigne l'allié face à vous, jusqu'à 25 m, de 60 points de vie. Sans allié devant vous, il vous soigne. Il ne s'épuise jamais. Sa dernière amélioration, Sauvegarde, ajoute un bouclier.", "name": "Mot de guérison éternel" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "healing-word-safeguard" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.healing-word": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
@@ -133,6 +176,9 @@
     "mass-healing-word": {
       "name": "Mass Healing Word",
       "description": "A word heard by all your side within 15 m, you included: 90 health each.",
+      "texts": {
+        "fr": { "name": "Mot de guérison de groupe", "description": "Un mot entendu par tout votre camp à moins de 15 m, vous compris : 90 points de vie chacun." }
+      },
       "cast": { "manaCost": 68, "vfx": { "name": "mending-bud", "tint": "#77e6f6" } },
       "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#91efff", "size": 1, "offset": [0, 0.08, 0] },
         "effects": [ { "heal": 90, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#84efff", "size": 0.92 } } ] },
@@ -143,6 +189,9 @@
         "damage": {},
         "level": 30, "manaCost": 78,
         "description": "A word heard by all your side within 15 m, you included: 90 health each. It never runs out. Its last enhancement, Quickening, makes them run faster for a moment.",
+        "texts": {
+          "fr": { "description": "Un mot entendu par tout votre camp à moins de 15 m, vous compris : 90 points de vie chacun. Il ne s'épuise jamais. Sa dernière amélioration, Accélération, les fait courir plus vite un moment.", "name": "Mot de guérison de groupe éternel" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Mana_T5", "Perk_Max_Adder_Health_T5", "mass-healing-word-quickening" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.mass-healing-word": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
@@ -153,6 +202,9 @@
     "mass-cure-wounds": {
       "name": "Mass Cure Wounds",
       "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding.",
+      "texts": {
+        "fr": { "name": "Soins de groupe", "description": "Tous les membres de votre camp à moins de 10 m, vous compris, récupèrent 180 points de vie et cessent de saigner." }
+      },
       "cast": { "manaCost": 95, "vfx": { "name": "mending-bud", "tint": "#ffdfa1" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffd998", "size": 0.66667, "offset": [0, 0.08, 0] },
         "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
@@ -164,6 +216,9 @@
         "damage": {},
         "level": 38, "manaCost": 110,
         "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding. It never runs out. Its last enhancement, Purge, also cleanses poison and burning.",
+        "texts": {
+          "fr": { "description": "Tous les membres de votre camp à moins de 10 m, vous compris, récupèrent 180 points de vie et cessent de saigner. Il ne s'épuise jamais. Sa dernière amélioration, Purge, purifie aussi du poison et des brûlures.", "name": "Soins de groupe éternels" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Health_T6", "Perk_Max_Adder_Health_T6", "mass-cure-wounds-purge" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.mass-cure-wounds": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
@@ -177,6 +232,9 @@
     "healing-grove": {
       "name": "Healing Grove",
       "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second).",
+      "texts": {
+        "fr": { "name": "Bosquet guérisseur", "description": "Faites pousser un large bosquet guérisseur sur le sol choisi pendant 12 secondes. Vous et vos alliés récupérez 16 points de vie par seconde à l'intérieur, plus 1 pour chaque tranche de 5 points de votre Intelligence (40 par seconde au maximum)." }
+      },
       "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
@@ -188,6 +246,9 @@
         "damage": {},
         "level": 27, "manaCost": 72,
         "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second). It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "texts": {
+          "fr": { "description": "Faites pousser un large bosquet guérisseur sur le sol choisi pendant 12 secondes. Vous et vos alliés récupérez 16 points de vie par seconde à l'intérieur, plus 1 pour chaque tranche de 5 points de votre Intelligence (40 par seconde au maximum). Il ne s'épuise jamais. Sa dernière amélioration, Baume, arrête aussi les saignements.", "name": "Bosquet guérisseur éternel" }
+        },
         "onCast": [ { "run": "more-spells.GroveCast" } ],
         "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "bleed" ] } ],
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
@@ -203,6 +264,9 @@
     "resurrection": {
       "name": "Resurrection",
       "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. With no downed ally in reach, it says so and the charge comes back.",
+      "texts": {
+        "fr": { "name": "Résurrection", "description": "Relevez l'allié à terre le plus proche à moins de 30 m avec la moitié de sa santé, et avec votre temps de Brume, votre chaleur et votre souffle. Pendant les 6 secondes qui suivent, il subit moitié moins de dégâts. Si aucun allié à terre n'est à portée, le sort vous le dit et la charge vous est rendue." }
+      },
       "cast": { "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#ffe9a8" } },
       "delivery": { "type": "self",
         "effects": [ { "run": "more-spells.Resurrect", "vfx": { "name": "mending-wave", "tint": "#ffe3a0", "size": 0.5, "offset": [0, 0.08, 0] } } ] },
@@ -213,6 +277,9 @@
         "damage": {},
         "level": 27, "manaCost": 75,
         "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. It never runs out. Its last enhancement, Mass Revival, raises every downed ally in reach.",
+        "texts": {
+          "fr": { "description": "Relevez l'allié à terre le plus proche à moins de 30 m avec la moitié de sa santé, et avec votre temps de Brume, votre chaleur et votre souffle. Pendant les 6 secondes qui suivent, il subit moitié moins de dégâts. Il ne s'épuise jamais. Sa dernière amélioration, Résurrection de masse, relève tous les alliés à terre à portée.", "name": "Résurrection éternelle" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "resurrection-mass-revival" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.resurrection": 20, "Material_T4_Lapislazuli": 12, "Material_T4_FellMist": 4, "Material_T4_Nitrate": 6 } }
@@ -223,6 +290,9 @@
     "bless": {
       "name": "Bless",
       "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken.",
+      "texts": {
+        "fr": { "name": "Bénédiction", "description": "Votre camp à moins de 10 m, vous compris, est béni pendant une minute : 10 % de dégâts en plus et 20 % de dégâts subis en moins." }
+      },
       "cast": { "manaCost": 44, "vfx": { "name": "mending-bud", "tint": "#ffbe60" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffae54", "size": 0.66667, "offset": [0, 0.08, 0] },
         "effects": [ { "applies": "bless-blessing" } ] },
@@ -233,6 +303,9 @@
         "damage": {},
         "level": 15, "manaCost": 52,
         "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
+        "texts": {
+          "fr": { "description": "Votre camp à moins de 10 m, vous compris, est béni pendant une minute : 10 % de dégâts en plus et 20 % de dégâts subis en moins. Il ne s'épuise jamais. Sa dernière amélioration, Fortune, ajoute des chances de coup critique.", "name": "Bénédiction éternelle" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Increase_Crit_Chance_Magic_2", "bless-fortune" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }

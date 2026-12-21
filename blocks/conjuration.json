@@ -13,6 +13,9 @@
     "web-sticky-hide": {
       "name": "Sticky Hide",
       "description": "While Eternal Web is your selected spell, whoever hits you is caught in sticky strands: 70% slower for 2 seconds.",
+      "texts": {
+        "fr": { "name": "Peau collante", "description": "Tant que Toile d'araignée éternelle est votre sort sélectionné, quiconque vous frappe est pris dans des fils collants : 70 % plus lent pendant 2 secondes." }
+      },
       "value": "2s", "icon": "Perk_Max_Adder_Stamina_T1",
       "onHitTaken": [ { "applies": { "status": "web-stuck", "seconds": 2 } } ]
     },
@@ -20,6 +23,9 @@
     "spike-growth-thornmail": {
       "name": "Thornmail",
       "description": "While Eternal Spike Growth is your selected spell, whoever hits you takes 20 pierce damage and is snagged on thorns: 40% slower for 1.5 seconds.",
+      "texts": {
+        "fr": { "name": "Cotte d'épines", "description": "Tant que Croissance d'épines éternelle est votre sort sélectionné, quiconque vous frappe subit 20 dégâts perforants et s'accroche aux épines : 40 % plus lent pendant 1,5 seconde." }
+      },
       "value": "20", "icon": "Perk_Skill_Level_Mage_BloodLetting_1",
       "onHitTaken": [ { "damage": { "pierce": 20, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ]
     },
@@ -27,6 +33,9 @@
     "stinking-cloud-foul-breath": {
       "name": "Foul Breath",
       "description": "While Eternal Stinking Cloud is your selected spell, whoever hits you is sickened for 4 seconds: 6 poison damage a second and 20% slower.",
+      "texts": {
+        "fr": { "name": "Souffle fétide", "description": "Tant que Nuage nauséabond éternel est votre sort sélectionné, quiconque vous frappe tombe malade pendant 4 secondes : 6 dégâts de poison par seconde et 20 % plus lent." }
+      },
       "value": "4s", "icon": "Perk_DamageMod_Fog_All_Magical_5",
       "onHitTaken": [ { "applies": { "status": "stinking-cloud-sickened", "seconds": 4 } } ]
     },
@@ -34,6 +43,9 @@
     "spiritual-weapon-guardian-spirit": {
       "name": "Guardian Spirit",
       "description": "While Eternal Spiritual Weapon is your selected spell, you heal 6 health each time you are hit.",
+      "texts": {
+        "fr": { "name": "Esprit gardien", "description": "Tant que Arme spirituelle éternelle est votre sort sélectionné, vous récupérez 6 points de vie chaque fois que vous êtes touché." }
+      },
       "value": "6", "icon": "Perk_Skill_Level_Mage_TotemMastery_1",
       "onHitTaken": [ { "on": "caster", "heal": 6 } ]
     },
@@ -41,6 +53,9 @@
     "goodberry-wild-bounty": {
       "name": "Wild Bounty",
       "description": "While Eternal Goodberry is your selected spell, every heal you receive is 25% stronger.",
+      "texts": {
+        "fr": { "name": "Abondance sauvage", "description": "Tant que Baie nourricière éternelle est votre sort sélectionné, chaque soin que vous recevez est 25 % plus puissant." }
+      },
       "value": "25%", "icon": "Perk_Skill_Level_Mage_Healer_1",
       "modifies": { "64f85031-c300-5abf-9316-1fa874ccd279": 0.25 }
     },
@@ -48,6 +63,9 @@
     "word-of-recall-travellers-stride": {
       "name": "Traveller's Stride",
       "description": "While Eternal Word of Recall is your selected spell, you move 10% faster.",
+      "texts": {
+        "fr": { "name": "Pas du voyageur", "description": "Tant que Mot de retour éternel est votre sort sélectionné, vous vous déplacez 10 % plus vite." }
+      },
       "value": "10%", "icon": "Perk_Skill_Level_Mage_ManaCurrents_1",
       "modifies": { "move-speed": 0.1 }
     }
@@ -57,6 +75,9 @@
     // Web: stuck in the strands. The zone puts it on for 1 s every half second, so it lasts as long as they stand in the web.
     "web-stuck": {
       "name": "Stuck in a Web", "description": "Sticky strands hold it. It moves 70% slower.",
+      "texts": {
+        "fr": { "name": "Pris dans la toile", "description": "Des fils collants le retiennent. Il se déplace 70 % plus lentement." }
+      },
       "kind": "debuff", "seconds": 1,
       "modifies": { "move-speed": -0.7 },
       "onApply": [ { "vfx": { "name": "field-snare", "offset": [0, 0.12, 0] } } ]
@@ -64,6 +85,9 @@
     // Spike Growth: the thorns catch at it while it is in them.
     "spike-growth-snagged": {
       "name": "Snagged on Thorns", "description": "Thorns drag at it. It moves 40% slower.",
+      "texts": {
+        "fr": { "name": "Accroché aux épines", "description": "Des épines le retiennent. Il se déplace 40 % plus lentement." }
+      },
       "kind": "debuff", "seconds": 1.5,
       "modifies": { "move-speed": -0.4 },
       "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
@@ -71,6 +95,9 @@
     // Eternal Stinking Cloud's Foul Breath: poison for a few seconds.
     "stinking-cloud-sickened": {
       "name": "Sickened", "description": "A foul sickness. It takes 6 poison damage a second and moves 20% slower.",
+      "texts": {
+        "fr": { "name": "Malade", "description": "Une maladie fétide. Il subit 6 dégâts de poison par seconde et se déplace 20 % plus lentement." }
+      },
       "kind": "debuff", "seconds": 4, "look": "poison", "tickEvery": 1,
       "modifies": { "move-speed": -0.2 },
       "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
@@ -78,6 +105,9 @@
     // Goodberry: what eating one gives in the game's food slots. The instant heal is the berry's onEat.
     "goodberry-berry-fed": {
       "name": "Goodberry", "description": "A little health comes back every few seconds for a minute.",
+      "texts": {
+        "fr": { "name": "Baie nourricière", "description": "Un peu de santé revient toutes les quelques secondes pendant une minute." }
+      },
       "kind": "buff", "seconds": 60, "tickEvery": 3,
       "onTick": [ { "heal": 1 } ]
     },
@@ -85,18 +115,27 @@
     // out (not when a death, a leave or a cure ends it), ControlSpells selects the jump for the cast that started it.
     "word-of-recall-channel": {
       "name": "Recalling", "description": "In a few seconds you will be carried back to where you respawn.",
+      "texts": {
+        "fr": { "name": "Rappel en cours", "description": "Dans quelques secondes, vous serez ramené là où vous réapparaissez." }
+      },
       "kind": "buff", "seconds": 5
     },
     // Only a known ammo release can refund an asynchronous refusal. An Eternal or unknown release uses the original jump. Either refusal also
     // tells the player in chat (ControlSpells.RecallBlocked / RecallBlockedAmmo).
     "word-of-recall-jump-ammo": {
       "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "texts": {
+        "fr": { "name": "Ramené chez vous", "description": "Le mot est prononcé et vous êtes ramené chez vous." }
+      },
       "kind": "buff", "seconds": 2,
       "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
         "onFail": [ { "run": "more-spells.RecallBlockedAmmo", "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
     },
     "word-of-recall-jump": {
       "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "texts": {
+        "fr": { "name": "Ramené chez vous", "description": "Le mot est prononcé et vous êtes ramené chez vous." }
+      },
       "kind": "buff", "seconds": 2,
       "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
         "onFail": [ { "run": "more-spells.RecallBlocked" } ] } ]
@@ -108,6 +147,9 @@
     "goodberry-berry": {
       "name": "Goodberries",
       "description": "Magic berries. Each one heals a little at once and a little more over the next minute.",
+      "texts": {
+        "fr": { "name": "Baies nourricières", "description": "Des baies magiques. Chacune soigne un peu tout de suite, puis un peu plus pendant la minute qui suit." }
+      },
       "kind": "food", "feeds": "goodberry-berry-fed", "stack": 100,
       "onEat": [ { "heal": 12, "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0], "size": 0.6 } } ],
       "visual": { "like": "Food_T1_raw_fruit_Red_Berries" }
@@ -120,6 +162,9 @@
     "web": {
       "name": "Web", "level": 16,
       "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
+      "texts": {
+        "fr": { "name": "Toile d'araignée", "description": "Couvrez le sol choisi de fils collants pendant 12 secondes. Les ennemis qui s'y prennent se déplacent 70 % plus lentement tant qu'ils restent dans la toile." }
+      },
       "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
       "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
         "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
@@ -130,6 +175,9 @@
         "damage": {},
         "name": "Eternal Web", "level": 26, "manaCost": 38,
         "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
+        "texts": {
+          "fr": { "name": "Toile d'araignée éternelle", "description": "Couvrez le sol choisi de fils collants pendant 12 secondes. Les ennemis qui s'y prennent se déplacent 70 % plus lentement tant qu'ils restent dans la toile. Il ne s'épuise jamais. Sa dernière amélioration, Peau collante, empêtre quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "web-sticky-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
@@ -140,6 +188,9 @@
     "spike-growth": {
       "name": "Spike Growth", "level": 17,
       "description": "Raise a wide patch of thorns on the chosen ground for 14 seconds. Enemies in them take 14 pierce damage a second and move 40% slower.",
+      "texts": {
+        "fr": { "name": "Croissance d'épines", "description": "Faites pousser un large tapis d'épines sur le sol choisi pendant 14 secondes. Les ennemis qui s'y trouvent subissent 14 dégâts perforants par seconde et se déplacent 40 % plus lentement." }
+      },
       "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
         "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
@@ -149,6 +200,9 @@
       "eternal": {
         "name": "Eternal Spike Growth", "level": 27, "manaCost": 76,
         "description": "Raise a wide patch of thorns on the chosen ground for 14 seconds. Enemies in them take 14 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
+        "texts": {
+          "fr": { "name": "Croissance d'épines éternelle", "description": "Faites pousser un large tapis d'épines sur le sol choisi pendant 14 secondes. Les ennemis qui s'y trouvent subissent 14 dégâts perforants par seconde et se déplacent 40 % plus lentement. Il ne s'épuise jamais. Sa dernière amélioration, Cotte d'épines, blesse quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4", "spike-growth-thornmail" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
@@ -160,6 +214,9 @@
     "stinking-cloud": {
       "name": "Stinking Cloud", "level": 22,
       "description": "A wide, foul cloud hangs over the chosen ground for 12 seconds. Enemies in it take 15 poison damage a second plus 1% of their maximum health (at most 8 more, less on bosses) and stagger.",
+      "texts": {
+        "fr": { "name": "Nuage nauséabond", "description": "Un large nuage fétide plane sur le sol choisi pendant 12 secondes. Les ennemis qui s'y trouvent subissent 15 dégâts de poison par seconde plus 1 % de leur santé maximale (8 de plus au maximum, moins sur les boss) et chancellent." }
+      },
       "cast": { "aim": "ground", "manaCost": 82, "vfx": "spore-release" },
       "delivery": { "type": "zone", "radius": 7, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
         "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
@@ -170,6 +227,9 @@
       "eternal": {
         "name": "Eternal Stinking Cloud", "level": 32, "manaCost": 96,
         "description": "A wide, foul cloud hangs over the chosen ground for 12 seconds. Enemies in it take 15 poison damage a second plus 1% of their maximum health (at most 8 more, less on bosses) and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
+        "texts": {
+          "fr": { "name": "Nuage nauséabond éternel", "description": "Un large nuage fétide plane sur le sol choisi pendant 12 secondes. Les ennemis qui s'y trouvent subissent 15 dégâts de poison par seconde plus 1 % de leur santé maximale (8 de plus au maximum, moins sur les boss) et chancellent. Il ne s'épuise jamais. Sa dernière amélioration, Souffle fétide, rend malade quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "stinking-cloud-foul-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
@@ -185,6 +245,9 @@
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
       "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
+      "texts": {
+        "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes." }
+      },
       "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
         "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] } },
@@ -194,6 +257,9 @@
         "damage": {},
         "name": "Eternal Spiritual Weapon", "level": 34, "manaCost": 90,
         "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
+        "texts": {
+          "fr": { "name": "Arme spirituelle éternelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
@@ -204,6 +270,9 @@
     "goodberry": {
       "name": "Goodberry", "level": 5,
       "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
+      "texts": {
+        "fr": { "name": "Baie nourricière", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange." }
+      },
       "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
       "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0.4] }, "gives": { "item": "goodberry-berry", "count": 10 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 4,
@@ -212,6 +281,9 @@
         "damage": {},
         "name": "Eternal Goodberry", "level": 15, "manaCost": 22,
         "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten. It never runs out. Its last enhancement, Wild Bounty, makes every heal you receive stronger.",
+        "texts": {
+          "fr": { "name": "Baie nourricière éternelle", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange. Il ne s'épuise jamais. Sa dernière amélioration, Abondance sauvage, renforce tous les soins que vous recevez." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "goodberry-wild-bounty" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.goodberry": 20, "Material_T2_Amber": 8, "Material_T2_Glow_Dust": 6 } }
@@ -224,6 +296,9 @@
     "word-of-recall": {
       "name": "Word of Recall", "level": 26,
       "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",
+      "texts": {
+        "fr": { "name": "Mot de retour", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Si aucun point de réapparition n'est trouvé, le sort vous est rendu." }
+      },
       "cast": { "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "tint": "#ffbc79", "offset": [0, 0.13, 0] }, "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -232,6 +307,9 @@
         "damage": {},
         "name": "Eternal Word of Recall", "level": 36, "manaCost": 45,
         "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. It never runs out. Its last enhancement, Traveller's Stride, makes you move faster.",
+        "texts": {
+          "fr": { "name": "Mot de retour éternel", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Il ne s'épuise jamais. Sa dernière amélioration, Pas du voyageur, vous fait vous déplacer plus vite." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "word-of-recall-travellers-stride" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.word-of-recall": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 8, "Material_T6_Aquamarine_Dust": 4 } }

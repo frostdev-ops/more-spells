@@ -16,6 +16,9 @@
     "thorn-lash-barbed-hide": {
       "name": "Barbed Hide",
       "description": "While Eternal Thorn Lash is your selected spell, whoever hits you is rooted by thorns for 1 second.",
+      "texts": {
+        "fr": { "name": "Peau barbelée", "description": "Tant que Fouet d'épines éternel est votre sort sélectionné, quiconque vous frappe est pris dans les épines pendant 1 seconde." }
+      },
       "value": "1s", "icon": "Perk_Skill_Level_Mage_BloodLetting_1",
       "onHitTaken": [ { "applies": { "status": "thorn-lash-rooted", "seconds": 1 } } ]
     },
@@ -23,6 +26,9 @@
     "gust-of-wind-gale-ward": {
       "name": "Gale Ward",
       "description": "While Eternal Gust of Wind is your selected spell, whoever hits you is blown back and flinches.",
+      "texts": {
+        "fr": { "name": "Garde du vent", "description": "Tant que Bourrasque éternelle est votre sort sélectionné, quiconque vous frappe est repoussé et chancelle." }
+      },
       "icon": "Perk_Skill_Level_Mage_Thunder_1",
       "onHitTaken": [ { "knockback": "big", "flinch": "light" } ]
     },
@@ -30,6 +36,9 @@
     "hold-person-numbing-touch": {
       "name": "Numbing Touch",
       "description": "While Eternal Hold Person is your selected spell, 1 hit in 5 you take holds whoever dealt it for 1.5 seconds: a creature is stunned, a player can't move.",
+      "texts": {
+        "fr": { "name": "Toucher engourdissant", "description": "Tant qu'Immobilisation de personne éternelle est votre sort sélectionné, 1 coup sur 5 que vous recevez immobilise son auteur pendant 1,5 seconde : une créature est paralysée, un joueur ne peut plus bouger." }
+      },
       "value": "20%", "icon": "Perk_Skill_Level_Mage_Frost_1",
       "onHitTaken": [ { "chance": 0.2, "applies": { "status": "hold-person-held", "seconds": 1.5 } } ]
     },
@@ -37,6 +46,9 @@
     "slow-borrowed-time": {
       "name": "Borrowed Time",
       "description": "While Eternal Slow is your selected spell, your spells charge 15% faster.",
+      "texts": {
+        "fr": { "name": "Temps emprunté", "description": "Tant que Lenteur éternelle est votre sort sélectionné, vos sorts se chargent 15 % plus vite." }
+      },
       "value": "15%", "icon": "Perk_Skill_Level_Mage_QuickCharge_1",
       "modifies": { "spell-charge-time": -0.15 }
     },
@@ -44,6 +56,9 @@
     "longstrider-easy-breath": {
       "name": "Easy Breath",
       "description": "While Eternal Longstrider is your selected spell, sprinting costs 25% less stamina.",
+      "texts": {
+        "fr": { "name": "Souffle aisé", "description": "Tant que Grande foulée éternelle est votre sort sélectionné, le sprint coûte 25 % d'endurance en moins." }
+      },
       "value": "25%", "icon": "Perk_Recharge_Stamina_T1",
       "modifies": { "stamina-use-sprint": -0.25 }
     },
@@ -51,6 +66,9 @@
     "feather-fall-light-step": {
       "name": "Light Step",
       "description": "While Eternal Feather Fall is your selected spell, climbing costs 25% less stamina.",
+      "texts": {
+        "fr": { "name": "Pas léger", "description": "Tant que Feuille morte éternelle est votre sort sélectionné, l'escalade coûte 25 % d'endurance en moins." }
+      },
       "value": "25%", "icon": "Perk_Max_Adder_Stamina_T1",
       "modifies": { "stamina-use-climb": -0.25 }
     },
@@ -58,6 +76,9 @@
     "haste-quick-feet": {
       "name": "Quick Feet",
       "description": "While Eternal Haste is your selected spell, you sprint 15% faster.",
+      "texts": {
+        "fr": { "name": "Pieds légers", "description": "Tant que Hâte éternelle est votre sort sélectionné, vous sprintez 15 % plus vite." }
+      },
       "value": "15%", "icon": "Perk_Skill_Level_Mage_SleightOfHand_1",
       "modifies": { "sprint-speed-mps": 1.2 }
     },
@@ -65,6 +86,9 @@
     "fly-wind-rider": {
       "name": "Wind Rider",
       "description": "While Eternal Fly is your selected spell, gliding costs 30% less stamina.",
+      "texts": {
+        "fr": { "name": "Chevaucheur des vents", "description": "Tant que Vol éternel est votre sort sélectionné, le vol plané coûte 30 % d'endurance en moins." }
+      },
       "value": "30%", "icon": "Perk_Skill_Level_Mage_ArcaneDeflection_1",
       "modifies": { "stamina-use-glide": -0.3 }
     },
@@ -72,6 +96,9 @@
     "light-radiance": {
       "name": "Radiance",
       "description": "While Eternal Light is your selected spell, you deal 15% more damage to the Fell.",
+      "texts": {
+        "fr": { "name": "Rayonnement", "description": "Tant que Lumière éternelle est votre sort sélectionné, vous infligez 15 % de dégâts en plus aux Déchus." }
+      },
       "value": "15%", "icon": "Perk_Skill_Level_Mage_RadiantAura_1",
       "modifies": { "damage-vs-fell": 0.15 }
     }
@@ -81,6 +108,9 @@
     // Thorn Lash's Barbed Hide: rooted to the spot (32.37 Controls: no moving at all).
     "thorn-lash-rooted": {
       "name": "Rooted by Thorns", "description": "Thorns hold it fast. It cannot move.",
+      "texts": {
+        "fr": { "name": "Pris dans les épines", "description": "Des épines le retiennent. Il ne peut pas bouger." }
+      },
       "kind": "debuff", "seconds": 1, "controls": "root",
       "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
     },
@@ -89,6 +119,9 @@
     // It takes the game's stunned icon.
     "hold-person-held": {
       "name": "Held", "description": "Bound in crimson crystal: it can't move, and a creature can't act.",
+      "texts": {
+        "fr": { "name": "Immobilisé", "description": "Pris dans un cristal pourpre : il ne peut pas bouger, et une créature ne peut pas agir." }
+      },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
       "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
@@ -97,23 +130,35 @@
     // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
     "slow-slowed": {
       "name": "Slowed", "description": "Its feet drag. It moves 50% slower.",
+      "texts": {
+        "fr": { "name": "Ralenti", "description": "Ses pieds traînent. Il se déplace 50 % plus lentement." }
+      },
       "kind": "debuff", "seconds": 15,
       "modifies": { "move-speed": -0.5 }
     },
     // Longstrider: 10 minutes of a longer stride.
     "longstrider-stride": {
       "name": "Longstrider", "description": "A longer stride. You move 15% faster.",
+      "texts": {
+        "fr": { "name": "Grande foulée", "description": "Une foulée plus longue. Vous vous déplacez 15 % plus vite." }
+      },
       "kind": "buff", "seconds": 600,
       "modifies": { "move-speed": 0.15 }
     },
     // Feather Fall: no damage from a fall, while it lasts. The rule is in src/Impacts/ControlSpells.cs: it reads this buff (and fly-flight, fly-landing).
     "feather-fall-ward": {
       "name": "Feather Fall", "description": "You land softly from any height.",
+      "texts": {
+        "fr": { "name": "Feuille morte", "description": "Vous atterrissez en douceur, de n'importe quelle hauteur." }
+      },
       "kind": "buff", "seconds": 60
     },
     // Haste: quicker feet and quicker swings (the native sets the swing speed), then a short slump.
     "haste-quickened": {
       "name": "Haste", "description": "You move 30% faster and swing, shoot and work 30% faster. When it ends you are drained for a few seconds.",
+      "texts": {
+        "fr": { "name": "Hâte", "description": "Vous vous déplacez 30 % plus vite, et frappez, tirez et travaillez 30 % plus vite. À la fin, vous êtes épuisé pendant quelques secondes." }
+      },
       "kind": "buff", "seconds": 30,
       "modifies": { "move-speed": 0.3 },
       "onApply": [ { "run": "more-spells.HasteOn" } ],
@@ -121,6 +166,9 @@
     },
     "haste-lethargy": {
       "name": "Lethargy", "description": "The haste has left you drained. You move 30% slower.",
+      "texts": {
+        "fr": { "name": "Léthargie", "description": "La hâte vous a épuisé. Vous vous déplacez 30 % plus lentement." }
+      },
       "kind": "debuff", "seconds": 5,
       "modifies": { "move-speed": -0.3 }
     },
@@ -128,16 +176,25 @@
     // src/Impacts/ControlSpells.cs turns it on when the status is gained and off when it ends, by any way (BuffGainedEvent, BuffEndedEvent).
     "fly-flight": {
       "name": "Fly", "description": "You fly: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you.",
+      "texts": {
+        "fr": { "name": "Vol", "description": "Vous volez : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas." }
+      },
       "kind": "buff", "seconds": 30,
       "onExpire": [ { "applies": "fly-landing" } ]
     },
     "fly-landing": {
       "name": "Soft Landing", "description": "The spell lets go gently. You take no damage from a fall.",
+      "texts": {
+        "fr": { "name": "Atterrissage en douceur", "description": "Le sort vous lâche en douceur. Vous ne subissez aucun dégât de chute." }
+      },
       "kind": "buff", "seconds": 10
     },
     // Light: a mote of light follows over the shoulder for 10 minutes.
     "light-orb": {
       "name": "Light", "description": "A mote of light floats over your shoulder.",
+      "texts": {
+        "fr": { "name": "Lumière", "description": "Une parcelle de lumière flotte au-dessus de votre épaule." }
+      },
       "kind": "buff", "seconds": 600
     }
   },
@@ -163,6 +220,9 @@
     "thorn-lash": {
       "name": "Thorn Lash", "level": 8,
       "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
+      "texts": {
+        "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." }
+      },
       "cast": { "manaCost": 38, "vfx": "spore-release" },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
         "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
@@ -172,6 +232,9 @@
       "eternal": {
         "name": "Eternal Thorn Lash", "level": 18, "manaCost": 44,
         "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you. It never runs out. Its last enhancement, Barbed Hide, roots whoever hits you for a moment.",
+        "texts": {
+          "fr": { "name": "Fouet d'épines éternel", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous. Il ne s'épuise jamais. Sa dernière amélioration, Peau barbelée, immobilise un instant quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "thorn-lash-barbed-hide" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.thorn-lash": 20, "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 4 } }
@@ -183,6 +246,9 @@
     "gust-of-wind": {
       "name": "Gust of Wind", "level": 15,
       "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
+      "texts": {
+        "fr": { "name": "Bourrasque", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât." }
+      },
       "cast": { "manaCost": 16, "vfx": "gust-thread" },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
         "vfxAhead": 3.5, "vfx": { "name": "field-gust", "offset": [0, 0.65, 0] },
@@ -194,6 +260,9 @@
         "damage": {},
         "name": "Eternal Gust of Wind", "level": 25, "manaCost": 20,
         "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage. It never runs out. Its last enhancement, Gale Ward, blows back whoever hits you.",
+        "texts": {
+          "fr": { "name": "Bourrasque éternelle", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât. Il ne s'épuise jamais. Sa dernière amélioration, Garde du vent, repousse quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3", "gust-of-wind-gale-ward" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.gust-of-wind": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Feather": 6 } }
@@ -204,6 +273,9 @@
     "hold-person": {
       "name": "Hold Person", "level": 25,
       "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move.",
+      "texts": {
+        "fr": { "name": "Immobilisation de personne", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger." }
+      },
       "cast": { "manaCost": 38, "vfx": { "name": "cast-filament", "tint": "#f2476a" } },
       "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
         "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 } } ] },
@@ -213,6 +285,9 @@
         "damage": {},
         "name": "Eternal Hold Person", "level": 34, "manaCost": 46,
         "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move. It never runs out. Its last enhancement, Numbing Touch, sometimes holds whoever hits you.",
+        "texts": {
+          "fr": { "name": "Immobilisation de personne éternelle", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger. Il ne s'épuise jamais. Sa dernière amélioration, Toucher engourdissant, immobilise parfois quiconque vous frappe." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4", "hold-person-numbing-touch" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.hold-person": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
@@ -224,6 +299,9 @@
     "slow": {
       "name": "Slow", "level": 21,
       "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds.",
+      "texts": {
+        "fr": { "name": "Lenteur", "description": "Le temps ralentit sur le sol que vous visez. Les ennemis pris dedans se déplacent 50 % plus lentement pendant 15 secondes." }
+      },
       "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
@@ -234,6 +312,9 @@
         "damage": {},
         "name": "Eternal Slow", "level": 31, "manaCost": 48,
         "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds. It never runs out. Its last enhancement, Borrowed Time, makes your spells charge faster.",
+        "texts": {
+          "fr": { "name": "Lenteur éternelle", "description": "Le temps ralentit sur le sol que vous visez. Les ennemis pris dedans se déplacent 50 % plus lentement pendant 15 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Temps emprunté, fait se charger vos sorts plus vite." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
@@ -244,6 +325,9 @@
     "longstrider": {
       "name": "Longstrider", "level": 6,
       "description": "Your stride lengthens. You move 15% faster for 10 minutes.",
+      "texts": {
+        "fr": { "name": "Grande foulée", "description": "Votre foulée s'allonge. Vous vous déplacez 15 % plus vite pendant 10 minutes." }
+      },
       "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "offset": [0, 0.17, 0] }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -252,6 +336,9 @@
         "damage": {},
         "name": "Eternal Longstrider", "level": 16, "manaCost": 14,
         "description": "Your stride lengthens. You move 15% faster for 10 minutes. It never runs out. Its last enhancement, Easy Breath, makes sprinting cost less stamina.",
+        "texts": {
+          "fr": { "name": "Grande foulée éternelle", "description": "Votre foulée s'allonge. Vous vous déplacez 15 % plus vite pendant 10 minutes. Il ne s'épuise jamais. Sa dernière amélioration, Souffle aisé, rend le sprint moins coûteux en endurance." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2", "longstrider-easy-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.longstrider": 20, "Material_T2_Amber": 10, "Material_T2_Glow_Dust": 8 } }
@@ -262,6 +349,9 @@
     "feather-fall": {
       "name": "Feather Fall", "level": 7,
       "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall.",
+      "texts": {
+        "fr": { "name": "Feuille morte", "description": "Vous et vos amis à moins de dix mètres tombez comme des plumes pendant une minute et ne subissez aucun dégât de chute." }
+      },
       "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends",
         "effects": [ { "vfx": { "name": "field-feathers", "offset": [0, 1.28, 0] }, "applies": "feather-fall-ward" } ] },
@@ -271,6 +361,9 @@
         "damage": {},
         "name": "Eternal Feather Fall", "level": 17, "manaCost": 15,
         "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall. It never runs out. Its last enhancement, Light Step, makes climbing cost less stamina.",
+        "texts": {
+          "fr": { "name": "Feuille morte éternelle", "description": "Vous et vos amis à moins de dix mètres tombez comme des plumes pendant une minute et ne subissez aucun dégât de chute. Il ne s'épuise jamais. Sa dernière amélioration, Pas léger, rend l'escalade moins coûteuse en endurance." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2", "feather-fall-light-step" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.feather-fall": 20, "Material_T2_Amber": 8, "Material_T2_CorruptedBoarTusk": 3 } }
@@ -281,6 +374,9 @@
     "haste": {
       "name": "Haste", "level": 23,
       "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds.",
+      "texts": {
+        "fr": { "name": "Hâte", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes." }
+      },
       "cast": { "manaCost": 48, "vfx": { "name": "cast-filament", "tint": "#ffa85c" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "impact-clap", "size": 0.35, "tint": "#ffad4a", "offset": [0, 0.18, 0] }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -289,6 +385,9 @@
         "damage": {},
         "name": "Eternal Haste", "level": 33, "manaCost": 56,
         "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds. It never runs out. Its last enhancement, Quick Feet, makes your sprint faster.",
+        "texts": {
+          "fr": { "name": "Hâte éternelle", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Pieds légers, accélère votre sprint." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1", "haste-quick-feet" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.haste": 20, "Material_T4_Lapislazuli": 10, "Material_T4_Sulfur": 6, "Material_T4_Nitrate": 4 } }
@@ -301,6 +400,9 @@
     "fly": {
       "name": "Fly", "level": 37,
       "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
+      "texts": {
+        "fr": { "name": "Vol", "description": "Vous volez pendant 30 secondes : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas jusqu'à 10 secondes après la fin. Ne fonctionne que sur les serveurs qui autorisent le vol ; ailleurs, le sort vous est rendu." }
+      },
       "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -309,6 +411,9 @@
         "damage": {},
         "name": "Eternal Fly", "level": 44, "manaCost": 88,
         "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
+        "texts": {
+          "fr": { "name": "Vol éternel", "description": "Vous volez pendant 30 secondes : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas jusqu'à 10 secondes après la fin. Ne fonctionne que sur les serveurs qui autorisent le vol. Il ne s'épuise jamais. Sa dernière amélioration, Chevaucheur des vents, rend le vol plané moins coûteux en endurance." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "fly-wind-rider" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.fly": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Aquamarine_Dust": 6, "Material_T6_Pearl": 4 } }
@@ -319,6 +424,9 @@
     "light": {
       "name": "Light", "level": 5,
       "description": "A mote of light follows over your shoulder for 10 minutes.",
+      "texts": {
+        "fr": { "name": "Lumière", "description": "Une parcelle de lumière vous suit par-dessus l'épaule pendant 10 minutes." }
+      },
       "cast": { "manaCost": 3, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "self", "effects": [ { "vfx": { "name": "ward-flare", "tint": "#ffeab4", "offset": [0.45, 1.94, 0], "size": 0.48 }, "applies": "light-orb" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -327,6 +435,9 @@
         "damage": {},
         "name": "Eternal Light", "level": 15, "manaCost": 3,
         "description": "A mote of light follows over your shoulder for 10 minutes. It never runs out. Its last enhancement, Radiance, adds damage against the Fell.",
+        "texts": {
+          "fr": { "name": "Lumière éternelle", "description": "Une parcelle de lumière vous suit par-dessus l'épaule pendant 10 minutes. Il ne s'épuise jamais. Sa dernière amélioration, Rayonnement, ajoute des dégâts contre les Déchus." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2", "light-radiance" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.light": 20, "Material_T2_Glow_Dust": 10, "Material_T2_Amber": 6 } }

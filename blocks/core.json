@@ -12,12 +12,18 @@
     // nothing (Kiln's stun: the game's long stun, then its AI held); a player is only rooted, so the text promises no more than that.
     "ice-beam-freeze": {
       "name": "Frozen", "description": "Frozen in place for a moment.",
+      "texts": {
+        "fr": { "name": "Gelé", "description": "Gelé sur place pendant un instant." }
+      },
       "kind": "debuff", "seconds": 1.5, "look": "frost",
       "controls": "stun", "tags": ["frost", "stun"]
     },
     // Eternal Blink's signature perk: a short burst of speed.
     "blink-eternal-slipstream-haste": {
       "name": "Slipstream", "description": "You move 30% faster.",
+      "texts": {
+        "fr": { "name": "Sillage", "description": "Vous vous déplacez 30 % plus vite." }
+      },
       "kind": "buff", "seconds": 4,
       "modifies": { "move-speed": 0.3 }
     }
@@ -28,6 +34,9 @@
     "fire-breath-wildfire": {
       "name": "Wildfire",
       "description": "A foe you kill bursts into flame and sets those close to it burning.",
+      "texts": {
+        "fr": { "name": "Feu sauvage", "description": "Un ennemi que vous tuez s'embrase et met le feu à ceux qui l'entourent." }
+      },
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_Fireball_1",
                               "effects": [ { "applies": { "status": "0x25e2886a", "seconds": 6 } } ] } } ]
@@ -36,6 +45,9 @@
     "ice-beam-shatter": {
       "name": "Shatter",
       "description": "A foe you kill shatters into ice that hurts and slows those close to it.",
+      "texts": {
+        "fr": { "name": "Éclatement", "description": "Un ennemi que vous tuez vole en éclats de glace qui blessent et ralentissent ceux qui l'entourent." }
+      },
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
       "onKill": [ { "area": { "radius": 4, "vfx": { "name": "impact-fracture", "size": 1.33 },
                               "effects": [ { "damage": { "ice": 40 }, "flinch": "light", "applies": { "status": "0xa738df45", "seconds": 4 } } ] } } ]
@@ -44,6 +56,9 @@
     "meteor-aftershock": {
       "name": "Aftershock",
       "description": "Your hits have a 20% chance to stun the foe for 2 seconds.",
+      "texts": {
+        "fr": { "name": "Réplique", "description": "Vos coups ont 20 % de chances de paralyser l'ennemi pendant 2 secondes." }
+      },
       "value": "20%",
       "icon": "Perk_RangedCombat_Charge_Duration_10",
       "onHit": [ { "chance": 0.2, "applies": { "status": "0xa031530b", "seconds": 2 } } ]
@@ -52,6 +67,9 @@
     "drain-life-soul-harvest": {
       "name": "Soul Harvest",
       "description": "Each foe you kill gives you 30 mana.",
+      "texts": {
+        "fr": { "name": "Moisson d'âmes", "description": "Chaque ennemi que vous tuez vous rend 30 points de mana." }
+      },
       "value": "30",
       "icon": "Perk_Mana_Cost_Mod_10",
       "onKill": [ { "on": "caster", "restores": { "mana": 30 }, "vfx": "game:VFX_Skill_BloodMagic_Trigger" } ]
@@ -60,6 +78,9 @@
     "blink-eternal-slipstream": {
       "name": "Slipstream",
       "description": "When you are hit, a 20% chance to move 30% faster for 4 seconds.",
+      "texts": {
+        "fr": { "name": "Sillage", "description": "Quand vous êtes touché, 20 % de chances de vous déplacer 30 % plus vite pendant 4 secondes." }
+      },
       "value": "20%",
       "icon": "Perk_Max_Adder_Stamina_T6",
       "onHitTaken": [ { "chance": 0.2, "on": "caster", "applies": "blink-eternal-slipstream-haste" } ]
@@ -79,6 +100,9 @@
     "blink": {
       "name": "Blink", "level": 16,
       "description": "Aim at the ground up to 25 m away and release to jump to the final ring position. If you can't get there, you keep the charge.",
+      "texts": {
+        "fr": { "name": "Clignotement", "description": "Visez le sol jusqu'à 25 m et relâchez pour sauter à la dernière position de l'anneau. Si vous ne pouvez pas y aller, vous gardez la charge." }
+      },
       "cast": { "manaCost": 44, "aim": "ground", "aimRange": 25, "aimRadius": 1, "vfx": "blink-thread" },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.Blink", "vfx": { "name": "impact-blink", "offset": [0, 0.12, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -87,6 +111,9 @@
         "damage": {},
         "name": "Eternal Blink", "level": 38, "manaCost": 56,
         "description": "Aim at the ground up to 35 m away and release to jump to the final ring position. It never runs out.",
+        "texts": {
+          "fr": { "name": "Clignotement éternel", "description": "Visez le sol jusqu'à 35 m et relâchez pour sauter à la dernière position de l'anneau. Il ne s'épuise jamais." }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_RangedCombat_Charge_Duration_10", "Perk_Mana_Cost_Mod_5", "Perk_Mana_Cost_Mod_10",
                    "blink-eternal-slipstream" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

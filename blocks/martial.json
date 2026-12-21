@@ -15,18 +15,27 @@
     // Code 11: read by the code when the mark lands and a kill pays out.
     "hunters-mark-quarry": {
       "name": "Quarry", "description": "When a creature you marked with Hunter's Mark dies, you get 20 stamina back too.",
+      "texts": {
+        "fr": { "name": "Gibier", "description": "Quand une créature que vous avez marquée avec Marque du chasseur meurt, vous récupérez aussi 20 points d'endurance." }
+      },
       "value": "20", "icon": "Perk_Leech_OnDamage_Dealt_Absolute_Mana_Wpn_T3",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 11 }
     },
     // Code 12.
     "searing-strike-spread": {
       "name": "Spreading Flame", "description": "While Searing Strike lasts, each hit also sets every foe within 3 m of the one you hit burning.",
+      "texts": {
+        "fr": { "name": "Flamme propagée", "description": "Tant que dure Frappe ardente, chaque coup embrase aussi chaque ennemi à moins de 3 m de celui que vous touchez." }
+      },
       "value": "3", "icon": "Perk_DamageMod_Fire_All_Magical_10",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 12 }
     },
     // Code 13.
     "thunder-strike-arc": {
       "name": "Arc", "description": "While Thunder Strike lasts, each hit also sends lightning through every foe within 5 m of the one you hit, that one too: 8 lightning damage each.",
+      "texts": {
+        "fr": { "name": "Arc", "description": "Tant que dure Frappe tonitruante, chaque coup envoie aussi la foudre à travers chaque ennemi à moins de 5 m de celui que vous touchez, lui compris : 8 dégâts de foudre chacun." }
+      },
       "value": "8", "icon": "Perk_DamageMod_Lightning_All_Magical_10",
       "modifies": { "0c7b5b67-faa3-5138-b8f3-2ea12fd7d75f": 13 }
     }
@@ -36,10 +45,12 @@
     // What the signature perks cast when their Eternal is cast (see blocks/abjuration.json): the extra "ready" status of the Strike.
     "searing-strike-spread-cast": {
       "name": "Spreading Flame", "aim": "self",
+      "texts": { "fr": { "name": "Flamme propagée" } },
       "delivery": { "type": "self", "effects": [ { "applies": "searing-strike-spread-ready" } ] }
     },
     "thunder-strike-arc-cast": {
       "name": "Arc", "aim": "self",
+      "texts": { "fr": { "name": "Arc" } },
       "delivery": { "type": "self", "effects": [ { "applies": "thunder-strike-arc-ready" } ] }
     }
   },
@@ -49,6 +60,9 @@
     // from the damage a hit does), on physical, magical and poison, which between them are every kind of damage.
     "hunters-mark-mark": {
       "name": "Hunter's Mark", "description": "Marked as prey: it takes 20% more damage from everything.",
+      "texts": {
+        "fr": { "name": "Marque du chasseur", "description": "Marqué comme proie : subit 20 % de dégâts en plus de toutes les sources." }
+      },
       "kind": "debuff", "seconds": 30,
       "vfx": { "name": "mending-quarry", "slot": "head", "offset": [0, 0.16, 0] },
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
@@ -58,6 +72,9 @@
     // tool does not). Each hit does 10 fire damage at once and sets what it hit burning; a burning foe hit again burns from the start.
     "searing-strike-ready": {
       "name": "Searing Strike", "description": "Your melee and ranged hits burn: extra fire damage, and the target is set alight.",
+      "texts": {
+        "fr": { "name": "Frappe ardente", "description": "Vos coups de mêlée et à distance brûlent : dégâts de feu en plus, et la cible s'embrase." }
+      },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
@@ -69,12 +86,18 @@
     // other cleanse of fire takes it off.
     "searing-strike-burn": {
       "name": "Burning", "description": "Searing fire eats at it.",
+      "texts": {
+        "fr": { "name": "Embrasé", "description": "Un feu ardent le dévore." }
+      },
       "kind": "debuff", "seconds": 4.5, "tickEvery": 1, "look": "fire", "tags": [ "fire" ],
       "onTick": [ { "damage": { "fire": 4, "flat": true }, "flinch": "none" } ]
     },
     // Eternal Searing Strike: a second "ready" status, the same 12 s and the same hits; each sets every foe within 3 m of what was hit burning.
     "searing-strike-spread-ready": {
       "name": "Spreading Flame", "description": "Your melee and ranged hits also set every foe within 3 m of the target alight.",
+      "texts": {
+        "fr": { "name": "Flamme propagée", "description": "Vos coups de mêlée et à distance embrasent aussi chaque ennemi à moins de 3 m de la cible." }
+      },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
@@ -84,6 +107,9 @@
     // fighter's foe out of reach).
     "thunder-strike-ready": {
       "name": "Thunder Strike", "description": "Your melee and ranged hits thunder: extra lightning damage, and they push the target back.",
+      "texts": {
+        "fr": { "name": "Frappe tonitruante", "description": "Vos coups de mêlée et à distance tonnent : dégâts de foudre en plus, et ils repoussent la cible." }
+      },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
@@ -92,6 +118,9 @@
     // Eternal Thunder Strike: a second "ready" status, the same 12 s; each hit's lightning also arcs, 8 to every foe within 5 m of what was hit.
     "thunder-strike-arc-ready": {
       "name": "Arc", "description": "Your melee and ranged hits also send lightning through every foe within 5 m of the target, the target too: 8 lightning damage each.",
+      "texts": {
+        "fr": { "name": "Arc", "description": "Vos coups de mêlée et à distance envoient aussi la foudre à travers chaque ennemi à moins de 5 m de la cible, la cible comprise : 8 dégâts de foudre chacun." }
+      },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 5, "affects": "enemies",
@@ -105,6 +134,9 @@
     "hunters-mark": {
       "name": "Hunter's Mark",
       "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana.",
+      "texts": {
+        "fr": { "name": "Marque du chasseur", "description": "Marque ce que touche le trait pendant 30 secondes : la cible subit 20 % de dégâts en plus, et si elle meurt marquée, vous récupérez 10 points de mana." }
+      },
       "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#87dc65" } },
       "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "vfx": "game:Projectile_Player_ArrowT2_Flare", "homing": { "turnSpeed": 60 },
         "onHit": [ { "run": "more-spells.HuntersMarkApply", "applies": "hunters-mark-mark" } ] },
@@ -115,6 +147,9 @@
         "damage": {},
         "level": 15, "manaCost": 35,
         "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana. It never runs out. Its last enhancement, Quarry, gives stamina back too.",
+        "texts": {
+          "fr": { "description": "Marque ce que touche le trait pendant 30 secondes : la cible subit 20 % de dégâts en plus, et si elle meurt marquée, vous récupérez 10 points de mana. Il ne s'épuise jamais. Sa dernière amélioration, Gibier, rend aussi de l'endurance.", "name": "Marque du chasseur éternelle" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "hunters-mark-quarry" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.hunters-mark": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
@@ -125,6 +160,9 @@
     "searing-strike": {
       "name": "Searing Strike",
       "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds.",
+      "texts": {
+        "fr": { "name": "Frappe ardente", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 10 dégâts de feu et embrase la cible : 4 dégâts de feu par seconde pendant 4 secondes." }
+      },
       "cast": { "manaCost": 48, "chargeSeconds": 0.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
@@ -135,6 +173,9 @@
         "damage": {},
         "level": 17, "manaCost": 56,
         "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
+        "texts": {
+          "fr": { "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 10 dégâts de feu et embrase la cible : 4 dégâts de feu par seconde pendant 4 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Flamme propagée, propage l'embrasement.", "name": "Frappe ardente éternelle" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
@@ -145,6 +186,9 @@
     "thunder-strike": {
       "name": "Thunder Strike",
       "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back.",
+      "texts": {
+        "fr": { "name": "Frappe tonitruante", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 15 dégâts de foudre et repousse la cible." }
+      },
       "cast": { "manaCost": 44, "chargeSeconds": 0.5, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
@@ -155,6 +199,9 @@
         "damage": {},
         "level": 17, "manaCost": 52,
         "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
+        "texts": {
+          "fr": { "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 15 dégâts de foudre et repousse la cible. Il ne s'épuise jamais. Sa dernière amélioration, Arc, envoie la foudre aux ennemis autour d'elle.", "name": "Frappe tonitruante éternelle" }
+        },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
