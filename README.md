@@ -53,6 +53,15 @@ their item IDs and recipes.
   them as before. Eternal Sunburst's Healing Light heals you 3 a second for each foe in the light.
 - **Wall of Fire** stands where you aim, up to 30 m away: a 15 m wall from side to side across your view, level, that follows the
   ground's slope. With no ground in reach under your aim, no wall rises, and the cast is still used up.
+- **French and German.** Players whose game is set to French or German now read More Spells in their language: every spell and
+  Eternal name and description, the Fire Breath, Ice Beam, Meteor and Drain Life items, the statuses, perks and signature perks, the
+  Alchemist's tab and headings, the `/spells` guide and every chat line (Fly, Word of Recall, Resurrection and Orbital Strike). The
+  words follow the game's own: Brume and Miasma for Shroud, Bâton and Magierstab for staff, éternel and Ewiger for Eternal. Each player
+  gets their own language, so a French and a German player on one server each read theirs. Other languages stay in English. If a word
+  reads wrong in game, please tell us.
+- **The spells have their own tab at the Alchemist.** The school headings moved out of the Ammo tab into a new **Spells** tab (Sorts,
+  Zauber) with the Ammo tab's icon, in the same order: each school, each spell's charges just before its Eternal. If other mods have
+  already filled the Alchemist's tabs, the headings go into the Ammo tab as before.
 
 See [BALANCE.md](docs/BALANCE.md#030) for every old and new number and the reasons.
 

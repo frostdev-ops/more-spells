@@ -23,6 +23,36 @@ an API that 33.23 doesn't ship.
   (`ray-of-frost-chill`, `ray-of-frost-trail`), so two files can never clash.
 - Display names from the 5e SRD (CC-BY-4.0). Spells outside the SRD use our own name (README table).
 
+## Translations (French and German, 0.3.0)
+Everything a player reads has French and German. English stays where it is: `name` and `description` in the blocks, `displayName` and
+`description` in `content/core.json`, and the code's lines (chat, `/spells`, the Alchemist's tab and headings) in `i18n/en.json`.
+- **The tables are the source.** `i18n/fr.json` and `i18n/de.json` hold one entry per English text: `"spells/fly/name": { "en": "Fly",
+  "text": "Vol" }`. The key is the section, the block and the field (`spells/<spell>/eternal/name` for an Eternal,
+  `content/<item>/name` for a copied spell, `chat/...`, `guide/...`, `orbital/...`, `menu/...` for the code). `en` is the English
+  the translation was made from.
+- **The blocks carry copies.** `python3 -I tools/translations.py --write` writes each table's texts into the blocks' `"texts"`
+  maps (Kiln 33.23 reads those) and puts the tables in the source order. Never edit a `"texts"` map by hand: the next `--write`
+  replaces it. The code reads its lines from the tables, which are built into the mod as resources.
+- **Change a text:** edit the English, run `python3 -I tools/translations.py`. It lists each entry whose English changed (stale),
+  is missing or is no longer used. Fix the `text` and the `en` in both tables, then run `--write`.
+- **Add a spell, status, perk or ability:** write its English, run the script to see the missing keys, add an entry for each to
+  both tables, then `--write`. An Eternal needs its own name in each language: Kiln only names it "Eternal ..." in English.
+- **Add a code line:** add the key and English to `i18n/en.json` and an entry to both tables. In code, use `Texts.Get(language,
+  key, args)` with `Texts.LanguageOf(player)` (French or German by the language part of the player's game language, English
+  otherwise or when Kiln can't tell yet), `Texts.Ui(key)` for a menu label, and `Texts.SpellName(...)` for a spell's name in a line.
+- **Words:** use the game's own: Brume (fr) and Miasma (de) for Shroud, Bâton and Magierstab for staff, "… éternel/éternelle" and
+  "Ewiger/Ewige/Ewiges …" for Eternal, Alchimiste and Alchemist, Salles creuses and Hallen der Erloschenen, les Déchus and die Brut
+  for the Fell. French says "vous", German "du". "It never runs out." is "Il ne s'épuise jamais." and "Er verbraucht sich nie.".
+  Perk names in an Eternal's description match the perk's own name.
+- **Checks:** `tests/Translations.cs` (offline) fails when an English name or description has no French or German in its block,
+  when a language carries a field Kiln refuses (anything but `name` and `description`, or a description without an English one,
+  KL109), when a translation's numbers or placeholders differ from the English (1.5 may be 1,5), or when the tables and the blocks
+  disagree. `src/Tests/TextsTests.cs` checks the code's lines.
+- **Another language:** add `i18n/<lang>.json`, the language to `LANGUAGES` in `tools/translations.py` and `Languages` in
+  `tests/Translations.cs`, and to `Translated`, `LanguageFor` and `Ui` in `src/Texts.cs`.
+- The Spells tab's headings are `SpellMenu.Schools`. A new school needs a `menu/<key>` line in `i18n/en.json` and the tables, and its
+  `###` heading in the README in the same order.
+
 ## Crafting and tiers
 All 73 progression spells are crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
 
@@ -187,3 +217,6 @@ would play it twice. Shield drawing belongs to Kiln when `Ui.ShieldBars.Availabl
 - `leech` blocks don't cover a spell's own hits; a spell's leech stays in C#.
 - `Players.AimPoint` returns null in the Cinder Vault start area.
 - Not yet checked in a real client: "never used up" on an Eternal, and how VFX parameters look.
+- Some text stays English: the `/spells` and `/orbital` command help, ingredient names in `/spells` on a dedicated server (Kiln reads
+  no game texts there), a reason Kiln itself gives when it can't hand out Orbital Strike, and the detail of a crater job that stops
+  midway. A player's language is unknown for the first seconds after joining and on an older Kiln client: those lines come in English.

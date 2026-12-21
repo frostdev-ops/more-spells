@@ -104,6 +104,30 @@ only the game can show.
     - Eternal with Mass Revival: with two allies downed in reach, both should get up. With one in reach and one 35 m away, only the near
       one should get up, and chat should say nothing.
     - The host's `kiln.log` should have no More Spells warning about Resurrection.
+14. **French and German (needs a French and a German game client).** Set one client's game language to French and another's to
+    German. An English host or dedicated server is best: it shows that each player gets their own language.
+    - Pick up a spell, open the inventory and hover it. The name and the description should be French on the French client and German
+      on the German one, with the same numbers as in English. An Eternal should read "… éternel/éternelle" and "Ewiger/Ewige/Ewiges …".
+    - Check Fire Breath or Ice Beam (Core Spells) too: those are copied items, and their names come from another place in Kiln.
+    - Hover a status icon (Bless's Béni / Gesegnet, Haste's Hâte / Hast) and open an Eternal's perks at the Flame Altar. Perks and
+      signature perks should be translated too.
+    - Type `/spells`, then `/spells T3`, then `/spells` with a French or German spell name, with and without accents ("Éclat de
+      givre", "eclat de givre", "Frostsplitter", "Personenbann"). The guide's lines should be in the player's language and should find
+      the spell.
+    - Trigger a chat line: Resurrection with nobody downed, Fly on a server whose rules.json turns flight off, or Word of Recall with
+      no respawn point. French should read "Résurrection • Aucun allié à terre à moins de 30 m à relever. Votre charge vous est
+      rendue." German should read "Auferstehung • Kein niedergestreckter Verbündeter im Umkreis von 30 m, den du wiederbeleben
+      könntest. Deine Ladung kommt zurück." An English client on the same server should still get English.
+    - Note any word that reads wrong next to the game's own text, or any text that gets cut off. German words are long.
+    - Right after joining, Kiln may not know the language yet for a few seconds, and a chat line may still come in English.
+15. **The Spells tab.** Open the Alchemist's crafting menu.
+    - A new tab with the Ammo tab's icon should be there, named Spells (Sorts in French, Zauber in German). It should hold the
+      school headings in the README's order, each spell's charges just before its Eternal. Headings should be translated in French and
+      German.
+    - The Ammo tab should no longer have the More Spells headings, only the game's own.
+    - Close and reopen the menu, and craft a charge from the tab: the tab and the headings should stay as they were.
+    - With other mods that add many Alchemist tabs, the headings should fall back to the Ammo tab. The client's `kiln.log` should say
+      where they went.
 
 ## 0.2.3 checks
 
