@@ -16,6 +16,9 @@ Keep the health bar, status icons and the target in frame. A second before relea
    Chill Touch's hit should show a violet hand.
 3. On a host with `"allowCharacterFlight": false`, cast Fly from a charge, then its Eternal. Each cast should get a chat line that
    explains the refusal and names the setting. Only the charge cast should say the charge came back.
+4. Open the Alchemist's Ammo tab. After the game's spell headings there should be 11 More Spells headings, from Core Spells to
+   Transmutation. Each unlocked spell's charges should sit next to its Eternal, and no More Spells recipe should remain under Fire, Ice,
+   Lightning, Heal or Special.
 
 ## 0.2.0 checks on Kiln 32.38
 

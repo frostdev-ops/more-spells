@@ -39,6 +39,8 @@ Action[] tests =
     new WardHudTests().Flight_overrides_speed_trails_but_leaves_torso_wards_alone,
     damage.Wild_Bounty_never_stacks_and_ends_on_switch_leave_or_world_change,
     SpellCatalog.LootAndTiers,
+    new SpellMenuTests().Each_spell_has_one_school_heading_with_its_charges_beside_its_Eternal,
+    () => SpellMenuTests.Headings_follow_the_README(File.ReadAllText("README.md")),
     new SpellLootTests().Guide_matches_an_Eternal_and_a_display_name_to_the_base_spell,
     new SpellLootTests().Loot_uses_the_level_of_the_source_and_one_chance_for_the_whole_table,
     new SpellLootTests().Ordinary_enemies_storage_and_special_chests_keep_their_loot,

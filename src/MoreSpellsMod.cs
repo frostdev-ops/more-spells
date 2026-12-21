@@ -14,6 +14,7 @@ public sealed class MoreSpellsMod : Mod
         SpellLoot.Register(this);
         GroundRim.Register(this);
         SpellGuide.Register(this);
+        SpellMenu.Register(this);
         OrbitalStrike.Register(this);
         WardHud.Register();
         CharacterEffects.Register(this);
