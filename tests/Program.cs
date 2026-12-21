@@ -7,6 +7,7 @@ var conjuration = new GreaterConjurationTests();
 var evocation = new GreaterEvocationTests();
 var blink = new BlinkLookTests();
 var raise = new ResurrectionTests();
+var texts = new TextsTests();
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
@@ -87,6 +88,11 @@ Action[] tests =
     raise.With_nobody_to_raise_the_caster_is_told_why_and_only_an_ammo_cast_is_told_its_charge_came_back,
     raise.Hallowed_Ground_stays_with_its_circle_for_every_pulse,
     SpellCatalog.NewSpellsOfThreeOh,
+    Translations.Complete,
+    texts.Chat_lines_go_out_in_the_players_language,
+    texts.The_guide_finds_a_spell_by_its_name_in_each_language,
+    texts.Every_line_of_the_code_has_its_French_and_German,
+    new SpellMenuTests().The_headings_go_into_a_Spells_tab_named_in_each_language,
 ];
 
 int failed = 0;
