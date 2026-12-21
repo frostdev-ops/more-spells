@@ -8,11 +8,38 @@ exploring, make more at the Alchemist and turn your favourites into Eternal spel
 
 Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short retest route.
 
-**Needs Kiln 0.2.0-dev.32.38 or later**, on the server and on every player's game.
+**Needs Kiln 0.2.0-dev.33.23 or later**, on the server and on every player's game.
 
 More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
 sounds on each client before play.
+
+## What changed in 0.3.0
+
+Update Kiln to 0.2.0-dev.33.23 or later first, then replace More Spells on the host and every player's game. Item IDs and recipes stay
+the same.
+
+- **Fly climbs and sinks gently.** Holding jump or sneak now moves you up or down at 3 m a second (7.5 while sprinting), not 8. A
+  player whose game still has an older Kiln flies as before at the old speed; Fly still works for them.
+- **The poison clouds hit harder and spread wider.** Stinking Cloud is 7 m wide (was 6) and lasts 12 seconds (was 10): 15 poison a
+  second plus 1% of the foe's maximum health, at most 8 more (less on bosses). Cloudkill is 6 m wide (was 5) and rolls for 18 seconds
+  (was 15), a little slower: 18 poison a second plus 1.5% of maximum health, at most 12 more (less on bosses).
+- **Spike Growth's thorns** cover 5 m (was 4) for 14 seconds (was 12) and deal 14 pierce a second (was 12).
+- **Healing Grove** is 8 m wide (was 5) and heals 16 a second (was 12), plus 1 for every 5 points of your Intelligence, at most 40 a
+  second.
+- **Faerie Fire** lights up 8 m of ground (was 5).
+- **Bless** now cuts the damage your side takes by 20% (was 10%). The 10% more damage stays.
+- **Spirit Guardians** reach 6.5 m (was 5), and you and your allies inside take 10% less damage while they circle you.
+- **Call Lightning** is a 12-second storm (was 20) with a bolt every 1.5 seconds (was 2), 52 damage a bolt (was 40). Each bolt stuns
+  the foes within 2.5 m of where it strikes for a second; bosses shrug it off and a foe stunned again soon is stunned for less.
+- **Searing Strike and Thunder Strike** last 12 seconds and work on every melee or ranged hit, not only the next one. Each hit adds
+  less (10 fire and a short burn, or 15 lightning and a small push), and the cast takes half a second. They cost a little more mana.
+- **Sunburst** is now 15 seconds of sunlight around you: every foe within 8 m burns for 35 fire a second, and the first flash stuns
+  them as before. Eternal Sunburst's Healing Light heals you 3 a second for each foe in the light.
+- **Wall of Fire** stands where you aim, up to 30 m away: a 15 m wall from side to side across your view, level, that follows the
+  ground's slope. With nothing to aim at on the ground it does not cast.
+
+See [BALANCE.md](docs/BALANCE.md#030) for every old and new number and the reasons.
 
 ## What changed in 0.2.3
 
@@ -143,13 +170,13 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Frost Shard | T2 | A shard of ice that bursts where it lands. | Splinters: a 35% chance to throw ice splinters at foes nearby. |
 | Burning Hands | T2 | A fan of flame that sets foes alight. | Spreading Fire: a kill sets foes within 4 m alight. |
 | Thunderwave | T2 | A wave of thunder that throws everything near you back. | Ringing Ears: everything it hits is stunned for 1 second. |
-| Faerie Fire | T2 | Lights up a patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |
+| Faerie Fire | T2 | Lights up a wide patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |
 | Shatter | T3 | A burst of sound at the cursor hits hard and staggers foes. | Crack: foes it hits take more physical damage for 6 seconds. |
 | Lightning Bolt | T4 | A bolt along a line, through up to eight foes. | Fork: a 35% chance to fork to foes near each one it hits. |
 | Ice Storm | T4 | A burst of ice at the cursor, then four seconds of wind-driven hail. | Flash Freeze: the first burst freezes foes for 1.5 seconds. |
 | Cone of Cold | T5 | A blast of cold in front of you that hurts, slows and may freeze. | Shatter: frozen foes may shatter and hurt those near them. |
 | Prismatic Spray | T6 | A fan of colours; each foe is struck by a random element. | Second Colour: every foe is also struck by lightning and slowed. |
-| Sunburst | T7 | A burst of sunlight around you that burns and stuns. | Healing Light: each foe it burns heals you 20 health. |
+| Sunburst | T7 | Sunlight pours from you for 15 seconds and burns foes within 8 m; the first flash stuns them. | Healing Light: each foe in the light heals you 3 health a second. |
 
 ### Greater Evocation
 | Spell | Tier | What it does | Eternal's signature |
@@ -159,8 +186,8 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Scorching Ray | T3 | Three rays of fire that fan out and set foes burning. | Fanned Rays: five rays, not three. |
 | Moonbeam | T3 | A column of light where you aim that burns foes in it for 10 seconds. | Dazzling Moonlight: foes in it move 35% slower. |
 | Flaming Sphere | T3 | An orb of fire where you aim that rolls after the nearest foe. | Clinging Flame: foes it touches keep burning for 6 seconds. |
-| Call Lightning | T5 | A storm where you aim; a bolt from the sky strikes a foe under it every 2 seconds. | Forked Strike: each bolt forks to a second foe. |
-| Wall of Fire | T5 | A 15 m line of fire ahead of you for 15 seconds. | Roaring Wall: foes keep burning after they leave it. |
+| Call Lightning | T5 | A 12-second storm where you aim; every 1.5 seconds a bolt from the sky strikes a foe under it and stuns the foes beside it. | Forked Strike: each bolt forks to a second foe. |
+| Wall of Fire | T5 | A 15 m wall of fire across the ground where you aim, for 15 seconds. | Roaring Wall: foes keep burning after they leave it. |
 | Meteor Swarm | T7 | Four meteors fall where you aim and around it. | Fifth Meteor: five meteors, not four. |
 
 ### Conjuration
@@ -178,7 +205,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 |---|---|---|---|
 | Shape Earth | T1 | Digs a 1 m ball of soft ground where you aim. | Stone Skin: +20 physical armor. |
 | Conjure Animals | T5 | Two wolves fight for you for 60 seconds. | Pack Tactics: whoever hits you is marked and takes more damage. |
-| Cloudkill | T5 | A cloud of poison rolls forward for 15 seconds. | Miasma: whoever hits you is poisoned and slowed. |
+| Cloudkill | T5 | A wide cloud of poison rolls forward for 18 seconds. | Miasma: whoever hits you is poisoned and slowed. |
 | Blade Barrier | T6 | A ring of whirling swords circles you for 15 seconds, cutting foes the blades pass through. | Razor Ward: whoever hits you bleeds for 5 seconds. |
 | Dimension Door | T6 | After a long cast, jump to the ground you aim at, up to 120 m away, leaving a glowing door at both ends for 20 seconds that anyone can walk through. A wall or closed door in the way stops it and you keep the charge. | Slipstream: the cast takes 35% less time. |
 | Earthquake | T7 | The ground shakes where you aim, knocking foes down and opening a crater. | Tremor: a foe the first shock kills sends out a tremor. |
@@ -189,7 +216,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Mage Armor | T1 | +15 physical and magical armor for 10 minutes. | Bulwark: a shield that soaks the first 50 damage. |
 | Elemental Ward | T2 | Half damage from fire, ice, lightning and poison for 6 seconds. | Siphon: a shield that soaks elemental damage and heals you a little. |
 | Lesser Restoration | T3 | Cleanses poison, burning, frost and bleeding from your side within 8 m. | Purity: those it reaches resist fire, ice and poison for 5 seconds. |
-| Spirit Guardians | T5 | Spirits around you hurt and slow foes within 5 m for 30 seconds. | Grace: the spirits also heal your side. |
+| Spirit Guardians | T5 | Spirits around you hurt and slow foes within 6.5 m for 30 seconds; your side there takes 10% less damage. | Grace: the spirits also heal your side. |
 | Greater Invisibility | T6 | For 6 seconds foes lose track of you and can't hurt you. | Ambush: your first hit in the next 6 seconds is a critical hit. |
 
 ### Greater Abjuration
@@ -203,7 +230,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 |---|---|---|---|
 | Healing Word | T2 | Heals the ally you face for 60, or you. | Safeguard: also a shield that soaks 40 damage. |
 | Bless | T2 | Your side within 10 m deals more and takes less damage for a minute. | Fortune: 5% more critical chance too. |
-| Healing Grove | T4 | A glade grows where you aim and heals allies inside for 12 seconds. | Balm: it also stops bleeding. |
+| Healing Grove | T4 | A wide glade grows where you aim and heals allies inside for 12 seconds, more with your Intelligence. | Balm: it also stops bleeding. |
 | Mass Healing Word | T5 | Heals your side within 15 m for 90 each. | Quickening: everyone it reaches runs 40% faster for 3 seconds. |
 | Mass Cure Wounds | T6 | Heals your side within 10 m for 180 each and stops bleeding. | Purge: also cleanses poison and burning. |
 
@@ -211,8 +238,8 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Spell | Tier | What it does | Eternal's signature |
 |---|---|---|---|
 | Hunter's Mark | T2 | Marks a foe: it takes 20% more damage, and a marked kill gives mana. | Quarry: a marked kill gives stamina too. |
-| Searing Strike | T3 | Your next hit adds fire and sets the target burning. | Spreading Flame: foes near the target burn too. |
-| Thunder Strike | T3 | Your next hit adds lightning and throws the target back. | Arc: lightning hits every foe within 5 m. |
+| Searing Strike | T3 | For 12 seconds every hit adds fire and sets the target burning. | Spreading Flame: foes near the target burn too. |
+| Thunder Strike | T3 | For 12 seconds every hit adds lightning and pushes the target back. | Arc: lightning hits every foe within 5 m. |
 
 ### Necromancy
 | Spell | Tier | What it does | Eternal's signature |

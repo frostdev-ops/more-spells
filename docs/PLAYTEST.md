@@ -8,6 +8,58 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.3.0 checks
+
+These need Kiln 0.2.0-dev.33.23 or later on the host and on every client. The offline tests cover the numbers; these checks cover what
+only the game can show.
+
+1. **Fly.** Cast Fly, then hold jump and sneak, walking and then sprinting. Climbing and sinking should be gentle, about 3 m a second
+   (7.5 sprinting). On a client with an older Kiln, Fly should still cast and fly at the old speed. The host's `kiln.log` should have
+   one More Spells info line about the slower climb not being available, and no refusal.
+2. **Gas clouds.**
+   - Cast Stinking Cloud and Cloudkill on one ordinary foe, one large foe and a boss.
+   - Each tick's poison number should be higher on the large foe than on the small one, up to the cap: 15–23 for Stinking Cloud,
+     18–30 for Cloudkill.
+   - On a boss it should be lower than that cap: at most 19 and 23.
+   - Both clouds should look as wide as they hit: Stinking Cloud 7 m, Cloudkill 6 m.
+   - Cloudkill should roll forward slowly for 18 seconds.
+3. **Spike Growth and Faerie Fire.** The thorns (5 m, 14 s) and the faerie glade (8 m) should fill their ground ring. A foe at the ring's
+   edge should be hurt or marked.
+4. **Healing Grove.**
+   - Cast it with low Intelligence, then with high Intelligence (gear or the skill tree), on a hurt ally standing near the 8 m edge.
+   - Both casts should heal 16 a second. The high-Intelligence cast should add more on top, up to 40 a second in all.
+   - The extra heal may show no number of its own: it is a silent heal.
+   - The plants should spread to the edge.
+5. **Bless and Spirit Guardians.**
+   - Take the same hit with and without Bless: about 20% less with it.
+   - Cast Spirit Guardians next to an ally. Spirit Ward should show on you both while you are within 6.5 m, and the same hit should do
+     about 10% less.
+   - Foes at 6 m should be hurt and slowed.
+   - The Eternal's Grace should still heal.
+6. **Call Lightning.**
+   - Cast it into a group. Bolts should come every 1.5 seconds for 12 seconds (seven bolts).
+   - Each bolt should stun the struck foe and anyone within 2.5 m for about a second.
+   - A boss should not be stunned. A foe struck again within 6 seconds should be stunned for less.
+   - Watch whether the tooltip's radius row shows the storm's 5 m or the stun's 2.5 m.
+7. **Searing Strike and Thunder Strike.**
+   - The cast should be quick, half a second.
+   - For 12 seconds, every melee and ranged hit should add fire (and restart the burn) or lightning (and a small push).
+   - Spells should not trigger it.
+   - The ember or storm hand should stay for the whole 12 seconds.
+   - With the Eternals' enhancements, each hit should spread the burn within 3 m or arc 8 lightning within 5 m.
+8. **Sunburst.**
+   - Cast it among foes. The flash should stun every foe within 8 m once.
+   - For 15 seconds the caster should glow gold-white each second, and foes within 8 m should take 35 fire a second. Walking should
+     carry the burning circle with you.
+   - A recast should restart the aura, not stack a second one.
+   - With Healing Light unlocked on the Eternal, health should rise each second by 3 for each foe in the light.
+9. **Wall of Fire.**
+   - Aim at ground 10–30 m away, first on flat ground and then across a slope or a ditch.
+   - The wall should stand across your view, 15 m from side to side, level even when you aim up or down. Its fire should sit on the
+     ground along the slope.
+   - The ground ring should span the wall.
+   - Aiming at the sky or beyond 30 m should not cast.
+
 ## 0.2.3 checks
 
 1. Cast Searing Strike, Thunder Strike, Heat Metal and Shape Earth. Only the ice spells (Ray of Frost, Frost Shard, Armor of Agathys)
