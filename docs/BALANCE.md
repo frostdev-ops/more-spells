@@ -1,6 +1,6 @@
 # Mana and damage in 0.2.1 and 0.3.0
 
-This pass covers the 66 progression spells and their 66 Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
+This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
 
 ## 0.3.0
 
@@ -56,6 +56,101 @@ charge. **Old → new**; pairs are charge / Eternal.
     (`"onFail": []` only reports it). A refund in `onFail` would also reach the Eternal, which has no charge to give back.
 
 The tables below still show 0.2.1 prices, with each 0.3.0 change noted in its row.
+
+## 0.3.0 new spells
+
+Phase B of 0.3.0 adds seven spells, asked for by sailia: Magic Missile in four elements, a water ball, a bigger shield and a resurrection.
+Pairs are charge / Eternal. Every Eternal has four of the game's stat perks and a signature perk of its own last, costs at least its
+charge's mana, and is made from 20 charges plus rarer materials of a later tier.
+
+| Spell | School, tier | Level | Mana | Power | What the cast buys |
+|---|---|---:|---:|---:|---|
+| Frost Darts | Greater Evocation, T2 | 12/24 | 15/30 | 12/17 ice | Magic Missile's homing stream; each dart slows the foe 50% for 2 s (the game's frost slow). |
+| Fire Darts | Greater Evocation, T2 | 13/25 | 15/30 | 12/17 fire | The same stream; each dart sets the game's Burning for 3 s. |
+| Shocking Darts | Greater Evocation, T3 | 17/30 | 17/34 | 14/20 lightning | Shocked for 3 s: 10% less lightning resistance and 15% slower, refreshed, never stacked. |
+| Venom Darts | Greater Evocation, T3 | 19/32 | 17/34 | 9/13 poison | Envenomed: 6 poison a second for 5 s, restarted by each dart, so 30 more after the last one. |
+| Drenching Orb | Evocation, T2 | 13 | 50/60 | 30/36 ice | A 4 m splash; Soaked foes have 25% less lightning resistance for 10 s. Puts out fire on your side in 4 m. |
+| Warding Circle | Abjuration, T5 | 31/33 | 120/140 | — | An 8 m circle up to 30 m away for 16 s: every 2 s an 80-point shield on each ally inside, up to 640 each. |
+| Resurrection | Healing, T4 | 25/27 | 60/75 | — | Raises the nearest downed ally within 30 m at half health, then 6 s of half damage taken. |
+
+**Signatures (the Eternal's fifth perk):**
+
+- **Frost Darts, Frostbite:** each dart has a 10% chance to freeze its foe for 1 s. Bosses are immune, and a foe frozen again within 6 s
+  is frozen half as long, then a quarter (Kiln's `stunDiminish`, as Call Lightning's stun), so a held stream can't lock one foe down.
+- **Fire Darts, Flare:** each dart has a 15% chance to burst: 15 fire and 3 s of Burning to every foe within 2.5 m.
+- **Shocking Darts, Chain Spark:** each dart has a 20% chance to leap: 12 lightning to every foe within 4 m of the one it hit, and
+  they are shocked too.
+- **Venom Darts, Contagion:** a foe the darts kill spreads its venom to every foe within 4 m (5 s of 6 a second).
+- **Drenching Orb, Deep Soak:** foes in the splash are also Drenched, a second status of 15% less lightning resistance for 10 s, so
+  40% in all.
+- **Warding Circle, Hallowed Ground** (signature code 15): each pulse also cleanses burning, poison and frost from your side inside.
+  It is read once when the circle is cast and stays with that circle, as Healing Grove's Balm does.
+- **Resurrection, Mass Revival** (signature code 16): raises every downed ally within 30 m, nearest first, at most 8 at once. It is
+  read in the cast itself, so a spell swapped after the release can't change it.
+
+**Why these numbers:**
+
+- **The darts** fly exactly as Magic Missile does: the same speed, reach, homing and one dart a payment, four payments a second.
+  Magic Missile (T1, 12 mana) pays 48 mana a second for 44 shroud a second. The two T2 darts pay 60 for 48 and the two T3 darts 68 for
+  56 lightning or 36 poison plus the venom. The element's status is what the extra mana buys, so the raw hit per mana stays a little
+  below Magic Missile's and well below Bonestorm I's (20 power for 19 mana at level 15). Each Eternal hits about 1.4× its charge, as
+  Magic Missile's does (11 → 16). Venom Darts hit softest because the venom keeps working after you stop. Their signatures are plain
+  perks (`onHit`, `onKill`), because each dart's hit is the spell's main hit, so they need no code. The four darts' casts and landings
+  are as quiet as Magic Missile's (content/rapid-fire.json).
+- **Drenching Orb** is a setup spell. Its 30 ice is below Frost Shard's 48 for 8 less mana, and it pays for 10 s of 25% lightning
+  vulnerability on a group. Hunter's Mark gives 20% to every kind of damage, on one foe, for 30 mana. Shocking Darts' Shocked (10%)
+  stacks with it, 35% in all and 50% with Deep Soak. T2, so it comes with the first lightning spells.
+- **Warding Circle** absorbs; it does not block (the owner chose the shield circle over a dome that stops projectiles). Kiln takes a
+  hit from a shield after armour and resistances, whatever dealt it, so explosions count. The shield is renewed at full strength each
+  pulse ("refreshes": false), and lasts 2.5 s: long enough to bridge one pulse to the next, short enough to fade half a second after
+  you leave. 40 damage a second per ally is the ceiling, at most 640 each over the 16 s. That is T5 money: Spirit Guardians costs 145
+  and Mass Healing Word 68 for 90 health once; the game's Protective Barrier costs 260 at level 38 for a much larger pool. Shields
+  from several spells drain in the order they started, so it stacks with Mage Armor's Bulwark or False Life.
+- **Resurrection** is worth a slot although any heal now stands a downed player up (Kiln 33.23):
+  - Reach: 30 m from you, in any direction. Healing Word reaches 25 m but only the ally in front of you; Mass Healing Word 15 m;
+    Mass Cure Wounds 10 m; Healing Grove only those standing in it.
+  - Health: half the ally's maximum, which grows with their gear. A heal gives a flat number (60, 90, 180).
+  - It is the game's own revive, with no hold: the ally takes your Shroud time, body heat and oxygen, so someone who went down deep
+    in the Shroud or in the cold gets up with time to get out. A heal leaves them with what they had.
+  - Second Wind: half damage taken for 6 s, so the fight that downed them doesn't down them again at once.
+  - It is a T4 spell, so a group has a way to get a friend up before Mass Healing Word (T5).
+  - With nobody downed in reach it raises no one, says why in chat and gives the charge back (like Fly and Word of Recall), so a
+    charge is never wasted. The mana is spent, as theirs is.
+  The price, 60 / 75 mana, is about Healing Grove's (60 / 72), and the charges drop rarely (1–2, like Word of Recall).
+
+**Choices made where the request left them open:**
+
+- **Names**, in the 5e style of the rest: Fire, Frost, Shocking and Venom Darts; Drenching Orb for the water ball (Watery Sphere is
+  not in the SRD); Warding Circle for the bigger shield; Resurrection as asked.
+- **Where they sit:** the darts in Greater Evocation right after Magic Missile, by level; Drenching Orb in Evocation after Frost Shard;
+  Warding Circle in Abjuration after Spirit Guardians; Resurrection in Healing after Healing Grove.
+- **Loot:** Fire and Frost Darts and Drenching Orb in T2 treasure (3–6); Shocking and Venom Darts in T3 treasure (3–6); all four darts
+  in their tier's caster loot; Resurrection in T4 treasure (1–2); Warding Circle in T5 treasure (2–3).
+- **Recipes**, each charge from three materials of its tier, 20 a craft:
+  - Frost Darts: 2 Glow Dust, 2 Salt, 1 Amber.
+  - Fire Darts: 2 Amber, 2 Tar, 1 Glow Dust.
+  - Shocking Darts: 2 Bronze Bars, 1 Ammonia Gland, 1 Bone Dust.
+  - Venom Darts: 1 Corrosive Blood, 2 Bone Dust, 1 Ammonia Gland.
+  - Drenching Orb: 2 Salt, 2 Glow Dust, 1 Amber.
+  - Warding Circle: 2 Amethyst, 2 Obsidian, 4 Shroud Adhesive.
+  - Resurrection: 3 Lapis Lazuli, 2 Fell Mist, 1 Sulfur.
+- **Eternal recipes**, 20 charges plus:
+  - Frost Darts: 3 Lapis Lazuli, 2 Nitrate, 1 Fell Mist.
+  - Fire Darts: 3 Sulfur, 2 Lapis Lazuli, 1 Fell Mist.
+  - Shocking Darts: 2 Amethyst, 1 Obsidian, 3 Nitrate.
+  - Venom Darts: 2 Amethyst, 2 Chitin Powder, 2 Fell Mist.
+  - Drenching Orb: 3 Copper Bars, 2 Giant Critter Scales.
+  - Warding Circle: 12 Amethyst, 8 Chitin Powder, 4 Obsidian.
+  - Resurrection: 12 Lapis Lazuli, 4 Fell Mist, 6 Nitrate.
+- **Resurrection's rules:**
+  - The reach is measured in a straight line from you, height included.
+  - "Nearest" picks among players who are downed now. The caster is never one; a dead caster can't cast.
+  - If Kiln can't revive on that server (`players.revive` off), or the ally got up or respawned before the spell reached them, you
+    are told why and the charge comes back.
+  - The Eternal never gives anything back.
+- **Icons:** no painter was at hand, so `tools/derived-icons.py` makes the fourteen from the set's own paint (Magic Missile recoloured
+  for the darts, Flaming Sphere as water, Elemental Ward in gold over Mass Healing Word's ripples, Moonbeam's light under a gold cross)
+  with the Eternal badge lifted from the existing pairs. A painted icon of the same name can replace any of them.
 
 ## Vanilla reference points
 

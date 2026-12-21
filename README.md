@@ -2,7 +2,7 @@
 
 ![A mage weaving fire, ice and lightning above the valley](art/banner_1300x372.png)
 
-Discover 66 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Find a few charges while
+Discover 73 new staff spells for Enshrouded, made with [Kiln](https://frostdev.io/kiln). Find a few charges while
 exploring, make more at the Alchemist and turn your favourites into Eternal spells. There's also a
 [creative-only spell](#orbital-strike) for experimenting in a spare world.
 
@@ -16,9 +16,23 @@ sounds on each client before play.
 
 ## What changed in 0.3.0
 
-Update Kiln to 0.2.0-dev.33.23 or later first, then replace More Spells on the host and every player's game. Item IDs and recipes stay
-the same.
+Update Kiln to 0.2.0-dev.33.23 or later first, then replace More Spells on the host and every player's game. The spells you have keep
+their item IDs and recipes.
 
+- **Seven new spells**, thanks to sailia for the ideas. Each has an Eternal version with a signature perk of its own, drops from
+  chests and casters of its tier, is crafted at the Alchemist under its school and is in the `/spells` guide.
+  - **Fire, Frost, Shocking and Venom Darts** (Greater Evocation, T2–T3): Magic Missile's held stream of homing darts in four
+    elements. Fire Darts set foes burning, Frost Darts slow them by half, Shocking Darts slow them and make lightning hurt them more,
+    and Venom Darts poison them for 5 seconds after the last dart.
+  - **Drenching Orb** (Evocation, T2): an orb of water that bursts where it lands. Foes in the splash are soaked for 10 seconds and
+    take 25% more lightning damage, so it sets up Shocking Darts, Lightning Bolt and Call Lightning. It also puts out the flames on you
+    and your allies.
+  - **Warding Circle** (Abjuration, T5): a wide circle on the ground where you aim. For 16 seconds, every 2 seconds, it gives you and
+    every ally inside a shield that soaks the next 80 damage of any kind, explosions included. It is a shield, not a wall: arrows and
+    spells still fly through.
+  - **Resurrection** (Healing, T4): raises the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and
+    breath, and they take half damage for the next 6 seconds. With nobody downed in reach it tells you so in chat, and the charge
+    comes back.
 - **Fly climbs and sinks gently.** Holding jump or sneak now moves you up or down at 3 m a second (7.5 while sprinting), not 8. A
   player whose game still has an older Kiln flies as before at the old speed; Fly still works for them.
 - **The poison clouds hit harder and spread wider.** Stinking Cloud is 7 m wide (was 6) and lasts 12 seconds (was 10): 15 poison a
@@ -76,7 +90,7 @@ See [BALANCE.md](docs/BALANCE.md#030) for every old and new number and the reaso
 - Repeating fields have explicit damage per pulse. Call Lightning retries an unloaded sky check once. Disintegrate keeps its fast single hit with less burst damage. Shields cost less to refill.
 - Utility spells and effects that deal their damage separately no longer inherit the Eternal Fireball damage number.
 
-See [all 66 pairs, vanilla comparisons and testing steps](docs/BALANCE.md) for exact numbers. Orbital Strike remains free and Creative only.
+See [every pair, vanilla comparisons and testing steps](docs/BALANCE.md) for exact numbers. Orbital Strike remains free and Creative only.
 
 ## What changed in 0.2.0
 
@@ -106,7 +120,7 @@ valid ground in range, the area fizzles. Movement spells and travelling clouds u
 
 1. **Look for treasure.** Open a fresh wood, silver or gold treasure chest, or loot a defeated enemy caster. Early
    finds include Magic Missile, Ray of Frost and Light. Equip a staff and select the charges to cast.
-2. **Restock at the Alchemist.** You can craft all 66 directly, even if you have never found it. If a recipe
+2. **Restock at the Alchemist.** You can craft all 73 directly, even if you have never found it. If a recipe
    is missing, pick up one of its ingredients in this world. A batch makes 20 charges. Goodberry makes four charges
    because each cast gives ten berries.
 3. **Keep a favourite.** Bring the Alchemist 20 charges of the same spell plus the listed rare materials. Found
@@ -168,6 +182,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Ray of Frost | T1 | A fast ray of cold that hurts and chills. | Deep Freeze: foes it hits take more ice damage for 4 seconds. |
 | Thunderclap | T2 | A crack of thunder that hits everything close and shoves it back. | Static Charge: each foe hit has a 1 in 4 chance to give you 25 mana back. |
 | Frost Shard | T2 | A shard of ice that bursts where it lands. | Splinters: a 35% chance to throw ice splinters at foes nearby. |
+| Drenching Orb | T2 | An orb of water that bursts where it lands; foes in the splash take 25% more lightning damage for 10 seconds. | Deep Soak: they are drenched too, 15% more. |
 | Burning Hands | T2 | A fan of flame that sets foes alight. | Spreading Fire: a kill sets foes within 4 m alight. |
 | Thunderwave | T2 | A wave of thunder that throws everything near you back. | Ringing Ears: everything it hits is stunned for 1 second. |
 | Faerie Fire | T2 | Lights up a wide patch of ground; foes in it take more damage. | Exposed: whoever hits you is lit up and takes more damage. |
@@ -182,6 +197,10 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Spell | Tier | What it does | Eternal's signature |
 |---|---|---|---|
 | Magic Missile | T1 | Hold to loose a stream of shroud darts that lock on to the enemy you aim at. | Twin Darts: two darts each time. |
+| Frost Darts | T2 | Magic Missile's homing stream in frost: each dart slows the foe by half. | Frostbite: a 10% chance to freeze the foe for 1 second. |
+| Fire Darts | T2 | Magic Missile's homing stream in fire: each dart sets the foe burning. | Flare: a 15% chance to burst and set foes within 2.5 m burning. |
+| Shocking Darts | T3 | Magic Missile's homing stream in lightning: shocked foes move slower and take more lightning damage. | Chain Spark: a 20% chance to shock every foe within 4 m. |
+| Venom Darts | T3 | Magic Missile's homing stream in poison: foes are poisoned for 5 seconds after the last dart. | Contagion: a kill spreads the venom to foes within 4 m. |
 | Eldritch Blast | T2 | A shroud bolt that shoves what it hits. | Twin Bolt: two bolts, not one. |
 | Scorching Ray | T3 | Three rays of fire that fan out and set foes burning. | Fanned Rays: five rays, not three. |
 | Moonbeam | T3 | A column of light where you aim that burns foes in it for 10 seconds. | Dazzling Moonlight: foes in it move 35% slower. |
@@ -217,6 +236,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Elemental Ward | T2 | Half damage from fire, ice, lightning and poison for 6 seconds. | Siphon: a shield that soaks elemental damage and heals you a little. |
 | Lesser Restoration | T3 | Cleanses poison, burning, frost and bleeding from your side within 8 m. | Purity: those it reaches resist fire, ice and poison for 5 seconds. |
 | Spirit Guardians | T5 | Spirits around you hurt and slow foes within 6.5 m for 30 seconds; your side there takes 10% less damage. | Grace: the spirits also heal your side. |
+| Warding Circle | T5 | A wide circle where you aim; for 16 seconds, every 2 seconds, you and your allies inside get a shield that soaks 80 damage, explosions too. | Hallowed Ground: each pulse also cleanses burning, poison and frost. |
 | Greater Invisibility | T6 | For 6 seconds foes lose track of you and can't hurt you. | Ambush: your first hit in the next 6 seconds is a critical hit. |
 
 ### Greater Abjuration
@@ -231,6 +251,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Healing Word | T2 | Heals the ally you face for 60, or you. | Safeguard: also a shield that soaks 40 damage. |
 | Bless | T2 | Your side within 10 m deals more and takes less damage for a minute. | Fortune: 5% more critical chance too. |
 | Healing Grove | T4 | A wide glade grows where you aim and heals allies inside for 12 seconds, more with your Intelligence. | Balm: it also stops bleeding. |
+| Resurrection | T4 | Raises the nearest downed ally within 30 m at half health; they take half damage for 6 seconds. Nobody to raise: the charge comes back. | Mass Revival: raises every downed ally in reach. |
 | Mass Healing Word | T5 | Heals your side within 15 m for 90 each. | Quickening: everyone it reaches runs 40% faster for 3 seconds. |
 | Mass Cure Wounds | T6 | Heals your side within 10 m for 180 each and stops bleeding. | Purge: also cleanses poison and burning. |
 

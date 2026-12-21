@@ -1,6 +1,6 @@
 # Authoring More Spells
 
-More Spells has 66 pairs of charge and Eternal staff spells plus one creative-only item. Keep the list in `README.md`
+More Spells has 73 pairs of charge and Eternal staff spells plus one creative-only item. Keep the list in `README.md`
 and the recording order in `docs/PLAYTEST.md` current. Orbital Strike uses a single Eternal starter. Keep it out of
 crafting, drops and the tier guide. Never trigger its terrain jobs in the shipped in-world test suite.
 
@@ -24,7 +24,7 @@ an API that 33.23 doesn't ship.
 - Display names from the 5e SRD (CC-BY-4.0). Spells outside the SRD use our own name (README table).
 
 ## Crafting and tiers
-All 66 progression spells are crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
+All 73 progression spells are crafted at the Alchemist, `"station": "0xc86873f9"` (NPC_Crafter_Alchemist01).
 
 | Tier | Loot level | Typical ingredients |
 |---|---|---|
@@ -51,6 +51,9 @@ levels and recipe handles. When playtesting, check a fresh chest, reopen the sam
 
 ## Icons and verification
 Keep one transparent 256 × 256 PNG per item in `assets/icons/`, using the spell key and the suffix `-eternal` for its twin.
+The 0.3.0 spells' icons (the four darts, Drenching Orb, Warding Circle, Resurrection) are made from the painted set by
+`python3 -I tools/derived-icons.py --check`: recoloured and combined, with the Eternal badge lifted from the existing pairs. Replace
+one with a painted icon of the same name at any time; the script only writes those fourteen files.
 Run `python3 tools/spell-icons.py --write` after adding or renaming spells. The manifest maps spell blocks by their
 stable Kiln item GUID and copied game spells by their explicit GUID in `content/core.json`. The SDK packs `assets/`,
 `vfx/` and `mod-icon.png`. Promotional images and their sources stay in `art/` outside the game package.

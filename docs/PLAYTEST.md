@@ -63,6 +63,39 @@ only the game can show.
      ground along the slope.
    - The ground ring should span the wall.
    - Aiming at the sky or beyond 30 m should raise no wall anywhere, not even in front of you (the mana and the charge are still used).
+10. **The four darts (new).**
+    - Hold each of Fire, Frost, Shocking and Venom Darts on a moving foe. The darts should curve onto it as Magic Missile's do, four a
+      second, in their element's colour, with no camera jolt on release or on landing.
+    - Fire Darts should set the foe burning, Frost Darts should slow it, Shocking Darts should slow it a little, and Venom Darts should
+      keep poisoning it for about 5 seconds after you stop.
+    - Eternal Fire Darts: now and then a dart should burst and set foes within 2.5 m burning.
+    - Eternal Frost Darts: now and then a dart should freeze its foe for a second; a boss should never freeze, and a foe frozen again
+      soon should thaw sooner.
+    - Eternal Shocking Darts: now and then a spark should leap to the foes beside the target.
+    - Eternal Venom Darts: kill a foe standing in a group. The foes within 4 m should be poisoned.
+11. **Drenching Orb (new).**
+    - Throw it into a group. The splash should be about 4 m wide, and the foes in it should show Soaked for 10 seconds.
+    - Hit a soaked foe and a dry one with the same lightning spell: the soaked one should take about a quarter more.
+    - Stand in a fire, burning, and throw the orb at your feet: the burning should go out. Foes on fire should keep burning.
+    - With Deep Soak on the Eternal, the foes should also show Drenched.
+12. **Warding Circle (new).**
+    - Cast it on the ground near an ally. The golden circle should fill the 8 m ground ring for 16 seconds.
+    - You and the ally inside should show the Warding Circle shield. Let a foe hit you: the shield should soak the hit, and come back
+      full at the next pulse, every 2 seconds.
+    - An explosion (a bomb, a meteor, a foe's blast) should hit the shield first.
+    - Arrows and spells should still fly through the circle: it is a shield, not a wall.
+    - Walk out: the shield should fade within about half a second.
+    - With Hallowed Ground on the Eternal, standing in the circle while burning or poisoned should clear it at the next pulse.
+    - Aiming at the sky or beyond 30 m should place no circle.
+13. **Resurrection (new; needs two players).**
+    - Let the ally go down 20 m away and cast Resurrection without facing them. They should stand up where they lay at half their
+      health, glow gold and show Second Wind, and take about half damage for 6 seconds.
+    - Go down in the Shroud with the timer low, then be raised by a caster with a full timer: your timer should be theirs.
+    - With nobody downed, or the downed ally more than 30 m away, the cast should raise no one, chat should say
+      "Resurrection • No downed ally within 30 m to raise. Your charge came back." and the charge count should go back up by one.
+      With the Eternal, the line should end after "to raise." and nothing should come back.
+    - Eternal with Mass Revival: with two allies downed in reach, both should get up.
+    - The host's `kiln.log` should have no More Spells warning about Resurrection.
 
 ## 0.2.3 checks
 
@@ -188,6 +221,13 @@ Record game audio. Let each effect finish before casting the next so its shape a
 | 64 | Earthquake | Look down across the fault and stay for the aftershock. |
 | 65 | Meteor Swarm | Use a wide shot to include the surrounding impacts. |
 | 66 | Sunburst | Keep the outer burn and the caster's healing visible. |
+| 67 | Frost Darts | Hold on a foe running at you and watch it slow, then freeze. |
+| 68 | Fire Darts | Keep the burning foe and any flare beside it in frame. |
+| 69 | Shocking Darts | Aim at a group so a spark leaps between foes. |
+| 70 | Venom Darts | Kill one foe in a group and watch the venom spread. |
+| 71 | Drenching Orb | Throw it into a group, then hit them with lightning. |
+| 72 | Warding Circle | Fight inside the circle with an ally; keep the shield bar in view. |
+| 73 | Resurrection | Show the downed ally, the cast from a distance and the stand-up. |
 
 ## Bonus • Orbital Strike
 
