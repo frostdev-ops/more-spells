@@ -21,9 +21,9 @@ Keep the health bar, status icons and the target in frame. A second before relea
    spell's charges should sit just before its Eternal, and no More Spells recipe should remain under Fire, Heal, Ice, Lightning, Poison,
    Special or Throwables.
 5. Cast Blink, Eternal Blink and Dimension Door, each over a long and a short distance. Your view should rush from where you stood
-   to the landing and settle on the game's own view there, and a second player should see a streak along the jump. A jump a closed
-   door stops should show no rush. With `cameraRush` set to `false`, the view should cut straight to the landing while the streak
-   still shows.
+   to the landing and settle on the game's own view there, and a second player should see a streak along the jump. Do it once as
+   the host and once as a player who joined: each one's own view should rush. A jump a closed door stops should show no rush. With
+   `cameraRush` set to `false`, the view should cut straight to the landing while the streak still shows.
 
 ## 0.2.0 checks on Kiln 32.38
 

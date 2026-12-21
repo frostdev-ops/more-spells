@@ -83,15 +83,20 @@ public static class BlinkLooks
     internal const float StreakHeight = 1.1f;
     private static readonly TimeSpan StreakLifetime = TimeSpan.FromSeconds(1);
 
+    /// <summary>A rush this game still holds this long after asking for it is lost (its answer or its end never came): the next jump
+    /// may rush again. Longer than any rush, Kiln's 1 s wait for a frame and the blend back.</summary>
+    private const int LostAfterMs = 3000;
+
     private static Logger? _log;
     private static NetChannel? _channel;
     private static ModConfig<ClientSettings>? _settings;
     private static uint _seq;
-    private static bool _sendOffSaid, _rushOffSaid, _streakOffSaid;
+    private static bool _sendOffSaid, _rushOffSaid, _lensOffSaid, _streakOffSaid;
 
-    /// <summary>The rush this game started last (client main thread only): its note, the camera's answer, when its time is up, and
-    /// whether the server said the move failed.</summary>
-    private sealed record RushState(uint Seq, Task<CameraResult> Task, long EndsAt, bool Cancel = false);
+    /// <summary>The rush this game started last (client main thread only): its note, the camera's answer, its time, when it was asked
+    /// for, when it runs out (0 until a frame showed it), whether the server said the move failed, and the end it was given then.</summary>
+    private sealed record RushState(uint Seq, Task<CameraResult> Task, int DurationMs, long AskedAt, long EndsAt = 0, bool Cancel = false,
+        Task<CameraResult>? Ending = null);
     private static RushState? _rush;
 
     /// <summary>Opens the channel (both sides), and on a game client reads the player's settings and watches its rushes. Call once from
@@ -100,7 +105,7 @@ public static class BlinkLooks
     {
         _log = mod.Context.Log;
         _rush = null;
-        _sendOffSaid = _rushOffSaid = _streakOffSaid = false;
+        _sendOffSaid = _rushOffSaid = _lensOffSaid = _streakOffSaid = false;
         try { _channel?.Dispose(); }
         catch (Exception ex) { _log.Info($"more-spells: the old jump channel: {ex.Message}"); }
         _channel = null;
@@ -131,7 +136,8 @@ public static class BlinkLooks
     internal static int RushMs(CoreSpells.JumpSpell spell) => spell == CoreSpells.DoorJump ? DoorRushMs : BlinkRushMs;
 
     /// <summary>Server tick thread, as the jump's teleport is asked for: tells <paramref name="caster"/>'s game to rush its view from
-    /// <paramref name="from"/> to <paramref name="to"/>. The note's number, for <see cref="CancelRush"/>; 0 when nothing was sent.</summary>
+    /// <paramref name="from"/> to <paramref name="to"/>. The note's number, for <see cref="CancelRush"/>; 0 when nothing was sent. Never
+    /// throws: the jump and its refund go on whatever happens here.</summary>
     internal static uint Rush(EntityId caster, CoreSpells.JumpSpell spell, WorldPosition from, WorldPosition to)
     {
         var seq = ++_seq == 0 ? ++_seq : _seq;   // tick thread only; 0 is "none"
@@ -145,7 +151,7 @@ public static class BlinkLooks
             }
             return _channel?.SendTo(caster, note) == true ? seq : 0;
         }
-        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException or NotSupportedException or ArgumentException)
+        catch (Exception ex)
         {
             if (!_sendOffSaid) _log?.Info($"more-spells: a jump's camera rush was not sent: {ex.Message}");
             _sendOffSaid = true;
@@ -154,7 +160,7 @@ public static class BlinkLooks
     }
 
     /// <summary>Server tick thread: the jump of note <paramref name="seq"/> did not move <paramref name="caster"/>; their game ends its
-    /// rush.</summary>
+    /// rush. Never throws: the refund follows.</summary>
     internal static void CancelRush(EntityId caster, uint seq)
     {
         if (seq == 0) return;
@@ -163,7 +169,7 @@ public static class BlinkLooks
             if (Game.IsHostPlayer(caster)) Client.Post(() => Cancel(seq));
             else _channel?.SendTo(caster, new RushOff(seq));
         }
-        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException or NotSupportedException or ArgumentException)
+        catch (Exception ex)
         {
             if (!_sendOffSaid) _log?.Info($"more-spells: a failed jump's camera rush was not ended: {ex.Message}");
             _sendOffSaid = true;
@@ -263,18 +269,29 @@ public static class BlinkLooks
         try
         {
             var now = Environment.TickCount64;
-            if (_rush is { } last && now < last.EndsAt) return;   // a rush still runs: one at a time
+            // one at a time: Watch lets the last one go once its camera is free again (its time up, or its end blended back)
+            if (_rush is { } last && now - last.AskedAt < last.DurationMs + LostAfterMs) return;
             if (!Capabilities.Is(PoseRow)) { RushOff($"{PoseRow} is off"); return; }
             if (!Capabilities.Is(SnapshotRow)) { RushOff($"{SnapshotRow} is off"); return; }
             var seen = Camera.GetVisual();
+            // it never waits: a frame being written that very instant is SnapshotBusy, which a moment later is not
+            for (var i = 0; i < 3 && !seen.Ok && seen.ReasonCode == CameraReason.SnapshotBusy; i++)
+            {
+                Thread.SpinWait(64);
+                seen = Camera.GetVisual();
+            }
             if (!seen.Ok || seen.Snapshot is not { } frame) { RushOff($"no camera frame to start from ({seen.ReasonCode})"); return; }
             float? lens = null;
             if (Capabilities.Is(FovRow)) lens = frame.FieldOfViewDegrees;
-            else RushOff($"{FovRow} is off, so the view rushes without the wider lens");
+            else if (!_lensOffSaid)
+            {
+                _lensOffSaid = true;
+                _log?.Info($"more-spells: the jump's camera rush: {FovRow} is off, so the view rushes without the wider lens");
+            }
             if (RushRequest(frame.Pose, lens, note.From, note.To, note.DurationMs) is not { } request) return;
-            _rush = new RushState(note.Seq, Camera.SetLocal(request), now + note.DurationMs);
+            _rush = new RushState(note.Seq, Camera.SetLocal(request), note.DurationMs, now);
         }
-        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException or NotSupportedException or ArgumentException)
+        catch (Exception ex)
         {
             RushOff(ex.Message);
         }
@@ -283,14 +300,21 @@ public static class BlinkLooks
     /// <summary>Client main thread: the jump of note <paramref name="seq"/> did not move the player; its rush ends.</summary>
     internal static void Cancel(uint seq)
     {
-        if (_rush is { } r && r.Seq == seq) _rush = r with { Cancel = true };
+        if (_rush is { Ending: null } r && r.Seq == seq) _rush = r with { Cancel = true };
     }
 
     /// <summary>Client main thread, each step: what the camera said to the last rush. A refusal is said once; a rush whose move failed
-    /// (or that may have shown unconfirmed) is ended, which blends back to the game's view.</summary>
+    /// (or that may have shown unconfirmed) is ended, which blends back to the game's view. The rush is let go once the camera is free
+    /// again, so the next jump's request is not refused as the same mod's.</summary>
     private static void Watch(in TickInfo tick)
     {
-        if (_rush is not { } r || !r.Task.IsCompleted) return;
+        if (_rush is not { } r) return;
+        if (r.Ending is { } ending)
+        {
+            if (ending.IsCompleted) _rush = null;   // blended back to the game's view
+            return;
+        }
+        if (!r.Task.IsCompleted) return;
         CameraResult result;
         if (r.Task.IsCompletedSuccessfully) result = r.Task.Result;   // complete: no wait
         else
@@ -307,21 +331,28 @@ public static class BlinkLooks
         }
         if (r.Cancel || !result.Ok)
         {
-            End(result.Lease);
-            _rush = null;
+            _rush = End(result.Lease) is { } end ? r with { Ending = end } : null;
             return;
         }
-        if (Environment.TickCount64 >= r.EndsAt) _rush = null;   // it ran out by itself
+        // Ok comes once a frame showed it, so the lease runs out at most its time from now
+        var now = Environment.TickCount64;
+        if (r.EndsAt == 0) _rush = r with { EndsAt = now + r.DurationMs };
+        else if (now >= r.EndsAt) _rush = null;   // it ran out by itself
     }
 
-    private static void End(CameraLease lease)
+    /// <summary>Ends a rush's lease: the task that completes once the view blended back, or null when there is nothing to end.</summary>
+    private static Task<CameraResult>? End(CameraLease lease)
     {
-        if (lease.Value == 0) return;
-        try { _ = Camera.End(lease); }
-        catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException or ArgumentException) { RushOff(ex.Message); }
+        if (lease.Value == 0) return null;
+        try { return Camera.End(lease); }
+        catch (Exception ex)
+        {
+            RushOff(ex.Message);
+            return null;
+        }
     }
 
-    /// <summary>Why this game shows no rush (or a smaller one): said once.</summary>
+    /// <summary>Why this game shows no rush: said once.</summary>
     private static void RushOff(string why)
     {
         if (_rushOffSaid) return;

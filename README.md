@@ -29,10 +29,10 @@ sounds on each client before play.
   Greater Evocation, Conjuration and so on) after the game's own headings, with each spell's charges just before its Eternal. Before,
   most Eternals sat under the game's Fire heading and most charges under Ice. As with the game's headings, one shows once the menu lists
   one of its recipes. If the headings are missing, close the menu and open it again. The headings are in English for now.
-- **Blink, Eternal Blink and Dimension Door rush you to where you land.** Your body still arrives at once, but your view sweeps
-  from where you stood to the landing, widening a little halfway (0.3 s for Blink and Eternal Blink, 0.5 s for Dimension Door).
-  Everyone nearby sees a short blue and violet streak along the jump. If fast camera moves bother you, set `cameraRush` to `false`
-  in your own More Spells settings (`more-spells-client.json`); the streak stays.
+- **Blink and Dimension Door rush your view to where you land.** Your body still arrives at once, but your view sweeps
+  from where you stood to the landing, widening a little halfway (0.3 s for Blink and Eternal Blink, 0.5 s for Dimension Door and
+  its Eternal). Everyone nearby sees a brief blue and violet streak along the jump. If fast camera moves bother you, set `cameraRush`
+  to `false` in your own More Spells settings (`more-spells-client.json`); the streak stays.
 - Nothing changes for spell numbers, recipes or item IDs.
 
 ## What changed in 0.2.2

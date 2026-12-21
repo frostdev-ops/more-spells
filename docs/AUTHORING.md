@@ -153,8 +153,9 @@ and links the two endpoints. A traveler must leave the portal before reentry.
 
 The jump's look is `src/Impacts/BlinkLooks.cs`. When the server asks to move the caster it tells the caster's game (the
 `more-spells:jump` channel, or `Client.Post` for the host's own player), which rushes its view to the landing with
-`Camera.SetLocal`; a move the game refuses ends that rush. The streak is `blink-streak` in `blocks/impacts.json`, laid in 5 m
-pieces along the jump like Ray of Frost's ray. Each player can turn the rush off (`cameraRush` in `more-spells-client.json`).
+`Camera.SetLocal`; a move the game refuses ends that rush. The channel is optional (`required: false`): it never keeps a player
+out, and a game without it shows no rush. The streak is `blink-streak` in `blocks/impacts.json`, laid in 5 m pieces along the
+jump like Ray of Frost's ray. Each player can turn the rush off (`cameraRush` in `more-spells-client.json`).
 
 Word of Recall uses the game's respawn teleport. Only the ammo jump has an `onFail` refund. ControlSpells handles
 failure before the jump starts, including a missing respawn point.
