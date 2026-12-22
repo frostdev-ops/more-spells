@@ -355,9 +355,9 @@
     // A star flares: long thin rays, a ring that opens, dust that hangs.
     "kit-hit-star": {
       "particles": [
-        {"burst": 1, "maxCount": 1, "lifetime": 0.36, "speed": 0, "size": [1.2, 3.6, 4.2, 3.6], "roll": [-180, 180], "alpha": [1, 1, 0.45, 0.1, 0], "intensity": 3.6, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+        {"burst": 1, "maxCount": 1, "lifetime": 0.36, "speed": 0, "size": [1.2, 3.6, 4.2, 3.6], "roll": [-180, 180], "alpha": [1, 1, 0.45, 0.1, 0], "intensity": 3.6, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp", "depthFade": 0.8,
           "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0, 0, 0, 0.9, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 0.6, "speed": 0, "size": [0.8, 2.8, 3.6, 3.8, 3.4], "roll": [-180, 180], "alpha": [0.8, 1, 0.6, 0.25, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+        {"burst": 1, "maxCount": 1, "lifetime": 0.6, "speed": 0, "size": [0.8, 2.8, 3.6, 3.8, 3.4], "roll": [-180, 180], "alpha": [0.8, 1, 0.6, 0.25, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp", "depthFade": 0.8,
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, -0.6, 0, 0, 0]}},
         {"burst": 9, "maxCount": 9, "lifetime": [0.18, 0.32], "speed": 0, "size": 0.045, "alpha": [0.9, 0.8, 0.3, 0], "intensity": 6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1, "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [18, 1.55, -1, 0.07, 0.1, 1, 0.1, 0]}},
