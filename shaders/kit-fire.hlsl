@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Five motions for fire, water and what flies, beside shaders/kit.hlsl and with its habits: the block's "shader".constants are user0 = (motion + flags, a, b, c) and
+// Six motions for fire, water, wind and what flies, beside shaders/kit.hlsl and with its habits: the block's "shader".constants are user0 = (motion + flags, a, b, c) and
 // user1 = (d, e, f, g). Metres and seconds, +y up. The play's "size" scales a piece, its "speed" the whole of its time.
 //
 // Flags, added to the motion's number: 0.125 the flipbook starts anywhere, 0.0625 real: a picture with the colours of real fire in it, which lives only
@@ -32,6 +32,15 @@ Part read(KilnSprite s, KilnContext c)
 
 // TRACK: how much of its size it has now
 float full(Part k) { return lerp(0.35f, 1.0f, saturate(k.age / max(k.q.x, 0.01f))) * lerp(1.0f, k.q.y, k.t * k.t); }
+
+// STREAM: where one of many streaks is that run ahead side by side: reach, half its width at the start and at the end | height of its middle over the
+// effect's place, half its height, how far they all sway together. They end at different distances
+float3 stream(Part k, float t)
+{
+    float f = 1.0f - (1.0f - t) * (1.0f - t), z = 0.6f + 1.8f * k.x + k.p.y * (0.42f + 0.58f * k.w) * f;
+    float x = (2.0f * k.u - 1.0f) * lerp(k.p.z, k.p.w, saturate(z / max(k.p.y, 0.1f))) + k.q.z * sin(0.55f * z);
+    return float3(x, max(k.q.x + (2.0f * k.v - 1.0f) * k.q.y + 0.4f * k.q.z * sin(0.4f * z + 2.0f * k.u), -0.8f), z);
+}
 
 void seed(inout KilnSprite s, KilnContext c)
 {
@@ -99,6 +108,12 @@ void travel(inout KilnSprite s, KilnContext c)
         s.position.y -= k.p.w * k.age * quick(c) * c.dt;
         return;
     }
+    if (k.mode == 5.0f) {
+        float3 at = stream(k, k.t);
+        s.position = c.origin + kiln_rotate(c.rotation, at) * size;
+        s.velocity = normalize(kiln_rotate(c.rotation, stream(k, k.t + 0.03f) - at));
+        return;
+    }
     // PLATE, one of sixteen pictures that lies on a body: its radius, foot, height | how white it gets, or 0 and the seconds one of four films lasts
     // A film's plate lies flat on the body, which is wider at the shoulders: its velocity is where it faces
     float a = TAU * k.u, film = step(0.0001f, k.q.y), wide = k.p.y * lerp(1.0f, 0.90f + 0.14f * sin(2.9f * k.v), film);
@@ -143,6 +158,13 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.alpha *= saturate(k.age * 25.0f) * saturate((k.life - k.age) * 8.0f);
         l.scale *= lerp(0.4f, 1.0f, k.p.w > 0.0f ? saturate(k.age / k.p.w) : 1.0f);
         l.roll += k.q.x * k.age;
+        return;
+    }
+    if (k.mode == 5.0f) {                            // user1.w: metres a streak is long
+        float2 right;
+        float part = seen(s, c, LEVEL, l.roll, right);
+        l.scale.x *= 0.7f + 0.6f * k.x;
+        l.scale.y = max(k.q.w * c.scale * c.play.size * (0.7f + 0.6f * k.v) * saturate(0.35f + 3.0f * k.t) * part, l.scale.x * 0.4f);
         return;
     }
     if (k.mode == 3.0f || k.mode == 4.0f) {
