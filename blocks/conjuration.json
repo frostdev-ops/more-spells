@@ -210,7 +210,7 @@
       "cast": { "aim": "ground", "manaCost": 65, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
       "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
-        "vfx": { "name": "kit-ground-briar", "tint": "#8fdc5e", "seconds": 14.2 },
+        "vfx": { "name": "kit-ground-briar", "tint": "#8fdc5e", "seconds": 15.1 },
         "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 }, "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.5, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } },

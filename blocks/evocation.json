@@ -482,7 +482,7 @@
         "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
         "vfx": { "name": "kit-bolt-wave", "tint": "#6fc3ff", "size": 2.8 },
         "onImpact": [
-          { "area": { "radius": 4, "affects": "enemies", "vfx": { "name": "kit-hit-splash", "tint": "#6fc3ff", "size": 3.6 },
+          { "area": { "radius": 4, "affects": "enemies",
               "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
           { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
         ]
@@ -667,10 +667,10 @@
       "cast": { "manaCost": 140, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "cone", "range": 12, "angle": 70,
-        "vfx": { "name": "kit-cone-breath", "tint": "#8fd9ff" },
+        "vfx": { "name": "kit-cone-breath", "tint": "#8fd9ff", "parameters": { "brightness": 0.55 } },
         "effects": [
           {
-            "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.3, "slot": "chest" },
+            "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.3, "parameters": { "brightness": 0.8 }, "slot": "chest" },
             "damage": { "ice": 110 }, "flinch": "medium",
             "applies": { "status": "0xa738df45", "seconds": 5 },
             "then": [ { "chance": 0.25, "applies": "cone-of-cold-freeze" } ]
