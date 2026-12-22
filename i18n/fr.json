@@ -642,7 +642,7 @@
   "orbital/given": {"en": "Equip a staff and aim at open ground. The blast removes terrain.", "text": "Équipez un bâton et visez un sol dégagé. L'explosion retire du terrain."},
   "orbital/creative": {"en": "Creative mode is required.", "text": "Le mode créatif est requis."},
   "orbital/clearing": {"en": "The sky is still clearing. Wait a moment before casting again.", "text": "Le ciel se dégage encore. Attendez un moment avant de lancer à nouveau."},
-  "orbital/aim": {"en": "Aim at open ground within 100 m.", "text": "Visez un sol dégagé à moins de 100 m."},
+  "orbital/aim": {"en": "Aim at open ground within {0} m.", "text": "Visez un sol dégagé à moins de {0} m."},
   "orbital/ground": {"en": "Aim at a loaded ground surface.", "text": "Visez une surface de sol chargée."},
   "orbital/lock-failed": {"en": "Could not lock the target. {0}", "text": "Impossible de verrouiller la cible. {0}"},
   "orbital/edit-stopped": {"en": "The terrain edit stopped. {0}", "text": "La modification du terrain s'est arrêtée. {0}"},

@@ -642,7 +642,7 @@
   "orbital/given": {"en": "Equip a staff and aim at open ground. The blast removes terrain.", "text": "Rüste einen Magierstab aus und ziele auf freien Boden. Die Explosion entfernt Gelände."},
   "orbital/creative": {"en": "Creative mode is required.", "text": "Der Kreativmodus ist erforderlich."},
   "orbital/clearing": {"en": "The sky is still clearing. Wait a moment before casting again.", "text": "Der Himmel klart noch auf. Warte einen Moment, bevor du erneut zauberst."},
-  "orbital/aim": {"en": "Aim at open ground within 100 m.", "text": "Ziele auf freien Boden in höchstens 100 m Entfernung."},
+  "orbital/aim": {"en": "Aim at open ground within {0} m.", "text": "Ziele auf freien Boden in höchstens {0} m Entfernung."},
   "orbital/ground": {"en": "Aim at a loaded ground surface.", "text": "Ziele auf eine geladene Bodenfläche."},
   "orbital/lock-failed": {"en": "Could not lock the target. {0}", "text": "Das Ziel konnte nicht erfasst werden. {0}"},
   "orbital/edit-stopped": {"en": "The terrain edit stopped. {0}", "text": "Die Geländebearbeitung wurde abgebrochen. {0}"},

@@ -32,7 +32,7 @@
   "orbital/given": "Equip a staff and aim at open ground. The blast removes terrain.",
   "orbital/creative": "Creative mode is required.",
   "orbital/clearing": "The sky is still clearing. Wait a moment before casting again.",
-  "orbital/aim": "Aim at open ground within 100 m.",
+  "orbital/aim": "Aim at open ground within {0} m.",
   "orbital/ground": "Aim at a loaded ground surface.",
   "orbital/lock-failed": "Could not lock the target. {0}",
   "orbital/edit-stopped": "The terrain edit stopped. {0}",

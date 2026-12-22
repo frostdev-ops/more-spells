@@ -184,6 +184,53 @@ public sealed class OrbitalShowTests
     }
 
     [KilnTest]
+    public void A_caster_far_away_gets_their_whole_show_but_no_dust()
+    {
+        foreach (double metres in new[] { 0, 30, 60, 75, OrbitalShow.CasterFar })
+            Assert.True(OrbitalShow.Share(metres, true) == OrbitalShow.Share(metres) && OrbitalShow.FrontMs(metres, true) == OrbitalShow.FrontMs(metres), "close by, as for everyone");
+        for (var metres = 5; metres <= OrbitalStrike.Reach + 20; metres += 5)
+            Assert.True(OrbitalShow.FrontMs(metres, true) >= OrbitalShow.FrontMs(metres - 5, true), "further out is later");
+        Assert.InRange(OrbitalShow.FrontMs(OrbitalStrike.Reach, true), 2000, 4000, "the thunder is heard after the flash, while they still look");
+        foreach (var metres in new[] { 150.0, 280, OrbitalStrike.Reach })
+        {
+            var (here, far) = (Stage(OrbitalShow.CasterFar), Stage(metres));
+            Play(here, rides: true);
+            var show = Play(far, rides: true);
+            Assert.True(show.Idle && !far.Filming && far.Screens.All(s => s.Gone < far.Now), "everything is given back");
+            Assert.True(far.Shots[0].Shot!.Path != null && far.Screens.Count == here.Screens.Count, "they ride too");
+            Assert.Equal(string.Join(' ', here.Sounds), string.Join(' ', far.Sounds.Select((s, i) => (i == 2 ? here.Sounds[2].At : s.At, s.Cue, s.Volume))));
+            Assert.Equal(here.Shots.Count, far.Shots.Count);
+            foreach (var (a, b) in here.Screens.Zip(far.Screens))
+                if (a.Effect.Fill?.Color == OrbitalShow.Dust(1).Fill!.Color) Assert.True(Math.Abs(b.Effect.Strength!.Value - OrbitalShow.Share(metres)) < 1e-6, "dust only where the wall comes");
+                else Assert.True(a.At == b.At && a.Effect.Strength == b.Effect.Strength, "as from 100 m");
+        }
+    }
+
+    [KilnTest]
+    public void The_ride_from_far_away_is_as_smooth_for_its_length()
+    {
+        double Jerk(double metres, out double turn)
+        {
+            var keys = OrbitalShow.Ride(View(0, 3, -metres, 0, 0), 60, Center).Path!.Keys;
+            double speed = 0, most = 0;
+            turn = 0;
+            for (var i = 1; i < keys.Count; i++)
+            {
+                var (a, b) = (keys[i - 1], keys[i]);
+                var s = (b.At - a.At).TotalSeconds;
+                var now = b.Pose.Position.DistanceTo(a.Pose.Position) / s;
+                (most, speed) = (Math.Max(most, Math.Abs(now - speed)), now);
+                turn = Math.Max(turn, 2 * Math.Acos(Math.Min(1, Math.Abs(Quaternion.Dot(a.Pose.Rotation, b.Pose.Rotation)))) * 180 / Math.PI / s);
+                Assert.True(b.Pose.Position.Y >= keys[0].Pose.Position.Y - 0.5 || b.At.TotalMilliseconds > OrbitalStrike.PulseMs, "it never dips into the land on the way");
+            }
+            Assert.True(keys[^1].Pose.Position.DistanceTo(Center) < 24, "it ends just over the target");
+            return most;
+        }
+        var near = Jerk(100, out _);
+        Assert.True(Jerk(OrbitalStrike.Reach, out var turn) < near * OrbitalStrike.Reach / 100 * 1.1 && turn < 330, $"{turn:0} degrees a second");
+    }
+
+    [KilnTest]
     public void The_ride_starts_at_the_players_own_view_and_follows_the_star_without_a_jolt()
     {
         foreach (var (x, y, z, yaw, pitch) in new[] { (0.6, 3.0, -79.5, 0.0, 0.2), (3, 2.5, 1, 2.5, -0.9), (-60, 45, 80, 2.4, -0.4), (70, -38, -70, -0.8, 0.5), (99, 3, 4, 1.6, 0) })
@@ -246,7 +293,7 @@ public sealed class OrbitalShowTests
             Assert.InRange(blow.At, OrbitalStrike.ImpactMs, OrbitalStrike.ImpactMs + Frame);
             var arrives = OrbitalStrike.ImpactMs + Math.Max((rides ? OrbitalShow.BlackAfterMs : 0) + 60, OrbitalShow.FrontMs(metres) - OrbitalShow.FrontSwellMs);
             Assert.InRange(front.At, (long)arrives - 1, (long)arrives + 2 * Frame);
-            Assert.True(blow.Volume == front.Volume && Math.Abs(blow.Volume - OrbitalShow.Share(metres)) < 1e-9, "both fade with the distance");
+            Assert.True(blow.Volume == front.Volume && Math.Abs(blow.Volume - OrbitalShow.Share(metres, rides)) < 1e-9, "both fade with the distance");
         }
         var stopped = Stage(75);
         Play(stopped, rides: true, offAt: 4000);

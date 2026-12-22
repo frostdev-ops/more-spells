@@ -131,7 +131,7 @@ internal static class GroundRim
             if (mark.Handle.IsNone && floor is { } at && Until - now > 90)
             {
                 var handle = Vfx.PlayAt(Glint, at, scale: field.Orbital ? 3 : field.Radius > 10 ? 2 : 1, parameters: _tint,
-                    lifetime: TimeSpan.FromMilliseconds(Until - now), radius: field.Radius > 10 ? 130 : 60);
+                    lifetime: TimeSpan.FromMilliseconds(Until - now), radius: field.Orbital ? OrbitalStrike.RelayRange : field.Radius > 10 ? 130 : 60);
                 mark = (handle, at.Y);
             }
             if (++_index == _marks.Length)

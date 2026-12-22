@@ -93,6 +93,17 @@ internal static class OrbitalCrater
         return Build.IsLoaded(full) ? "" : "orbital/unloaded";
     }
 
+    /// <summary>Waits until the ground under the whole crater is loaded; <see cref="CanCarve"/> says when it is not.</summary>
+    internal static async Task Load(WorldPosition target, TimeSpan patience)
+    {
+        if (Build.Available && Build.Grid is { } grid && TryBounds(grid, target, out var full)) await Build.Load(full, patience);
+    }
+
+    internal static void KeepLoaded(WorldPosition target)
+    {
+        if (Build.Grid is { } grid && TryBounds(grid, target, out var full)) Build.IsLoaded(full);
+    }
+
     // A connection can leave and its slot can be reused during a job. Only the original player can finish it.
     // Creative mode is checked separately. Build does not enforce the game's EditWorld group permission.
     internal static bool CanEdit(Player player, EntityId host, Player? original = null) =>

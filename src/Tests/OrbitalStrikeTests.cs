@@ -78,7 +78,8 @@ public sealed class OrbitalStrikeTests
         var spell = Assert.NotNull(Blocks.Find("orbital-strike", "more-spells") as SpellHandle);
         Assert.True(spell.Eternal == null && spell.Block.Recipe == null);
         Assert.True(spell.Block.Level == 55 && spell.Block.MaxCharges == 1 && spell.Block.Like == EternalSpell.DefaultStarter);
-        Assert.True(spell.Block.Cast.AimRange == OrbitalStrike.Reach && spell.Block.Cast.AimRadius == OrbitalCrater.Radius);
+        // no ground ring: the game's ring stops 31 m out, and Kiln's aim follows it for a spell that shows it
+        Assert.True(spell.Block.Cast is { Aim: null or CastAim.View, AimRange: null, AimRadius: null });
         var item = Assert.NotNull(Content.ItemData.Get("more-spells.orbital-strike"));
         Assert.Equal(1.0, item.Get("maxStackSize").Number);
         Assert.True((item.Get("flags").Name ?? "").Contains("HasPIDE"), "one persistent item like the native Eternal");

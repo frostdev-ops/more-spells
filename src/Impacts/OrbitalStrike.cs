@@ -8,12 +8,16 @@ namespace MoreSpells;
 public sealed class OrbitalStrike
 {
     internal const string Name = "orbital-strike";
-    internal const float Height = 110, Reach = 100, BlastRadius = 35;
+    /// <summary>Reach: along the caster's view (LongAim). Its effects are drawn in full up to 420 m from the camera ("cullDistance").</summary>
+    internal const float Height = 110, Reach = 400, BlastRadius = 35;
     /// <summary>The beats: the eclipse opens, the lance strikes, everything holds still, the star falls, it lands.</summary>
     internal const int GateMs = 250, BeamMs = 2500, HushMs = 3850, PulseMs = 4250, ImpactMs = 5800;
-    private const float RelayRange = 220;
+    /// <summary>How far its effects are sent: the caster has to get them at the full reach.</summary>
+    internal const float RelayRange = Reach + 120;
+    /// <summary>How long a far target may take to load before the caster is told.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(8);
     /// <summary>How far its sounds carry: the largest distance of each cue in assets/cook.json. A server has no cooked cues to read it from.</summary>
-    internal const float SoundRange = 330, StoneRange = 170;
+    internal const float SoundRange = 700, StoneRange = 170;
     /// <summary>The sounds of the sky come from this high over the target, so the caster hears them equally well from the ground and from
     /// the view on its perch.</summary>
     internal const double SkySound = 74;
@@ -23,6 +27,7 @@ public sealed class OrbitalStrike
     private readonly HashSet<EntityId> _giving = [];
     private long _ready;
     private Strike? _active;
+    private bool _aiming;
     private bool _warned;
 
     private sealed class Request(EntityId who) : KilnEvent
@@ -127,19 +132,35 @@ public sealed class OrbitalStrike
     private void Begin(EntityId who)
     {
         if (!Allowed(who)) { Tell(who, "orbital/creative"); return; }
-        if (_active != null || Environment.TickCount64 < _ready)
+        if (_active != null || _aiming || Environment.TickCount64 < _ready)
         {
             Tell(who, "orbital/clearing");
             return;
         }
+        _aiming = true;
+        _ = Lock(who);
+    }
+
+    // The target is where the caster looks at the release. Near them all of this happens in one step; far out the land has to load first.
+    private async Task Lock(EntityId who)
+    {
         try
         {
-            if (GroundAim.At(who, Reach) is not { OnGround: true } aim || aim.Distance > Reach + 0.5)
+            if (LongAim.ViewOf(who) is not { } view) { Tell(who, "orbital/aim", (int)Reach); return; }
+            var (what, point) = await LongAim.Find(view.Start, view.Direction, Reach, _scheduler, Patience, () => Allowed(who));
+            if (!Allowed(who)) return;
+            if (what != LongAim.Found.Ground)
             {
-                Tell(who, "orbital/aim");
+                if (what == LongAim.Found.Nothing) Tell(who, "orbital/aim", (int)Reach);
+                else Tell(who, "orbital/ground");
                 return;
             }
-            var ground = Queries.GroundBelow(Above(aim.Position, 2), 7);
+            // the whole crater, before its ground is looked at: a target at the edge of the loaded land has half of it missing
+            await OrbitalCrater.Load(point, Patience);
+            long until = Environment.TickCount64 + 1500;
+            VoxelRayResult ground;
+            while (!(ground = Queries.GroundBelow(Above(point, 2), 7)).Ok && Environment.TickCount64 < until) await _scheduler.NextTick();
+            if (!Allowed(who)) return;
             if (!ground.Ok || ground.Hit is not { } hit)
             {
                 Tell(who, "orbital/ground");
@@ -150,7 +171,9 @@ public sealed class OrbitalStrike
             _active = new Strike(who, center);
             _ = Run(_active);
         }
+        catch (OperationCanceledException) { }
         catch (Exception e) { Tell(who, "orbital/lock-failed", e.Message); }
+        finally { _aiming = false; }
     }
 
     /// <summary>What the impact leaves in the world: when after it, and how high over the target.</summary>
@@ -314,11 +337,18 @@ public sealed class OrbitalStrike
             s.Audience = OrbitalShow.Open(s.Center, s.Caster);
             Play("orbital-target", Above(s.Center, 0.15), windup: s);
             using var rim = GroundRim.Orbital(s.Center, TimeSpan.FromMilliseconds(ImpactMs));
+            long keep = 0;
             while (_active == s)
             {
                 await _scheduler.NextTick();
                 if (_active != s || !Allowed(s.Caster)) return;
                 long elapsed = Environment.TickCount64 - start;
+                if (elapsed >= keep)
+                {
+                    // far from every player the server lets go of the land; asking for it keeps it, or brings it back in time
+                    keep = elapsed + 500;
+                    OrbitalCrater.KeepLoaded(s.Center);
+                }
                 if (s.Job is { } job)
                 {
                     if (job.Completed.IsCompleted)

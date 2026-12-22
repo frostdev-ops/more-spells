@@ -63,6 +63,19 @@ internal sealed class OrbitalShow
     /// <summary>How much of it reaches a player <paramref name="metres"/> from the target: 1 to 0.</summary>
     internal static double Share(double metres) => double.IsFinite(metres) ? 1 - Ease.Soft((metres - Near) / (Far - Near)) : 0;
 
+    /// <summary>A caster further out than this gets the show as from here: however far they cast, it is their strike.</summary>
+    internal const double CasterFar = 100;
+
+    /// <summary>The same for one player: <paramref name="rides"/>, it is their own strike.</summary>
+    internal static double Share(double metres, bool rides) => Share(rides ? Math.Min(metres, CasterFar) : metres);
+
+    /// <summary>The wall of dust stops at <see cref="FrontReach"/>. Past this distance only its thunder goes on to the caster, at the speed of sound.</summary>
+    private const double Outrun = 150, SoundSpeed = 340;
+
+    /// <summary>When the front reaches a player, in milliseconds after contact.</summary>
+    internal static double FrontMs(double metres, bool rides) => !rides || !(metres > Outrun) ? FrontMs(metres)
+        : FrontMs(Outrun) + (metres - Outrun) / SoundSpeed * 1000;
+
     /// <summary>When the wall of dust reaches a player, in milliseconds after contact.</summary>
     internal static double FrontMs(double metres) => metres <= FrontStart ? 0
         : -FrontReach / FrontSpeed * Math.Log(1 - Math.Min(metres - FrontStart, FrontReach - 5) / FrontReach) * 1000;
@@ -132,9 +145,9 @@ internal sealed class OrbitalShow
     private static CameraBlend Fade(int inMs, int outMs) => new(TimeSpan.FromMilliseconds(inMs), TimeSpan.FromMilliseconds(outMs));
 
     /// <summary>A view from the body that the player didn't leave: it leans in as the star falls. Null when it would not be seen.</summary>
-    internal static CameraOverride? LeanIn(double metres, float fov)
+    internal static CameraOverride? LeanIn(double metres, float fov, bool rides = false)
     {
-        var k = Share(metres);
+        var k = Share(metres, rides);
         if (k < 0.05) return null;
         const int ms = OrbitalStrike.ImpactMs - OrbitalStrike.PulseMs;
         return new CameraOverride(Lens: new CameraLens(Lens(fov * (1 - 0.14 * k))),
@@ -143,9 +156,9 @@ internal sealed class OrbitalShow
 
     /// <summary>Between contact and the front's arrival (<paramref name="front"/> false), or from its arrival on. With
     /// <paramref name="hold"/> the view stays there and blends back; without it the player looks where they like.</summary>
-    internal static CameraOverride? AfterShot(double metres, float fov, bool front, CameraPose? hold = null)
+    internal static CameraOverride? AfterShot(double metres, float fov, bool front, CameraPose? hold = null, bool rides = false)
     {
-        var k = Share(metres);
+        var k = Share(metres, rides);
         if (k < 0.05) return null;
         var lens = Lens(front ? fov + FrontPush * k : fov * 0.94);
         var shake = front ? new CameraShake((float)(FrontShake * k), 9.5f, TimeSpan.FromMilliseconds(1700), 3817)
@@ -153,7 +166,7 @@ internal sealed class OrbitalShow
         return new CameraOverride(
             Path: hold == null ? null : new CameraPath([new CameraKey(TimeSpan.Zero, hold, lens)]),
             Lens: hold == null ? new CameraLens(lens) : null, Shake: shake,
-            Duration: TimeSpan.FromMilliseconds(front ? 1900 : Math.Max(60, Math.Round(FrontMs(metres))) + 200),
+            Duration: TimeSpan.FromMilliseconds(front ? 1900 : Math.Max(60, Math.Round(FrontMs(metres, rides))) + 200),
             Blend: front ? Fade(50, 1450) : null);
     }
 
@@ -266,7 +279,7 @@ internal sealed class OrbitalShow
         try
         {
             foreach (var p in Players.All)
-                if (p.InGame && !p.IsDead && Players.PositionOf(p.Entity) is { } feet && feet.DistanceTo(center) < Far)
+                if (p.InGame && !p.IsDead && (p.Entity == caster || Players.PositionOf(p.Entity) is { } feet && feet.DistanceTo(center) < Far))
                     all.Players.Add(p.Entity);
         }
         catch (Exception ex) { SaySend(ex); }
@@ -372,7 +385,7 @@ internal sealed class OrbitalShow
         Close(true);
         (_note, _start, _stood) = (note, now, _stage.Body());
         if (_stage.MovesCamera) (_from, _fov) = _stage.Seen();
-        var k = Share(Metres());
+        var k = Share(Metres(), note.Rides);
         var beats = _beats = new Beats()
             .At(0, () => _dusk = _stage.Screen(Dusk(k)))
             .At(OrbitalStrike.BeamMs, () => _stage.Screen(Spark(k), flash: true))
@@ -384,7 +397,7 @@ internal sealed class OrbitalShow
             var soft = !_stage.Flashes;
             beats.At(OrbitalStrike.ImpactMs - (soft ? 300 : BlackBeforeMs), () => { if (_riding) _black = _stage.Screen(Black(soft)); });
         }
-        else beats.At(OrbitalStrike.PulseMs, () => { if (_fov > 0 && LeanIn(Metres(), _fov) is { } lean) _stage.Shoot(lean); });
+        else beats.At(OrbitalStrike.PulseMs, () => { if (_fov > 0 && LeanIn(Metres(), _fov, note.Rides) is { } lean) _stage.Shoot(lean); });
         // no word of the impact: the server is gone, or far behind
         beats.At(OrbitalStrike.ImpactMs + 12000, () => Close(false));
         beats.Play(0);
@@ -395,11 +408,12 @@ internal sealed class OrbitalShow
         (_note, _start) = (note, now);
         var cut = _riding && _black != ScreenHandle.None ? BlackAfterMs : 0;
         var metres = Metres();
-        var k = Share(metres);
+        var k = Share(metres, note.Rides);
+        var arrives = Math.Round(FrontMs(metres, note.Rides));
         CameraPose? hold = null;
         _beats = new Beats()
             .At(0, () => _stage.Hear("orbital-blow", k))   // under the dark, together with the world's own blow
-            .At((int)Math.Max(cut + 60, Math.Round(FrontMs(metres)) - FrontSwellMs), () => _stage.Hear("orbital-front", k))
+            .At((int)Math.Max(cut + 60, arrives - FrontSwellMs), () => _stage.Hear("orbital-front", k))
             .At(cut, () =>
             {
                 // the flash covers the cut and the end of the dark; without flashes they fade
@@ -408,15 +422,15 @@ internal sealed class OrbitalShow
                 _stage.Screen(Glare(k));
                 foreach (var h in new[] { _black, _dusk, _hush }) _stage.Stop(h, sharp);
                 if (_riding && (_stage.Own() ?? _from) is { } own) hold = Landing(own, note.Center);
-                if (_fov > 0 && AfterShot(metres, _fov, false, hold) is { } shot) _stage.Shoot(shot);
+                if (_fov > 0 && AfterShot(metres, _fov, false, hold, note.Rides) is { } shot) _stage.Shoot(shot);
                 else _stage.Release();
                 _riding = false;
             })
             .At(cut + 450, () => _stage.Screen(Dazzled(k)))
-            .At((int)Math.Max(cut + 60, Math.Round(FrontMs(metres))), () =>
+            .At((int)Math.Max(cut + 60, arrives), () =>
             {
-                _stage.Screen(Dust(k), flash: true);
-                if (_fov > 0 && AfterShot(metres, _fov, true, hold) is { } shot) _stage.Shoot(shot);
+                _stage.Screen(Dust(Share(metres)), flash: true);   // the dust itself only where it comes, whoever cast it
+                if (_fov > 0 && AfterShot(metres, _fov, true, hold, note.Rides) is { } shot) _stage.Shoot(shot);
             });
         _beats.Play(0);
     }

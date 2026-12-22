@@ -2,6 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,
   "spells": {
+    // No "aim": "ground": the game's ring stops 31 m out and the strike would land there. It goes where the view goes (LongAim.cs).
     // Single reusable item from a native Eternal. Never make a charge, twin, recipe or loot entry.
     "orbital-strike": {
       "name": "Orbital Strike", "level": 55, "maxCharges": 1,
@@ -11,7 +12,7 @@
         "fr": { "name": "Frappe orbitale", "description": "Mode créatif uniquement. Une lance céleste brûle le sol. Une seconde impulsion descend et explose, creusant un cratère de 40 mètres de large. Visez en extérieur, loin des bases. Retire du terrain." },
         "de": { "name": "Orbitalschlag", "description": "Nur im Kreativmodus. Eine himmlische Lanze versengt den Boden. Ein zweiter Impuls fährt herab und bricht hervor, er reißt einen Krater von 40 Metern Durchmesser auf. Ziele im Freien, fern von Basen. Entfernt Gelände." }
       },
-      "cast": { "animation": "lob", "chargeSeconds": 1.25, "vfx": { "name": "ward-flare", "tint": "#ffce66" }, "manaCost": 0, "aim": "ground", "aimRange": 100, "aimRadius": 20 },
+      "cast": { "animation": "lob", "chargeSeconds": 1.25, "vfx": { "name": "ward-flare", "tint": "#ffce66" }, "manaCost": 0 },
       "delivery": { "type": "self", "effects": [ { "run": "more-spells.OrbitalStrike" } ] }
     }
   },

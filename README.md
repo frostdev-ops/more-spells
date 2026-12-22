@@ -300,14 +300,17 @@ Most signature perks work while the Eternal is your selected spell, as the game'
 and 10 m deep. Ground follows the world's usual save and reset rules.
 
 With creative mode enabled (`/creative on` for admins), type `/orbital` with a free backpack slot. Equip a staff
-and select Orbital Strike. Aim at open ground within 100 m. For a wide view of the whole beam, cast from 60–90 m
-away. The spell needs world-edit permission and clear ground away from bases and protected areas.
+and select Orbital Strike. Look at open ground up to 400 m away and cast: there is no ring on the ground, the strike
+lands where your crosshair points. Far ground can take a few seconds to load before the strike starts. For a wide view
+of the whole beam, cast from 60 m away or more. The spell needs world-edit permission and clear ground away from bases and protected areas.
 
 The day goes dark and a black star opens 110 m up, drawing light out of the ground. Your view leaves your body and
 climbs above it. At 2.5 seconds the lance comes down, sears a 6 m radius and leaves six rings hanging in the air. At
 3.9 seconds everything goes quiet. Then the star falls through the rings with your view right behind it, and lands at
 5.8 seconds. You are back in your body for the flash, and the wall of dust reaches you a moment later. Watch for the
 last rocks landing around the crater while the cloud climbs and dry lightning crawls over it.
+
+From further out than 100 m you get the same show, except that the dust stops short of you and only its thunder arrives.
 
 Players near the strike keep their own view. They see the sky go dark, the flash and the dust front, weaker with
 distance and gone at about 250 m. Two settings in `more-spells-client.json` (or Kiln's settings) are each player's own:
