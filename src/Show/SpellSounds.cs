@@ -33,6 +33,7 @@ public static class SpellSounds
     private static SoundDesk? _desk;
     private static Dictionary<ItemId, string> _spells = [];
     private static HashSet<string> _statuses = [];
+    private static HashSet<string> _zoned = [];
     private static readonly Dictionary<string, uint> StatusIds = new(StringComparer.Ordinal);
 
     internal static void Register(Mod mod)
@@ -44,6 +45,7 @@ public static class SpellSounds
         _desk = new SoundDesk(_table, new Speakers(), new GameWorld(), Timeline, ex => Say("a late sound", ex));
         _spells = Items(_table);
         _statuses = _table.Spells.Values.SelectMany(m => m.Values).Where(m => m.Play == "status").Select(m => m.Status).ToHashSet();
+        _zoned = _table.Spells.Where(s => s.Value.Values.Any(m => m.Play == "zone")).Select(s => s.Key).ToHashSet();
 
         // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
         mod.Context.Scheduler.Post(() =>
@@ -140,7 +142,7 @@ public static class SpellSounds
         if (table == null || SpellOf(cast.Spell) is not { } spell) return;
         var caster = cast.Caster;
         var sequence = cast.SequenceId;
-        ZoneCasts[caster] = (spell, Environment.TickCount64);
+        if (_zoned.Contains(spell)) ZoneCasts[caster] = (spell, Environment.TickCount64);
         Later((d, now) =>
         {
             if (World.Position(caster) is { } at) d.Released(now, spell, caster, at, sequence, () => Players.AimPoint(caster, 60)?.Position);

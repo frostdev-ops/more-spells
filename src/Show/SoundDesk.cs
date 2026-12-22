@@ -318,7 +318,12 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         if (loop.Play != "beam") return false;
         // Held for as long as the caster is in the sequence that released it. When that cannot be read the channel counts as let
         // go: a short loop is a small fault, one left on is the worst.
-        if (world.ActionOf(loop.Caster) is not { } action || action.Sequence != loop.Sequence) return true;
+        if (world.ActionOf(loop.Caster) is not { } action || action.Sequence != loop.Sequence)
+        {
+            // Never found in it: a tap, or the game not telling (then every beam's loop is cut short; the log says so once).
+            if (loop.Started == null) failed(new InvalidOperationException($"{loop.Spell}: its caster was not found holding the cast, so its loop ended at once"));
+            return true;
+        }
         loop.Started ??= action.Started;
         return action.Started != loop.Started;
     }

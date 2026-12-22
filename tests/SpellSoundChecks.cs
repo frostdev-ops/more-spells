@@ -235,7 +235,10 @@ internal static class SpellSoundChecks
         public readonly SoundDesk Desk;
         public long Now = 1000;
 
-        public Rig(SoundTable table) => Desk = new SoundDesk(table, this, this, Timeline, ex => throw ex);
+        /// <summary>What the desk had to say instead of throwing.</summary>
+        public readonly List<string> Said = [];
+
+        public Rig(SoundTable table) => Desk = new SoundDesk(table, this, this, Timeline, ex => Said.Add(ex.Message));
 
         public object Play(Guid cue, SoundSpot at, float volume, float radius)
         {
@@ -307,6 +310,7 @@ internal static class SpellSoundChecks
                 Check(rig.Log.Any(p => p.Cue == layer.Cue && p.Volume == volume && p.When >= due && p.When <= due + 20),
                     $"{spell} {name}: {layer.Name} at {delay + layer.At} ms, volume {volume}: not played so");
             }
+            Check(rig.Said.Count == 0, $"{spell} {name}: {rig.Said.FirstOrDefault()}");
             moments++;
         }
         Check(moments == 125, $"{moments} moments are played by the mod, not 125");
