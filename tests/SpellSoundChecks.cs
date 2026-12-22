@@ -458,6 +458,19 @@ internal static class SpellSoundChecks
         rig.Run(600);
         Check(Plays(rig, "cone-of-cold", "hit") == 3, "Cone of Cold strikes more than three");
 
+        // The next cast strikes the same foes again, and a delivery's id given to another is heard.
+        rig.Run(3000);
+        rig.Release("cone-of-cold");
+        for (uint foe = 1; foe <= 3; foe++) rig.Desk.Impact(rig.Now, "cone-of-cold", Caster, new(9), new(foe), SpellImpactKind.Hit, There);
+        rig.Run(600);
+        Check(Plays(rig, "cone-of-cold", "hit") == 6, "a second Cone of Cold strikes in silence");
+        rig = new Rig(table);
+        rig.Desk.Impact(rig.Now, "chill-touch", Caster, Shot, Foe, SpellImpactKind.Hit, There);
+        rig.Desk.Impact(rig.Now + 100, "chill-touch", Caster, Shot, Zone, SpellImpactKind.Hit, There);
+        rig.Desk.Impact(rig.Now + SoundDesk.HeardMs, "chill-touch", Caster, Shot, Foe, SpellImpactKind.Hit, There);
+        rig.Run(SoundDesk.HeardMs + 500);
+        Check(Plays(rig, "chill-touch", "hit") == 2, "a delivery sounds twice, or its id's next owner not at all");
+
         rig = new Rig(table);
         for (var i = 0; i < 20; i++)
         {

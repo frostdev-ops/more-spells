@@ -94,6 +94,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     internal const int BeamLimitMs = 60_000;
     /// <summary>The longest a status loop lasts when the game gives the status no time.</summary>
     internal const int StatusLimitMs = 600_000;
+    /// <summary>How long a delivery that has sounded stays silent.</summary>
+    internal const int HeardMs = 5000;
     /// <summary>The shortest a layer with an end time plays, however late it starts.</summary>
     internal const int ShortestCutMs = 2000;
 
@@ -102,7 +104,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         internal required EntityId Caster { get; init; }
         internal required string Spell { get; init; }
         internal required long At { get; init; }
-        internal int Heard, Struck;
+        internal int Heard;
+        internal readonly HashSet<EntityId> Struck = [];
         internal long? LastHeard;
         internal bool Placed, Looped;
         internal readonly Dictionary<string, int> Reps = new(StringComparer.Ordinal);
@@ -126,8 +129,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     private readonly Dictionary<(EntityId Caster, string Spell), Cast> _casts = [];
     private readonly Dictionary<EntityId, object> _owners = [];
     private readonly List<Loop> _loops = [];
-    /// <summary>Deliveries and foes already heard, with when.</summary>
-    private readonly Dictionary<(string Spell, EntityId Thing), long> _heard = [];
+    /// <summary>Deliveries already heard, with when.</summary>
+    private readonly Dictionary<(string Spell, EntityId Delivery), long> _heard = [];
     private readonly Dictionary<(string Spell, string Moment, EntityId Thing), long> _last = [];
     private long _checked;
 
@@ -206,7 +209,9 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         {
             case "impact":
             {
-                if (!_heard.TryAdd((spell, delivery), now)) return;
+                // A delivery sounds once, however many it hits. Not for good: the game gives an id that is free again to another.
+                if (_heard.TryGetValue((spell, delivery), out var before) && now - before < HeardMs) return;
+                _heard[(spell, delivery)] = now;
                 var cast = CastOf(now, caster, spell);
                 if (moment.Merge > 0 && cast.LastHeard is { } last && now - last < moment.Merge) return;
                 cast.LastHeard = now;
@@ -218,8 +223,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
             {
                 if (kind != SpellImpactKind.Hit || target.IsNone) return;
                 var cast = CastOf(now, caster, spell);
-                if (cast.Struck >= moment.Max || !_heard.TryAdd((spell, target), now)) return;
-                var rep = cast.Struck++;
+                if (cast.Struck.Count >= moment.Max || !cast.Struck.Add(target)) return;
+                var rep = cast.Struck.Count - 1;
                 Layers(now + Step(moment.Stagger, rep), moment, new SoundSpot(at), rep, cast, this, now);
                 break;
             }
