@@ -43,11 +43,11 @@
     },
     "searing-strike": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "a6dd2639-bcfa-5e24-85bf-ac28999c91b1", "name": "gs.enemy_scavenger_whip_ignite.p80.2", "radius": 40}, {"cue": "56d8aa5e-edec-5bc9-8779-d677f40525da", "name": "gs.weapon_blade_rapier_tone.p75.1", "radius": 40, "at": 150}]},
-      "hit": {"play": "event", "layers": [{"cue": "c83a8e83-baf6-5a98-98af-c02cfd98aff5", "name": "gs.arrow_fire_impact.p75.2", "radius": 55}, {"cue": "74385393-9d4a-5d6d-bbef-ae16847130fd", "name": "gs.weapon_blunt_finisher_impact.p75.1", "radius": 55}, {"cue": "21692cf9-9dd5-5e78-8cfd-9baf9f93701c", "name": "gs.cast_spell_fireshot_impact.p85.3", "radius": 55}]}
+      "hit": {"play": "event", "every": 100, "layers": [{"cue": "c83a8e83-baf6-5a98-98af-c02cfd98aff5", "name": "gs.arrow_fire_impact.p75.2", "radius": 55}, {"cue": "74385393-9d4a-5d6d-bbef-ae16847130fd", "name": "gs.weapon_blunt_finisher_impact.p75.1", "radius": 55}, {"cue": "21692cf9-9dd5-5e78-8cfd-9baf9f93701c", "name": "gs.cast_spell_fireshot_impact.p85.3", "radius": 55}]}
     },
     "meteor": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "d1e82fe4-833c-507d-a8b2-028b06c29bab", "name": "gs.cast_spell_charge_rumble_only.p70.2", "radius": 120}, {"cue": "d7bde0b9-8677-5d53-83e8-25ddf3314cce", "name": "gs.cast_spell_meteor.p70.1", "radius": 120, "at": 100}]},
-      "landing": {"play": "event", "delay": 500, "layers": [{"cue": "9e356f45-8389-513e-b2c2-781fe2c446b2", "name": "gs.cast_spell_meteor_impact.p70.1", "radius": 160}, {"cue": "2501d071-21e7-514c-82d9-940918455e1f", "name": "gs.Enemy_boss_vorgoth_shroud_explosion.p75.1", "radius": 160}, {"cue": "f210d0ac-fb10-5c37-a2d9-0a2624da4669", "name": "gs.IO_tnt_explosion.p70.1", "radius": 160}, {"cue": "c59e7db6-e874-5ddc-a149-616c596b6bde", "name": "gs.ancient_projectile_explosion.p70.2", "radius": 160, "at": 40}, {"cue": "931691ee-d940-53a8-950f-87209eb2e89e", "name": "gs.amb_thunder_distant.p80.2", "radius": 160, "at": 250}]}
+      "landing": {"play": "event", "delay": 500, "spot": "aim", "layers": [{"cue": "9e356f45-8389-513e-b2c2-781fe2c446b2", "name": "gs.cast_spell_meteor_impact.p70.1", "radius": 160}, {"cue": "2501d071-21e7-514c-82d9-940918455e1f", "name": "gs.Enemy_boss_vorgoth_shroud_explosion.p75.1", "radius": 160}, {"cue": "f210d0ac-fb10-5c37-a2d9-0a2624da4669", "name": "gs.IO_tnt_explosion.p70.1", "radius": 160}, {"cue": "c59e7db6-e874-5ddc-a149-616c596b6bde", "name": "gs.ancient_projectile_explosion.p70.2", "radius": 160, "at": 40}, {"cue": "931691ee-d940-53a8-950f-87209eb2e89e", "name": "gs.amb_thunder_distant.p80.2", "radius": 160, "at": 250}]}
     },
     "fire-breath": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "0e0239be-bdfd-5c61-ac64-b8b0d56e6503", "name": "gs.enemy_scavenger_flamethrower_anticipation.p80.1", "radius": 60}]},
@@ -59,7 +59,7 @@
       "hit": {"play": "impact", "layers": [{"cue": "6c5a2d0b-7f2e-549f-a7bb-c54a39bed47e", "name": "gs.cast_spell_frost_impact.p75.1", "radius": 55}, {"cue": "497a0974-a21d-5c31-a48f-ed4a5114fe77", "name": "gs.arrow_eternal_ice_impact.p75.1", "radius": 55}, {"cue": "a84cd331-d450-5588-bf15-851a98002fd7", "name": "gs.skeleton_mage_icebolt_impact.p75.1", "radius": 55}]}
     },
     "frost-shard": {
-      "hit": {"play": "impact", "layers": [{"cue": "97ab72f9-5f4b-5180-be37-3193288be588", "name": "gs.block_ice_tear_down_-big.p75.2", "radius": 55}, {"cue": "eab3eb67-9bc1-5473-a1e9-1aec8673aaa5", "name": "gs.buff_fog_gem_ice_block_explosion_activate.p75.1", "radius": 55}, {"cue": "17fd5df9-5dd5-5796-b265-dd528beabc37", "name": "gs.skeleton_mage_icebolt_impact.p70.2", "radius": 55}]}
+      "hit": {"play": "impact", "merge": 150, "layers": [{"cue": "97ab72f9-5f4b-5180-be37-3193288be588", "name": "gs.block_ice_tear_down_-big.p75.2", "radius": 55}, {"cue": "eab3eb67-9bc1-5473-a1e9-1aec8673aaa5", "name": "gs.buff_fog_gem_ice_block_explosion_activate.p75.1", "radius": 55}, {"cue": "17fd5df9-5dd5-5796-b265-dd528beabc37", "name": "gs.skeleton_mage_icebolt_impact.p70.2", "radius": 55}]}
     },
     "frost-darts": {
       "cast": {"play": "release", "once": 100, "layers": [{"cue": "a736e9c4-ddcf-5845-8243-273e195592d1", "name": "gs.cast_wand_ice.p80.2", "radius": 40}, {"cue": "6caa79a0-fbb7-52ce-bd0c-18e7181bfd99", "name": "gs.block_ice_teardown_single.p80.1", "radius": 40}]},
@@ -80,7 +80,7 @@
       "hit": {"play": "event", "layers": [{"cue": "d1bcb209-e277-5d23-813c-7a3c1d090f74", "name": "gs.wand_ice_impact.p75.2", "radius": 55}, {"cue": "b1847637-e4da-52da-b7b7-24a4e774a20a", "name": "gs.spell_ice_impact.p80.2", "radius": 55}]}
     },
     "drenching-orb": {
-      "hit": {"play": "impact", "layers": [{"cue": "7024e5ac-6d66-53d9-985e-04f9e1c873a0", "name": "gs.enemy_croc_attack_water_projectile_impact.p75.1", "radius": 55}, {"cue": "5d0232d0-94a6-52ea-9044-14edb13913f9", "name": "gs.IO_waterbomb_explosion.p75.1", "radius": 55}, {"cue": "abceaeb4-f685-5827-97bf-5915fb30e973", "name": "gs.wildlife_crab_UW_projectile_impact.p75.1", "radius": 55}]}
+      "hit": {"play": "impact", "merge": 150, "layers": [{"cue": "7024e5ac-6d66-53d9-985e-04f9e1c873a0", "name": "gs.enemy_croc_attack_water_projectile_impact.p75.1", "radius": 55}, {"cue": "5d0232d0-94a6-52ea-9044-14edb13913f9", "name": "gs.IO_waterbomb_explosion.p75.1", "radius": 55}, {"cue": "abceaeb4-f685-5827-97bf-5915fb30e973", "name": "gs.wildlife_crab_UW_projectile_impact.p75.1", "radius": 55}]}
     },
     "shocking-darts": {
       "cast": {"play": "release", "once": 100, "layers": [{"cue": "06807830-2663-5742-8b5b-d27050b30f5c", "name": "gs.cast_wand_lightning.p78.1", "radius": 40}, {"cue": "8656d6a8-dd1d-5ad5-884f-3e9f262da69d", "name": "gs.player_wand_lightning_cast.p75.1", "radius": 40}]},
@@ -94,7 +94,7 @@
     },
     "thunder-strike": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "fba0b49e-c5ea-5285-a2ef-7db53fe314cd", "name": "gs.cast_spell_chainlightning_charge.p80.1", "radius": 60}, {"cue": "7cb255da-6f32-5dba-a913-52c435672b74", "name": "gs.weapon_blade_rapier_tone.p70.1", "radius": 60, "at": 200}]},
-      "hit": {"play": "event", "layers": [{"cue": "1b8e264d-86a1-5a83-bed1-bbb837db93b3", "name": "gs.player_skill_attack_wand_electric_explode.p75.2", "radius": 90}, {"cue": "65d46fa5-fbc0-517c-a8c6-425520f05b5f", "name": "gs.enemy_ogre_slam_impact.p80.1", "radius": 90}, {"cue": "c5d48c64-f4c5-528e-a3c1-5d15717009a7", "name": "gs.weapon_blunt_finisher_impact.p75.2", "radius": 90}]}
+      "hit": {"play": "event", "every": 100, "layers": [{"cue": "1b8e264d-86a1-5a83-bed1-bbb837db93b3", "name": "gs.player_skill_attack_wand_electric_explode.p75.2", "radius": 90}, {"cue": "65d46fa5-fbc0-517c-a8c6-425520f05b5f", "name": "gs.enemy_ogre_slam_impact.p80.1", "radius": 90}, {"cue": "c5d48c64-f4c5-528e-a3c1-5d15717009a7", "name": "gs.weapon_blunt_finisher_impact.p75.2", "radius": 90}]}
     },
     "shatter": {
       "hit": {"play": "zone", "delay": 600, "layers": [{"cue": "4f953f7b-45c6-5493-a96a-d09b34d34963", "name": "gs.impact_glass_bottle.p70.1", "radius": 90}, {"cue": "a7a8d724-7b24-5a17-8b36-b5a3c29de752", "name": "gs.player_shield_mage_hit.p75.1", "radius": 90}, {"cue": "5de315ca-5d5a-5bfc-b2b2-f072e218c45f", "name": "gs.blink_explosion.p75.1", "radius": 90}, {"cue": "106befb1-24bd-5305-8675-85f681305867", "name": "gs.midboss_01_jump_impact.p75.1", "radius": 90}, {"cue": "665d1f9e-84d9-5af6-947c-e1475e60ed53", "name": "gs.prop_metal_destruction_large.p70.1", "radius": 90}]}
@@ -239,10 +239,10 @@
     },
     "spiritual-weapon": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "465f7ebb-9172-5add-9c39-f415640ac259", "name": "gs.weapon_blade_rapier_tone.p70.2", "radius": 40}, {"cue": "514be6cc-9adb-517e-81b2-95d751213ec2", "name": "gs.spell_totem_lightning_cast.p80.1", "radius": 40}]},
-      "place": {"play": "zone", "layers": [{"cue": "35b86c0b-d0fa-5ab5-a061-731819ad22d1", "name": "gs.shield_up.p75.3", "radius": 50}, {"cue": "ad0f9645-d4a2-5d2b-a46f-38ff763913b1", "name": "gs.prop_flamealtar_place.p80.1", "radius": 50}, {"cue": "ce547387-6eec-5d49-82e0-e26a63591bd2", "name": "gs.blade01_hit10.p70.1", "radius": 50}]}
+      "place": {"play": "after", "layers": [{"cue": "35b86c0b-d0fa-5ab5-a061-731819ad22d1", "name": "gs.shield_up.p75.3", "radius": 50}, {"cue": "ad0f9645-d4a2-5d2b-a46f-38ff763913b1", "name": "gs.prop_flamealtar_place.p80.1", "radius": 50}, {"cue": "ce547387-6eec-5d49-82e0-e26a63591bd2", "name": "gs.blade01_hit10.p70.1", "radius": 50}]}
     },
     "conjure-animals": {
-      "place": {"play": "zone", "layers": [{"cue": "98bbd6bd-0953-528c-a94b-b58f1af4dc48", "name": "gs.spell_root_sprout_proc_heavy.p75.1", "radius": 50}, {"cue": "7f5fabd2-97e1-5fa5-ab41-e6e358afd37a", "name": "gs.terrain_build_dirt.p75.2", "radius": 50}, {"cue": "f9b1f598-8ced-5076-b807-2a10ac82bf7a", "name": "gs.critter_bug_spawn_ground.p75.1", "radius": 50, "at": 120}, {"cue": "5392d0dc-9176-5f8d-b186-553a280da280", "name": "gs.enemy_lizard_huge_bodyfall_sand.p75.3", "radius": 50}]}
+      "place": {"play": "after", "layers": [{"cue": "98bbd6bd-0953-528c-a94b-b58f1af4dc48", "name": "gs.spell_root_sprout_proc_heavy.p75.1", "radius": 50}, {"cue": "7f5fabd2-97e1-5fa5-ab41-e6e358afd37a", "name": "gs.terrain_build_dirt.p75.2", "radius": 50}, {"cue": "f9b1f598-8ced-5076-b807-2a10ac82bf7a", "name": "gs.critter_bug_spawn_ground.p75.1", "radius": 50, "at": 120}, {"cue": "5392d0dc-9176-5f8d-b186-553a280da280", "name": "gs.enemy_lizard_huge_bodyfall_sand.p75.3", "radius": 50}]}
     },
     "blink": {
       "landing": {"play": "event", "layers": [{"cue": "937559c6-370b-5f9f-aad9-c634b10cee1c", "name": "gs.player_blink.p75.1", "radius": 90}]}

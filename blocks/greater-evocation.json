@@ -753,6 +753,7 @@
         "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
       },
       "cast": { "manaCost": 86, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
@@ -789,6 +790,7 @@
         "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
       },
       "cast": { "manaCost": 96, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
@@ -825,6 +827,7 @@
         "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
       },
       "cast": { "manaCost": 175, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
@@ -867,6 +870,7 @@
         "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
       },
       "cast": { "manaCost": 155, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "aimRadius": 7.5 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
         "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,

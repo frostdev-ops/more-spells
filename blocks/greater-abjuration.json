@@ -34,7 +34,7 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
+        "onAbsorb": [ { "run": "more-spells.AgathysSound", "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
           "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }
     }

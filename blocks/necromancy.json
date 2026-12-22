@@ -153,6 +153,7 @@
       },
       "level": 30,
       "cast": { "aim": "ground", "manaCost": 155, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "vfx": "field-void",

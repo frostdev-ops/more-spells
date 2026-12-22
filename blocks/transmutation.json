@@ -329,6 +329,7 @@
         "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },

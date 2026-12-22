@@ -413,11 +413,11 @@
     },
     "searing-strike": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.enemy_scavenger_whip_ignite.p80.2"}, {"cue": "gs.weapon_blade_rapier_tone.p75.1", "at": 150}]},
-      "hit": {"play": "event", "layers": [{"cue": "gs.arrow_fire_impact.p75.2"}, {"cue": "gs.weapon_blunt_finisher_impact.p75.1"}, {"cue": "gs.cast_spell_fireshot_impact.p85.3"}]}
+      "hit": {"play": "event", "every": 100, "layers": [{"cue": "gs.arrow_fire_impact.p75.2"}, {"cue": "gs.weapon_blunt_finisher_impact.p75.1"}, {"cue": "gs.cast_spell_fireshot_impact.p85.3"}]}
     },
     "meteor": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.cast_spell_charge_rumble_only.p70.2"}, {"cue": "gs.cast_spell_meteor.p70.1", "at": 100}]},
-      "landing": {"play": "event", "delay": 500, "layers": [{"cue": "gs.cast_spell_meteor_impact.p70.1"}, {"cue": "gs.Enemy_boss_vorgoth_shroud_explosion.p75.1"}, {"cue": "gs.IO_tnt_explosion.p70.1"}, {"cue": "gs.ancient_projectile_explosion.p70.2", "at": 40}, {"cue": "gs.amb_thunder_distant.p80.2", "at": 250}]}
+      "landing": {"play": "event", "delay": 500, "spot": "aim", "layers": [{"cue": "gs.cast_spell_meteor_impact.p70.1"}, {"cue": "gs.Enemy_boss_vorgoth_shroud_explosion.p75.1"}, {"cue": "gs.IO_tnt_explosion.p70.1"}, {"cue": "gs.ancient_projectile_explosion.p70.2", "at": 40}, {"cue": "gs.amb_thunder_distant.p80.2", "at": 250}]}
     },
     "fire-breath": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.enemy_scavenger_flamethrower_anticipation.p80.1"}]},
@@ -432,7 +432,7 @@
     "frost-shard": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.cast_spell_frost.p80.1"}]},
       "flight": {"play": "projectile", "layers": [{"cue": "gs.cast_spell_frost_fly.p70.1"}]},
-      "hit": {"play": "impact", "layers": [{"cue": "gs.block_ice_tear_down_-big.p75.2"}, {"cue": "gs.buff_fog_gem_ice_block_explosion_activate.p75.1"}, {"cue": "gs.skeleton_mage_icebolt_impact.p70.2"}]}
+      "hit": {"play": "impact", "merge": 150, "layers": [{"cue": "gs.block_ice_tear_down_-big.p75.2"}, {"cue": "gs.buff_fog_gem_ice_block_explosion_activate.p75.1"}, {"cue": "gs.skeleton_mage_icebolt_impact.p70.2"}]}
     },
     "frost-darts": {
       "cast": {"play": "release", "once": 100, "layers": [{"cue": "gs.cast_wand_ice.p80.2"}, {"cue": "gs.block_ice_teardown_single.p80.1"}]},
@@ -456,7 +456,7 @@
     "drenching-orb": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.enemy_croc_attack_water_projectile_shoot.p80.1"}]},
       "flight": {"play": "projectile", "layers": [{"cue": "gs.amb_underwater_current_oneshot.p80.1"}]},
-      "hit": {"play": "impact", "layers": [{"cue": "gs.enemy_croc_attack_water_projectile_impact.p75.1"}, {"cue": "gs.IO_waterbomb_explosion.p75.1"}, {"cue": "gs.wildlife_crab_UW_projectile_impact.p75.1"}]}
+      "hit": {"play": "impact", "merge": 150, "layers": [{"cue": "gs.enemy_croc_attack_water_projectile_impact.p75.1"}, {"cue": "gs.IO_waterbomb_explosion.p75.1"}, {"cue": "gs.wildlife_crab_UW_projectile_impact.p75.1"}]}
     },
     "shocking-darts": {
       "cast": {"play": "release", "once": 100, "layers": [{"cue": "gs.cast_wand_lightning.p78.1"}, {"cue": "gs.player_wand_lightning_cast.p75.1"}]},
@@ -472,7 +472,7 @@
     },
     "thunder-strike": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.cast_spell_chainlightning_charge.p80.1"}, {"cue": "gs.weapon_blade_rapier_tone.p70.1", "at": 200}]},
-      "hit": {"play": "event", "layers": [{"cue": "gs.player_skill_attack_wand_electric_explode.p75.2"}, {"cue": "gs.enemy_ogre_slam_impact.p80.1"}, {"cue": "gs.weapon_blunt_finisher_impact.p75.2"}]}
+      "hit": {"play": "event", "every": 100, "layers": [{"cue": "gs.player_skill_attack_wand_electric_explode.p75.2"}, {"cue": "gs.enemy_ogre_slam_impact.p80.1"}, {"cue": "gs.weapon_blunt_finisher_impact.p75.2"}]}
     },
     "shatter": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_bone_charge_t7_long.p80.1"}]},
@@ -643,11 +643,11 @@
     },
     "spiritual-weapon": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.weapon_blade_rapier_tone.p70.2"}, {"cue": "gs.spell_totem_lightning_cast.p80.1"}]},
-      "place": {"play": "zone", "layers": [{"cue": "gs.shield_up.p75.3"}, {"cue": "gs.prop_flamealtar_place.p80.1"}, {"cue": "gs.blade01_hit10.p70.1"}]}
+      "place": {"play": "after", "layers": [{"cue": "gs.shield_up.p75.3"}, {"cue": "gs.prop_flamealtar_place.p80.1"}, {"cue": "gs.blade01_hit10.p70.1"}]}
     },
     "conjure-animals": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.IO_fog_enemy_summoning_stone.p80.1"}]},
-      "place": {"play": "zone", "layers": [{"cue": "gs.spell_root_sprout_proc_heavy.p75.1"}, {"cue": "gs.terrain_build_dirt.p75.2"}, {"cue": "gs.critter_bug_spawn_ground.p75.1", "at": 120}, {"cue": "gs.enemy_lizard_huge_bodyfall_sand.p75.3"}]}
+      "place": {"play": "after", "layers": [{"cue": "gs.spell_root_sprout_proc_heavy.p75.1"}, {"cue": "gs.terrain_build_dirt.p75.2"}, {"cue": "gs.critter_bug_spawn_ground.p75.1", "at": 120}, {"cue": "gs.enemy_lizard_huge_bodyfall_sand.p75.3"}]}
     },
     "blink": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.player_blink.p90.1"}]},

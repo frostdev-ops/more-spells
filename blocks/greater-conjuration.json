@@ -249,6 +249,7 @@
         "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
       "cast": { "manaCost": 150, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
         "moves": { "speed": 0.8, "toward": "forward" },
@@ -404,7 +405,7 @@
         "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
       "cast": { "manaCost": 270, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
-      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
         "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
@@ -446,7 +447,7 @@
       "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
+        "effects": [ { "run": "more-spells.ShapeEarthSound", "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
                        "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,

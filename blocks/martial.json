@@ -82,7 +82,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
+        "effects": [ { "run": "more-spells.SearingSound", "damage": { "fire": 10, "flat": true }, "flinch": "none",
           "vfx": { "name": "mending-sear", "slot": "chest" },
           "applies": "searing-strike-burn" } ] }
     },
@@ -107,7 +107,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
+        "effects": [ { "run": "more-spells.SearingSound", "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
     },
 
     // Thunder Strike: the same 12 s, every hit with 15 lightning and a small knockback (a big one on every hit would push a melee
@@ -120,7 +120,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
+        "effects": [ { "run": "more-spells.ThunderSound", "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
           "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
     },
     // Eternal Thunder Strike: a second "ready" status, the same 12 s; each hit's lightning also arcs, 8 to every foe within 5 m of what was hit.
@@ -132,7 +132,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "area": { "radius": 5, "affects": "enemies",
+        "effects": [ { "run": "more-spells.ThunderSound", "area": { "radius": 5, "affects": "enemies",
           "effects": [ { "damage": { "lightning": 8, "flat": true }, "flinch": "light",
             "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
     }

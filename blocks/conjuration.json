@@ -181,6 +181,7 @@
         "de": { "name": "Netz", "description": "Bedecke den gewählten Boden 12 Sekunden lang mit klebrigen Fäden. Gegner, die sich darin verfangen, bewegen sich um 70 % langsamer, solange sie im Netz bleiben." }
       },
       "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
         "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
@@ -209,6 +210,7 @@
         "de": { "name": "Dornenwuchs", "description": "Lass auf dem gewählten Boden 14 Sekunden lang ein weites Dornenfeld wachsen. Gegner darin erleiden 14 Stichschaden pro Sekunde und bewegen sich um 40 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
         "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
         "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
@@ -237,6 +239,7 @@
         "de": { "name": "Stinkende Wolke", "description": "Eine weite, faulige Wolke hängt 12 Sekunden lang über dem gewählten Boden. Gegner darin erleiden 15 Giftschaden pro Sekunde plus 1 % ihrer maximalen Gesundheit (höchstens 8 mehr, weniger bei Bossen) und taumeln." }
       },
       "cast": { "aim": "ground", "manaCost": 82, "vfx": "spore-release" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 7, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
         "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
         "effects": [ { "damage": { "poison": 15, "flat": true, "maxHealthShare": { "poison": 0.01 }, "maxHealthCap": 8, "boss": { "maxHealthCap": 4 } },

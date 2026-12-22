@@ -518,6 +518,7 @@
       },
       "level": 14,
       "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
@@ -553,6 +554,7 @@
       },
       "level": 16,
       "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
@@ -623,6 +625,7 @@
       },
       "level": 24,
       "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": "field-hail",

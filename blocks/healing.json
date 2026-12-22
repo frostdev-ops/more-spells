@@ -254,6 +254,7 @@
         "de": { "name": "Heilhain", "description": "Lass auf dem gewählten Boden 12 Sekunden lang einen weiten Heilhain wachsen. Du und deine Verbündeten erhaltet darin jede Sekunde 16 Lebenspunkte zurück, plus 1 für je 5 Punkte deiner Intelligenz (höchstens 40 pro Sekunde)." }
       },
       "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
         "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
