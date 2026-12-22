@@ -248,7 +248,7 @@
         "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
         "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
-      "cast": { "manaCost": 150, "animation": "lob" },
+      "cast": { "manaCost": 150, "animation": "lob", "releaseAt": 0.65 },
       "delivery": {
         "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
         "moves": { "speed": 0.8, "toward": "forward" },
@@ -403,7 +403,7 @@
         "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
         "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
-      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 270, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
       "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,

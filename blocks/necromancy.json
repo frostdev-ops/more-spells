@@ -152,7 +152,7 @@
         "de": { "name": "Hunger der Leere", "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt." }
       },
       "level": 30,
-      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob", "releaseAt": 0.65 },
       "delivery": {
         "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "vfx": "field-void",

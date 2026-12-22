@@ -10,7 +10,9 @@ internal static class OrbitalAudio
     public static void PositionalMix()
     {
         var recipe = JsonDocument.Parse(File.ReadAllText("assets/cook.json")).RootElement;
-        var steps = recipe.GetProperty("steps").EnumerateArray().ToDictionary(c => c.GetProperty("name").GetString()!);
+        // The "gs." cues are the other spells' (tests/SpellSoundChecks.cs).
+        var steps = recipe.GetProperty("steps").EnumerateArray().Where(c => !c.GetProperty("name").GetString()!.StartsWith("gs.", StringComparison.Ordinal))
+            .ToDictionary(c => c.GetProperty("name").GetString()!);
         var files = JsonDocument.Parse(File.ReadAllText("assets/assets.json")).RootElement
             .GetProperty("entries").EnumerateArray().Select(e => e.GetProperty("file").GetString()).ToHashSet();
         const int Beam = OrbitalStrike.BeamMs, Impact = OrbitalStrike.ImpactMs, Dark = Impact - OrbitalShow.BlackBeforeMs;

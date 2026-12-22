@@ -497,7 +497,8 @@ GATE, BEAM, HUSH, FALL, CUT, HIT, FRONT, END = 0.25, 2.5, 3.85, 4.25, 5.70, 5.8,
 GAIN = 2.1000000000000014  # dB: brings the whole to -16 LUFS
 MORE = 2.2  # seconds after the film's end, for the thunder to roll out
 PEAK = 0.82  # of each file
-TRIM = amp(-0.8)  # a little under the soundtrack: the game's codec adds to the peaks
+# a little under the soundtrack (the game's codec adds to the peaks), then a quarter down: the owner found it a little loud
+TRIM = amp(-0.8) * 0.75
 rnd = np.random.default_rng(23237)
 
 

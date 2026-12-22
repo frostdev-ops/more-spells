@@ -622,7 +622,7 @@
         "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
-      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "releaseAt": 0.65 },
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": "field-hail",

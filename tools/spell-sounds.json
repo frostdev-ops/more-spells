@@ -420,7 +420,7 @@
       "landing": {"play": "event", "delay": 500, "layers": [{"cue": "gs.cast_spell_meteor_impact.p70.1"}, {"cue": "gs.Enemy_boss_vorgoth_shroud_explosion.p75.1"}, {"cue": "gs.IO_tnt_explosion.p70.1"}, {"cue": "gs.ancient_projectile_explosion.p70.2", "at": 40}, {"cue": "gs.amb_thunder_distant.p80.2", "at": 250}]}
     },
     "fire-breath": {
-      "cast": {"play": "sequence", "layers": [{"cue": "gs.enemy_scavenger_flamethrower_anticipation.p80.1"}]},
+      "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.enemy_scavenger_flamethrower_anticipation.p80.1"}]},
       "loop": {"play": "beam", "delay": 50, "fade": 250, "layers": [{"cue": "gs.enemy_scavenger_flamethrower_loop.p80.1"}, {"cue": "gs.cast_spell_fireball_loop.p70.1"}]},
       "hit": {"play": "tick", "every": 600, "layers": [{"cue": "gs.cast_spell_fireshot_impact.p80.1"}]}
     },
@@ -445,7 +445,7 @@
       "hit": {"play": "tick", "every": 500, "layers": [{"cue": "gs.spell_ice_impact.p75.2"}, {"cue": "gs.block_ice_tear_down_-big.p70.1", "at": 130}]}
     },
     "ice-beam": {
-      "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_ice_cast.p75.2"}]},
+      "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.spell_ice_cast.p75.2"}]},
       "loop": {"play": "beam", "delay": 50, "fade": 250, "layers": [{"cue": "gs.spell_blizzard_aoe_loop_long.p80.1"}, {"cue": "gs.spell_ice_charge_loop.p80.1"}]},
       "hit": {"play": "event", "layers": [{"cue": "gs.block_ice_tear_down_-big.p70.2"}, {"cue": "gs.buff_fog_gem_ice_block_explosion_activate.p80.1"}]}
     },
@@ -531,7 +531,7 @@
       "hit": {"play": "impact", "layers": [{"cue": "gs.amb_fog_wind_eerie.p75.1"}, {"cue": "gs.wand_ice_impact.p70.1"}, {"cue": "gs.loot_item_material_bones_02_new.p75.1", "at": 90}]}
     },
     "drain-life": {
-      "cast": {"play": "sequence", "layers": [{"cue": "gs.amb_fognest_reverse.p80.1"}]},
+      "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.amb_fognest_reverse.p80.1"}]},
       "loop": {"play": "beam", "delay": 50, "fade": 250, "layers": [{"cue": "gs.spell_mana_beam_loop.p75.1"}, {"cue": "gs.companion_necromancer_loop.p75.1"}]},
       "hit": {"play": "tick", "every": 1000, "layers": [{"cue": "gs.player_gem_soul_reap_vial_explode.p75.1"}, {"cue": "gs.player_pickup_orb_health.p75.1", "at": 120}]}
     },
