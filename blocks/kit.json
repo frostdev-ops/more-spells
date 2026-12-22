@@ -53,8 +53,12 @@
     // Black fire takes the fist and smoke peels off it; the edge glows.
     "kit-cast-veil": {
       "particles": [
-        {"burst": 7, "delay": 0.08, "maxCount": 7, "lifetime": [0.6, 0.8], "speed": 0, "size": 0.26, "color": "#1b1722", "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 0.9, "texture": "vfx/kit-flame.png", "flipbook": {"columns": 8, "rows": 8, "fps": 30}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [9.125, 0.09, 6, 0.62, 0.1, 0, 0, 0]}},
+        {"burst": 1, "delay": 0.07, "maxCount": 1, "lifetime": 0.74, "speed": 0, "size": 1.15, "alpha": 0.3, "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/kit-fire-pale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 56}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17.125, 0.33, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 3, "delay": 0.09, "maxCount": 3, "lifetime": 0.72, "speed": 0, "size": 1.0, "color": "#0d0a12", "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fire-pale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 50}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17.125, 0.3, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 6, "delay": 0.1, "maxCount": 6, "lifetime": [0.4, 0.6], "speed": 0, "size": 0.34, "color": "#0d0a12", "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 1.0, "texture": "vfx/kit-fire-pale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 50}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [9.125, 0.07, 8, 0.5, 0.16, 0, 0, 0]}},
         {"burst": 4, "rate": 22, "duration": 0.5, "maxCount": 16, "lifetime": [0.6, 1.0], "speed": 0, "size": [0.2, 0.48, 0.66], "roll": [-180, 180], "spin": [-40, 40], "alpha": [0, 0.9, 0.6, 0], "color": ["#5a5560", "#2e2b33"], "intensity": 1.0, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 0.14, 0.85, 0.35, 0.1, -0.1, 0.6, 0]}},
         {"rate": 46, "duration": 0.45, "maxCount": 22, "lifetime": [0.3, 0.5], "speed": 0, "size": [0.02, 0.05, 0.03], "alpha": [0, 0.9, 0.7], "intensity": 5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.03, "texture": "vfx/glow.png",
@@ -79,10 +83,12 @@
     // Rays open from the hand as if a small sun rose in it.
     "kit-cast-dawn": {
       "particles": [
-        {"burst": 18, "maxCount": 18, "lifetime": [0.6, 0.85], "speed": 0, "size": 0.1, "alpha": [0, 0.8, 0.7, 0.3, 0], "intensity": 4, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1, "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [18, 0.95, -0.6, 0.35, 0.05, 1, 0.5, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 0.8, "speed": 0, "size": [0.1, 0.5, 0.95, 0.4], "alpha": [0.4, 1, 0.8, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 0.85, "speed": 0, "size": [0.2, 1.3, 1.9, 2.1, 1.9, 1.5], "roll": [-180, 180], "alpha": [0, 0.8, 1, 0.7, 0.3, 0], "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, 0.55, 0, 0, 0]}},
+        {"burst": 1, "delay": 0.04, "maxCount": 1, "lifetime": 0.75, "speed": 0, "size": [0.1, 0.7, 1.2, 1.4, 1.0], "roll": [-180, 180], "alpha": [0, 1, 0.9, 0.4, 0], "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0, 0, 0, -0.8, 0, 0, 0]}},
+        {"burst": 6, "rate": 50, "duration": 0.3, "maxCount": 22, "lifetime": [0.22, 0.4], "speed": 0, "size": [0.015, 0.04, 0.02], "alpha": [0, 1, 0.8], "intensity": 5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.03, "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [0, 0.55, 0.3, 0.1, 0, 0, 0, 0]}},
         {"rate": 60, "duration": 0.45, "maxCount": 28, "lifetime": [0.35, 0.7], "speed": 0, "size": [0.02, 0.04, 0.015], "alpha": [0, 1, 0.8, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1, 1.3, -0.8, -0.5, 2, 0.06, 1, 0]}},
         {"burst": 1, "maxCount": 1, "lifetime": 0.85, "speed": 0, "size": [0.2, 0.6, 1.1, 0.5], "alpha": [0, 0.6, 0.45, 0], "intensity": 1.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
@@ -121,12 +127,10 @@
     // Wind winds up round the arm.
     "kit-cast-gale": {
       "particles": [
-        {"burst": 1, "maxCount": 1, "lifetime": 0.7, "speed": 0, "size": 1.05, "roll": [-180, 180], "alpha": 0.9, "intensity": 2.0, "emissive": 1, "blend": "additive", "texture": "vfx/kit-swirl.png", "flipbook": {"columns": 4, "rows": 4, "fps": 56}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17.125, 0, 0, 0.25, 0, 0, 0, 0]}},
-        {"burst": 1, "delay": 0.06, "maxCount": 1, "lifetime": 0.62, "speed": 0, "size": 0.58, "roll": [-180, 180], "alpha": 0.45, "intensity": 2.0, "emissive": 1, "blend": "additive", "texture": "vfx/kit-swirl.png", "flipbook": {"columns": 4, "rows": 4, "fps": 72}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17.125, 0, 0, 0.2, 0, 0, 0, 0]}},
-        {"burst": 1, "delay": 0.08, "maxCount": 1, "lifetime": 0.6, "speed": 0, "size": 0.95, "roll": [-14, 14], "alpha": 0.6, "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/kit-swirl.png", "flipbook": {"columns": 4, "rows": 4, "fps": 60}, "sampler": "clamp", "mesh": "quad-xz",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17.125, -0.12, 0, 0, 0, 0, 0, 0]}},
+        {"rate": 150, "duration": 0.45, "maxCount": 67, "lifetime": [0.26, 0.44], "speed": 0, "size": 0.2, "alpha": 0.9, "intensity": 2.5, "lit": true, "blend": "alpha", "align": "velocity", "stretch": 0.085, "texture": "vfx/kit-gust.png", "flipbook": {"columns": 8, "rows": 4, "fps": 46}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3.625, 0.36, 0, -9.5, 0.6, 3, 0.02, 0]}},
+        {"rate": 300, "duration": 0.45, "maxCount": 136, "lifetime": [0.32, 0.56], "speed": 0, "size": [0.011, 0.022, 0.009], "alpha": [0, 1, 0.7, 0], "intensity": 3.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.042, "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3.5, 0.36, 0, -9.5, 0.6, 3, 0.02, 0]}},
         {"rate": 26, "duration": 0.45, "maxCount": 13, "lifetime": [0.35, 0.6], "speed": 0, "size": [0.14, 0.34, 0.42], "roll": [-180, 180], "alpha": [0, 0.36, 0.25, 0], "intensity": 1.0, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [3.5, 0.3, -0.05, 9, 0.5, 0, 0, 0.7]}},
         {"rate": 50, "duration": 0.4, "maxCount": 21, "lifetime": [0.25, 0.45], "speed": 0, "size": [0.012, 0.02], "alpha": [0, 0.8, 0.8], "intensity": 2.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.05, "texture": "vfx/glow.png",
@@ -160,20 +164,18 @@
       ],
       "light": {"color": "#ffffff", "radius": 7, "brightness": 4.5, "fog": 0.4, "flicker": 0.3}
     },
-    // A turning splinter in its own cold breath.
+    // A turning lump of ice that smokes with cold; a thin bright line and fine grit stay behind it.
     "kit-bolt-frost": {
       "particles": [
-        {"burst": 1, "maxCount": 1, "lifetime": 30, "speed": 0, "size": 0.46, "intensity": 2.4, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 46}, "sampler": "clamp",
+        {"rate": 62, "maxCount": 24, "lifetime": 0.36, "speed": 0, "size": [0.05, 0.1, 0.07, 0.04, 0.01], "alpha": [0, 0.8, 0.6, 0.3, 0], "intensity": 2.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.2, "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [8, 3.0, 0.02, 0, 0, 0, 0.01, 0]}},
+        {"rate": 60, "maxCount": 27, "lifetime": 0.42, "speed": 0, "size": [0.1, 0.26, 0.42, 0.5], "roll": [-180, 180], "alpha": [0, 0.5, 0.3, 0], "intensity": 0.9, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [8.5, 1.7, 0.1, 0, 0, 1, 0.03, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 30, "speed": 0, "size": 0.4, "color": "#8fbce0", "intensity": 1.9, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 46}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17.625, 0, 1, 0, 0, 0, 0, 0]}},
-        {"rate": 60, "maxCount": 24, "lifetime": 0.38, "speed": 0, "size": [0.16, 0.36, 0.48], "roll": [-180, 180], "alpha": [0, 0.6, 0.35, 0], "intensity": 1.1, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [8.5, 1.9, 0.16, 0, 0, 1, 0.03, 0]}},
-        {"rate": 60, "maxCount": 15, "lifetime": 0.22, "speed": 0, "size": [0.08, 0.02], "alpha": [0.9, 0.5, 0], "intensity": 2.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.14, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [8.5, 1.3, 0.03, 0.5, 0, 0, 0.09, 0]}},
-        {"rate": 60, "maxCount": 15, "lifetime": 0.22, "speed": 0, "size": [0.08, 0.02], "alpha": [0.9, 0.5, 0], "intensity": 2.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.14, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [8.5, 1.3, 0.03, 0.5, 0.5, 0, 0.09, 0]}},
-        {"rate": 60, "maxCount": 49, "lifetime": [0.35, 0.8], "speed": 0, "size": [0.07, 0.04, 0.01], "roll": [-180, 180], "alpha": [1, 0.8, 0.4, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png", "gravity": -1.2, "drag": 1,
-          "shader": {"file": "shaders/build/kit.spv", "constants": [2, 26, 0.08, 0, 0, 0.5, 0.4, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 30, "speed": 0, "size": 0.7, "alpha": 0.5, "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+        {"rate": 150, "maxCount": 136, "lifetime": [0.3, 0.9], "speed": 0, "size": [0.055, 0.035, 0.01], "roll": [-180, 180], "alpha": [1, 0.8, 0.4, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png", "gravity": -1.2, "drag": 1,
+          "shader": {"file": "shaders/build/kit.spv", "constants": [2, 26, 0.1, 0, 0, 0.7, 0.4, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 30, "speed": 0, "size": 0.55, "alpha": 0.35, "intensity": 1.4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 1, 0, 0, 0, 0, 0]}}
       ],
       "light": {"color": "#ffffff", "radius": 6, "brightness": 2.8, "fog": 0.4}
@@ -183,8 +185,8 @@
       "particles": [
         {"rate": 62, "maxCount": 26, "lifetime": 0.4, "speed": 0, "size": [0.05, 0.09, 0.06, 0.04, 0.01], "alpha": [0, 0.9, 0.7, 0.4, 0], "intensity": 3.2, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.22, "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [8, 3.4, 0.02, 0, 0, 0, 0.01, 0]}},
-        {"burst": 60, "maxCount": 60, "lifetime": 30, "speed": 0, "size": 0.2, "color": "#48678a", "lit": true, "blend": "alpha", "texture": "vfx/orbital-void.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [8, 1.05, 0, 0, 0, 2, 0, 0]}},
+        {"burst": 60, "maxCount": 60, "lifetime": 30, "speed": 0, "size": 0.2, "color": "#4d7296", "lit": true, "blend": "alpha", "texture": "vfx/orbital-void.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [8.5, 1.05, 0, 0, 0, 2, 0, 0]}},
         {"burst": 50, "maxCount": 50, "lifetime": 30, "speed": 0, "size": 0.085, "alpha": 0.9, "color": "#253a55", "lit": true, "blend": "alpha", "texture": "vfx/orbital-void.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [8, 0.98, 0.06, 0, 0.5, 2, 0, 0.6]}},
         {"burst": 56, "maxCount": 56, "lifetime": 30, "speed": 0, "size": 0.095, "color": "#a6c6e2", "intensity": 1.2, "lit": true, "blend": "alpha", "texture": "vfx/orbital-void.png", "sampler": "clamp",
@@ -291,7 +293,7 @@
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, 0, 0, 0, 0]}},
         {"burst": 17, "maxCount": 17, "lifetime": [0.3, 0.5], "speed": 0, "size": 0.13, "alpha": [1, 1, 0.8, 0], "intensity": 2.6, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 1, "texture": "vfx/kit-spike.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [18.5, 1.0, -0.75, 0.07, 0.06, 1, 0.22, 0]}},
-        {"burst": 16, "maxCount": 16, "lifetime": [0.6, 1.0], "speed": 0, "size": 0.13, "roll": [-180, 180], "intensity": 2.4, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp",
+        {"burst": 18, "maxCount": 18, "lifetime": [0.6, 1.0], "speed": 0, "size": 0.14, "roll": [-180, 180], "color": "#a3c8e2", "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1.625, 5.6, -0.3, 10, 1.4, 0.15, 1, 1.0]}},
         {"burst": 30, "maxCount": 30, "lifetime": [0.4, 1.1], "speed": 0, "size": [0.09, 0.05, 0.02], "roll": [-180, 180], "alpha": [1, 0.9, 0.6, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1, 3.2, -1, 1.2, 2.4, 0.1, 1, 1.0]}},
@@ -351,10 +353,12 @@
     // A star flares: long thin rays, a ring that opens, dust that hangs.
     "kit-hit-star": {
       "particles": [
-        {"burst": 1, "maxCount": 1, "lifetime": 0.34, "speed": 0, "size": [0.6, 2.6, 1.8, 0.4], "alpha": [1, 1, 0.5, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0, 0, 0, 0, 0, 0, 0]}},
-        {"burst": 18, "maxCount": 18, "lifetime": [0.24, 0.42], "speed": 0, "size": 0.13, "alpha": [1, 0.9, 0.4, 0], "intensity": 6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1, "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [18, 1.7, -1, 0.08, 0.08, 1, 0.12, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 0.36, "speed": 0, "size": [1.2, 3.6, 4.2, 3.6], "roll": [-180, 180], "alpha": [1, 1, 0.45, 0.1, 0], "intensity": 3.6, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0, 0, 0, 0.9, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 0.6, "speed": 0, "size": [0.8, 2.8, 3.6, 3.8, 3.4], "roll": [-180, 180], "alpha": [0.8, 1, 0.6, 0.25, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/kit-flare.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, -0.6, 0, 0, 0]}},
+        {"burst": 9, "maxCount": 9, "lifetime": [0.18, 0.32], "speed": 0, "size": 0.045, "alpha": [0.9, 0.8, 0.3, 0], "intensity": 6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1, "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [18, 1.55, -1, 0.07, 0.1, 1, 0.1, 0]}},
         {"burst": 44, "maxCount": 44, "lifetime": [0.28, 0.36], "speed": 0, "size": [0.035, 0.02], "alpha": [1, 0.8, 0], "intensity": 4, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.03, "texture": "vfx/orbital-stroke.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1, 4.2, -0.12, 0, 5.5, 0.12, 0.25, 0]}},
         {"burst": 26, "maxCount": 26, "lifetime": [0.4, 1.1], "speed": 0, "size": [0.05, 0.03, 0.012], "alpha": [1, 1, 0.85, 0.5, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
@@ -425,7 +429,7 @@
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 1, 0, 0, 0, 0, 0, 0]}},
         {"burst": 26, "maxCount": 26, "lifetime": [0.5, 0.85], "speed": 0, "size": 0.34, "alpha": [1, 1, 0.85, 0], "intensity": 2.4, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 1, "texture": "vfx/kit-spike.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [18.5, 3.6, -0.05, 0.09, 0.2, 1, 0.35, 0]}},
-        {"burst": 34, "maxCount": 34, "lifetime": [0.9, 1.6], "speed": 0, "size": 0.24, "roll": [-180, 180], "intensity": 2.2, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp",
+        {"burst": 34, "maxCount": 34, "lifetime": [0.9, 1.6], "speed": 0, "size": 0.24, "roll": [-180, 180], "color": "#a3c8e2", "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-crystal.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1.625, 12, 0.1, 12, 1.0, 0.5, 1, 0.1]}},
         {"burst": 30, "maxCount": 30, "lifetime": [0.8, 1.5], "speed": 0, "size": [1.2, 2.6, 3.4], "roll": [-180, 180], "alpha": [0.5, 0.4, 0.2, 0], "intensity": 1.0, "emissive": 1, "blend": "alpha", "texture": "vfx/orbital-cloud.png", "sampler": "clamp", "depthFade": 0.6,
           "shader": {"file": "shaders/build/kit.spv", "constants": [7.5, 15, 6, 1.0, 0.8, 0.6, 2, 0]}},
@@ -489,12 +493,10 @@
       "particles": [
         {"burst": 1, "maxCount": 1, "lifetime": 0.95, "speed": 0, "size": [0.89, 4.48, 7.5, 10.02, 12.14, 13.91, 15.4, 16.65], "alpha": [1, 1, 0.8, 0.5, 0], "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/kit-ring.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.11, 0, 0, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 0.95, "speed": 0, "size": [0.77, 4.33, 7.31, 9.81, 11.91, 13.66, 15.14, 16.37], "alpha": [0.45, 0.4, 0.3, 0.15, 0], "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-ring.png", "sampler": "clamp", "mesh": "quad-xz",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.28, 0, 0, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 0.95, "speed": 0, "size": [0.65, 4.18, 7.13, 9.6, 11.68, 13.42, 14.88, 16.1], "alpha": [0.22, 0.2, 0.15, 0.08, 0], "intensity": 2.0, "emissive": 1, "blend": "additive", "texture": "vfx/kit-ring.png", "sampler": "clamp", "mesh": "quad-xz",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.5, 0, 0, 0, 0, 0, 0]}},
-        {"burst": 110, "maxCount": 110, "lifetime": 0.95, "speed": 0, "size": [0.6, 1.1, 1.2], "alpha": [0.42, 0.32, 0.16, 0], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [7, 13, 10, 0.35, 0.4, 0.02, 0, 0]}},
+        {"burst": 130, "maxCount": 130, "lifetime": 0.95, "speed": 0, "size": [0.7, 1.3, 1.5], "alpha": [0.34, 0.26, 0.13, 0], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [7, 13, 10, 0.4, 0.4, 0.03, 0, 0]}},
+        {"burst": 90, "maxCount": 90, "lifetime": [0.6, 1.1], "speed": 0, "size": [0.03, 0.07, 0.02], "alpha": [0.9, 1, 0.7, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [7, 13, 10, 0.9, 0.4, 0.1, 0, 0]}},
         {"burst": 70, "maxCount": 70, "lifetime": [1.0, 1.9], "speed": 0, "size": [0.03, 0.06, 0.02], "alpha": [0, 1, 0.8, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 9.5, 1.5, 0.02, 0, 0.1, 0, 0]}}
       ],
@@ -640,35 +642,37 @@
       "particles": [
         {"burst": 300, "maxCount": 300, "lifetime": [3.6, 4.4], "speed": 0, "size": 0.03, "alpha": [0, 0.8, 0.8, 0.8, 0.8, 0], "intensity": 2.4, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.055, "texture": "vfx/orbital-stroke.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [10, 9, 14, 19, 0.1, 0, 0, 0]}},
-        {"rate": 110, "duration": 4, "maxCount": 51, "lifetime": [0.25, 0.45], "speed": 0, "size": [0.16, 0.3, 0.34], "alpha": [0.7, 0.7, 0], "intensity": 1.3, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-splash.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [9, 9, 900, 0.16, 0.0, 0, 0, 0]}},
+        {"rate": 110, "duration": 4, "maxCount": 54, "lifetime": [0.28, 0.48], "speed": 0, "size": [0.26, 0.42, 0.48], "alpha": [0.8, 0.7, 0], "intensity": 1.7, "lit": true, "blend": "alpha", "texture": "vfx/kit-spray.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [9.5, 9, 900, 0.16, 0.0, 0, 0, 0]}},
         {"rate": 14, "duration": 3.4, "maxCount": 22, "lifetime": [0.9, 1.5], "speed": 0, "size": [0.7, 1.5, 1.9], "roll": [-180, 180], "alpha": [0, 0.2, 0.13, 0], "intensity": 0.8, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp", "depthFade": 0.4,
           "shader": {"file": "shaders/build/kit.spv", "constants": [9, 9, 900, 0.5, 0.2, 0, 0, 0]}}
       ]
     },
-    // Light comes down in a shaft and motes climb it. 9 m high.
+    // Light comes down in soft veils that turn past each other; motes hang in it. No rim, no rods. 9 m high.
     "kit-column-light": {
       "cullDistance": [150, 200],
       "particles": [
-        {"burst": 30, "maxCount": 30, "lifetime": [1.3, 1.9], "speed": 0, "size": 0.55, "alpha": [0, 0.55, 0.42, 0], "intensity": 1.3, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1.1, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [9, 1.1, 60, 9.0, 0, 0, 0.75, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 1.7, "speed": 0, "size": 2.9, "alpha": [1, 0.9, 0.7, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/kit-ring.png", "sampler": "clamp", "mesh": "quad-xz",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.11, 0, 0.22, 0, 0, 0, 0]}},
-        {"burst": 20, "rate": 60, "duration": 0.7, "maxCount": 63, "lifetime": [0.9, 1.9], "speed": 0, "size": [0.03, 0.07, 0.02], "alpha": [0, 1, 0.8, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [11, 1.1, 7.5, 0.5, 0.2, 0.1, 0.3, 0]}},
-        {"burst": 5, "maxCount": 5, "lifetime": 1.6, "speed": 0, "size": 1.7, "alpha": [0, 0.5, 0.35, 0], "intensity": 1.0, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [9, 0.5, 60, 10, 0, 0, 0, 0]}}
+        {"burst": 9, "maxCount": 9, "lifetime": [1.25, 1.75], "speed": 0, "size": 1.7, "alpha": 0.17, "intensity": 1.3, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1.0, "texture": "vfx/kit-more-veil.png", "flipbook": {"columns": 4, "rows": 1, "fps": 0.025}, "sampler": "clamp", "depthFade": 0.5,
+          "shader": {"file": "shaders/build/kit.spv", "constants": [9.125, 1.05, -0.22, 9.4, 0, 0, 0, 0]}},
+        {"burst": 5, "maxCount": 5, "lifetime": [1.0, 1.5], "speed": 0, "size": 0.55, "alpha": 0.26, "intensity": 1.6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 1.0, "texture": "vfx/kit-more-veil.png", "flipbook": {"columns": 4, "rows": 1, "fps": 0.025}, "sampler": "clamp", "depthFade": 0.5,
+          "shader": {"file": "shaders/build/kit.spv", "constants": [9.125, 0.55, -0.16, 9.8, 0, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 1.7, "speed": 0, "size": [2.5, 5.2, 5.6], "alpha": [0, 0.55, 0.42, 0.2, 0], "intensity": 2.0, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "mesh": "quad-xz",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.11, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 34, "rate": 30, "duration": 0.5, "maxCount": 50, "lifetime": [1.0, 1.9], "speed": 0, "size": [0.02, 0.045, 0.02], "alpha": [0, 1, 0.8, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [10, 1.25, 7.5, 0.55, 0, 0.16, 0.1, 0]}},
+        {"burst": 5, "rate": 12, "duration": 0.8, "maxCount": 16, "lifetime": [0.4, 0.9], "speed": 0, "size": [0.03, 0.13, 0.02], "roll": [-180, 180], "alpha": [0, 0.9, 0], "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [10, 1.2, 6.5, 0.45, 0, 0.12, 0.2, 0]}}
       ],
-      "light": {"color": "#ffffff", "radius": 11, "brightness": 7, "fog": 0.4, "offset": [0, 1.5, 0], "lifetime": 1.8, "fadeIn": 0.15, "fadeOut": 0.8}
+      "light": {"color": "#ffffff", "radius": 11, "brightness": 7, "fog": 0.4, "offset": [0, 1.5, 0], "lifetime": 1.8, "fadeIn": 0.12, "fadeOut": 0.9}
     },
     // Ash with embers in its cracks; threads of smoke climb from it.
     "kit-ground-scorch": {
       "particles": [
         {"burst": 1, "maxCount": 1, "lifetime": 8, "speed": 0, "size": 3.9, "alpha": [1, 1, 1, 1, 1, 1, 0.8, 0], "intensity": 1.3, "lit": true, "blend": "alpha", "texture": "vfx/kit-ash.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17.25, 0.11, 0, 0.45, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 5.6, "speed": 0, "size": 3.0, "alpha": [1, 0.85, 0.7, 0.5, 0.35, 0.2, 0.1, 0], "intensity": 3.0, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
+        {"burst": 1, "maxCount": 1, "lifetime": 6.0, "speed": 0, "size": 3.1, "alpha": [1, 0.62, 0.38, 0.44, 0.26, 0.3, 0.16, 0.07, 0], "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-embers.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.13, 0, 0.35, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 1.0, "speed": 0, "size": 3.0, "alpha": [1, 0.45, 0.15, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
+        {"burst": 1, "maxCount": 1, "lifetime": 1.1, "speed": 0, "size": 3.1, "alpha": [1, 0.5, 0.15, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/kit-embers.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.14, 0, 0.35, 0, 0, 0, 0]}},
         {"rate": 12, "duration": 4, "maxCount": 23, "lifetime": [0.8, 1.8], "speed": 0, "size": [0.03, 0.035, 0.01], "alpha": [0, 1, 0.8, 0], "intensity": 7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 1.2, 1.7, 0.15, 0, 0.1, 0, 0]}},
@@ -727,9 +731,9 @@
       "particles": [
         {"burst": 1, "maxCount": 1, "lifetime": 7.5, "speed": 0, "size": 5.6, "alpha": [1, 1, 1, 1, 1, 1, 0.8, 0], "color": "#0d0b0a", "emissive": 0, "blend": "alpha", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.11, 0, 0.3, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 4.4, "speed": 0, "size": 5.6, "alpha": [0.9, 0.7, 0.55, 0.4, 0.28, 0.16, 0.07, 0], "intensity": 1.9, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
+        {"burst": 1, "maxCount": 1, "lifetime": 5.4, "speed": 0, "size": 5.6, "alpha": [1, 0.7, 0.46, 0.52, 0.32, 0.2, 0.08, 0], "intensity": 1.5, "emissive": 1, "blend": "additive", "texture": "vfx/kit-heat.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.13, 0, 0.3, 0, 0, 0, 0]}},
-        {"burst": 1, "maxCount": 1, "lifetime": 0.8, "speed": 0, "size": 5.6, "alpha": [1, 0.4, 0.15, 0], "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
+        {"burst": 1, "maxCount": 1, "lifetime": 0.55, "speed": 0, "size": 5.6, "alpha": [0.9, 0.3, 0.08, 0], "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.14, 0, 0.3, 0, 0, 0, 0]}},
         {"burst": 16, "maxCount": 16, "lifetime": [0.7, 1.2], "speed": 0, "size": 0.16, "roll": [-180, 180], "color": "#8c7355", "intensity": 1.3, "lit": true, "blend": "alpha", "texture": "vfx/kit-clod.png", "flipbook": {"columns": 8, "rows": 8, "fps": 50}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [1.375, 5, 0.4, 13, 0.5, 0.8, 1, 0.05]}},
@@ -834,9 +838,11 @@
     // Points of light climb slowly round the body.
     "kit-aura-motes": {
       "particles": [
-        {"rate": 18, "maxCount": 48, "lifetime": [1.6, 2.6], "speed": 0, "size": [0.07, 0.12, 0.07], "alpha": [0, 1, 1, 0], "intensity": 8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+        {"rate": 20, "maxCount": 53, "lifetime": [1.6, 2.6], "speed": 0, "size": [0.06, 0.11, 0.06], "alpha": [0, 1, 0.6, 1, 0.7, 0], "intensity": 8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.62, 0, 0.8, 1.9, 0, 0.05, 0.35]}},
-        {"rate": 6, "maxCount": 7, "lifetime": [0.5, 0.9], "speed": 0, "size": [0.04, 0.26, 0.04], "alpha": [0, 1, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+        {"rate": 5, "maxCount": 12, "lifetime": [1.4, 2.2], "speed": 0, "size": [0.12, 0.3, 0.18], "alpha": [0, 0.22, 0.16, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.6, 0, 0.55, 1.8, 0, 0.05, 0.25]}},
+        {"rate": 5, "maxCount": 4, "lifetime": [0.35, 0.6], "speed": 0, "size": [0.02, 0.13, 0.02], "alpha": [0, 1, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.6, 0, 0.8, 1.8, 0, 0.05, 0.3]}}
       ],
       "light": {"color": "#ffffff", "radius": 3, "brightness": 0.9, "fog": 0.2}
@@ -883,8 +889,8 @@
       "particles": [
         {"rate": 20, "maxCount": 35, "lifetime": [1.0, 1.7], "speed": 0, "size": [0.4, 0.9, 1.05], "roll": [-180, 180], "spin": [-30, 30], "alpha": [0, 0.75, 0.55, 0], "color": ["#4a4254", "#1c1822"], "emissive": 1, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 0.42, 1.7, 0.22, 0.2, -0.9, 0.5, 0]}},
-        {"rate": 12, "maxCount": 11, "lifetime": [0.55, 0.8], "speed": 0, "size": 0.46, "alpha": 0.9, "color": "#17131d", "emissive": 1, "blend": "alpha", "texture": "vfx/kit-flame.png", "flipbook": {"columns": 8, "rows": 8, "fps": 28}, "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [3.125, 0.34, -0.45, 0.3, 1.0, 0, 0, 0.7]}},
+        {"rate": 13, "maxCount": 13, "lifetime": [0.55, 0.85], "speed": 0, "size": 0.95, "roll": [-14, 14], "alpha": 0.9, "color": "#17131d", "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fire-pale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 48}, "sampler": "clamp", "depthFade": 0.12,
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3.125, 0.3, -0.1, 0.3, 1.35, 0, 0, 0.7]}},
         {"rate": 11, "maxCount": 18, "lifetime": [0.8, 1.5], "speed": 0, "size": [0.03, 0.04, 0.02], "alpha": [0, 1, 0.8, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.55, 0, 1.2, 1.7, 0, 0.05, 0.4]}}
       ],
@@ -924,7 +930,7 @@
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, 0, 0, 0, 0]}},
         {"burst": 1, "rate": 0.5, "maxCount": 4, "lifetime": 4, "speed": 0, "size": [0.5, 0.6, 0.5], "alpha": [0, 0.16, 0], "intensity": 1.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, 0, 0, 0, 0]}},
-        {"burst": 2, "rate": 0.8, "maxCount": 7, "lifetime": [3, 5], "speed": 0, "size": [0.008, 0.014, 0.008], "alpha": [0, 1, 0.5, 1, 0], "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+        {"burst": 2, "rate": 0.8, "maxCount": 7, "lifetime": [3, 5], "speed": 0, "size": [0.012, 0.02, 0.012], "alpha": [0, 1, 0.5, 1, 0], "intensity": 8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.17, 0, 0.7, 0.16, 0, 0.03, 0.02]}}
       ],
       "light": {"color": "#ffffff", "radius": 8, "brightness": 3, "fog": 0.4, "flicker": 0.04}
@@ -933,14 +939,14 @@
     "kit-beam-thread": {
       "cullDistance": [90, 120],
       "particles": [
-        {"burst": 110, "maxCount": 110, "lifetime": 0.6, "speed": 0, "size": [0.03, 0.022, 0.014], "alpha": [1, 0.9, 0.6], "intensity": 7, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.035, "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.4, 1, 0, 0.42, 0, 0, 0]}},
+        {"burst": 170, "maxCount": 170, "lifetime": 0.6, "speed": 0, "size": [0.034, 0.026, 0.014], "alpha": [1, 0.85, 0.35], "intensity": 6, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.011, "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.32, 1, 0, 0.42, 0, 0, 0]}},
         {"burst": 1, "maxCount": 1, "lifetime": 0.348, "speed": 0, "size": 0.09, "intensity": 8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.4, 1, 0, 0, 0, 0, 0]}},
+          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.32, 1, 0, 0, 0, 0, 0]}},
         {"burst": 1, "maxCount": 1, "lifetime": 0.348, "speed": 0, "size": 0.22, "roll": [-180, 180], "alpha": 0.8, "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.4, 1, 0, 0, 0, 0, 0]}},
+          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.32, 1, 0, 0, 0, 0, 0]}},
         {"burst": 16, "maxCount": 16, "lifetime": 0.85, "speed": 0, "size": [0.035, 0.02], "roll": [-180, 180], "alpha": [1, 0.6, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.42, 1, 0.1, 0.55, 0, 0, 0]}}
+          "shader": {"file": "shaders/build/kit.spv", "constants": [15, 0.33, 1, 0.1, 0.55, 0, 0, 0]}}
       ]
     },
     // Bands close round the body and hold it.
@@ -962,8 +968,8 @@
       "particles": [
         {"burst": 26, "rate": 90, "duration": 0.5, "maxCount": 72, "lifetime": [0.9, 1.5], "speed": 0, "size": [0.03, 0.075, 0.03], "alpha": [0, 1, 0.9, 0], "intensity": 7, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 0.75, 2.0, 0.9, 0.45, -1.0, 0.8, 0.4]}},
-        {"burst": 108, "maxCount": 108, "lifetime": [0.9, 1.2], "speed": 0, "size": 0.16, "alpha": [0, 0.8, 0.6, 0], "intensity": 2.0, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.065, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
-          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.62, 0.1, 5.5, 1.5, 3, 0.16, 0]}},
+        {"burst": 170, "maxCount": 170, "lifetime": [0.9, 1.25], "speed": 0, "size": 0.065, "alpha": [0, 0.8, 0.6, 0], "intensity": 2.0, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.055, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.6, 0.1, 4.4, 1.7, 4, 0.12, 0]}},
         {"burst": 14, "delay": 0.1, "maxCount": 14, "lifetime": [1.0, 1.6], "speed": 0, "size": [0.05, 0.15, 0.15, 0.08], "roll": [-180, 180], "alpha": [0, 1, 0.9, 0], "color": "#f4fbf4", "intensity": 1.8, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-leaf.png", "flipbook": {"columns": 4, "rows": 4, "fps": 16}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [11, 0.7, 1.8, 0.7, 0.3, -0.9, 0.7, 0.3]}},
         {"burst": 1, "maxCount": 1, "lifetime": 0.6, "speed": 0, "size": [0.3, 1.5, 1.0], "alpha": [0, 0.8, 0], "intensity": 2.4, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
