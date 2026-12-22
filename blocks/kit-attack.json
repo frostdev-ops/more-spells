@@ -30,7 +30,7 @@
       "cullDistance": [180, 240],
       "light": {"color": "#ffffff", "radius": 14, "brightness": 2.6, "fog": 0, "offset": [0, 1.6, 0], "lifetime": 0.8, "fadeIn": 0.05, "fadeOut": 0.7},
       "particles": [
-        {"speed": 0, "burst": 14, "maxCount": 14, "lifetime": [0.9, 1.5], "size": [5, 9, 12, 13], "alpha": [0, 1, 0.8, 0.5, 0.22, 0.06, 0], "intensity": 0.085, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "sampler": "clamp", "depthFade": 2, "shader": {"file": "shaders/build/kit.spv", "constants": [13, 5.5, 3.2, 0.6, 0.3, 0, 0, 0]}}
+        {"speed": 0, "burst": 14, "maxCount": 14, "lifetime": [0.9, 1.5], "size": [5, 9, 12, 13], "alpha": [0, 1, 0.8, 0.5, 0.22, 0.06, 0], "intensity": 0.036, "emissive": 1, "blend": "additive", "texture": "vfx/smoke.png", "sampler": "clamp", "depthFade": 2, "shader": {"file": "shaders/build/kit.spv", "constants": [13, 5.5, 3.2, 0.6, 0.3, 0, 0, 0]}}
       ]
     }
   }
