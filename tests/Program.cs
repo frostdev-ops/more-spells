@@ -143,6 +143,7 @@ Action[] tests =
     conjuration.Jumping_inside_a_door_does_not_rearm_it,
     SpellVisuals.SpellVolumes,
     new ControlTests().Word_of_Recall_jumps_only_when_a_countdown_it_saw_start_runs_out_and_only_once,
+    new ControlTests().Word_of_Recall_forgets_its_countdowns_and_casts_with_the_world,
     core.Blink_remembers_only_a_checked_ground_ring,
     core.Each_jump_has_its_own_reach_and_gives_back_only_its_own_ammo,
     core.Blink_does_not_lock_the_first_marker_while_charging,

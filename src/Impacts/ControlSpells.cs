@@ -86,6 +86,7 @@ public static class ControlSpells
         Subscribe<EntityFallEvent>(OnFall);
         Subscribe<BuffGainedEvent>(OnBuffGained);
         Subscribe<BuffEndedEvent>(OnBuffEnded);
+        Subscribe<ServerStoppingEvent>(_ => ForgetCasts());
         ResolveSpellItems();
         _casts?.Dispose();
         _casts = null;
@@ -307,6 +308,14 @@ public static class ControlSpells
         if (items == null) return;
         if (item == items.Ammo) LastCast[(who, spell)] = true;
         else if (item == items.Eternal) LastCast[(who, spell)] = false;
+    }
+
+    /// <summary>The world stops: no status ends then, and the next world's countdowns are not this one's.</summary>
+    internal static void ForgetCasts()
+    {
+        LastCast.Clear();
+        Countdowns.Clear();
+        RecallCasts.Clear();
     }
 
     /// <summary>True once when <paramref name="who"/>'s last cast of <paramref name="spell"/> was its ammo version: the note is taken, so a

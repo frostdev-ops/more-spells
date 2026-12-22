@@ -332,6 +332,18 @@ public sealed class ControlTests
         Assert.True(RanOut(BuffEndReason.Removed, 1000 + full), "the cast it began with takes nothing from it");
     }
 
+    /// <summary>A host who goes back to the menu and loads a world again is the same player to the mod: a countdown from before is not one it
+    /// saw start in this world.</summary>
+    [KilnTest]
+    public void Word_of_Recall_forgets_its_countdowns_and_casts_with_the_world()
+    {
+        EntityId who = new(0x7ff00004);
+        ControlSpells.CountdownStarted(who, 1000);
+        ControlSpells.RecallReleased(who, 1000);
+        ControlSpells.ForgetCasts();
+        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired, null, 60_000), "the last world's countdown: no jump");
+    }
+
     /// <summary>Each Eternal is one Legendary item of the level and mana cost designed, with the item flags and stack of the game's own
     /// eternal (the item that does not deplete a charge: the twin starts from it), four of the game's stat perks and its signature perk
     /// last. The ammo spell is the opposite: it stacks.</summary>
