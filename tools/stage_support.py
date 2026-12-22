@@ -36,7 +36,9 @@ def wear(s, x, z, at, until):
 
 def kick(s, away):
     """What the class gives (kick, breath of colour) comes with the blow: the recipe's "blow", milliseconds after the release."""
-    s.kicks.append((s.go + (0 if s.today else s.spell.get("blow", 0) / 1000), away))
+    blows = 0 if s.today else s.spell.get("blow", 0)
+    for b in blows if isinstance(blows, list) else [blows]:
+        s.kicks.append((s.go + b / 1000, away))
 
 
 def ally(s):
