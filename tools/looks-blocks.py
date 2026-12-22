@@ -543,7 +543,7 @@ def dress(r, spell, statuses):
     if name == "resurrection":                          # C# applies it to whoever it revives
         mine.append("resurrection-second-wind")
 
-    keep = ()
+    keep, rides = (), []
     if "own" in r.spell:
         keep = OWN.get(name)
         if keep is None:
@@ -586,13 +586,13 @@ def dress(r, spell, statuses):
     # ---- the place ----
     if kind == "zone":
         moving = "moves" in d
-        if moving:                                      # what the zone carries with it: its "fly", held as high as the recipe says
-            for p in [p for p in r.left["fly"] if set(p) & set(MOVED) <= {"up"}][:1]:
-                d["vfx"] = r.ref(p, offset=[0, number(p.get("up", BALL_HEIGHT)), 0])
-                r.left["fly"].remove(p)
+        if moving:          # what the zone carries with it, its "fly": the show holds it and moves it, as high as the recipe says
+            rides = [p for p in r.left["fly"] if set(p) & set(MOVED) <= {"up"}][:1]
+            r.left["fly"] = [p for p in r.left["fly"] if not any(p is q for q in rides)]
         # Kiln plays a moving zone's block look anew, a second long, at every hit: a looping one would pulse, so the show holds and moves it
-        for p in r.take("place", lambda p: not moving or r.span(p) is not None, many=not moving or "vfx" in d):
-            if "vfx" not in d:
+        # where something rides, the zone's own pieces are the burst where it appears: cast at the aimed spot, never at every hit
+        for p in r.take("place", lambda p: not moving or r.span(p) is not None, many=not moving or bool(rides) or "vfx" in d):
+            if "vfx" not in d and not rides:
                 timing = place_timing(r, p, d)
                 if timing.get("loop"):
                     looped.append((p["piece"], r.span(p), d.get("seconds", 0), timing["seconds"]))
@@ -727,6 +727,9 @@ def dress(r, spell, statuses):
         more = {"moves": {"speed": d["moves"]["speed"], "ahead": d.get("ahead", 0)}} if moment == "place" and "moves" in d else {}
         if r.left[moment] and not (name in CAST_ONLY and moment != "cast"):
             show[moment] = [r.shown(p, **more) for p in r.left[moment]]
+    if rides:       # without "seconds": the show holds it for as long as the zone is there
+        held = [r.shown(p, moves={"speed": d["moves"]["speed"], "ahead": d.get("ahead", 0)}) for p in rides]
+        show["place"] = [{k: v for k, v in h.items() if k != "seconds"} for h in held] + show.get("place", [])
     if show_wear:
         show["wear"] = show_wear
     if worn:

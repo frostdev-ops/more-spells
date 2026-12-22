@@ -275,6 +275,10 @@ class LooksBlocks(unittest.TestCase):
             if isinstance(look, dict) and look.get("name", "").startswith("kit-"):
                 self.assertIsNotNone(tool.span(pieces[look["name"][4:]]), name)
         self.assertNotIn("vfx", moving["cloudkill"])
+        # Flaming Sphere's ball rides too: held and carried by the show (no "seconds"), and the block shows none
+        self.assertNotIn("vfx", moving["flaming-sphere"])
+        ball = shows["flaming-sphere"]["place"][0]
+        self.assertEqual((ball["piece"], "moves" in ball, "seconds" in ball), ("orb-roll", True, False))
         self.assertEqual([p["piece"] for p in shows["cloudkill"]["place"] if "moves" in p], ["volume-creep", "volume-front"])
 
     def test_a_piece_slowed_by_speed_lasts_longer_and_is_not_laid_on_itself(self):
