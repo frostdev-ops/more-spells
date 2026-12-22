@@ -501,6 +501,7 @@ def dress(r, spell, statuses):
     cast = spell.get("cast") or {}
     like = str(spell.get("like", ""))
     mine = statuses_of(spell, statuses)
+    worn_by = statuses_of({k: v for k, v in spell.items() if k != "eternal"}, statuses)   # a look to wear goes on what the plain spell gives
     if name == "resurrection":                          # C# applies it to whoever it revives
         mine.append("resurrection-second-wind")
 
@@ -605,9 +606,9 @@ def dress(r, spell, statuses):
                 key = "onHit" if kind == "projectile" else "effects"
                 on_hit(r, d.setdefault(key, []), got)
         for p in loops:                                 # a mark that stays: on the status the hit gives
-            if not mine:
+            if not worn_by:
                 raise Problem(f"{name}: {p['piece']} loops and the hit gives no status to hold it")
-            statuses[mine[0]]["vfx"] = r.ref(p, slot="head", offset=[0, 0.16, 0])
+            statuses[worn_by[0]]["vfx"] = r.ref(p, slot="head", offset=[0, 0.16, 0])
 
     if name in BLOW_RUNS and r.left["hit"]:
         run, holders = BLOW_RUNS[name]
@@ -645,7 +646,7 @@ def dress(r, spell, statuses):
     # ---- what somebody wears ----
     show_wear, worn = [], {}
     if r.left["wear"]:
-        wearers = WEAR.get(name, [] if kind == "copy" else mine[:1])
+        wearers = WEAR.get(name, [] if kind == "copy" else worn_by[:1])
         coded = [s for s in wearers if s in CODE_WORN]
         if coded:
             for status in coded:

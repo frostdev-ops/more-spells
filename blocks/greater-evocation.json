@@ -77,8 +77,7 @@
       },
       "kind": "debuff",
       "seconds": 6, "tickEvery": 1, "look": "fire",
-      "onTick": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none" } ],
-      "vfx": { "name": "kit-aura-flame", "tint": "#ff7a2e", "size": 1.2, "offset": [0, 1, 0] }
+      "onTick": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none" } ]
     },
     // Eternal Wall of Fire's signature: the wall burns harder than the ordinary fire.
     "wall-of-fire-inferno": {
@@ -90,8 +89,7 @@
       },
       "kind": "debuff",
       "seconds": 4, "tickEvery": 1, "look": "fire",
-      "onTick": [ { "damage": { "fire": 14, "flat": true }, "flinch": "none" } ],
-      "vfx": { "name": "kit-aura-flame", "tint": "#ff7a2e", "size": 1.1, "offset": [0, 1, 0] }
+      "onTick": [ { "damage": { "fire": 14, "flat": true }, "flinch": "none" } ]
     },
     // Call Lightning (0.3.0): a bolt's thunder stuns every foe within 2.5 m of the one it strikes, that one too, for a second (a fork's
     // too). Bosses shrug it off; a creature stunned again within 6 s is stunned half as long, then a quarter (Kiln's diminishing returns:

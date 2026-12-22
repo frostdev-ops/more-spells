@@ -1948,28 +1948,6 @@
       "seconds": 5, "tickEvery": 1, "look": "poison",
       "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
     },
-    "flaming-sphere-scorch": {
-      "name": "Scorched",
-      "description": "Fire clings on: burns for a while.",
-      "texts": {
-        "fr": { "name": "Roussi", "description": "Le feu s'accroche : brûle pendant un moment." },
-        "de": { "name": "Versengt", "description": "Das Feuer haftet: brennt eine Weile." }
-      },
-      "kind": "debuff",
-      "seconds": 6, "tickEvery": 1, "look": "fire",
-      "onTick": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none" } ]
-    },
-    "wall-of-fire-inferno": {
-      "name": "Inferno",
-      "description": "Caught in the heart of the wall: burns harder.",
-      "texts": {
-        "fr": { "name": "Brasier", "description": "Pris au cœur du mur : brûle plus fort." },
-        "de": { "name": "Inferno", "description": "Im Herzen der Wand gefangen: brennt stärker." }
-      },
-      "kind": "debuff",
-      "seconds": 4, "tickEvery": 1, "look": "fire",
-      "onTick": [ { "damage": { "fire": 14, "flat": true }, "flinch": "none" } ]
-    },
     "resurrection-second-wind": {
       "name": "Second Wind", "description": "You were raised from the brink: you take half damage for a moment.",
       "texts": {
