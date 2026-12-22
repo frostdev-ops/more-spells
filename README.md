@@ -11,8 +11,8 @@ Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell boo
 **Needs Kiln 0.2.0-dev.33.23 or later**, on the server and on every player's game.
 
 More Spells uses its own particle shaders, so Kiln marks the mod **advanced**. Install the same build on
-the server and each player’s client. Launch through Kiln so it prepares the eight original Orbital Strike
-sounds on each client before play.
+the server and each player’s client. Launch through Kiln so it prepares the mod's own sounds and effects on
+each client before play. Orbital Strike has its own recordings; the other spells use sounds the game already has.
 
 ## What changed in 0.3.0
 
@@ -67,12 +67,10 @@ See [BALANCE.md](docs/BALANCE.md#030) for every old and new number and the reaso
 
 ## What changed in 0.2.3
 
-- **Casting looks match the spell.** Only the ice spells (Ray of Frost, Frost Shard and Armor of Agathys) still throw ice crystals from the
-  staff as they are cast. Searing Strike, Heat Metal, Scorching Ray and Meteor Swarm release embers. Thunder Strike, Thunderclap, Thunderwave,
-  Lightning Bolt, Shatter and Blade Barrier release sparks. Shape Earth throws grit, Spike Growth and Thorn Lash release spores, and
-  Disintegrate releases a thin red spiral.
+- **Casting looks match the spell.** Only the cold spells still show frost at the staff as they are cast. Every other spell shows
+  something of its own there: embers for fire, sparks for lightning, grit for earth, leaves for thorns.
 - **Ray of Frost, Frost Shard and Chill Touch look different.** Ray of Frost leaves a ray of frost from your staff to where the bolt stops.
-  Chill Touch's hit is a violet shroud hand instead of pale blue trails.
+  Chill Touch's hit is a ghostly hand that closes around the target.
 - **Fly and Word of Recall say why they did nothing.** If Fly can't make you fly, or Word of Recall can't find your respawn point or carry
   you home, a chat line explains why and says when your charge came back. When the server's rules.json is what keeps flight off, Fly's
   message tells the host which setting allows it.

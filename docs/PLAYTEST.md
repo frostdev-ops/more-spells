@@ -46,7 +46,7 @@ only the game can show.
    - The cast should be quick, half a second.
    - For 12 seconds, every melee and ranged hit should add fire (and restart the burn) or lightning (and a small push).
    - Spells should not trigger it.
-   - The ember or storm hand should stay for the whole 12 seconds.
+   - The flames or sparks around you should stay for the whole 12 seconds.
    - With the Eternals' enhancements, each hit should spread the burn within 3 m or arc 8 lightning within 5 m.
    - With a fast weapon on Thunder Strike, a foe should still get attacks in: the flinch on every hit shouldn't hold it for the whole 12 s.
 8. **Sunburst.**
@@ -131,10 +131,10 @@ only the game can show.
 
 ## 0.2.3 checks
 
-1. Cast Searing Strike, Thunder Strike, Heat Metal and Shape Earth. Only the ice spells (Ray of Frost, Frost Shard, Armor of Agathys)
-   should release ice crystals from the staff.
+1. Cast Searing Strike, Thunder Strike, Heat Metal and Shape Earth. Only the cold spells (Ice Beam, Ray of Frost, Frost Shard, Frost
+   Darts, Ice Storm, Cone of Cold, Armor of Agathys, Chill Touch) should show frost at the staff.
 2. Cast Ray of Frost, Frost Shard and Chill Touch at a dummy and at bare ground. Ray of Frost should leave a ray from the staff, and
-   Chill Touch's hit should show a violet hand.
+   Chill Touch's hit should show a hand of bone closing around the target.
 3. On a host with `"allowCharacterFlight": false`, cast Fly from a charge, then its Eternal. Each cast should get a chat line that
    explains the refusal and names the setting. Only the charge cast should say the charge came back.
 4. Open the Alchemist's Ammo tab. After the game's own headings (Fire to Throwables) the More Spells headings follow in the README's
@@ -177,7 +177,7 @@ Record game audio. Let each effect finish before casting the next so its shape a
 ## Quick pass
 
 1. Stand behind a practice target and aim Blink at empty ground several metres beyond it. Compare the ring and landing. Repeat with a closed door blocking the route. Try Dimension Door from a safe distance.
-2. Hold one enemy and circle it. Check the bands, body and release, then run past the next one with Blade Barrier and Spirit Guardians. Turn sharply, sprint for 15 seconds and cross the five-metre boundary.
+2. Hold one enemy and circle it. Check the chains, body and release, then run past the next one with Blade Barrier and Spirit Guardians. Turn sharply, sprint for 15 seconds and cross the five-metre boundary.
 3. Cast Longstrider, Mage Armor, False Life and Elemental Ward. Run sideways, stop and turn. Check the light stays with you. Take a few hits and watch the shield disappear.
 4. Cast Fly while the speed buffs are active. Lift off, stop, strafe, charge the staff, release and land. Listen for water sounds throughout. Record the Kiln versions on both ends.
 5. Sweep Burning Hands, Gust of Wind and Prismatic Spray across a line of targets. Compare the near and far edges. Check Ice Storm, Spike Growth and Void Hunger on an empty patch of ground.
@@ -191,26 +191,26 @@ Record game audio. Let each effect finish before casting the next so its shape a
 | 2 | Ice Beam | Hold on one foe for three seconds to catch the freeze. |
 | 3 | Magic Missile | Track a moving foe through a volley. |
 | 4 | Blink | Put a dummy in front of the selected ground. Compare the ring and landing. |
-| 5 | Hold Person | Circle the crossed restraints and keep the four-second release in frame. |
-| 6 | Blade Barrier | Let one blade clip a foe. Look for the silver cut and any green flash. |
+| 5 | Hold Person | Circle the chains and keep the four-second release in frame. |
+| 6 | Blade Barrier | Let one blade clip a foe. Look for the cut on the foe. |
 | 7 | Greater Invisibility | Pan around the body and gear during disappearance and return. |
 | 8 | Conjure Animals | Get both wolves and their switch to a second enemy in the same shot. |
 | 9 | Drain Life | Start hurt and hold the beam with both health bars visible. |
 | 10 | Chill Touch | Watch the target at contact and as the curse fades. |
-| 11 | Feather Fall | Make a short drop and watch the feathers at the feet. |
+| 11 | Feather Fall | Make a short drop and watch the feathers sink around you. |
 | 12 | Goodberry | Show the fruit appearing and the change in berry count. |
 | 13 | Light | Move from shade to sunlight, then recast to check for doubled lights. |
-| 14 | Longstrider | Run past a dark wall to show the low green trails. |
-| 15 | Mage Armor | Turn sideways and run. Check the violet arcs and gold sparks stay attached. |
+| 14 | Longstrider | Run past a dark wall to show the wind at your heels. |
+| 15 | Mage Armor | Turn sideways and run. Check the plates stay on you as they close from the feet up. |
 | 16 | Ray of Frost | Lead a moving foe and watch the chill on hit. |
 | 17 | Shape Earth | Keep a fixed view of the ground before and after. |
 | 18 | Thorn Lash | Frame the full pull from the target to the caster. |
-| 19 | Bless | Show the small sun above each recipient. |
+| 19 | Bless | Show the halo above each recipient. |
 | 20 | Burning Hands | Aim across two foes at the edge of the flame fan. |
 | 21 | Eldritch Blast | Let the bolts knock a target back in open space. |
-| 22 | Elemental Ward | Watch the four coloured streams cross and fade after six seconds. |
+| 22 | Elemental Ward | Watch fire, frost, lightning and poison pass over you one after another. |
 | 23 | Faerie Fire | Show an enemy entering and leaving the lit patch. |
-| 24 | False Life | Cast at full health and take small hits. Watch the barrier and amber pulse disappear. |
+| 24 | False Life | Cast at full health and take small hits. Watch the barrier disappear. |
 | 25 | Frost Shard | Aim beside a group and catch the burst and any splinters. |
 | 26 | Healing Word | Face an injured ally and watch where the light lands. |
 | 27 | Hunter's Mark | Put two enemies side by side and mark just one. |
@@ -223,17 +223,17 @@ Record game audio. Let each effect finish before casting the next so its shape a
 | 34 | Lesser Restoration | Keep a harmful status in frame during the cleanse. |
 | 35 | Moonbeam | Lure a foe across the edge of the column. |
 | 36 | Scorching Ray | Aim at a group in front of a distant wall. |
-| 37 | Searing Strike | Show the primed hand, then land two hits. |
+| 37 | Searing Strike | Show the flames around you, then land two hits. |
 | 38 | Shatter | Leave room between you and the group to see the point of impact. |
 | 39 | Spike Growth | Lead a foe through the thorn perimeter and back out. |
-| 40 | Thunder Strike | Show the charged hand, contact and any arcs to nearby foes. |
+| 40 | Thunder Strike | Show the sparks around you, the bolt on contact and any arcs to nearby foes. |
 | 41 | Web | Watch the strands close around a target's feet and release. |
-| 42 | Haste | Sprint, turn and watch the amber arcs give way to Longstrider when Haste expires. |
+| 42 | Haste | Sprint, turn and watch the streaks behind you give way to Longstrider when Haste expires. |
 | 43 | Healing Grove | Walk a wounded ally through the edge of the glade. |
 | 44 | Ice Storm | Hold the camera still through the initial burst and later hail. |
 | 45 | Lightning Bolt | Line up several foes to show the main bolt and forks. |
 | 46 | Meteor | Leave room above the target for the descent. |
-| 47 | Slow | Walk a foe across the broken clock face. |
+| 47 | Slow | Walk a foe across the clock on the ground. |
 | 48 | Spiritual Weapon | Show the summon, its first shot and the target. |
 | 49 | Stinking Cloud | Keep the low yellow cloud and its edge visible. |
 | 50 | Word of Recall | Record the full five-second channel and the arrival. |
@@ -250,7 +250,7 @@ Record game audio. Let each effect finish before casting the next so its shape a
 | 61 | Mass Cure Wounds | Catch the heal and cleanse together on a wounded ally. |
 | 62 | Prismatic Spray | Frame the full fan of colours against a group. |
 | 63 | Circle of Death | Stand near a group and watch for the second wave after a kill. |
-| 64 | Earthquake | Look down across the fault and stay for the aftershock. |
+| 64 | Earthquake | Look down across the cracks and stay for all three shocks. |
 | 65 | Meteor Swarm | Use a wide shot to include the surrounding impacts. |
 | 66 | Sunburst | Keep the outer burn and the caster's healing visible. |
 | 67 | Frost Darts | Hold on a foe running at you and watch it slow, then freeze. |
