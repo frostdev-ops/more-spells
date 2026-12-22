@@ -21,7 +21,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 MOMENTS = ("cast", "fly", "trace", "place", "hit", "land", "wear")
 FACTORS = ("size", "speed", "brightness", "count")          # Kiln's per-play parameters: factors on what the piece says
-PLACES = ("up", "ahead", "at", "every", "for", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, milliseconds, milliseconds (then it lets go), degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
+PLACES = ("up", "ahead", "at", "every", "for", "nth", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, milliseconds, milliseconds (then it lets go), only this blow of several (the first is 1), degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
 LOW = ("ground-", "blast-", "wave-")                        # pieces that stand on the ground, wherever above it the spell struck
 SCALED = ("rate", "burst")
 
