@@ -21,7 +21,7 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
-MOTIONS = 22
+MOTIONS = 23
 ANY, SHEET, TAIL, STROKE, HOLD, LOW, SHED, CROWN = .125, 5, 8, 12, 17, 19, 20, 21
 FIRE, VIOLET = (255, 122, 46, 255), (154, 92, 255, 255)
 
@@ -172,7 +172,7 @@ for name, head in heads.items():
 # ---- a tail hangs behind the flight whatever the effect's own rotation says, has no gaps, and goes when the flight ends
 way = (.60, .24, -.763)
 SPEED = 26.
-tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL][part - 1::parts]
+tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL and p['shader']['constants'][5] < 1.5][part - 1::parts]
 for name, i, p in tails:
     _, long, end, _, _, _, start, rise = p['shader']['constants']
     life = p['lifetime']
@@ -200,6 +200,33 @@ print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under
 
 if part > 1:
     sys.exit()
+
+# ---- a stiff body (TAIL with 2) is whole from its second tick on, lies along the way, turns with it bit by bit, and goes when the flight ends
+stiff = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL and p['shader']['constants'][5] > 1.5]
+for name, i, p in stiff:
+    _, long, wide, *_ = p['shader']['constants']
+    w, before = world(p, DT, burst=p['burst'], top=p['maxCount']), None
+    w.set_play(color=VIOLET)
+    for tick in range(40):
+        t = tick * DT
+        head = [1.2 * math.sin(3 * t), 3.2 * t - 4.9 * t * t, SPEED * t]
+        w.set_instance(position=head)
+        w.tick(shuffle=False)
+        draws = w.draws()
+        if tick < 2:
+            continue
+        back = [math.dist(d['position'], head) for d in draws]
+        assert len(draws) == p['burst'] and max(back) < long + wide + .02 and max(back) > .85 * long, (name, i, tick, len(draws), max(back, default=0))
+        end = max(draws, key=lambda d: math.dist(d['position'], head))['position']
+        points = [(h - e) / math.dist(end, head) for h, e in zip(head, end)]
+        flies = [3.6 * math.cos(3 * t), 3.2 - 9.8 * t, SPEED]
+        assert sum(a * b for a, b in zip(points, flies)) / math.hypot(*flies) > .985, (name, i, tick, 'does not fly point first', points)
+        assert before is None or math.dist(points, before) < .06, (name, i, tick, 'jerks')
+        before = points
+    for tick in range(9):
+        w.tick(shuffle=False)
+    assert not w.draws(), (name, i, 'hangs in the air after the flight')
+print(f'Stiff bodies: {len(stiff)} layers, point first, whole from the second tick, gone 0.15 s after the flight ends')
 
 # ---- what a flight sheds stays near the way it took. It isn't aligned with it: nothing can tell a hook whether a way leads off or is seen from the side
 shed = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == SHED]
