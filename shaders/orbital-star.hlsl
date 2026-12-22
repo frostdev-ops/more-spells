@@ -90,9 +90,9 @@ void travel(inout KilnSprite s, KilnContext c)
         at = float3(flat_.x, flat_.y * ct - flat_.z * st + q.w, flat_.y * st + flat_.z * ct);
         tangent = float3(run.x, -run.z * st, run.z * ct);
     } else if (p.x < 7.5f) {
-        // CLOUD wound into arms around the star: inner and outer radius, height | speed, thickness, arms, how far they wind
+        // CLOUD wound into arms around the star (nearly a logarithmic spiral): inner and outer radius, height | speed, thickness, arms, how far they wind
         r = lerp(p.y, p.z, v) * (0.55f + 0.45f * soft(age / 1.4f));
-        a = (floor(u * q.z) + 0.95f * (w - 0.5f) + 0.12f * sin(37.0f * u)) * TAU / q.z - q.w * log(r / p.y) + q.x * (0.3f + age) * (0.4f + 0.6f * p.y / r);
+        a = (floor(u * q.z) + 0.95f * (w - 0.5f) + 0.12f * sin(37.0f * u)) * TAU / q.z - q.w * 2.0f * (r - p.y) / (r + p.y) + q.x * (0.3f + age) * (0.4f + 0.6f * p.y / r);
         at = float3(r * cos(a), p.w + (w - 0.5f) * q.y + (r - p.y) * 0.12f, r * sin(a));
         tangent = float3(-sin(a), 0, cos(a));
     } else if (p.x > 8.5f) {
