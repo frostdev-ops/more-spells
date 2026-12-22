@@ -420,6 +420,25 @@ internal static class SpellSoundChecks
         rig.Release("fly");
         Check(Plays(rig, "fly", "cast") == 2, "a second cast unheard");
 
+        // A held dart stream shoots four times a second: every dart is heard leaving.
+        rig = new Rig(table);
+        for (var dart = 0; dart < 4; dart++)
+        {
+            rig.Release("fire-darts");
+            rig.Run(250);
+        }
+        Check(Plays(rig, "fire-darts", "cast") == 4, "darts leave unheard");
+
+        // The ten meteors of one Meteor come within half a second: one cast, one burst.
+        rig = new Rig(table);
+        for (var meteor = 0; meteor < 10; meteor++)
+        {
+            rig.Release("meteor");
+            rig.Run(40);
+        }
+        rig.Run(2000);
+        Check(Plays(rig, "meteor", "cast") == 1 && Plays(rig, "meteor", "landing") == 1, "one Meteor is heard more than once");
+
         // Three rays of one cast: each once, one after another. A ray that hits twice sounds once.
         rig = new Rig(table);
         foreach (var ray in new uint[] { 1, 2, 3, 3 }) rig.Desk.Impact(rig.Now, "scorching-ray", Caster, new(ray), Foe, SpellImpactKind.Hit, There);

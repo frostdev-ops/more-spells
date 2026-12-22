@@ -136,8 +136,8 @@ public static class SpellSounds
 
     private static void OnCast(ref SpellCastEvent cast)
     {
-        // A release from a delivery's program (a burst, a carried effect) is not a cast.
-        if (cast.IsCanceled || cast.IsNpc || cast.Caster.IsNone || cast.Kind == SpellReleaseKind.Impact) return;
+        // Every release counts, whatever it spawns: the darts' shots are "impact" releases. SoundDesk hears one cast once.
+        if (cast.IsCanceled || cast.IsNpc || cast.Caster.IsNone) return;
         var table = _table;
         if (table == null || SpellOf(cast.Spell) is not { } spell) return;
         var caster = cast.Caster;
