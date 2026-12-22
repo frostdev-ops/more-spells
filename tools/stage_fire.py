@@ -28,6 +28,10 @@ def roll(s):
     # the game puts a moving zone a step on at each hit and shows its effect again there, for as long as a hit takes
     tick = d.get("tick", .25)
     for p in s.parts.get("fly", []):
+        if d.get("carried"):          # one showing that goes along with the zone
+            y, steps = up + p.get("up", 0), [round(i * .05, 3) for i in range(int(d["lasts"] / .05) + 1)]
+            s.plays.append(s.play(p, s.go, [x, y, z], stop=s.go + d["lasts"], path=[[round(s.go + t, 3), where(t)[0], y, where(t)[1]] for t in steps]))
+            continue
         for i in range(int(d["lasts"] / tick)):
             x, z = where(i * tick)
             s.plays.append(s.play(p, s.go + i * tick, [x, up + p.get("up", 0), z], stop=s.go + (i + 1) * tick))
