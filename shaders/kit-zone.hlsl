@@ -56,7 +56,7 @@ float3 spot(Part k, float later)
         // out of something at the far end of a line (the effect's scale is its length, 10 m at 1) and to its start: how far the strands bow out, strands,
         // wobble | how late they hurry (power), turning of the strands (rad/s), radius they leave from, height share of the bow
         float f = pow(k.t, q.x), s_ = floor(k.u * p.z), a = TAU * (s_ + 0.3f * sin(7.0f * s_)) / p.z + q.y * k.age;
-        float r = p.y * (0.55f + 0.45f * sin(4.1f * s_ + 1.0f)) * pow(sin(3.14159f * pow(1.0f - f, 0.7f)), 1.0f) + p.w * (k.w - 0.5f) * (1.0f - 0.7f * f) + q.z * (k.x - 0.5f) * (1.0f - f);
+        float r = p.y * (0.55f + 0.45f * sin(4.1f * s_ + 1.0f)) * sin(3.14159f * pow(max(1.0f - f, 0.0f), 0.7f)) + p.w * (k.w - 0.5f) * (1.0f - 0.7f * f) + q.z * (k.x - 0.5f) * (1.0f - f);
         return float3(r * cos(a), abs(r * sin(a)) * q.w + 0.5f * p.w * (k.v - 0.5f) * (1.0f - f), (1.0f - f) * k.length);
     }
     if (k.mode == BRAKE) {
