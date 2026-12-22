@@ -311,7 +311,8 @@ last rocks landing around the crater while the cloud climbs and dry lightning cr
 
 Players near the strike keep their own view. They see the sky go dark, the flash and the dust front, weaker with
 distance and gone at about 250 m. Two settings in `more-spells-client.json` (or Kiln's settings) are each player's own:
-`cameraRush` turns off the flight and every shake, `screenFlashes` turns off the full-screen flashes.
+`cameraRush` turns off the flight and every shake, `screenFlashes` turns off the full-screen flashes. Both hold for the
+short kick and breath of colour of the other strong spells too.
 
 The strike hits enemies within 35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
 across the world. There is no loot drop, recipe or separate Eternal version. Switching creative mode off disables

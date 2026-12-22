@@ -115,8 +115,8 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-The eight hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
-Commit the eight verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
+The hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
+Commit every verified hook module in `shaders/build/` alongside its source. Leave the linked validation files
 out of the package. Run `kiln-vfxcook check --mod <unpacked directory>` on the final archive. Kiln requires
 `KilnAdvanced` for these hooks. The CPU check `python3 tests/particle_motion.py <Kiln checkout> <kiln-vfxcook>`
 links the shipped modules and compares a stationary emitter with a moving one. It needs Kiln’s shader test harness.
@@ -134,6 +134,7 @@ Use the same load-balanced runner as for the other tests.
 - `meteor.hlsl` uses the cloned Meteor template’s half-second wait. Run `tests/meteor_motion.py` with the same
   arguments as the other motion checks. The mod’s private cast sequences clear the borrowed fatigue effect on
   the sequence and on each item.
+- `kit.hlsl`, `kit-more.hlsl`, `kit-fire.hlsl` and `kit-zone.hlsl` move the library of looks: `docs/VFX-LIBRARY.md`.
 - `orbital-star.hlsl` is Orbital Strike up to the impact, `orbital.hlsl` from there on. `fall()` is the same 110 m,
   1.55 second descent as `OrbitalStrike.PulseHeight`, and only the travelling light needs network position updates.
   `front()` is the inverse of `OrbitalShow.FrontMs`. Mode 9 and `OrbitalStrike.ReturnAt` share the timing and angles of the
