@@ -572,8 +572,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": "fire-dart",
-        "onImpact": [ { "vfx": "fire-dart-contact" } ],
+        "vfx": { "name": "kit-bolt-flame", "tint": "#ff7a2e" },
+        "onImpact": [ { "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e" } } ],
         "onHit": [ { "damage": { "fire": 12 }, "flinch": "veryLight", "applies": { "status": "0x25e2886a", "seconds": 3 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -824,15 +824,15 @@
         "fr": { "name": "Appel de la foudre", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis." },
         "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
       },
-      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff" } },
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
         // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 12, "tickEvery": 1.5,
-        "vfx": "call-lightning-strike",
+        "vfx": { "name": "kit-sky-storm", "tint": "#8ab8ff", "loop": true, "seconds": 5.9 },
         "effects": [
-          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true }, "flinch": "heavy", "vfx": "call-lightning-strike",
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true }, "flinch": "heavy", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 2.4 },
             "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } }
         ]
       },
@@ -846,7 +846,7 @@
           "de": { "name": "Ewiger Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner. Er verbraucht sich nie." }
         },
         "onCast": [ { "run": "more-spells.StormCast" } ],
-        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 26, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike",
+        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 26, "flat": true }, "flinch": "light", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 2.4 },
           "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } } ],
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

@@ -1,0 +1,9 @@
+{
+  "about": "Written by tools/looks-blocks.py from recipes.json for the spells in on.json. Do not edit.",
+  "classes": {"strong": {"kick": 0.05, "lens": 2.5, "kickSeconds": 0.28, "tint": 0.16, "tintSeconds": 0.45, "near": 6, "far": 30}, "event": {"kick": 0.16, "lens": 6, "kickSeconds": 0.6, "tint": 0.3, "tintSeconds": 0.9, "near": 15, "far": 70}},
+  "spells": {
+    "fire-darts": {"class": "everyday", "tint": "#ff7a2e", "delivery": "projectile", "cast": [{"piece": "cast-ember", "tint": "#ff7a2e", "seconds": 0.85}], "land": [{"piece": "ground-scorch", "tint": "#ff7a2e", "size": 0.35, "seconds": 8, "low": true}]},
+    "cone-of-cold": {"class": "strong", "tint": "#8fd9ff", "delivery": "cone", "kick": "cast", "place": [{"piece": "ground-spikes", "tint": "#8fd9ff", "size": 0.6, "at": 90, "ahead": 2, "seconds": 7.5, "low": true}, {"piece": "ground-spikes", "tint": "#8fd9ff", "size": 0.9, "at": 190, "ahead": 4.6, "seconds": 7.5, "low": true}, {"piece": "ground-spikes", "tint": "#8fd9ff", "size": 1.2, "at": 310, "ahead": 8, "seconds": 7.5, "low": true}, {"piece": "ground-frost", "tint": "#8fd9ff", "size": 1.6, "at": 160, "ahead": 5, "seconds": 8, "low": true}]},
+    "call-lightning": {"class": "event", "tint": "#8ab8ff", "delivery": "zone", "kick": "land", "seconds": 12, "aim": 40, "place": [{"piece": "sky-rain", "tint": "#6fc3ff", "seconds": 4.9, "radius": 180}], "land": [{"piece": "beam-bolt", "tint": "#8ab8ff", "pitch": 90, "long": 22, "seconds": 0.85, "radius": 320}, {"piece": "blast-thunder", "tint": "#8ab8ff", "at": 30, "seconds": 1.35, "radius": 200, "low": true}, {"piece": "wave-dust", "tint": "#8ab8ff", "size": 0.5, "at": 60, "seconds": 2.7, "radius": 240, "low": true}, {"piece": "ground-scorch", "tint": "#8ab8ff", "size": 0.9, "seconds": 8, "low": true}]}
+  }
+}

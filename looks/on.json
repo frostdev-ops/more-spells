@@ -1,0 +1,4 @@
+{
+  "about": "The spells that wear the library's look in the game (tools/looks-blocks.py). A spell that isn't listed keeps today's.",
+  "spells": ["fire-darts", "cone-of-cold", "call-lightning"]
+}
