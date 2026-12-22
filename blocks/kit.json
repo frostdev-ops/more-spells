@@ -339,7 +339,7 @@
       "particles": [
         {"burst": 30, "maxCount": 30, "lifetime": 0.18, "speed": 0, "size": [0.02, 0.05, 0.08], "alpha": [0, 1, 1], "intensity": 5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.045, "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit.spv", "constants": [0, 1.7, 0.22, 0, 0, 0, 0, 0]}},
-        {"burst": 1, "delay": 0.12, "maxCount": 1, "lifetime": 0.34, "speed": 0, "size": [0.4, 2.8, 2.2], "roll": [-180, 180], "alpha": [0, 1, 0.4, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-corona.png", "sampler": "clamp",
+        {"burst": 1, "delay": 0.12, "maxCount": 1, "lifetime": 0.34, "speed": 0, "size": [0.4, 2.8, 2.2], "roll": [-180, 180], "alpha": [0, 1, 0.4, 0], "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/orbital-corona.png", "sampler": "clamp", "depthFade": 0.8,
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0, 0, 0, 0, 0, 0, 0]}},
         {"burst": 1, "delay": 0.1, "maxCount": 1, "lifetime": 0.3, "speed": 0, "size": [0.1, 0.72, 0.1], "alpha": [1, 1, 0], "color": "#050408", "emissive": 1, "blend": "alpha", "texture": "vfx/orbital-void.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit.spv", "constants": [17, 0.04, 0, 0, 0, 0, 0, 0]}},
