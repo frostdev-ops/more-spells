@@ -95,7 +95,11 @@ What the eight constants of each mean is written beside it in `shaders/kit.hlsl`
   and `color` are plain numbers and the fade comes from the shader.
 - **Fire is a pair of layers**: `+0.0625` on the one with the real colours, then the same layer with the `-pale` picture and `+0.03125`. The motion test checks that they match.
   Fire that thins out has to cool, or it turns into pale petals: a `color` list through orange to dark red, and as many greys for its twin.
-- **Smoke and dust are `"lit": true`**, or they glow at night.
+- **Smoke, dust, breath and frost are `"lit": true`**, or they glow at night.
+- **What only glows shares its light between colour and `alpha`** (`shine()` in `tools/kit-art.py`). White with the glow in `alpha` alone has 255 even steps; times an
+  `intensity` of 10 the first of them draws lines round the glow at night. Both at the square root of it give the same light and fine steps in the dark. Not for a
+  picture that some layer uses with `"blend": "alpha"`.
+- **The `light` of a piece that loops needs a `fadeOut`**: it counts from the stop. Without it the ground goes dark from one picture to the next.
 
 ## Pieces
 
