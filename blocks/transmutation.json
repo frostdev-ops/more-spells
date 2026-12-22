@@ -128,10 +128,10 @@
     // can still turn, attack and cast (the game has no hold for a player's input).
     // It takes the game's stunned icon.
     "hold-person-held": {
-      "name": "Held", "description": "Bound in crimson crystal: it can't move, and a creature can't act.",
+      "name": "Held", "description": "Bound in chains: it can't move, and a creature can't act.",
       "texts": {
-        "fr": { "name": "Immobilisé", "description": "Pris dans un cristal pourpre : il ne peut pas bouger, et une créature ne peut pas agir." },
-        "de": { "name": "Gebannt", "description": "In purpurnem Kristall gefangen: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
+        "fr": { "name": "Immobilisé", "description": "Enchaîné : il ne peut pas bouger, et une créature ne peut pas agir." },
+        "de": { "name": "Gebannt", "description": "In Ketten gelegt: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
       },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],

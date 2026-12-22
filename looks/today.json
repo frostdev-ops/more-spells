@@ -246,10 +246,10 @@
     },
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
-      "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
+      "description": "A spirit totem descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds.",
       "texts": {
-        "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes." },
-        "de": { "name": "Spirituelle Waffe", "description": "Ein Geistertotem erhebt sich vor dir in einem blassblauen Puls und schießt 30 Sekunden lang Blitze auf deine Gegner." }
+        "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes." },
+        "de": { "name": "Spirituelle Waffe", "description": "Ein Geistertotem erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner." }
       },
       "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
@@ -259,10 +259,10 @@
       "eternal": {
         "damage": {},
         "name": "Eternal Spiritual Weapon", "level": 34, "manaCost": 90,
-        "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
+        "description": "A spirit totem descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
         "texts": {
-          "fr": { "name": "Arme spirituelle éternelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." },
-          "de": { "name": "Ewige Spirituelle Waffe", "description": "Ein Geistertotem erhebt sich vor dir in einem blassblauen Puls und schießt 30 Sekunden lang Blitze auf deine Gegner. Er verbraucht sich nie. Seine letzte Aufwertung, Schutzgeist, heilt dich, wenn du getroffen wirst." }
+          "fr": { "name": "Arme spirituelle éternelle", "description": "Un totem spirituel apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." },
+          "de": { "name": "Ewige Spirituelle Waffe", "description": "Ein Geistertotem erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner. Er verbraucht sich nie. Seine letzte Aufwertung, Schutzgeist, heilt dich, wenn du getroffen wirst." }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
@@ -2202,10 +2202,10 @@
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ]
     },
     "hold-person-held": {
-      "name": "Held", "description": "Bound in crimson crystal: it can't move, and a creature can't act.",
+      "name": "Held", "description": "Bound in chains: it can't move, and a creature can't act.",
       "texts": {
-        "fr": { "name": "Immobilisé", "description": "Pris dans un cristal pourpre : il ne peut pas bouger, et une créature ne peut pas agir." },
-        "de": { "name": "Gebannt", "description": "In purpurnem Kristall gefangen: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
+        "fr": { "name": "Immobilisé", "description": "Enchaîné : il ne peut pas bouger, et une créature ne peut pas agir." },
+        "de": { "name": "Gebannt", "description": "In Ketten gelegt: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
       },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
       "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },

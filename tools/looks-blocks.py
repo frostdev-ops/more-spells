@@ -801,7 +801,13 @@ def build(root, book, on, resync=False):
             was, has = translations.plain(translations.parse(old)), translations.plain(translations.parse(now))
             if bare(was) != bare(has):
                 # a block with today's looks (another branch's version of the file) is the new text for today, word for word
-                tree.store[key] = now if looks_of(has) == looks_of(was) else rewrite(now, relook(has, was), key[1])
+                if looks_of(has) == looks_of(was):
+                    tree.store[key] = now
+                    continue
+                try:            # today's own text keeps its lines, so that switching off still gives the block as it was written
+                    tree.store[key] = rewrite(old, relook(has, was), key[1])
+                except Problem:
+                    tree.store[key] = rewrite(now, relook(has, was), key[1])
     for key, old in tree.store.items():
         if key not in tree.where:
             raise Problem(f"{key[1]}: looks/today.json holds a block that is gone")

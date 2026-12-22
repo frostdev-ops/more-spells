@@ -223,15 +223,19 @@ class LooksBlocks(unittest.TestCase):
         self.assertIn("--resync", mod.run(code=1))
         self.assertIn("--resync", mod.run("--write", code=1))
         self.assertEqual(path.read_bytes(), merged)
+        said = plain(mod.blocks("spells")["cone-of-cold"][1])
         mod.run("--resync")
         mod.run()
-        self.assertEqual(path.read_bytes(), merged)
+        self.assertEqual(plain(mod.blocks("spells")["cone-of-cold"][1]), said)
+        self.assertEqual(len(path.read_bytes()), len(merged))
         mod.on([])
         mod.run("--write")
         back = mod.blocks("spells")["cone-of-cold"][1]
         expected = plain(today)
         expected["cast"]["releaseAt"] = 0.65
         self.assertEqual(plain(back), expected)
+        lines = [(a, b) for a, b in zip(today.splitlines(), back.splitlines()) if a != b]        # laid out as it was written
+        self.assertEqual((len(back.splitlines()), len(lines)), (len(today.splitlines()), 1))
 
     @unittest.skipIf(git("rev-parse", "--verify", "-q", SOUNDS) is None, "no sounds branch here")
     def test_the_sounds_branchs_blocks_take_the_looks(self):
