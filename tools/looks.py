@@ -158,11 +158,17 @@ def play(p, at, pos, yaw=0.0, line=None, **more):
     ahead, yaw = p.get("ahead", 0), yaw + p.get("yaw", 0)
     x, y, z = pos
     a = math.radians(yaw)
-    out = dict(vfx="kit-" + p["piece"], at=round(at + p.get("at", 0) / 1000, 3), pos=[x + ahead * math.sin(a), y + p.get("up", 0), z + ahead * math.cos(a)],
+    out = dict(vfx=("" if p.get("today") else "kit-") + p["piece"], at=round(at + p.get("at", 0) / 1000, 3), pos=[x + ahead * math.sin(a), y + p.get("up", 0), z + ahead * math.cos(a)],
                rot=turn(yaw, p.get("pitch", 0)), params=param(p), **more)
     if p["piece"].startswith("beam-"):
         out["scale"] = (p.get("long") or line or 10) / 10       # a line's scale is its length, its size only the thickness
     return out
+
+
+def as_today(d, book):
+    """What a film entry says about today's look, moment by moment, written like a recipe but with the names of the mod's own effects."""
+    lines = {m: [t] if isinstance(t, str) else t for m, t in d["today"].items() if m in MOMENTS}
+    return {m: [part(t, book, {}) | dict(today=True) for t in ts] for m, ts in lines.items()}
 
 
 def two_tints(book, piece):
@@ -273,14 +279,12 @@ def films():
 
 def spell_score(book, name, d, today=False):
     """The caster stands at 0 and looks along +z. What the show would do (kick, breath of colour) comes from the spell's class."""
-    spell, got = book["spells"][name], {} if today else parts(name, book)
+    spell, got = book["spells"][name], as_today(d, book) if today else parts(name, book)
     cls, go, reach = book["classes"][spell["class"]], d["release"], d["reach"]
     hand, plays, kicks, foes, shown = (.38, 1.25, .45), [], [], [[0, reach, 0]], {}
     for p in got.get("cast", []):
         plays.append(play(p, .05, hand))
     def moment(key, at, pos, yaw=0.0, line=None):
-        if today and key in d["today"]:
-            plays.append(dict(vfx=d["today"][key], at=round(at, 3), pos=list(pos)))
         for p in got.get(key, []):
             body = key == "hit"
             plays.append(play(p, at, [pos[0], pos[1] + 1.05, pos[2]] if body else pos, yaw, line))
@@ -293,8 +297,6 @@ def spell_score(book, name, d, today=False):
                 f = k / n
                 path.append([round(at + f * reach / d["speed"], 4), hand[0] + (end[0] - hand[0]) * f + side * math.sin(math.pi * f) * .6, hand[1] + (end[1] - hand[1]) * f + .5 * math.sin(math.pi * f), hand[2] + (end[2] - hand[2]) * f])
             there = path[-1][0]
-            if today and "fly" in d["today"]:
-                plays.append(dict(vfx=d["today"]["fly"], at=at, pos=list(hand), path=path, stop=there))
             for p in got.get("fly", []):
                 plays.append(play(p, at, hand, path=path, stop=there))
             for p in got.get("land", []):
@@ -302,8 +304,11 @@ def spell_score(book, name, d, today=False):
                 low = p["piece"].startswith("ground-")
                 if not low or i == 0:
                     plays.append(play(p, there, [0, .03, reach - .2] if low else end))
-            if today and "land" in d["today"]:
-                plays.append(dict(vfx=d["today"]["land"], at=there, pos=list(end)))
+            for p in got.get("hit", []):
+                plays.append(play(p, there, end))
+        for p in got.get("wear", []):
+            # what the foe wears from the first hit on; d["worn"]: how long after the last one
+            plays.append(play(p, go + reach / d["speed"], [0, 1.0, reach], stop=there + d.get("worn", 2.0)))
     elif d["delivery"] == "cone":
         for p in got.get("place", []):
             low = p["piece"].startswith("ground-")
