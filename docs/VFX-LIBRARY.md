@@ -123,7 +123,7 @@ Add a piece only when two spells need it and no tint, size or mix of what is her
 | Bake the materials again (needs an OpenGL 4.6 GPU; `kit-art.py` doesn't) | `python3 -I tools/kit-fluid.py`, `python3 -I tools/kit-art.py` |
 | Check every motion on the CPU | `python3 -B tests/kit_motion.py <Kiln checkout> <kiln-vfxcook>` |
 | Write scores for the previewer: all pieces, the demo spells, and those as they are today | `python3 -I tools/looks.py --scores DIR` |
-| Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED DIR/*.json --view piece --sky day,night --video --poster --out GALLERY/loops` |
+| Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED DIR/*.json --view piece --sky day,night --video --poster --out GALLERY/loops`, or `on-mac.sh` with the same arguments |
 | Write the gallery page | `python3 -I tools/gallery.py GALLERY` |
 
 `looks/gallery.json` says how each piece is filmed and what it is for.

@@ -57,16 +57,16 @@ call that would write the same file are refused.
 KILN_SRC=<Kiln checkout> tools/vfx-preview/on-mac.sh COOKED show.json --out out --view caster --sky day,night --video
 ```
 
-The arguments are `preview.py`'s, `--then` included, so a whole round of stills or loops is one call. It copies what changed
-(the tool, the Kiln files it runs, the cooked effects, the scores) over SSH, builds, renders, and brings the results into `--out`.
+The arguments are `preview.py`'s, `--then` included, so a whole round of stills or loops is one call. It is a job of the Kiln test
+runners (`tools/run exec --need mac-gpu`): this checkout as it is, the Kiln files it runs, the cooked effects and the scores go
+over (only what changed), the Mac builds and renders (`mac-job.sh`), and the results come into `--out`.
 
-- On the Mac everything is in `~/kiln-vfx-preview/` (its own Python environment too); deleting that folder removes all of it.
-  It needs Python 3, `glslangValidator`, `ffmpeg`, `clang++`, the Vulkan loader and MoltenVK already there.
-- `MAC` is the SSH name (default `crosspane-mac`), `MAC_DIR` the folder in its home (default `kiln-vfx-preview`).
-- Exit code: the render's own; 4 if the Mac doesn't answer within 9 seconds or the connection breaks; 1 if setting up or
-  copying failed; 2 for wrong arguments.
-- One render at a time: a second call from this machine waits, and it also waits while another previewer runs on the Mac. It
-  renders with `nice -n 10`. It goes straight over SSH, not through a job queue.
+- `KILN_RUN` names the runners' `tools/run`, if it isn't in its usual place.
+- The runner takes one graphics job at a time, at low priority; another call waits its turn in the queue. Other jobs keep running.
+- On the Mac the Python environment, the built library and the sent files stay in the runner's folder for this repository
+  (`$KILN_KEEP/vfx-preview`); deleting it only costs the next job a few seconds. `glslangValidator`, `ffmpeg`, `clang++`, the
+  Vulkan loader and MoltenVK must already be there.
+- Exit code: the job's own, and pictures come back only when it is 0; 4 if the Mac doesn't answer; 2 for wrong arguments.
 - Stopping the script (Ctrl+C or `kill`) stops the render on the Mac.
 
 A 15 s video at 1280x720 takes 6 to 8 s on an M5 Pro. 128 library sheets take about 20 s, 128 library loops about 30 s.
