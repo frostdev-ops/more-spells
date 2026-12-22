@@ -78,6 +78,9 @@ def sprites(effect):
     """The most sprites a piece has alive at once, by its own numbers."""
     total = 0
     for p in effect.get("particles", []):
+        flags = p.get("shader", {}).get("constants", [0])[0] % 1
+        if int(flags * 32 + 0.1) & 1:                       # the grey twin of a layer of real fire: a play wakes one of the two
+            continue
         n = p.get("burst", 0)
         if "rate" in p:
             n += p["rate"] * min(life(p), p.get("duration", 1e9))

@@ -21,8 +21,9 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
-MOTIONS = 19
-ANY, SHEET, TAIL, STROKE, HOLD = .125, 5, 8, 12, 17
+MOTIONS = 20
+ANY, SHEET, TAIL, STROKE, HOLD, LOW = .125, 5, 8, 12, 17, 19
+FIRE, VIOLET = (255, 122, 46, 255), (154, 92, 255, 255)
 
 with TemporaryDirectory() as temp:
     out = Path(temp) / 'kit.spv'
@@ -68,23 +69,37 @@ for name, piece in mine.items():
         with open(p['texture'], 'rb') as picture:       # a PNG's colour type: a picture without alpha shows as a square unless it only adds light
             assert p['blend'] == 'additive' or picture.read(26)[25] in (3, 4, 6), (where, 'has no alpha')
         layers += 1
-        if c[0] % .25 == ANY:       # the flipbook starts anywhere, so what is read off the age has to be flat
+        bits = round(c[0] % 1 * 32)
+        real, cold = bits & 2, bits & 1
+        if real:                    # the picture in the colours of fire comes with a grey one for all other tints, the same but for its name
+            twin = piece['particles'][i + 1]
+            assert twin == p | {'texture': p['texture'].replace('.png', '-pale.png'), 'shader': p['shader'] | {'constants': [c[0] - 1 / 32] + c[1:]}}, where
+        if bits & 4:                # the flipbook starts anywhere, so what is read off the age has to be flat
             assert not any(isinstance(p.get(k, 1), list) for k in ('size', 'alpha', 'color')) and p['flipbook'].get('fps'), where
         life = pair(p['lifetime'])[1]
         dt, shown = min(life, 3.) / 10, 0
         carried = int(c[0]) == TAIL or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
-        w = world(p, dt, burst=4)
+        w, asleep = world(p, dt, burst=4), world(p, dt, burst=4) if real or cold else None
+        if real or cold:
+            w.set_play(color=FIRE if real else VIOLET)
+            asleep.set_play(color=VIOLET if real else FIRE)
         for step in range(1, 13):
             if carried:
                 w.set_instance(position=(0, 0, 2 * step * dt))
             w.tick(shuffle=False)
             w.check()
+            if asleep:
+                asleep.tick(shuffle=False)
+                assert not asleep.draws(), (where, 'both twins are awake')
             draws = w.draws()
             assert not (step * dt > life + .001 and draws), (where, step, 'outlives its life')
             for d in draws:
                 assert all(map(math.isfinite, (*d['position'], *d['scale'], *d['color'], d['alpha']))), where
                 assert max(map(abs, d['position'])) < 45 and max(d['scale']) < 26, (where, d['position'], d['scale'])
                 shown += d['alpha'] > .01
+                if int(c[0]) == LOW:
+                    foot = (d['position'][1] - d['scale'][1] / 2) / d['scale'][1]
+                    assert -.1 < foot <= 0 and d['position'][0] * c[3] > -.5, (where, 'dust off the ground or the wrong way round', foot, d['position'])
         assert shown, (where, 'is never seen')
 print(f'Library: {len(mine)} of {len(pieces)} pieces, {layers} layers, {MOTIONS} motions in use: finite, in bounds, gone in time')
 
@@ -97,6 +112,7 @@ for name, i, p in tails:
     life = p['lifetime']
     assert not isinstance(life, list), (name, i, 'an even tail needs one lifetime')
     w = world(p, DT, rate=p['rate'], top=p['maxCount'] + 2)
+    w.set_play(color=FIRE if round(p['shader']['constants'][0] % 1 * 32) & 2 else VIOLET)
     for tick in range(math.ceil(life / DT) + 12):
         head = [x * SPEED * DT * tick for x in way]
         w.set_instance(position=head)
@@ -110,7 +126,7 @@ for name, i, p in tails:
         along.append((back, max(d['scale'][0], d['scale'][1] - p.get('stretch', 0) * .3)))
     along.sort()
     gap = max(b[0] - a[0] for a, b in zip(along, along[1:]))
-    assert along[0][0] < .05 + 2 * long * DT / life and along[-1][0] > long * .85 and gap < .30, (name, i, along[0], along[-1], gap)
+    assert along[0][0] < .05 + long / life * (1 / p['rate'] + DT) and along[-1][0] > long * .85 and gap < .30, (name, i, along[0], along[-1], gap)
     for tick in range(9):
         w.tick(shuffle=False)
     assert not w.draws(), (name, i, 'hangs in the air after the flight')

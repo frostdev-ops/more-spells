@@ -10,14 +10,20 @@ from the previewer, not the game.
 
 | Layer | Where | Rule |
 |---|---|---|
-| Materials | `vfx/kit-*.png`, baked by `tools/kit-*.py` | Neutral white and grey, so one flame serves red fire, gold fire and violet fire |
+| Materials | `vfx/kit-*.png`, baked by `tools/kit-*.py` | Neutral white and grey, so one picture serves every tint. Fire comes twice: in its real colours, and in grey |
 | Motions | `shaders/kit.hlsl`, one module, a mode each | A particle's place is a function of its number and its age. Nothing drifts, nothing has to be sent |
 | Pieces | `blocks/kit.json`, one VFX each | Kiln's five factors tweak them per play: `color`, `size`, `speed`, `brightness`, `count`. `size` scales the whole piece |
 | Recipes | `looks/recipes.json` | Data. At least two spells use a piece, or it is no library piece |
 
-**Why the colour works.** A tint multiplies. White fire times orange is only flat orange, so hot parts are drawn far brighter than
-white: `(1, 0.2, 0.03) × 6` clips to a yellow-white core and falls off to deep orange at the edges, as real flame does, and the same
-picture times violet gives a violet flame with a white heart. Smoke and dust are grey and take a little of the tint.
+**Why the colour works.** A tint multiplies, and one colour times a picture stays one colour. Real fire doesn't: it is yellow-white where one looks
+through much of it, orange, then dark red where it is thin or nearly out, with soot in the gaps. So fire is two pictures with the same shapes. The **real** one has
+these colours in it and is drawn when the tint is warm (red over green over blue); the tint then only shifts it, so ember, fire and holy gold still differ. Its **pale** twin
+is the same brightness in grey and takes any other tint. A block carries both layers and the shader kills one of them at birth. What isn't fire is white or grey;
+smoke and dust take a fifth of the tint.
+
+**One big picture, not a heap of small ones.** A ball of fire is one picture of a real one (64 moments of a simulated gas), with a few small copies thrown out of it,
+sparks and smoke. Many small balls look like popcorn whatever one does to them. Dust is the same: three flat pictures of a blow seen from above lie on the ground
+and grow with the front, and low streaks stand on it, dragged outwards.
 
 **Three kinds of sprite.** Most particles face the eye. What moves fast is stretched along its way. And what is drawn as a whole, a beam,
 a bolt, a ring, a sign, a mark on the ground, is one **flat picture that lies still in the world** (`"mesh": "quad-xz"`). Lines made of many stretched
@@ -32,8 +38,13 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 
 | New | What | Existing, reused |
 |---|---|---|
-| `flame` | A tongue of fire, looping; the picture is half as wide as it is high | `orbital-smoke` |
-| `burst` | A small ball of gas tearing itself apart, neutral | `orbital-impact-billow` (soft dust) |
+| `fireball`, `fireball-pale` | A ball of fire: opens, tears, goes black from the rim, dissolves. Real gas, 64 pictures of 256 pixels | `orbital-smoke` |
+| `fire`, `fire-pale` | A standing fire whose tongues tear off, looping. Real gas, 64 of 256 | `orbital-impact-billow` (soft dust) |
+| `dust-1`, `dust-2`, `dust-3` | Three moments of a blow on dusty ground, from above. Flat | |
+| `dust-right`, `dust-left` | Dust dragged over the ground, from the side, 64 of 256 x 128 | |
+| `clod` | A tumbling lump of earth | |
+| `kick` | Earth thrown up by a blow, from the side: jets, gaps, thin veils. 64 pictures of 256 pixels | |
+| `flame`, `burst` | A tongue of black fire; a small ball of gas. Older, for the shroud pieces only | |
 | `wisp` | A thread of smoke that curls and thins | `orbital-cloud`, `orbital-corona`, `orbital-void` |
 | `splash` | A crown of liquid that rises, draws out into threads, tears and falls | `orbital-stroke` (drawn lines) |
 | `drop` | A wobbling ball of liquid | `orbital-shale` |
@@ -50,13 +61,14 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 
 ## Motions
 
-Nineteen: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+Twenty: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
 braided · `orbit` · `beam` strands along a line · `sheet` a flat picture along a whole line, a new one with every strike · `cone` · `front` a ring
 that runs out along the ground · `tail` a chain that hangs behind a flight · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash ·
 `rise` · `stroke` circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to
-another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand
+another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand ·
+`low` dust that stands on the ground and is dragged outwards
 
-What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Six things to know before you write a piece:
+What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Seven things to know before you write a piece:
 
 - **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
   Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
@@ -71,6 +83,7 @@ What the eight constants of each mean is written beside it in `shaders/kit.hlsl`
   which is nearer to an eye that looks down: a black disc stands 2 to 6 cm above its corona.
 - **Flipbooks start at their first picture.** The flag `+0.125` starts them anywhere, which a crowd of flames needs. Then `size`, `alpha`
   and `color` are plain numbers and the fade comes from the shader.
+- **Fire is a pair of layers**: `+0.0625` on the one with the real colours, then the same layer with the `-pale` picture and `+0.03125`. The motion test checks that they match.
 - **Smoke and dust are `"lit": true`**, or they glow at night.
 
 ## Pieces
@@ -138,7 +151,9 @@ Add a piece only when two spells need it and no tint, size or mix of what is her
 | To | Run |
 |---|---|
 | Check the recipes and see what each piece costs | `python3 -I tools/looks.py` |
-| Bake the materials again (needs an OpenGL 4.6 GPU; `kit-art.py` doesn't) | `python3 -I tools/kit-fluid.py`, `python3 -I tools/kit-art.py` |
+| Draw the materials again (`kit-fluid.py` needs an OpenGL 4.6 GPU) | `python3 -I tools/kit-fluid.py`, `python3 -I tools/kit-art.py` |
+| Burn the fire and blow the dust again: Blender 5 without a window, processor only, 15 s to 4 min each; `fireball` 144 cells, `flame` 128, `dust` 144 | `blender -b --factory-startup -P tools/kit-gas.py -- bake fireball 144 CACHE/fireball-144`, then `... -- look fireball CACHE/fireball-144 GAS/fireball.npz` |
+| Turn that into the pictures (colour, brightness, window: seconds, no simulation) | `python3 -I tools/kit-sheets.py GAS [fireball fire dust]` |
 | Check every motion on the CPU | `python3 -B tests/kit_motion.py <Kiln checkout> <kiln-vfxcook> [part/parts]`, about 3 minutes in one process, `1/8` to `8/8` side by side |
 | Write scores for the previewer: all pieces, the demo spells, and those as they are today | `python3 -I tools/looks.py --scores DIR` |
 | Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED PIECES --view piece --sky day,night --video --poster --out GALLERY/loops --then DIR/seen-*.json --view caster --video --poster --then DIR/spell-*.json DIR/today-*.json --view caster,side --video --poster`, or `on-mac.sh` with the same arguments. PIECES are the scores without a prefix; `seen-` is the same piece as its caster sees it |

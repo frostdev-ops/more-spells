@@ -5,7 +5,8 @@
 And its sheets, for quads that lie still in the world instead of facing the eye: kit-ring (the front of a wave, seen from above), kit-sigil and
 kit-star (the outer and the inner half of a sign), kit-swirl (a third of a turn of wind in sixteen pictures, which goes on for ever), kit-beam
 (a beam from end to end, running up the picture), kit-bolt (eight bolts of lightning side by side), and those that lie on the ground:
-kit-cracks, kit-ash, kit-rime, and kit-pool with kit-gleam, the light that plays on it (sixteen pictures, for ever).
+kit-cracks, kit-ash, kit-rime, and kit-pool with kit-gleam, the light that plays on it (sixteen pictures, for ever). And kit-clod, a lump of
+earth that tumbles, and kit-kick, the earth a blow throws up: grains in jets that the air stops, tears and carries off.
 
   python3 -I tools/kit-art.py [vfx folder [names without "kit-"]]
 """
@@ -416,9 +417,104 @@ def gleam(n=1024, cells=4):
     save(OUT / "kit-gleam.png", np.ones((n, n)), sheet)
 
 
+def clod(n=512, cells=8):
+    """A lump of earth that tumbles: a stone cut by random planes, crumbly, lit from above. Sixty-four pictures for one turn."""
+    rng = np.random.default_rng(12)
+    c, k = n // cells, 4
+    x, y = grid(c * k)
+    x, y = 1.5 * x, -1.5 * y
+    way = rng.normal(size=(34, 3))
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    far = rng.uniform(0.58, 0.86, 34) * (0.80 + 0.35 * np.abs(way[:, 0]))
+    axis = np.array([0.45, 0.35, 0.82])
+    axis /= np.linalg.norm(axis)
+    cross = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+    light, cover = np.zeros((n, n)), np.zeros((n, n))
+    for i in range(cells * cells):
+        t = 2 * np.pi * i / (cells * cells)
+        turn = np.eye(3) + np.sin(t) * cross + (1 - np.cos(t)) * cross @ cross
+        w = way @ turn.T
+        front, back, face = np.full(x.shape, 9.0), np.full(x.shape, -9.0), np.zeros(x.shape + (3,))
+        for m, h in zip(w, far):
+            z = (h - m[0] * x - m[1] * y) / np.copysign(max(abs(m[2]), 1e-3), m[2])
+            if m[2] > 0:
+                nearer = z < front
+                front, face = np.where(nearer, z, front), np.where(nearer[..., None], m, face)
+            else:
+                back = np.maximum(back, z)
+        inside = front > back
+        at = np.stack([x, y, np.where(inside, front, 0)], -1) @ turn               # crumbs turn with the stone
+        crumb = clouds(at[..., 0] * 2.2 + at[..., 2], at[..., 1] * 2.2 - at[..., 2], 90, 4)
+        lit = (0.16 + 0.84 * np.clip(0.75 * face[..., 1] + 0.45 * face[..., 2], 0, 1)) * (0.15 + 1.5 * crumb)
+        a = inside.reshape(c, k, c, k).mean((1, 3))
+        lump = (lit * inside).reshape(c, k, c, k).mean((1, 3)) / np.maximum(a, 1e-3)
+        o, q = i // cells * c, i % cells * c
+        light[o:o + c, q:q + c], cover[o:o + c, q:q + c] = np.where(a > 0, lump, 0.4), a
+    save(OUT / "kit-clod.png", np.clip(light, 0, 1), cover)
+
+
+def kick(cell=256, cells=8, grains=1_100_000):
+    """Earth thrown up, from the side: jets of grains out of one place. The air stops the fine ones where they are and its eddies tear them into veils; the
+    coarse ones fly on and fall. Sixty-four pictures for 1.3 s; 3 m wide and high, the place is 0.45 m above the lower edge."""
+    rng = np.random.default_rng(5)
+    wide, low, shots, dt = 3.0, 0.45, cells * cells, 1.3 / (cells * cells)
+    jets = 60
+    up, turn = np.radians(rng.uniform(8, 88, jets)), rng.uniform(0, 2 * np.pi, jets)
+    way = np.stack([np.cos(up) * np.cos(turn), np.cos(up) * np.sin(turn), np.sin(up)], 1)
+    reach = rng.uniform(0.35, 1.0, jets) ** 1.4 * 1.75 * (0.70 + 0.45 * np.sin(up))
+    jet = rng.choice(jets, grains, p=(w := rng.uniform(0.3, 1, jets) ** 1.5) / w.sum())
+    coarse = rng.random(grains) < 0.10
+    drag = np.where(coarse, rng.uniform(1.0, 2.5, grains), rng.uniform(7, 13, grains)).astype(np.float32)
+    v = way[jet] + rng.normal(size=(grains, 3)) * rng.uniform(0.015, 0.06, jets)[jet, None]
+    v = (v * (reach[jet] * np.where(coarse, 3.2, 9.5) * (0.12 + 0.93 * rng.random(grains) ** 0.55))[:, None]).astype(np.float32)
+    p = (rng.normal(size=(grains, 3)) * (0.10, 0.10, 0.03)).astype(np.float32)
+    leaves = (0.13 * rng.random(grains) ** 1.5 * rng.uniform(0.2, 1, jets)[jet]).astype(np.float32)      # not all at once, or it starts as a ball
+    fall = np.where(coarse, 9.0, 0.35 * rng.random(grains) + 0.05).astype(np.float32)
+    weight = np.where(coarse, 0.5, 1.0) * (0.5 + 0.5 * rng.random(grains))
+    k = rng.normal(size=(14, 3)) * np.geomspace(2.2, 13, 14)[:, None]                 # eddies: waves across their own direction
+    push = np.cross(k, rng.normal(size=(14, 3)))
+    push /= np.linalg.norm(push, axis=1)[:, None] * np.linalg.norm(k, axis=1)[:, None] ** 0.55
+    phase, spin = rng.uniform(0, 2 * np.pi, 14), rng.uniform(-5, 5, 14)
+    light, cover, deep, ahead = np.zeros((cell * cells,) * 2), np.zeros((cell * cells,) * 2), 10, 3
+    for i in range(-ahead, shots):                                                     # the first moments are a small dome: not shown
+        t = (i + ahead + 1) * dt
+        wind = np.zeros_like(p)
+        for a, b, c, d in zip(k.astype(np.float32), push.astype(np.float32), phase, spin):
+            wind += np.sin(p @ a + np.float32(c + d * t))[:, None] * b
+        wind *= 0.9 * np.exp(-1.1 * t)
+        wind[:, 2] += 0.15 * np.exp(-3 * t)
+        some = np.clip(t + 0.03 - leaves, 0, dt)                                       # how much of this step it is in the air
+        stop = np.exp(-drag * some)[:, None]
+        v = v * stop + wind * (1 - stop)
+        v[:, 2] -= np.where(coarse, fall * some, fall * (1 - stop[:, 0]))
+        p += v * some[:, None]
+        if i < 0:
+            continue
+        n = np.stack([(p[:, 1] / 2.4 + 0.5) * deep, (0.5 - (p[:, 2] - wide / 2 + low) / wide) * cell, (p[:, 0] / wide + 0.5) * cell], 1).astype(int)
+        ok = ((n >= 0) & (n < (deep, cell, cell))).all(1) & (some > 0)
+        d = np.bincount((n[ok, 0] * cell + n[ok, 1]) * cell + n[ok, 2], weight[ok], deep * cell * cell).reshape(deep, cell, cell)
+        for axis in (1, 2):
+            d = 0.25 * np.roll(d, 1, axis) + 0.5 * d + 0.25 * np.roll(d, -1, axis)
+            d = 0.25 * np.roll(d, 1, axis) + 0.5 * d + 0.25 * np.roll(d, -1, axis)
+        d *= 0.25 * cell * cell / grains
+        shade = np.exp(-0.20 * (np.cumsum(d, 1) - 0.5 * d))                            # light from above
+        through = np.exp(-(np.cumsum(d, 0) - 0.5 * d))
+        a, lit = 1 - np.exp(-d.sum(0)), ((1 - np.exp(-d)) * through * shade).sum(0)
+        near = np.asarray(Image.fromarray(a.astype(np.float32), "F").resize((cell // 12,) * 2, Image.BOX).resize((cell, cell), Image.BICUBIC)).clip(0)
+        a = np.clip(a * np.clip((a + 0.03) / (near + 0.03), 0.2, 1.6) ** 1.2, 0, 1)            # jets and the gaps between them
+        old = np.clip((i / shots - 0.20) / 0.80, 0, 1)
+        lit = 0.30 + 0.70 * np.clip(lit / np.maximum(a, 1e-3), 0, 1)
+        a = np.clip((a - 0.30 * old ** 1.5) / (1 - 0.25 * old), 0, 1) * (1 - old ** 2)     # goes from its thin places
+        x, y = grid(cell)
+        a *= np.clip((1 - np.abs(x)) / 0.08, 0, 1) * np.clip((1 - np.abs(y)) / 0.08, 0, 1) * np.clip((1 - y - 0.04) / 0.22, 0, 1) ** 0.8
+        o, q = i // cells * cell, i % cells * cell
+        light[o:o + cell, q:q + cell], cover[o:o + cell, q:q + cell] = np.where(a > 0.004, lit, 0.6), 0.92 * a
+    save(OUT / "kit-kick.png", light, cover)
+
+
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "vfx")
 ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, rime=rime, ash=ash,
-           pool=pool, gleam=gleam)
+           pool=pool, gleam=gleam, clod=clod, kick=kick)
 
 if __name__ == "__main__":
     with ProcessPoolExecutor(4) as workers:

@@ -11,7 +11,9 @@
 // is 1 m long. Kiln turns and stretches such a sprite as if the eye were endlessly far away; seen() puts that right.
 //
 // Flags, added to the motion's number: 0.125 the flipbook starts anywhere (then "size", "alpha" and "color" are plain numbers and the
-// fade comes from here), 0.25 dust: takes a third of the play's tint, 0.5 pale: takes half of it.
+// fade comes from here), 0.25 dust: takes a fifth of the play's tint (a storm's arms a third), 0.5 pale: takes half of it. 0.0625 real: a picture with the colours of
+// real fire in it; it lives only where the tint is warm, and there the tint only shifts it. 0.03125 cold: its twin in grey for all other
+// tints. A block has both, and a play wakes one.
 #include "kiln_hooks.hlsl"
 
 static const float TAU = 6.28318531f;
@@ -19,6 +21,7 @@ static const float HEAD = 8.0f;        // seconds of head start a looping flipbo
 static const float AHEAD = 10.0f;      // metres along a line at scale 1
 // cos and sin of how far the camera looks down, which a hook can't ask: 22 degrees on what lies on the ground ahead, 8 on a ring round a
 // body, which hangs near the height of the eye
+static const float3 FIRE = float3(1.0f, 0.195f, 0.027f);       // the tint "fire" (#ff7a2e): a real picture stays as it is under it
 static const float2 DOWN = float2(0.927f, 0.375f), LEVEL = float2(0.990f, 0.139f);
 
 struct Part
@@ -28,13 +31,18 @@ struct Part
     float  length;                     // metres
     float  head;                       // the head start its flipbook has, seconds
     float4 p, q;
-    bool   loop, dust, pale;
+    bool   loop, dust, pale, real, cold;
 };
 
 float soft(float f) { f = saturate(f); return f * f * (3.0f - 2.0f * f); }
 float hash2(float2 id) { return frac(id.x * 0.7549f + id.y * 0.5698f + frac(id.x * id.y * 0.618f)); }
+// LOW: how high the picture is now
+float tall(Part k) { return abs(k.p.w) * (0.65f + 0.7f * k.x) * lerp(k.q.z, 1.0f, sqrt(k.t)); }
 // how far something thrown at speed 1 against a drag k has come
 float thrown(float age, float k) { return (1.0f - exp(-k * age)) / k; }
+
+// red over green over blue, and much less blue than red: what a flame can have
+bool warm(KilnContext c) { return c.play.tint.r > c.play.tint.g && c.play.tint.g > c.play.tint.b && c.play.tint.r > 2.5f * c.play.tint.b; }
 
 float quick(KilnContext c) { return max(c.play.speed, 0.05f); }
 
@@ -44,12 +52,12 @@ Part read(KilnSprite s, KilnContext c)
     k.p = c.user0;
     k.q = c.user1;
     k.mode = floor(k.p.x);
-    float bits = floor((k.p.x - k.mode) * 8.0f + 0.1f);
-    k.pale = bits > 3.5f;
-    bits -= k.pale ? 4.0f : 0.0f;
-    k.dust = bits > 1.5f;
-    bits -= k.dust ? 2.0f : 0.0f;
-    k.loop = bits > 0.5f;
+    uint bits = (uint)((k.p.x - k.mode) * 32.0f + 0.1f);
+    k.pale = (bits & 16u) != 0u;
+    k.dust = (bits & 8u) != 0u;
+    k.loop = (bits & 4u) != 0u;
+    k.real = (bits & 2u) != 0u;
+    k.cold = (bits & 1u) != 0u;
     k.u = s.aux;
     k.v = frac(k.u * 127.63f);
     k.w = frac(k.u * 2309.43f);
@@ -141,7 +149,7 @@ float3 spot(Part k, float later, float further)
     }
     if (mode < 9.5f) {
         // PATCH: radius, speed of the front that wakes it, height | lean, depth if it is a wall along x (0: round), hollow (below 0: a disc
-        // of sprites pressed flat by that much), sway
+        // of sprites pressed flat by that much; in a wall, how wide a sprite is as a share of its height), sway
         float tall = p.w * (0.40f + 0.60f * k.x), open;
         float3 at;
         if (q.y > 0.0f) {
@@ -216,6 +224,15 @@ float3 spot(Part k, float later, float further)
         // than its corona for the same reason
         return float3(0.0f, p.y + 0.01f * k.u, 0.0f);
     }
+    if (mode > 18.5f) {
+        // LOW, a picture that stands on the ground, twice as wide as high: speed, reach, height at the end | start, depth (share), height at birth
+        // (share), drift (m/s). The block's "size" is 1. The picture runs to the right, or to the left if the height is below 0: a block has
+        // both, and draw() shows the one that goes the way the dust goes on the screen
+        float lag = k.w * k.w;
+        r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + q.w * age;
+        a = TAU * (k.u + 0.02f * sin(41.0f * k.v));
+        return float3(r * cos(a), 0.45f * tall(k), r * sin(a));
+    }
     // RAYS: length, lowest direction, seconds to shoot out | start, height share, seconds until they pull in
     y = lerp(p.z, 1.0f, k.v);
     r = sqrt(saturate(1.0f - y * y));
@@ -260,6 +277,7 @@ void seed(inout KilnSprite s, KilnContext c)
     s.aux = kiln_random(s);
     s.life /= quick(c);
     Part k = read(s, c);
+    if (k.real && !warm(c) || k.cold && warm(c)) { s.alive = false; return; }
     if (k.mode == 17.0f || k.mode == 8.0f) s.spin = 0.0f;
     if (k.mode == 8.0f) {
         s.velocity = kiln_rotate(c.rotation, float3(0, 0, -1));
@@ -325,8 +343,10 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     if (k.loop) l.alpha *= (mode == 5.0f ? 1.0f : saturate(k.t * 7.0f)) * saturate((1.0f - k.t) * 3.5f);
     if (k.dust || k.pale) {
         float3 tint = max(c.play.tint, 0.02f);
-        l.color *= lerp(1.0f, tint, k.dust ? 0.33f : 0.5f) / tint;
+        l.color *= lerp(1.0f, tint, k.dust ? (mode == 14.0f ? 0.33f : 0.2f) : 0.5f) / tint;
     }
+    if (k.loop && (k.real || k.cold) && (mode == 1.0f || mode == 6.0f)) l.scale *= lerp(0.4f, 1.0f, sqrt(k.t));      // a thrown flame opens on its way
+    if (k.real) l.color *= pow(max(c.play.tint, 0.002f) / FIRE, 0.6f) / max(c.play.tint, 0.002f);
     if (mode < 1.5f) {
         l.scale *= 0.55f + 0.9f * k.x * k.x;
         l.color *= 0.8f + 0.4f * k.w;
@@ -361,6 +381,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale *= 0.7f + 0.6f * k.v;
         l.color *= 0.8f + 0.4f * k.x;
     } else if (mode == 9.0f) {
+        if (q.y > 0.0f && q.z > 0.0f) l.scale.x = q.z * l.scale.y;
         l.scale.x *= 0.6f + 0.8f * k.w;
         l.color *= 0.7f + 0.6f * k.v;
         l.scale.y *= 1.0f + min(q.z, 0.0f);
@@ -393,6 +414,13 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         float shut = 1.0f - (p.w > 0.0f ? saturate((age + 0.02f) / p.w) : 1.0f);
         l.scale *= 1.0f - shut * shut * shut;
         l.roll += q.x * age;
+    } else if (mode == 19.0f) {
+        float side = -sin(l.roll);                                   // with "align": "velocity" the roll says where it goes on the screen
+        l.visible = l.visible && (side >= 0.0f) == (p.w > 0.0f);
+        l.roll = 0.55f * cos(l.roll) * side;                          // it lies along its way over the ground, as far as that runs across
+        l.scale = tall(k) * l.scale.x;
+        l.scale.x *= (2.0f + 0.8f * k.v) * (0.55f + 0.45f * abs(side));     // shorter where it comes towards the eye
+        l.color *= 0.85f + 0.3f * k.x;
     } else if (mode == 18.0f) {
         l.scale.x *= 0.6f + 0.8f * k.w;
         l.alpha *= q.z > 0.0f ? 1.0f - 0.9f * soft((age - q.z) * 4.0f) : 1.0f;     // what is left of a ray that pulls in dies with it
