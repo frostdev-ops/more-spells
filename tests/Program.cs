@@ -63,6 +63,8 @@ Action[] tests =
     looks.Resurrections_look_is_where_the_ally_gets_up,
     looks.A_blow_struck_with_the_status_on_brings_the_pieces_no_block_can,
     looks.What_the_code_draws_today_gives_way_spell_by_spell,
+    looks.The_rolling_balls_fire_is_dropped_along_its_way_from_the_first_foe_it_touches,
+    looks.What_plays_once_as_a_status_appears_does_not_come_back,
     () => OrbitalShowTests.Each_ring_breaks_as_the_star_passes_it(File.ReadAllText("blocks/orbital-strike.json")),
     new OrbitalCraterTests().Sear_and_detonation_have_distinct_depths_and_circular_rims,
     new OrbitalCraterTests().Terrain_edits_preserve_blocks_air_and_partial_cells,

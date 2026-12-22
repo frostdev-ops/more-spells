@@ -12,7 +12,15 @@ internal sealed class CharacterEffects(Logger log)
     internal sealed record Look(string Status, string Fx, float Height, Slot Anchor = Slot.Root, float Side = 0, bool Pool = false)
     {
         public VfxId Effect { get; } = VfxId.Named("more-spells", Fx);
-        public Offset At { get; } = new(new Vector3(Side, Height, 0));
+        public Offset At => new(new Vector3(Side, Height, Ahead), Rotation: Turned);
+        public float Ahead { get; init; }
+        public Quaternion? Turned { get; init; }
+        /// <summary>Milliseconds after the status appears that it starts.</summary>
+        public int Start { get; init; }
+        /// <summary>Plays once, for this many milliseconds (0: it stays while the status does).</summary>
+        public int For { get; init; }
+        /// <summary>Plays again every so many milliseconds while the status does (0: not).</summary>
+        public int Every { get; init; }
         /// <summary>Today's name of the look, which says how speed boosts rank; a new look keeps the one of what it replaces.</summary>
         public string Today { get; init; } = Fx;
         /// <summary>A recipe's tint and size, and what tells two plays of one piece apart.</summary>
@@ -30,15 +38,23 @@ internal sealed class CharacterEffects(Logger log)
             var spell = looks.Spells.Values.FirstOrDefault(s => s.Worn.ContainsKey(look.Status));
             if (spell == null || spell.Keep.Contains(look.Fx)) list.Add(look);
             if (spell == null) continue;
-            var head = look.Anchor == Slot.Head;
             foreach (var part in spell.Worn[look.Status])
-                list.Add(new Look(look.Status, "kit-" + part.Piece, (head ? look.Height : LookShow.WornHeight) + part.Up,
-                    head ? Slot.Head : Slot.Root, head ? look.Side : 0, look.Pool)
+            {
+                var head = look.Anchor == Slot.Head && part.Up == 0 && part.Ahead == 0 && part.Side == 0;
+                list.Add(new Look(look.Status, "kit-" + part.Piece, head ? look.Height : LookShow.WornHeight + part.Up,
+                    head ? Slot.Head : Slot.Root, head ? look.Side : part.Side, look.Pool)
                 {
                     Today = look.Today,
+                    Ahead = part.Ahead,
+                    Turned = part.Yaw != 0 || part.Pitch != 0 ? LookShow.Turn(part.Yaw * MathF.PI / 180, part.Pitch * MathF.PI / 180) : null,
+                    Start = part.At,
+                    For = part.For,
+                    Every = part.Every,
                     Params = GameLookWorld.Params(part),
-                    Variant = FormattableString.Invariant($"{part.Tint}/{part.Size}/{part.Speed}/{part.Brightness}/{part.Count}"),
+                    Variant = FormattableString.Invariant(
+                        $"{part.Tint}/{part.Size}/{part.Speed}/{part.Brightness}/{part.Count}/{part.At}/{part.For}/{part.Every}/{part.Up}/{part.Ahead}/{part.Side}"),
                 });
+            }
         }
         return list;
     }
@@ -107,8 +123,19 @@ internal sealed class CharacterEffects(Logger log)
     };
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromSeconds(12);
+    private const long RenewMs = 11800;
+
+    /// <summary>Whether a worn look is played now, and when it is looked at again. <paramref name="next"/> is what this said last time the
+    /// status was there, null as it appears: a piece with "for" plays once (and again at "every"), so a status that is refreshed or looked at
+    /// again doesn't bring it back; one without is renewed before its play runs out, so that players who come near see it.</summary>
+    internal static (bool Play, long Next) Schedule(Look look, long? next, long now)
+    {
+        var due = next ?? now + look.Start;
+        if (now < due) return (false, due);
+        return (true, look.Every > 0 ? now + look.Every : look.For > 0 ? long.MaxValue : now + RenewMs);
+    }
     private Bindings _bindings = new();
-    private readonly Dictionary<(EntityId Entity, VfxId Effect, string Variant), (VfxHandle Handle, long Renew)> _active = new();
+    private readonly Dictionary<(EntityId Entity, VfxId Effect, string Variant), (VfxHandle Handle, long Next)> _active = new();
     private readonly HashSet<(EntityId Entity, VfxId Effect, string Variant)> _wanted = new();
     private readonly List<(EntityId Entity, VfxId Effect, string Variant)> _remove = new();
     private long _next;
@@ -125,7 +152,8 @@ internal sealed class CharacterEffects(Logger log)
     {
         if (Vfx.Available)
         {
-            foreach (var play in _active.Values) Vfx.Stop(play.Handle, immediate: true);
+            foreach (var play in _active.Values)
+                if (!play.Handle.IsNone) Vfx.Stop(play.Handle, immediate: true);
         }
         _active.Clear();
         _bindings = new();
@@ -133,7 +161,7 @@ internal sealed class CharacterEffects(Logger log)
 
     private void Stop((EntityId Entity, VfxId Effect, string Variant) key)
     {
-        if (_active.Remove(key, out var play)) Vfx.Stop(play.Handle, immediate: true);
+        if (_active.Remove(key, out var play) && !play.Handle.IsNone) Vfx.Stop(play.Handle, immediate: true);
     }
 
     private void Update(in TickInfo tick)
@@ -157,16 +185,19 @@ internal sealed class CharacterEffects(Logger log)
                 {
                     var key = (who, look.Effect, look.Variant);
                     if (!_wanted.Add(key)) continue;
-                    if (_active.TryGetValue(key, out var old))
+                    var seen = _active.TryGetValue(key, out var old);
+                    var (play, next) = Schedule(look, seen ? old.Next : null, now);
+                    if (!play)
                     {
-                        if (now < old.Renew) continue;
-                        Stop(key);
+                        if (!seen) _active[key] = (default, next);
+                        continue;
                     }
+                    if (seen && !old.Handle.IsNone) Vfx.Stop(old.Handle, immediate: look.For == 0);
                     // Finite plays bound the lifetime of a lost stop message. Re-attach periodically so
                     // players joining or coming into range also see existing ten-minute wards.
-                    var handle = Vfx.PlayOn(look.Effect, who, look.Anchor, look.At, look.Params, Lifetime);
-                    if (handle.IsNone) continue;
-                    _active[key] = (handle, now + 11800);
+                    var handle = Vfx.PlayOn(look.Effect, who, look.Anchor, look.At, look.Params,
+                        look.For > 0 ? TimeSpan.FromMilliseconds(look.For) : Lifetime);
+                    _active[key] = (handle, handle.IsNone ? now : next);   // refused: again at the next look
                 }
             }
             _remove.Clear();

@@ -267,7 +267,12 @@ internal sealed class LookShowTests
         "light": { "class": "event", "worn": { "light-orb": [ { "piece": "orb-sun", "size": 0.2 } ] } },
         "ray-of-frost": { "class": "event", "delivery": "projectile", "trace": [ { "piece": "beam-lattice" } ] },
         "thorn-lash": { "class": "event", "delivery": "projectile" },
-        "hold-person": { "class": "event", "delivery": "projectile" }
+        "hold-person": { "class": "event", "delivery": "projectile" },
+        "flaming-sphere": { "class": "event", "delivery": "zone", "seconds": 5,
+          "land": [ { "piece": "volume-flame", "every": 800, "seconds": 2, "low": true } ] },
+        "greater-invisibility": { "class": "event", "delivery": "self", "wear": [ { "piece": "aura-motes", "for": 500 } ] },
+        "word-of-recall": { "class": "event", "worn": { "word-of-recall-channel": [
+          { "piece": "aura-motes", "for": 1600 }, { "piece": "shell-ward", "for": 100, "at": 6000, "every": 9000 } ] } }
       } }
     """);
 
@@ -356,6 +361,67 @@ internal sealed class LookShowTests
         var bolt = world.Plays.Single();
         Assert.True(Near(bolt.Where, 110, 0.15, 100), $"rising from the foe's feet: {bolt.Where}");
         Assert.True(Math.Abs(bolt.Scale - 0.34f) < 0.001f);
+    }
+
+    [KilnTest]
+    public void The_rolling_balls_fire_is_dropped_along_its_way_from_the_first_foe_it_touches()
+    {
+        var (show, world) = Stage();
+        var ball = Words.Spells["flaming-sphere"];
+        world.AimAt = new WorldPosition(108, 0, 100);
+        world.Bodies[Zone] = new WorldPosition(110, 0, 100);
+        show.Cast(ball, Caster, Vector3.UnitX);
+        Run(show, world, 1000);
+        Assert.Equal(0, world.Plays.Count, "where it is, the game says only as it strikes");
+        for (var tick = 0; tick < 4; tick++)   // it burns two foes, four times a second
+        {
+            show.Impact(ball, LookImpact.Hit, Caster, Zone, Foe, default);
+            show.Impact(ball, LookImpact.Hit, Caster, Zone, Second, default);
+            Run(show, world, 250);
+        }
+        Assert.Equal(2, world.Plays.Count, "a patch every 0.8 s, however many it burns");
+        world.Bodies[Zone] = new WorldPosition(114, 0, 101);
+        Run(show, world, 900);
+        Assert.True(Near(world.Plays[^1].Where, 114, 0, 101), $"where the ball has rolled to: {world.Plays[^1].Where}");
+        Run(show, world, 5000);
+        var count = world.Plays.Count;
+        Assert.True(world.Plays.All(p => p.At < 5100), "none after its 5 seconds");
+        Run(show, world, 3000);
+        Assert.Equal(count, world.Plays.Count);
+    }
+
+    [KilnTest]
+    public void What_plays_once_as_a_status_appears_does_not_come_back()
+    {
+        var worn = CharacterEffects.Worn(Words).Where(l => l.Status == "word-of-recall-channel").ToList();
+        var (flash, beat) = (worn[0], worn[1]);
+        var plays = new List<long>();
+        long? next = null;
+        for (long now = 0; now < 30_000; now += 125)
+        {
+            var (play, then) = CharacterEffects.Schedule(flash, next, now);
+            next = then;
+            if (play) plays.Add(now);
+        }
+        Assert.True(plays.SequenceEqual(new long[] { 0 }), "once, however long the status lasts");
+        plays.Clear();
+        next = null;
+        for (long now = 0; now < 30_000; now += 125)
+        {
+            var (play, then) = CharacterEffects.Schedule(beat, next, now);
+            next = then;
+            if (play) plays.Add(now);
+        }
+        Assert.True(plays.SequenceEqual(new long[] { 6000, 15000, 24000 }), "at 6 s and every 9 s after");
+
+        // what rides the caster after the start is the cast's: a buff reported on them later adds nothing
+        var (show, world) = Stage();
+        var veil = Words.Spells["greater-invisibility"];
+        show.Cast(veil, Caster, Vector3.UnitX);
+        Run(show, world, 2000);
+        show.Impact(veil, LookImpact.Buff, Caster, Zone, Caster, default);
+        Run(show, world, 100);
+        Assert.Equal(1, world.Plays.Count(p => p.Piece == "aura-motes"));
     }
 
     [KilnTest]

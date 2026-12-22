@@ -265,11 +265,22 @@ internal sealed class LookShow(ILookWorld world)
         {
             if (shakes) After(0, caster, () => { world.Kick(spell, struck); return true; });
             foreach (var part in spell.Land)
-                foreach (var at in Times(part, 0))
-                    After(at, caster, () => Stand(spell, caster, part, struck, yaw));
+                if (part.Every <= 0) After(part.At, caster, () => Stand(spell, caster, part, struck, yaw));
         }
 
+        // what lands again and again is dropped on its own beat, however many foes a tick touches
+        if (kind is LookImpact.Landed or LookImpact.Hit)
+            for (var i = 0; i < spell.Land.Count; i++)
+            {
+                var part = spell.Land[i];
+                if (part.Every <= 0) continue;
+                if (spell.Delivery == "zone") Trail(spell, caster, delivery, part, i, struck, yaw);
+                else if (Fresh(("beat", spell.Name, i, delivery, EntityId.None), part.Every - 1))
+                    After(part.At, caster, () => Stand(spell, caster, part, struck, yaw));
+            }
+
         if (kind == LookImpact.Landed || target.IsNone) return;
+        if (spell.Delivery == "self") return;   // nothing strikes but the cast itself, which has played it all
 
         var waited = spell.Wave is { } wave ? Front(wave.Size, wave.Speed, feet.DistanceTo(struck)) : 0;
         for (var i = 0; i < spell.Hit.Count; i++)
@@ -286,6 +297,27 @@ internal sealed class LookShow(ILookWorld world)
             if (!Fresh(("wear", spell.Name, i, target, EntityId.None), Held(part, spell).TotalMilliseconds - DedupMs)) continue;
             Worn(spell, caster, target, part);
         }
+    }
+
+    /// <summary>Marks a zone leaves along its way (Flaming Sphere's fire). The game tells a mod of the zone only as it strikes, so the trail
+    /// starts with the first foe it touches and then follows the zone itself until its time is up.</summary>
+    private void Trail(LookSpell spell, EntityId caster, EntityId delivery, LookPart part, int index, WorldPosition first, float yaw)
+    {
+        var end = (_last.TryGetValue(("release", spell.Name, 0, caster, EntityId.None), out var cast) ? cast : _now) + (long)(spell.Seconds * 1000);
+        if (!Fresh(("trail", spell.Name, index, delivery, EntityId.None), Math.Max(end - _now, 1))) return;
+        var one = part.Seconds > 0 ? part : part with { For = part.Every };
+        void Drop(WorldPosition spot, int wait) => After(wait, caster, () =>
+        {
+            if (!Stand(spell, caster, one, spot, yaw, ground: true)) return false;
+            if (_now + one.Every < end)
+                After(one.Every, caster, () =>
+                {
+                    if (world.Feet(delivery) is { } here) Drop(here, 0);   // gone with the zone
+                    return true;
+                });
+            return true;
+        });
+        Drop(first, part.At);
     }
 
     /// <summary>A bolt's line is drawn once, to where it stops; one that hits and flies on is drawn to the farthest it hit.</summary>
