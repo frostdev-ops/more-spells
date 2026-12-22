@@ -9,6 +9,7 @@ var blink = new BlinkLookTests();
 var raise = new ResurrectionTests();
 var texts = new TextsTests();
 var show = new OrbitalShowTests();
+var looks = new LookShowTests();
 // For tools/vfx-preview: what each player's camera and screen do, written down from the code itself.
 if (args is ["score", var scoreTo]) { OrbitalScore.Write(scoreTo); return 0; }
 Action[] tests =
@@ -48,6 +49,14 @@ Action[] tests =
     show.The_camera_is_asked_for_one_shot_at_a_time_and_always_handed_back,
     show.A_game_without_a_part_of_the_camera_gets_the_rest,
     show.The_note_crosses_the_wire_unchanged,
+    looks.The_cone_lays_its_ground_after_the_breath_ahead_of_where_the_caster_looks,
+    looks.A_caster_who_dies_or_leaves_and_a_world_that_stops_play_nothing_late,
+    looks.A_stream_of_darts_glows_once_in_the_hand_and_scorches_a_spot_once,
+    looks.Each_strike_of_the_storm_brings_its_bolt_from_the_sky_its_dust_and_its_kick,
+    looks.The_ground_is_asked_again_when_the_game_is_busy,
+    looks.Every_piece_of_the_show_exists_and_what_loops_has_a_length,
+    looks.The_kick_follows_the_players_settings_and_never_flashes_more_than_allowed,
+    looks.Pieces_are_turned_as_the_previewer_turns_them,
     () => OrbitalShowTests.Each_ring_breaks_as_the_star_passes_it(File.ReadAllText("blocks/orbital-strike.json")),
     new OrbitalCraterTests().Sear_and_detonation_have_distinct_depths_and_circular_rims,
     new OrbitalCraterTests().Terrain_edits_preserve_blocks_air_and_partial_cells,

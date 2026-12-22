@@ -50,7 +50,10 @@ internal static class MissileVisuals
                 throw new InvalidDataException($"{key}: contact must be visual only.");
             foreach (var stage in new[] { shot, contact })
             {
-                var name = stage.GetProperty("vfx").GetString();
+                var vfx = stage.GetProperty("vfx");
+                var name = vfx.ValueKind == JsonValueKind.String ? vfx.GetString()! : vfx.GetProperty("name").GetString()!;
+                // a dart that wears the library's look (looks/on.json) wears its pieces, lights and all; the rest keep the quiet ones
+                if (name.StartsWith("kit-", StringComparison.Ordinal)) continue;
                 if (!effects.TryGetValue(name, out var look) || look.TryGetProperty("light", out _))
                     throw new InvalidDataException($"{key}: use local particles without camera effects or repeated point flashes.");
             }

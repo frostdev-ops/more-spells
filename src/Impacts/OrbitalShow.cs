@@ -316,6 +316,11 @@ internal sealed class OrbitalShow
     internal bool Riding => _riding;
     internal bool Idle => _note == null;
 
+    /// <summary>This game's camera and screen, shared with the other spells' kick (LookKick): a mod has one camera lease.</summary>
+    internal static IStage? Stage => _here?._stage;
+    /// <summary>A strike's show has the camera and screen now.</summary>
+    internal static bool Playing => _here is { Idle: false };
+
     private static void Watch(in TickInfo tick)
     {
         if (_here is not { _stage: Stagecraft stage } here) return;

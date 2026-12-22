@@ -26,6 +26,7 @@ public sealed class MoreSpellsMod : Mod
         CoreSpells.Register(this);
         BlinkLooks.Register(this);
         OrbitalShow.Register(this);
+        LookGame.Register(this);
         GreaterEvocation.Register(this);
         GreaterConjuration.Register(this);
         DimensionPortals.Register(this);

@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: MIT
+// The show: what a spell's recipe does that no block can. One timeline for every spell, driven by looks/show.json.
+//
+// The server tells it two things, both on the tick thread: somebody cast a spell, and a spell struck somebody or the ground. From those it
+// lays out what plays when. Nothing here loops by itself: every piece that waits is one entry on one timeline, and an entry plays only while
+// its caster is still here and alive; a world that stops empties it (Clear), a mod that unloads drops it with the mod's tick handler. A piece
+// that loops is always played with a length. (The sounds' delayed layers can be entries on the same timeline, through After.)
+//
+// The maths is free of the game (ILookWorld), so the tests record exactly what a player would get. Places follow tools/looks.py, which films
+// the recipes: the caster's hand 0.38 m right, 1.25 up, 0.45 ahead; a hit at 1.05 over the feet; a line to 1.15; "up" and "ahead" from where
+// the spell is, turned with the caster.
+using System.Numerics;
+using Kiln;
+
+namespace MoreSpells;
+
+internal enum LookImpact { Hit, Heal, Buff, Landed }
+
+/// <summary>What the show needs of the server's world. The game is <see cref="GameLookWorld"/>; the tests record it.</summary>
+internal interface ILookWorld
+{
+    /// <summary>Where somebody's feet are; null when they are gone.</summary>
+    WorldPosition? Feet(EntityId who);
+    /// <summary>The caster is still here and alive.</summary>
+    bool Here(EntityId caster);
+    /// <summary>Which way somebody faces, radians about +y (0 = +z), when the game can tell.</summary>
+    float? Facing(EntityId who);
+    /// <summary>The place the caster aims at within <paramref name="range"/> metres.</summary>
+    WorldPosition? Aim(EntityId caster, float range);
+    /// <summary>The ground at or under a point, within <paramref name="down"/> metres (null: none). False: the game can't say in this step.</summary>
+    bool Ground(WorldPosition from, float down, out WorldPosition? ground);
+    void Play(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan? lifetime);
+    void PlayOn(LookPart part, EntityId on, Slot slot, float height, TimeSpan lifetime);
+    /// <summary>The camera's kick and the breath of colour of <paramref name="spell"/>'s class, to whoever is near <paramref name="at"/>.</summary>
+    void Kick(LookSpell spell, WorldPosition at);
+}
+
+internal sealed class LookShow(ILookWorld world)
+{
+    internal const float HandRight = 0.38f, HandUp = 1.25f, HandAhead = 0.45f;
+    /// <summary>Over the feet: a hit, the end of a line, what somebody wears.</summary>
+    internal const float Body = 1.05f, Chest = 1.15f, WornHeight = 1.0f;
+    /// <summary>A release this soon after the last of the same spell by the same caster is the same held stream.</summary>
+    internal const int StreamMs = 700;
+    internal const int DedupMs = 200, BoltLandsMs = 1000, LineWaitMs = 300;
+    private const float GroundDown = 6, Degrees = MathF.PI / 180;
+    /// <summary>A piece that loops and that nothing gave a length.</summary>
+    private const float LoopSeconds = 4;
+
+    private readonly PriorityQueue<(EntityId Caster, Func<bool> Do), (long At, long Order)> _due = new();
+    private readonly Dictionary<(string Moment, string Spell, int Part, EntityId A, EntityId B), long> _last = [];
+    private readonly Dictionary<EntityId, Bolt> _bolts = [];
+    private readonly List<(string Piece, WorldPosition At, long Until)> _marks = [];
+    private long _now, _order, _tidied;
+
+    private sealed class Bolt(Vector3 end)
+    {
+        internal Vector3 End = end;   // from the caster's feet as they were
+        internal WorldPosition From, To;
+        internal bool Drawn;
+        internal long Born;
+    }
+
+    internal int Waiting => _due.Count;
+
+    /// <summary>Something to do <paramref name="ms"/> milliseconds from now, while <paramref name="caster"/> is here. False from
+    /// <paramref name="act"/>: again in the next step.</summary>
+    internal void After(int ms, EntityId caster, Func<bool> act) => _due.Enqueue((caster, act), (_now + Math.Max(ms, 0), _order++));
+
+    /// <summary>Each server step, with the game time since the last.</summary>
+    internal void Step(long ms)
+    {
+        _now += Math.Max(ms, 0);
+        List<(EntityId, Func<bool>)>? again = null;
+        while (_due.TryPeek(out _, out var when) && when.At <= _now)
+        {
+            var (caster, act) = _due.Dequeue();
+            if (!world.Here(caster)) continue;
+            if (!act()) (again ??= []).Add((caster, act));
+        }
+        if (again != null)
+            foreach (var (caster, act) in again) After(1, caster, act);
+        if (_now - _tidied > 10_000) Tidy();
+    }
+
+    /// <summary>The world is gone: nothing that waits may play.</summary>
+    internal void Clear()
+    {
+        _due.Clear();
+        _last.Clear();
+        _bolts.Clear();
+        _marks.Clear();
+    }
+
+    private void Tidy()
+    {
+        _tidied = _now;
+        foreach (var old in _last.Where(l => _now - l.Value > 60_000).Select(l => l.Key).ToList()) _last.Remove(old);
+        foreach (var old in _bolts.Where(b => _now - b.Value.Born > 10_000).Select(b => b.Key).ToList()) _bolts.Remove(old);
+        _marks.RemoveAll(m => m.Until < _now);
+    }
+
+    private bool Fresh((string, string, int, EntityId, EntityId) key, double window)
+    {
+        if (_last.TryGetValue(key, out var at) && _now - at < window) return false;
+        _last[key] = _now;
+        return true;
+    }
+
+    // ------------------------------------------------------------------------------------------------------- a cast -----
+
+    /// <summary>Somebody released <paramref name="spell"/>. <paramref name="aim"/> is the way they look, when the game says.</summary>
+    internal void Cast(LookSpell spell, EntityId caster, Vector3? aim)
+    {
+        if (world.Feet(caster) is not { } feet) return;
+        var yaw = Heading(aim) ?? world.Facing(caster) ?? 0;
+        var release = ("release", spell.Name, 0, caster, EntityId.None);
+        var stream = _last.TryGetValue(release, out var last) && _now - last < StreamMs;
+        _last[release] = _now;
+
+        if (!stream)
+            foreach (var part in spell.Cast)
+                After(part.At, caster, () =>
+                {
+                    if (world.Feet(caster) is not { } now) return true;
+                    if (part.Unmoved && !part.Line) world.PlayOn(part, caster, Slot.HandR, 0, Held(part, spell));
+                    else return Stand(spell, caster, part, Hand(now, yaw), yaw);
+                    return true;
+                });
+
+        // where the spell happens: the aimed place, else at the caster
+        WorldPosition? there = spell.Aim > 0 ? world.Aim(caster, spell.Aim) : feet;
+        if (there is not { } anchor) return;
+        if (spell.Ahead != 0) anchor = Plus(anchor, Forward(yaw) * spell.Ahead);
+        for (var i = 0; i < spell.Place.Count; i++)
+        {
+            var part = spell.Place[i];
+            // a held stream plays a piece again only as its last play fades
+            if (!Fresh(("place", spell.Name, i, caster, EntityId.None), stream ? 800 * Math.Max(part.Seconds, 1) : 0)) continue;
+            // out of a cone comes from the hand; what stands on the ground stands at the feet
+            var from = spell.Delivery == "cone" && !part.Low && !part.Flat ? Hand(feet, yaw) : anchor;
+            foreach (var at in Times(part, spell.Seconds)) After(at, caster, () => Stand(spell, caster, part, from, yaw));
+        }
+        if (spell.Kick == "cast" && !stream) After(spell.Blow, caster, () => { world.Kick(spell, anchor); return true; });
+    }
+
+    /// <summary>When a part plays, in milliseconds after its moment: once, or with "every" again and again while its place lasts.</summary>
+    internal static IEnumerable<int> Times(LookPart part, float seconds)
+    {
+        yield return part.At;
+        if (part.Every <= 0) yield break;
+        for (var at = part.At + part.Every; at < seconds * 1000; at += part.Every) yield return at;
+    }
+
+    // ----------------------------------------------------------------------------------------------------- an impact -----
+
+    /// <summary>A spell of <paramref name="caster"/> struck <paramref name="target"/> (none: the ground, at <paramref name="position"/>).
+    /// <paramref name="delivery"/> is the bolt, beam or zone that did.</summary>
+    internal void Impact(LookSpell spell, LookImpact kind, EntityId caster, EntityId delivery, EntityId target, WorldPosition position)
+    {
+        if (world.Feet(caster) is not { } feet) return;
+        WorldPosition struck = kind == LookImpact.Landed ? position
+            : target.IsNone ? position : world.Feet(target) ?? position;
+        var yaw = Heading(Minus(struck, feet)) ?? world.Facing(caster) ?? 0;
+        var bolt = spell.Delivery == "projectile";
+
+        if (spell.Trace.Count > 0 && kind != LookImpact.Buff)
+        {
+            var end = kind == LookImpact.Landed ? struck : Plus(struck, new Vector3(0, Chest, 0));
+            if (bolt) Flew(spell, kind, caster, delivery, feet, end);
+            else Draw(spell, caster, delivery, target, end);
+        }
+
+        if ((spell.Land.Count > 0 || spell.Kick == "land") && kind is LookImpact.Landed or LookImpact.Hit
+            && Fresh(("land", spell.Name, 0, delivery, bolt ? EntityId.None : target), bolt ? BoltLandsMs : DedupMs))
+        {
+            if (spell.Kick == "land") After(0, caster, () => { world.Kick(spell, struck); return true; });
+            foreach (var part in spell.Land)
+                foreach (var at in Times(part, 0))
+                    After(at, caster, () => Stand(spell, caster, part, struck, yaw));
+        }
+
+        if (kind == LookImpact.Landed || target.IsNone) return;
+
+        var waited = spell.Wave is { } wave ? Front(wave.Size, wave.Speed, feet.DistanceTo(struck)) : 0;
+        for (var i = 0; i < spell.Hit.Count; i++)
+        {
+            var part = spell.Hit[i];
+            if (!Fresh(("hit", spell.Name, i, delivery, target), part.Every > 0 ? part.Every - 1 : DedupMs)) continue;
+            var on = part.Low || part.Flat ? struck : Plus(struck, new Vector3(0, Body, 0));
+            After(part.At + waited, caster, () => Stand(spell, caster, part, on, yaw));
+        }
+
+        for (var i = 0; i < spell.Wear.Count; i++)
+        {
+            var part = spell.Wear[i];
+            var life = Held(part, spell);
+            if (!Fresh(("wear", spell.Name, i, target, EntityId.None), life.TotalMilliseconds - DedupMs)) continue;
+            After(part.At, caster, () =>
+            {
+                if (world.Feet(target) != null) world.PlayOn(part, target, Slot.Root, WornHeight + part.Up, life);
+                return true;
+            });
+        }
+    }
+
+    /// <summary>A bolt's line is drawn once, to where it stops; one that hits and flies on is drawn to the farthest it hit.</summary>
+    private void Flew(LookSpell spell, LookImpact kind, EntityId caster, EntityId delivery, WorldPosition feet, WorldPosition end)
+    {
+        if (!_bolts.TryGetValue(delivery, out var bolt))
+        {
+            bolt = _bolts[delivery] = new Bolt(Minus(end, feet)) { From = feet, To = end, Born = _now };
+            if (kind != LookImpact.Landed) After(LineWaitMs, caster, () => { Finish(spell, caster, delivery, bolt); return true; });
+        }
+        else if (_now - bolt.Born > 5_000)
+        {
+            _bolts.Remove(delivery);   // the game gave the number to another bolt
+            Flew(spell, kind, caster, delivery, feet, end);
+            return;
+        }
+        else if (Minus(end, bolt.From).Length() > bolt.End.Length()) (bolt.End, bolt.To) = (Minus(end, bolt.From), end);
+        if (kind == LookImpact.Landed)
+        {
+            bolt.To = end;
+            Finish(spell, caster, delivery, bolt);
+        }
+    }
+
+    private void Finish(LookSpell spell, EntityId caster, EntityId delivery, Bolt bolt)
+    {
+        if (bolt.Drawn) return;
+        bolt.Drawn = true;
+        Draw(spell, caster, delivery, EntityId.None, bolt.To);
+    }
+
+    private void Draw(LookSpell spell, EntityId caster, EntityId delivery, EntityId target, WorldPosition end)
+    {
+        for (var i = 0; i < spell.Trace.Count; i++)
+        {
+            var part = spell.Trace[i];
+            // a held beam strikes four times a second: its line comes again as the last one fades, or at the recipe's "every"
+            var again = part.Every > 0 ? part.Every - 1 : 800 * Math.Max(part.Seconds, 0.25f);
+            if (!Fresh(("trace", spell.Name, i, delivery, target), again)) continue;
+            After(part.At, caster, () => { Line(spell, caster, part, end); return true; });
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------ playing -----
+
+    /// <summary>A part at <paramref name="origin"/>, set ahead and up as it says and turned with the caster.</summary>
+    private bool Stand(LookSpell spell, EntityId caster, LookPart part, WorldPosition origin, float yaw)
+    {
+        var turned = yaw + part.Yaw * Degrees;
+        var at = Plus(origin, Forward(turned) * part.Ahead);
+        if (part.Low || part.Flat)
+        {
+            if (!world.Ground(Plus(at, new Vector3(0, 1.5f, 0)), GroundDown, out var ground)) return false;
+            if (ground is { } floor) at = new WorldPosition(at.X, floor.Y, at.Z);
+            else if (part.Flat) return true;   // a mark with no ground to lie on
+        }
+        at = Plus(at, new Vector3(0, part.Up, 0));
+        if (part.Flat && !Mark(part, at)) return true;
+        var lifetime = part.For > 0 || part.Seconds <= 0 ? Held(part, spell) : (TimeSpan?)null;
+        world.Play(part, at, Turn(turned, part.Pitch * Degrees), part.Line ? (part.Long > 0 ? part.Long : 10) / 10 : 1, lifetime);
+        return true;
+    }
+
+    /// <summary>A mark isn't laid twice on the same spot while the first one still shows: a stream of darts leaves one scorch.</summary>
+    private bool Mark(LookPart part, WorldPosition at)
+    {
+        var near = Math.Max(0.8, part.Size ?? 1);
+        if (_marks.Any(m => m.Until > _now && m.Piece == part.Piece && m.At.DistanceTo(at) < near)) return false;
+        if (_marks.Count > 200) _marks.RemoveRange(0, 100);
+        _marks.Add((part.Piece, at, _now + (long)(500 * Math.Max(part.Seconds, 1))));
+        return true;
+    }
+
+    /// <summary>A line piece from the caster's hand to <paramref name="end"/>.</summary>
+    private void Line(LookSpell spell, EntityId caster, LookPart part, WorldPosition end)
+    {
+        if (world.Feet(caster) is not { } feet) return;
+        var toward = Heading(Minus(end, feet)) ?? world.Facing(caster) ?? 0;
+        var from = Plus(Hand(feet, toward), Forward(toward) * part.Ahead + new Vector3(0, part.Up, 0));
+        var d = Minus(end, from);
+        var flat = MathF.Sqrt(d.X * d.X + d.Z * d.Z);
+        if (d.Length() < 0.05f) return;
+        var turn = Turn(MathF.Atan2(d.X, d.Z) + part.Yaw * Degrees, MathF.Atan2(d.Y, flat) + part.Pitch * Degrees);
+        var lifetime = part.For > 0 || part.Seconds <= 0 ? Held(part, spell) : (TimeSpan?)null;
+        world.Play(part, from, turn, (part.Long > 0 ? part.Long : d.Length()) / 10, lifetime);
+    }
+
+    /// <summary>How long a play that needs a length lasts: the recipe's "for", else one play of the piece, else the spell's place.</summary>
+    internal static TimeSpan Held(LookPart part, LookSpell spell) => TimeSpan.FromSeconds(part.For > 0 ? part.For / 1000.0
+        : part.Seconds > 0 ? part.Seconds : spell.Seconds > 0 ? spell.Seconds : LoopSeconds);
+
+    // ----------------------------------------------------------------------------------------------------------- maths -----
+
+    /// <summary>When the front of a wave of light (kit-wave-light) is <paramref name="metres"/> out, in milliseconds.</summary>
+    internal static int Front(float size, float speed, double metres)
+    {
+        var share = Math.Clamp(metres / (10 * Math.Max(size, 0.01f)), 0, 0.97);
+        return (int)(-Math.Log(1 - share) / (1.3 * Math.Max(speed, 0.01f)) * 1000);
+    }
+
+    internal static float? Heading(Vector3? way) => way is { } v && v.X * v.X + v.Z * v.Z > 1e-6f ? MathF.Atan2(v.X, v.Z) : null;
+    internal static Vector3 Forward(float yaw) => new(MathF.Sin(yaw), 0, MathF.Cos(yaw));
+    /// <summary>Yaw about +y, then tilted up by <paramref name="pitch"/> (radians), as tools/looks.py turns a piece.</summary>
+    internal static Quaternion Turn(float yaw, float pitch) => Quaternion.CreateFromYawPitchRoll(yaw, -pitch, 0);
+    internal static WorldPosition Hand(WorldPosition feet, float yaw) =>
+        Plus(feet, new Vector3(MathF.Cos(yaw), 0, -MathF.Sin(yaw)) * HandRight + new Vector3(0, HandUp, 0) + Forward(yaw) * HandAhead);
+    internal static WorldPosition Plus(WorldPosition p, Vector3 v) => new(p.X + v.X, p.Y + v.Y, p.Z + v.Z);
+    internal static Vector3 Minus(WorldPosition a, WorldPosition b) => new((float)(a.X - b.X), (float)(a.Y - b.Y), (float)(a.Z - b.Z));
+}
