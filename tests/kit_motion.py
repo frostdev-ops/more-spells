@@ -21,8 +21,8 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
-MOTIONS = 20
-ANY, SHEET, TAIL, STROKE, HOLD, LOW = .125, 5, 8, 12, 17, 19
+MOTIONS = 23
+ANY, SHEET, TAIL, STROKE, HOLD, LOW, SHED, CROWN = .125, 5, 8, 12, 17, 19, 20, 21
 FIRE, VIOLET = (255, 122, 46, 255), (154, 92, 255, 255)
 
 with TemporaryDirectory() as temp:
@@ -53,6 +53,18 @@ def world(p, dt, burst=0, rate=0., top=64, **more):
     ], dt=dt, cap=top, **{'position': (0, 0, 0), **more})
 
 
+def look(w, turn, tilt):                                # the eye: turned about the upright axis, looking down by tilt
+    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(tilt / 2), 0, 0, math.cos(tilt / 2))
+    q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
+    for k, v in enumerate(q):
+        w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
+    return q
+
+
+def rolled(q, d):
+    return 2 * math.atan2(sum(i * j for i, j in zip((q[1], -q[0], q[3], -q[2]), d['rotation'])), sum(i * j for i, j in zip(q, d['rotation'])))
+
+
 # ---- every layer of every piece, alone
 used, layers = set(), 0
 for name, piece in pieces.items():
@@ -73,16 +85,20 @@ for name, piece in mine.items():
         real, cold = bits & 2, bits & 1
         if real:                    # the picture in the colours of fire comes with a grey one for all other tints, the same but for its name
             twin = piece['particles'][i + 1]
-            assert twin == p | {'texture': p['texture'].replace('.png', '-pale.png'), 'shader': p['shader'] | {'constants': [c[0] - 1 / 32] + c[1:]}}, where
+            cools, greys = p.get('color'), twin.get('color')     # fire that cools goes through red, its twin through as many greys
+            assert (cools is None) == (greys is None) and (cools is None or len(cools) == len(greys) and all(x[1:3] == x[3:5] == x[5:7] for x in greys)), (where, greys)
+            assert twin == p | {'texture': p['texture'].replace('.png', '-pale.png'), 'shader': p['shader'] | {'constants': [c[0] - 1 / 32] + c[1:]}} | ({'color': greys} if greys else {}), where
         if bits & 4:                # the flipbook starts anywhere, so what is read off the age has to be flat
             assert not any(isinstance(p.get(k, 1), list) for k in ('size', 'alpha', 'color')) and p['flipbook'].get('fps'), where
         life = pair(p['lifetime'])[1]
         dt, shown = min(life, 3.) / 10, 0
-        carried = int(c[0]) == TAIL or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
+        carried = int(c[0]) in (TAIL, SHED) or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
         w, asleep = world(p, dt, burst=4), world(p, dt, burst=4) if real or cold else None
         if real or cold:
             w.set_play(color=FIRE if real else VIOLET)
             asleep.set_play(color=VIOLET if real else FIRE)
+        if int(c[0]) == CROWN:      # asks where the eye is, and takes it that it looks down
+            look(w, .7, .14)
         for step in range(1, 13):
             if carried:
                 w.set_instance(position=(0, 0, 2 * step * dt))
@@ -103,10 +119,60 @@ for name, piece in mine.items():
         assert shown, (where, 'is never seen')
 print(f'Library: {len(mine)} of {len(pieces)} pieces, {layers} layers, {MOTIONS} motions in use: finite, in bounds, gone in time')
 
+DT = 1 / 60
+# ---- seen from the caster's place, the whole burning shape only changes gradually: where the way leads straight away from the eye, no single
+# long flame may stand out to one side. The shape is what all flames cover on the screen: how much longer than wide, and which way it hangs
+def shape(d, eye, turn, tilt, q):
+    """(right, up, how much it shows) of a few points of a sprite on the screen, in shares of the distance"""
+    x, y, z = (a - b for a, b in zip(d['position'], eye))
+    across, away = x * math.cos(turn) - z * math.sin(turn), x * math.sin(turn) + z * math.cos(turn)
+    up, far, roll = y * math.cos(tilt) + away * math.sin(tilt), away * math.cos(tilt) - y * math.sin(tilt), rolled(q, d)
+    much = d['alpha'] * d['scale'][0] * d['scale'][1] / far ** 2
+    return [((across + b * d['scale'][0] * math.cos(roll) - a * d['scale'][1] * math.sin(roll)) / far,
+             (up + b * d['scale'][0] * math.sin(roll) + a * d['scale'][1] * math.cos(roll)) / far, much) for a in (-.36, -.18, 0, .18, .36) for b in (-.25, .25)] if far > .5 else []
+
+
+def hangs(points, unit):
+    """a vector towards the tail, as long as the shape is longer than wide, in heads"""
+    all_ = sum(p[2] for p in points)
+    x, y = (sum(p[i] * p[2] for p in points) / all_ for i in (0, 1))
+    xx, yy, xy = (sum((p[i] - (x, y)[i]) * (p[j] - (x, y)[j]) * p[2] for p in points) / all_ for i, j in ((0, 0), (1, 1), (0, 1)))
+    half, root = (xx + yy) / 2, math.hypot((xx - yy) / 2, xy)
+    long, a = 2 * (math.sqrt(half + root) - math.sqrt(max(half - root, 0))) / unit, .5 * math.atan2(2 * xy, xx - yy)
+    return long * math.cos(a), long * math.sin(a)
+
+
+SUDDEN = .30                                             # heads; .06 to .61 in one picture is what a tail that jumps measures
+eye, turn, tilt, heads = (1.5, 2.3, -3.9), -.078, .0445, {'kit-bolt-flame': .7, 'kit-bolt-shroud': .5}
+for name, head in heads.items():
+    burning = [p for p in pieces[name]['particles'] if int(p['shader']['constants'][0]) in (SHED, HOLD) and round(p['shader']['constants'][0] % 1 * 32) & 9 == 0 and not p['texture'].endswith('glow.png')]
+    assert any(int(p['shader']['constants'][0]) == SHED for p in burning), name
+    most, ways = 0., [b for i, b in enumerate((.42, -.65, .67, -.90) * 2) if i % parts == part - 1 and i // 4 == list(heads).index(name)]
+    for bow in ways:                                    # the four ways of Fire Darts
+        worlds = [world(p, DT, burst=p.get('burst', 0), rate=p.get('rate', 0), top=p['maxCount']) for p in burning]
+        q, before = [(look(w, turn, tilt), w.set_play(color=FIRE))[0] for w in worlds][0], None
+        for tick in range(28):
+            f = tick / 27
+            at = (.38 - .28 * f + 4 * bow * f * (1 - f), 1.25 + 2 * f * (1 - f), .45 + 13.25 * f)
+            for w in worlds:
+                w.set_instance(position=at)
+                w.tick(shuffle=False)
+            points = [x for w in worlds for d in w.draws() if d['alpha'] > .02 for x in shape(d, eye, turn, tilt, q)]
+            assert points, (name, bow, tick, 'nothing burns')
+            if tick % 2 == 0:                           # 30 pictures a second
+                now = hangs(points, head / math.dist(at, eye))
+                if before:                              # a line has no front: the smaller of the two changes counts
+                    most = max(most, jump := min(math.dist(now, before), math.dist(now, (-before[0], -before[1]))))
+                    if len(sys.argv) > 4: print(name, bow, tick, *(round(x, 2) for x in (*now, jump)))
+                before = now
+    if ways:
+        print(f'{name}: from the caster the shape changes by {most:.2f} heads from picture to picture at most')
+        assert most < SUDDEN, (name, most)
+
 # ---- a tail hangs behind the flight whatever the effect's own rotation says, has no gaps, and goes when the flight ends
 way = (.60, .24, -.763)
-SPEED, DT = 26., 1 / 60
-tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL][part - 1::parts]
+SPEED = 26.
+tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL and p['shader']['constants'][5] < 1.5][part - 1::parts]
 for name, i, p in tails:
     _, long, end, _, _, _, start, rise = p['shader']['constants']
     life = p['lifetime']
@@ -135,6 +201,68 @@ print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under
 if part > 1:
     sys.exit()
 
+# ---- a stiff body (TAIL with 2) is whole from its second tick on, lies along the way, turns with it bit by bit, and goes when the flight ends
+stiff = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL and p['shader']['constants'][5] > 1.5]
+for name, i, p in stiff:
+    _, long, wide, *_ = p['shader']['constants']
+    w, before = world(p, DT, burst=p['burst'], top=p['maxCount']), None
+    w.set_play(color=VIOLET)
+    for tick in range(40):
+        t = tick * DT
+        head = [1.2 * math.sin(3 * t), 3.2 * t - 4.9 * t * t, SPEED * t]
+        w.set_instance(position=head)
+        w.tick(shuffle=False)
+        draws = w.draws()
+        if tick < 2:
+            continue
+        back = [math.dist(d['position'], head) for d in draws]
+        assert len(draws) == p['burst'] and max(back) < long + wide + .02 and max(back) > .85 * long, (name, i, tick, len(draws), max(back, default=0))
+        end = max(draws, key=lambda d: math.dist(d['position'], head))['position']
+        points = [(h - e) / math.dist(end, head) for h, e in zip(head, end)]
+        flies = [3.6 * math.cos(3 * t), 3.2 - 9.8 * t, SPEED]
+        assert sum(a * b for a, b in zip(points, flies)) / math.hypot(*flies) > .985, (name, i, tick, 'does not fly point first', points)
+        assert before is None or math.dist(points, before) < .06, (name, i, tick, 'jerks')
+        before = points
+    for tick in range(9):
+        w.tick(shuffle=False)
+    assert not w.draws(), (name, i, 'hangs in the air after the flight')
+print(f'Stiff bodies: {len(stiff)} layers, point first, whole from the second tick, gone 0.15 s after the flight ends')
+
+# ---- what a flight sheds stays near the way it took. It isn't aligned with it: nothing can tell a hook whether a way leads off or is seen from the side
+shed = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == SHED]
+assert shed
+for name, i, p in shed:
+    c, seen = p['shader']['constants'], 0
+    assert 'align' not in p, (name, i, 'a shed flame that is aligned jumps where the way leads off')
+    if round(c[0] % 1 * 32) & 8:
+        continue                                        # smoke may drift off
+    drift = .45 + .5 * (c[3] + c[5]) * pair(p['lifetime'])[1]     # what tears at it and lifts it may carry it off the way
+    w, way = world(p, DT, burst=p.get('burst', 0), rate=p['rate'], top=p['maxCount']), []
+    w.set_play(color=FIRE if round(c[0] % 1 * 32) & 2 else VIOLET)
+    for tick in range(28):
+        f = tick / 28
+        way.append((.6 * math.sin(math.pi * f), 1.2 + 1.9 * f * (1 - f), 14 * f))
+        w.set_instance(position=way[-1])
+        w.tick(shuffle=False)
+        for d in w.draws():
+            if d['alpha'] > .02:
+                seen += 1
+                assert min(math.dist(d['position'], x) for x in way) < drift, (name, i, tick, 'far from the way', d['position'])
+    assert seen > 60, (name, i, seen)
+print(f'Shed flames: {len(shed)} layers, near the way of an arc, none aligned')
+
+# ---- flames behind a round body are behind it from every side, however the eye is tilted, or not to be seen
+crown = {'lifetime': 1., 'size': 1., 'align': 'velocity', 'stretch': .1, 'shader': {'constants': [CROWN, .4, .4, .5, .4, 0, 0, 0]}}
+for turn in (0., .7, 1.9, 3.6):
+    for tilt in (.03, .14, .38, .9):
+        w = world(crown, 1 / 60, burst=48)
+        look(w, turn, tilt)
+        w.tick(shuffle=False)
+        w.tick(shuffle=False)
+        shown = [d for d in w.draws() if d['alpha'] > .02]
+        assert len(shown) > 12 and all(d['position'][0] * math.sin(turn) + d['position'][2] * math.cos(turn) > 0 for d in shown), (turn, tilt, len(shown))
+print('Crown: never in front of what it stands behind')
+
 # ---- a sheet lies along the line and is as long; three a third of a turn apart stay so through every strike
 line, turns = {'lifetime': 1., 'size': 2., 'mesh': 'quad-xz', 'fps': 7}, []
 for i in range(3):
@@ -155,10 +283,7 @@ tilt, worst, raw = math.atan2(.375, .927), 0., 0.
 line = {'lifetime': 1., 'size': .01, 'align': 'velocity', 'stretch': 1., 'shader': {'constants': [STROKE, 2., 0, 24, 0, 0, 0, 0]}}
 for turn in (0., .7, 1.9, 3.6):
     w = world(line, 1 / 60, burst=24)
-    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(tilt / 2), 0, 0, math.cos(tilt / 2))
-    q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
-    for k, v in enumerate(q):
-        w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
+    q = look(w, turn, tilt)
     w.tick(shuffle=False)
 
     def camera(v):                                      # right, up, away from the eye
@@ -171,7 +296,7 @@ for turn in (0., .7, 1.9, 3.6):
         a, b, c = camera((-at[2] / r, 0, at[0] / r))    # along the ring
         far += 8.4
         true = (a - x / far * c, b - up / far * c)
-        roll = 2 * math.atan2(sum(i * j for i, j in zip((q[1], -q[0], q[3], -q[2]), d['rotation'])), sum(i * j for i, j in zip(q, d['rotation'])))
+        roll = rolled(q, d)
         long = (d['scale'][1] - .01) / (2 * math.tau)
         worst = max(worst, math.dist((-math.sin(roll) * long, math.cos(roll) * long), true))
         raw = max(raw, math.dist((a, b), true))

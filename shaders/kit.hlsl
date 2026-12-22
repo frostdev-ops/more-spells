@@ -63,6 +63,7 @@ Part read(KilnSprite s, KilnContext c)
     k.w = frac(k.u * 2309.43f);
     k.x = frac(k.u * 41.17f + k.v * 3.1f);
     k.head = k.loop ? HEAD * k.w : 0.0f;
+    if (k.mode == 22.0f) k.head = k.loop ? floor(16.0f * k.w) : 0.0f;               // one of sixteen pictures, at 1 a second, for all its life
     if (k.mode == 5.0f && k.p.z > 0.0f) k.head = floor(k.head * k.p.z) / k.p.z;     // whole pictures: a strike begins with a new one
     k.age = max((s.age - k.head) * quick(c), 0.0f);
     k.life = max((s.life - k.head) * quick(c), 0.001f);
@@ -110,7 +111,7 @@ float3 spot(Part k, float later, float further)
             r = p.y * (1.0f + 0.07f * sin(3.0f * a + strand));
         } else {
             a += p.w * age * (0.6f + 0.8f * k.x);
-            y = p.z + q.x * (frac(k.w + age * q.w / max(q.x, 0.01f)) - 0.5f) + q.z * sin(a * 2.0f);
+            y = p.z + q.x * (frac(k.w + k.age * q.w / max(q.x, 0.01f)) + later * q.w / max(q.x, 0.01f) - 0.5f) + q.z * sin(a * 2.0f);
             r = p.y * (0.75f + 0.5f * k.x);
         }
         return float3(r * cos(a), y, r * sin(a));
@@ -168,7 +169,7 @@ float3 spot(Part k, float later, float further)
     }
     if (mode < 10.5f) {
         // FALL: radius, height, speed | slant, sway, foot
-        float f = frac(k.w + age * p.w / p.z);
+        float f = frac(k.w + k.age * p.w / p.z) + later * p.w / p.z;                  // a drop that starts again at the top hasn't flown up there
         r = p.y * sqrt(k.v);
         y = p.z * (1.0f - f);
         return float3(r * cos(a) - q.x * y + q.y * sin(age * 1.7f + 30.0f * k.u), y + q.z, r * sin(a) + q.y * cos(age * 1.3f + 50.0f * k.v));
@@ -225,6 +226,14 @@ float3 spot(Part k, float later, float further)
         // than its corona for the same reason
         return float3(0.0f, p.y + 0.01f * k.u, 0.0f);
     }
+    if (mode > 21.5f) {
+        // PLATE, one plate of a ward that lies on a body, standing upright: where (turns), height, how far from the middle | when it comes, seconds
+        // it takes, from how far, when a light runs over it (seconds; 0: never). One sprite a layer. Its "way", with "align": "velocity" and any "stretch", is
+        // where it faces: draw() makes it as narrow as the eye would see it
+        float g = 1.0f - saturate((age - q.x) / q.y);
+        r = p.w + q.z * g * g * g + 0.03f * t * t + further;
+        return float3(sin(TAU * p.y) * r, p.z, cos(TAU * p.y) * r);
+    }
     if (mode > 20.5f) {
         // CROWN, flames that stand up behind a round body: radius, height of their middle, lean outwards (rad) | climb (m/s). Their "way", with
         // "align": "velocity" and any "stretch", only points outwards: it tells draw() which of them are behind the body, and only those show
@@ -249,17 +258,23 @@ float3 spot(Part k, float later, float further)
 }
 
 // TAIL: a chain towed by a flight. length, radius at its end, turns | where a thread begins (turns), 1 a crowd 0 a thread,
-// radius at the head, how far its end rises. Every link hangs on its own line to the head, as a towed rope does, so the chain bends with the
+// radius at the head, how far its end rises. 2 instead of 1: a stiff body, there at once, which goes out when the flight ends: a burst of round sprites that
+// stand close behind each other and make a splinter with a point at both ends; then the last two are how bright a gleam runs along it, and turns a second
+// round its own axis. Its outline is right from everywhere, which one long sprite's isn't. Every link hangs on its own line to the head, as a towed rope does, so the chain bends with the
 // way the flight took. aside() is the link's place beside that line, behind() the whole way from the head
+bool stiff(Part k) { return k.q.y > 1.5f; }
+float along(Part k, float age) { return stiff(k) ? k.v : saturate(age / k.life); }
+float taper(float t) { return t < 0.36f ? lerp(0.05f, 1.0f, t / 0.36f) : lerp(1.0f, 0.10f, (t - 0.36f) / 0.64f); }
+
 float3 aside(Part k, float3 dir, float age)
 {
     float4 p = k.p, q = k.q;
-    float t = saturate(age / k.life), a = TAU * (q.x + p.w * t + (q.y > 0.5f ? k.u : 0.0f));
-    float r = lerp(q.z, p.z, t) * (q.y > 0.5f ? sqrt(k.v) : 1.0f);
+    float t = along(k, age), a = TAU * (q.x + p.w * t + (stiff(k) ? q.w * age : q.y > 0.5f ? k.u : 0.0f));
+    float r = stiff(k) ? p.z * taper(t) : lerp(q.z, p.z, t) * (q.y > 0.5f ? sqrt(k.v) : 1.0f);
     float3 side = normalize(abs(dir.y) > 0.95f ? float3(dir.y, -dir.x, 0.0f) : float3(dir.z, 0.0f, -dir.x));
-    return (side * cos(a) + cross(side, dir) * sin(a)) * r + float3(0.0f, q.w * t * t, 0.0f);
+    return (side * cos(a) + cross(side, dir) * sin(a)) * r + float3(0.0f, stiff(k) ? 0.0f : q.w * t * t, 0.0f);
 }
-float3 behind(Part k, float3 dir, float age) { return aside(k, dir, age) - dir * k.p.y * saturate(age / k.life); }
+float3 behind(Part k, float3 dir, float age) { return aside(k, dir, age) - dir * k.p.y * along(k, age); }
 
 // Turns a stretched sprite the way the eye sees its line, and returns how much of the line's length the eye gets. Kiln's roll and the line's own
 // direction, with the camera's tilt, leave one answer for where the camera looks. That gives the sprite's place in the picture, and there a line
@@ -343,16 +358,17 @@ void travel(inout KilnSprite s, KilnContext c)
         // where the flight was a tick ago follows from where this particle was, so its direction needs nothing but the flight itself: at first
         // the head's own step, then the line from here to the head
         float3 dir = -normalize(s.velocity), link = s.position - s.velocity * c.dt - aside(k, dir, max(k.age - c.dt * quick(c), 0.0f)) * size;
-        float3 moved = c.origin - link - dir * k.p.y * saturate(max(k.age - c.dt * quick(c), 0.0f) / k.life) * size;
+        float3 moved = c.origin - link - dir * k.p.y * along(k, max(k.age - c.dt * quick(c), 0.0f)) * size;
         float step_ = length(moved);
-        if (step_ > 0.01f) dir = normalize(s.spin > 0.05f ? moved : c.origin - link);
+        if (step_ > 0.01f) dir = normalize(s.spin > 0.05f ? moved : stiff(k) ? lerp(dir, moved / step_, 0.5f) : c.origin - link);
+        if (stiff(k) && s.spin > 0.5f) s.alive = false;
         s.spin = step_ > 0.01f || c.dt <= 0.0f ? 0.0f : s.spin + c.dt;
         s.position = c.origin + behind(k, dir, k.age) * size;
         s.velocity = -dir;
         return;
     }
     float3 here = spot(k, 0.0f, 0.0f), way;
-    bool drawn = k.mode == 4.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 21.0f || k.mode == 3.0f && k.q.y > 0.5f;
+    bool drawn = k.mode == 4.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode >= 21.0f || k.mode == 3.0f && k.q.y > 0.5f;
     float step_ = drawn ? 0.01f : 0.008f;
     way = (spot(k, drawn ? 0.0f : step_, drawn ? step_ : 0.0f) - here) / step_;
     // a body carried by a flight goes out when the flight ends: spin counts how long it has stood still. It only hides at first, so a
@@ -374,12 +390,16 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     if (mode == 8.0f || mode == 20.0f || mode == 17.0f && p.z > 0.5f) l.visible = l.visible && s.spin < 0.10f;
     if (l.scale.y > l.scale.x * 1.001f) {
         // what flies is looked at from behind, along its way: a camera taken for higher than it is draws it long, and it swings round
-        bool level = (mode == 3.0f || mode == 12.0f) && p.y < 1.0f || mode == 2.0f || mode == 8.0f || mode == 21.0f;
+        bool level = (mode == 3.0f || mode == 12.0f) && p.y < 1.0f || mode == 2.0f || mode == 8.0f || mode >= 21.0f;
         float2 right;
         float part = seen(s, c, level ? LEVEL : DOWN, l.roll, right);
         l.scale.y = l.scale.x + (l.scale.y - l.scale.x) * part;
         if (mode == 3.0f && q.y > 0.5f) l.scale *= lerp(0.45f, 1.0f, part);      // a thread turns its edge to the eye where it goes round
         if (mode == 6.0f && k.loop) l.scale.y *= lerp(0.5f, 1.0f, part);         // short where it points at the eye, or its foot hangs down
+        if (mode == 22.0f) {
+            l.scale.y = l.scale.x * max(sqrt(saturate(1.0f - part * part)), 0.10f);
+            l.alpha *= 0.6f + 0.6f * part;                                      // glass is clearest where one looks straight through
+        }
         if (mode == 21.0f) {
             float2 out_ = normalize(s.velocity.xz);
             l.alpha *= soft(dot(out_, float2(-right.y, right.x)) * 3.0f);       // behind the ball or not at all, for an eye that looks down
@@ -388,6 +408,11 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         }
     }
     if (k.loop) l.alpha *= (mode == 5.0f ? 1.0f : saturate(k.t * (mode == 20.0f ? 30.0f : 7.0f))) * saturate((1.0f - k.t) * (mode == 20.0f ? 1.3f : 3.5f));
+    if (mode == 22.0f) {
+        float pass_ = q.w > 0.0f ? (age - q.w) * 9.0f : 9.0f;
+        l.alpha *= saturate((age - q.x) * 16.0f);
+        l.color *= 1.0f + 5.0f * exp(-pass_ * pass_);
+    }
     if (k.dust || k.pale) {
         float3 tint = max(c.play.tint, 0.02f);
         l.color *= lerp(1.0f, tint, k.dust ? (mode == 14.0f ? 0.33f : 0.2f) : 0.5f) / tint;
@@ -398,7 +423,11 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale *= 0.55f + 0.9f * k.x * k.x;
         l.color *= 0.8f + 0.4f * k.w;
     } else if (mode == 2.0f || mode == 8.0f) {
-        l.scale *= mode == 2.0f || q.y > 0.5f ? 0.7f + 0.6f * k.w : 1.0f;
+        if (mode == 8.0f && stiff(k)) {
+            float g = (k.v - 1.3f * frac(age * 1.4f) + 0.1f) * 9.0f;
+            l.scale *= taper(k.v);
+            l.color *= 1.0f + q.z * exp(-g * g);
+        } else l.scale *= mode == 2.0f || q.y > 0.5f ? 0.7f + 0.6f * k.w : 1.0f;
     } else if (mode == 3.0f) {
         if (q.y > 0.5f) { l.alpha *= (1.0f - k.v) * saturate(k.v * 14.0f + 0.3f); l.scale.x *= 1.0f - 0.6f * k.v; }
         else { float f = frac(k.w + age * q.w / max(q.x, 0.01f)); l.alpha *= saturate(6.0f * min(f, 1.0f - f)) * (0.65f + 0.35f * sin(age * 5.0f + 40.0f * k.u)); l.scale *= 0.6f + 0.8f * k.x; }
