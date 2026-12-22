@@ -149,7 +149,7 @@ def bare(x):
             if k in LOOKS:
                 continue
             w = bare(v)
-            if (isinstance(v, list) and v and not w) or (k == "cast" and w == {}):
+            if (isinstance(v, list) and v and not w) or (k in ("cast", "style") and w == {}):
                 continue
             out[k] = w
         return out
@@ -508,7 +508,7 @@ def undress(node, stays, gone):
             node[key] = strip(node[key], stays, gone)
             if not node[key]:
                 del node[key]
-    for key in ("cast", "delivery", "eternal", "onHitDealt", "absorbs", "area"):
+    for key in ("cast", "delivery", "style", "eternal", "onHitDealt", "absorbs", "area"):
         if isinstance(node.get(key), dict):
             if key == "absorbs" and isinstance(node[key].get("onAbsorb"), list):
                 node[key]["onAbsorb"] = strip(node[key]["onAbsorb"], stays, gone)
@@ -607,6 +607,9 @@ def dress(r, spell, statuses):
     if kind == "projectile":
         for p in r.take("fly", many=False):
             d["vfx"] = r.ref(p)
+    elif kind == "summon":              # what is called stands there with this look, for as long as it lives: Kiln's copy of its template has it
+        for p in r.take("fly", many=False):
+            d.setdefault("style", {})["vfx"] = r.ref(p)
 
     # ---- the place ----
     if kind == "zone":
