@@ -91,12 +91,14 @@ def zone(s):
 
 def self_(s):
     """The caster alone: a place under their feet, a hit on themselves, what they wear for "worn" seconds. "struck": when the hit comes, if not at the release;
-    "foe" (x, z): who takes it, if not the caster."""
+    "foe" (x, z): who takes it, if not the caster. "own": what the spell keeps of its own (figures, swords), worn in both films."""
     d, foe = s.d, s.d.get("foe")
     s.moment("place", s.go, (0, .03, 0))
     for at in d.get("struck", [s.go]):
         s.moment("hit", at, (*foe[:1], 0, foe[1]) if foe else (0, 0, 0))
     wear(s, 0, 0, s.go, s.go + d.get("worn", 4.0))
+    for p in s.own:
+        s.plays.append(s.play(p, s.go, [0, WORN, 0], cut=s.go + d.get("worn", 4.0)))
     kick(s, 0)
     return dict(foes=[[*foe, 180]] if foe else [], views=dict(caster=dict(target=[.1, 1.5, 9]), side=side(s, d.get("away", 15.0), 1.3, 0)))
 

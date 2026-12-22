@@ -343,7 +343,8 @@ def spell_score(book, name, d, today=False):
             moment("hit", go + z / 24, (x, 0, z))
         kicks.append((go, 1.0))
     elif d["delivery"] in stages():
-        at = SimpleNamespace(d=d, spell=spell, parts=got, today=today, go=go, reach=reach, hand=hand, plays=plays, kicks=kicks, moment=moment, play=play, beats=beats, low=LOW)
+        at = SimpleNamespace(d=d, spell=spell, parts=got, today=today, go=go, reach=reach, hand=hand, plays=plays, kicks=kicks, moment=moment, play=play, beats=beats, low=LOW,
+                             own=[part(t, book, {}) | dict(today=True) for t in d.get("own", [])])
         shown = stages()[d["delivery"]](at) or {}
         foes = shown.get("foes", foes)
     else:
