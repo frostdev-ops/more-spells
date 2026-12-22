@@ -87,10 +87,11 @@ void travel(inout KilnSprite s, KilnContext c)
     if (k.mode == 3.0f) {
         // DROP, one picture that always lies along the flight, its head (the picture's foot) in front: metres its middle lies behind, 1 goes out when the
         // flight ends, seconds to open | how short it is when it leads straight away from the eye. Not seen before the flight has moved it once
+        // The sprite's own step (Kiln moves it by its velocity) is no flight: without taking it off, the drop never stands still and hangs at the target
         float3 dir = -normalize(s.velocity), went = c.origin - (s.position + dir * k.p.y * size);
-        float far = length(went);
+        float far = length(went), moved = length(went + s.velocity * c.dt);
         if (far > 0.01f) dir = s.spin > 0.05f ? went / far : normalize(lerp(dir, went / far, 0.5f));
-        s.spin = far > 0.01f || c.dt <= 0.0f ? 0.0f : s.spin + c.dt;
+        s.spin = moved > 0.01f || c.dt <= 0.0f ? 0.0f : s.spin + c.dt;
         if (k.p.z > 0.5f && s.spin > 1.0f) s.alive = false;
         s.position = c.origin - dir * k.p.y * size; s.velocity = -dir;
         return;
