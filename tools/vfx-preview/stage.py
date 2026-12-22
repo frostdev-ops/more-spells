@@ -2,6 +2,7 @@
 """Draws one frame of the preview stage, off screen, with the Vulkan library the simulation runs on (libvfxgpu), so one version
 serves Linux and macOS. The shaders are in shaders.py; glslangValidator compiles them at start."""
 import ctypes
+import hashlib
 import math
 import os
 import shutil
@@ -43,13 +44,20 @@ def axes(q):
 
 
 def compile_glsl(kind, text, folder):
-    """SPIR-V of one stage, "vert" or "frag"."""
+    """SPIR-V of one stage, "vert" or "frag"; kept beside libvfxgpu, so that the same text is compiled once."""
+    kept = Path(os.environ["KILN_OUT"]) / "glsl" / f"{hashlib.sha256((kind + text).encode()).hexdigest()}.spv"
+    if kept.exists():
+        return kept.read_bytes()
     tool = os.environ.get("GLSLANG") or shutil.which("glslangValidator") or "/opt/homebrew/bin/glslangValidator"
     out = Path(folder) / f"shader.{kind}.spv"
     r = subprocess.run([tool, "-V", "--target-env", "vulkan1.2", "--stdin", "-S", kind, "-o", str(out)], input=text, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(f"glslangValidator, {kind} shader:\n{r.stdout}{r.stderr}")
-    return out.read_bytes()
+    kept.parent.mkdir(exist_ok=True)
+    fresh = kept.with_suffix(f".{os.getpid()}")
+    shutil.copyfile(out, fresh)
+    fresh.replace(kept)
+    return kept.read_bytes()
 
 
 class Buf:
@@ -306,7 +314,9 @@ class Stage:
         lib.vg_cmd_pass_end()
         lib.vg_cmd_copy_image(self.ldr, self.readback.id)
         gpu.GPU.submit(DRAW_MS)
-        return np.frombuffer(self.readback.view, dtype=np.uint8, count=self.w * self.h * 4).reshape(self.h, self.w, 4)[:, :, :3].copy()
+        # out of the card's memory in one piece first: picking bytes from it one by one takes a second per picture
+        pixels = bytes(memoryview(self.readback.view)[:self.w * self.h * 4])
+        return np.frombuffer(pixels, dtype=np.uint8).reshape(self.h, self.w, 4)[:, :, :3].copy()
 
     def _pass(self, color, depth=-1, keep=False, clear=None):
         gpu.GPU.lib.vg_cmd_pass_begin(1, (ctypes.c_int * 1)(color), depth, int(keep), clear)
