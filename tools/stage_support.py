@@ -53,8 +53,8 @@ def ally(s):
 
 
 def friends(s):
-    """Everybody around the caster, who counts too: "friends" (x, z). With a wave-light in the recipe each is reached when its front passes them, else
-    all at once. Its front at size 1: 10 m * (1 - exp(-1.3 t))."""
+    """Everybody around the caster, who counts too: "friends" (x, z). With a wave-light in the recipe each is hit when its front passes them, else
+    all at once; what they wear starts at once. Its front at size 1: 10 m * (1 - exp(-1.3 t))."""
     d = s.d
     wave = next(((10 * p.get("size", 1), 13 * p.get("size", 1) * p.get("speed", 1)) for p in s.parts.get("place", []) if p["piece"] == "wave-light"), None)
     s.moment("place", s.go, (0, .03, 0))
@@ -64,7 +64,7 @@ def friends(s):
         if away:
             threads(s, s.go, (x, z))
         s.moment("hit", s.go + late, (x, 0, z))
-        wear(s, x, z, s.go + late, s.go + late + d.get("worn", 2.0))
+        wear(s, x, z, s.go, s.go + d.get("worn", 2.0))      # the game delays the hit only
     kick(s, 0)
     return dict(foes=[[x, z, 150 + 25 * i] for i, (x, z) in enumerate(d["friends"])], views=dict(side=side(s, d.get("away", 15.0), middle=d.get("middle"))))
 
