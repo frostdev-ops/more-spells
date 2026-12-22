@@ -331,7 +331,6 @@ the spell even if you still have the item.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.
 - **Shape Earth only digs.** It can't raise ground.
-- **Spiritual Weapon is the game's totem size.** It can't be made larger or smaller.
 
 ## Credits
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at

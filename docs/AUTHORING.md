@@ -240,7 +240,7 @@ would play it twice. Shield drawing belongs to Kiln when `Ui.ShieldBars.Availabl
 - No charge-up ("hold longer for more"), so Delayed Blast Fireball is not built.
 - No invisibility fade: Greater Invisibility hides the player from enemies but doesn't look see-through.
 - Shape Earth only digs; no effect raises ground.
-- Spiritual Weapon is the game's totem at its own size.
+- Spiritual Weapon is the game's totem at its own size. It has no body: the blade players see is the show's (`looks/show.json`).
 - `items.debuff` doesn't work: make a copied spell burn or slow from C# (`EntityDamagedEvent` + `Abilities.CauseOf`, or
   `SpellEvents.OnImpact`, then `Abilities.ApplyBuff`).
 - `leech` blocks don't cover a spell's own hits; a spell's leech stays in C#.
