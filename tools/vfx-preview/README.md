@@ -7,7 +7,8 @@ started from the Linux machine (`on-mac.sh`).
 What is real: the particles (Kiln's own GPU modules and the mod's hooks, run by Kiln's test harness at 60 steps a second), the
 curves, textures and flipbooks, the camera path with its blends and shake, and the screen effects' maths. What is not: the
 game's exposure, fog, bloom, terrain lighting and level of detail. Judge shape, timing, scale and framing here, and
-brightness in the game. `quad-xz` meshes are not drawn.
+brightness in the game. Of the meshes only `quad` and `quad-xz` are drawn, both from either side: whether the game shows the back of a
+flat quad is not known.
 
 ## What it needs
 

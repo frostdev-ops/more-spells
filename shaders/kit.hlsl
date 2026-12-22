@@ -211,8 +211,9 @@ float3 spot(Part k, float later, float further)
         return float3(r * sin(a) * cos(q.x), r * sin(a) * sin(q.x), r * cos(a) - 0.35f * p.y);
     }
     if (mode < 17.5f) {
-        // HOLD: height, 1 goes out when what carries it stops, seconds to open to its full size | turning (rad/s). Stays with what carries it. Nothing says which of two sprites
-        // on the same spot is drawn last, so each sits a hair higher than the other; a black disc sits higher than its corona for the same reason
+        // HOLD: height, 1 goes out when what carries it stops, seconds to open to its full size | turning (rad/s). Stays with what carries it.
+        // Nothing says which of two sprites on the same spot is drawn last, so each sits a hair higher than the other. A black disc sits higher
+        // than its corona for the same reason
         return float3(0.0f, p.y + 0.01f * k.u, 0.0f);
     }
     // RAYS: length, lowest direction, seconds to shoot out | start, height share, seconds until they pull in

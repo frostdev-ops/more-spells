@@ -4,8 +4,8 @@
 
 And its sheets, for quads that lie still in the world instead of facing the eye: kit-ring (the front of a wave, seen from above), kit-sigil and
 kit-star (the outer and the inner half of a sign), kit-swirl (a third of a turn of wind in sixteen pictures, which goes on for ever), kit-beam
-(a beam from end to end, running up the picture), kit-bolt (eight bolts of lightning side by side), and three that lie on the ground: kit-cracks,
-kit-ash and kit-rime.
+(a beam from end to end, running up the picture), kit-bolt (eight bolts of lightning side by side), and those that lie on the ground:
+kit-cracks, kit-ash, kit-rime, and kit-pool with kit-gleam, the light that plays on it (sixteen pictures, for ever).
 
   python3 -I tools/kit-art.py [vfx folder [names without "kit-"]]
 """
@@ -366,10 +366,61 @@ def ash(n=512):
     save(OUT / "kit-ash.png", 0.020 + 0.035 * m + 0.11 * grey, a * np.clip((0.98 - r) / 0.1, 0, 1))
 
 
+def shore(x, y):
+    """How far inside the pool a point is, 0 at its edge. Drops that ran together, so every bay and tongue is round, and a few that didn't."""
+    rng = np.random.default_rng(31)
+    u, v = x + 0.30 * (clouds(x, y, 86, 3) - 0.44), y + 0.30 * (clouds(x, y, 83, 3) - 0.44)
+    much = 0
+    for i in range(26):
+        a, lone = i * 2.4 + rng.uniform(-0.3, 0.3), i > 18
+        far, size = (rng.uniform(0.74, 0.88), rng.uniform(0.02, 0.055)) if lone else (0.62 * (i / 18) ** 0.8, rng.uniform(0.20, 0.36) * (1.15 - 0.6 * i / 18))
+        much = much + np.exp((size - np.hypot(u - far * np.sin(a), v - far * np.cos(a))) / 0.035)
+    return 0.035 * np.log(much)
+
+
+def pool(n=512):
+    """Liquid that lies still: darker where it is deep, a bright rim where it curls down to the ground, a dark line under that."""
+    x, y = grid(n)
+    d = shore(x, y)
+    depth = 1 - np.exp(-np.clip(d, 0, 1) * 5.5)
+    rim = np.exp(-((d - 0.026) / 0.012) ** 2)
+    slope = np.gradient(d)[0] * n / 2                                # the far side of the rim catches the sky, the near side less
+    sky = np.clip((clouds(x * 0.55, y * 1.3, 95, 5) - 0.50) * 5, 0, 1)
+    light = 0.36 - 0.27 * depth + 0.16 * sky * depth + rim * (0.16 + 0.34 * np.clip(slope, 0, 1.2)) - 0.14 * np.exp(-(d / 0.010) ** 2)
+    save(OUT / "kit-pool.png", np.clip(light, 0.02, 1), np.clip(d / 0.012, 0, 1) * (0.62 + 0.30 * depth))
+
+
+def gleam(n=1024, cells=4):
+    """Threads of light that wander over the pool, and rings that run out where something rose."""
+    c, count = n // cells, cells * cells
+    x, y = grid(c)
+    d, rng = shore(x, y), np.random.default_rng(12)
+    rings = []
+    while len(rings) < 7:
+        q = rng.uniform(-0.6, 0.6, 2)
+        if shore(*q) > 0.16:
+            rings.append((q, rng.random(), rng.uniform(0.10, 0.22)))
+    sheet = np.zeros((n, n))
+    for i in range(count):
+        t = 2 * np.pi * i / count
+        u, v = 0.055 * np.cos(t), 0.055 * np.sin(t)
+        a = 0
+        for k in (0, 9):
+            f = clouds(x * 2.6 + u, y * 2.6 + v, 60 + k, 1) - clouds(x * 2.6 - v, y * 2.6 + u, 64 + k, 1)
+            a = a + 0.50 * np.exp(-np.abs(f) / 0.030) * np.clip(5 * (clouds(x * 1.2 - u, y * 1.2 + v, 68 + k, 2) - 0.34), 0, 1)
+        for q, start, reach in rings:
+            age = (i / count + start) % 1
+            r = np.hypot(x - q[0], y - q[1])
+            a += 0.8 * (1 - age) ** 1.5 * min(age * 8, 1) * np.exp(-((r - reach * age ** 0.6) / (0.012 + 0.012 * age)) ** 2)
+        sheet[i // cells * c:(i // cells + 1) * c, i % cells * c:(i % cells + 1) * c] = np.clip(a, 0, 1) * np.clip((d - 0.03) / 0.06, 0, 1)
+    save(OUT / "kit-gleam.png", np.ones((n, n)), sheet)
+
+
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "vfx")
-ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, rime=rime, ash=ash)
+ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, rime=rime, ash=ash,
+           pool=pool, gleam=gleam)
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(4) as pool:
-        for done in [pool.submit(ALL[name]) for name in sys.argv[2:] or ALL]:
+    with ProcessPoolExecutor(4) as workers:
+        for done in [workers.submit(ALL[name]) for name in sys.argv[2:] or ALL]:
             done.result()

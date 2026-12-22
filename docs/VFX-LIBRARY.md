@@ -19,8 +19,14 @@ from the previewer, not the game.
 white: `(1, 0.2, 0.03) × 6` clips to a yellow-white core and falls off to deep orange at the edges, as real flame does, and the same
 picture times violet gives a violet flame with a white heart. Smoke and dust are grey and take a little of the tint.
 
-**No flat marks.** A flat picture on the ground floats over every slope, and Kiln has no decals. An earlier version was taken out
-for that. Everything that stays on the ground is a low crowd of small things with height: ash and ember veins, needles of ice, stalks.
+**Three kinds of sprite.** Most particles face the eye. What moves fast is stretched along its way. And what is drawn as a whole, a beam,
+a bolt, a ring, a sign, a mark on the ground, is one **flat picture that lies still in the world** (`"mesh": "quad-xz"`). Lines made of many stretched
+sprites looked right from the side and broke into sticks for the one who casts, who looks along the line. A flat picture holds from every side and
+costs one sprite. A line is three such pictures, a third of a turn apart, so one of them always faces you.
+
+**On the ground.** Kiln has no decals and nothing tells a block how the ground slopes. A flat picture lies 0.11 m above the effect's place, in the effect's own
+rotation: on level ground it looks painted on, and a slope of about 5 degrees starts to swallow its rim. A caller that knows the slope should pass
+it as the rotation. Every flat mark has something with height on it (needles, dust, bubbles, embers), so the place still reads where the picture is cut.
 
 ## Materials
 
@@ -33,24 +39,36 @@ for that. Everything that stays on the ground is a low crowd of small things wit
 | `drop` | A wobbling ball of liquid | `orbital-shale` |
 | `crystal` | A tumbling splinter of ice or glass | `glow`, `sparkle` |
 | `sun` | A ball with a boiling crust | |
-| `fork`, `crack` | Sixteen different forks of lightning; a jagged strip for cracks and embers | |
+| `fork` | Sixteen different forks of lightning | |
 | `shell` | A shield that lights up from where it was struck | |
 | `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
+| `beam`, `bolt` | A whole beam from end to end; eight whole bolts of lightning. Flat | |
+| `ring`, `sigil`, `star`, `swirl` | The front of a wave from above; the outer and inner half of a sign; a ring of wind that turns for ever. Flat | |
+| `cracks`, `ash`, `rime`, `pool`, `gleam` | Torn ground, burnt ground, a crust of frost, a puddle and the light that plays on it. Flat | |
+
+`glow` and `sparkle` have no alpha channel: use them with `"blend": "additive"` only.
 
 ## Motions
 
-`gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
-braided · `orbit` · `beam` strands along a line · `bolt` forked lightning · `cone` · `front` a ring that runs out along the ground ·
-`grow` veins from the centre outward · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash · `rise` · `stroke`
-circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to another ·
-`rays` needles that shoot out and stand · `slash` · `hold` stays with what carries it · `tail` a chain that hangs behind a flight
+Nineteen: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+braided · `orbit` · `beam` strands along a line · `sheet` a flat picture along a whole line, a new one with every strike · `cone` · `front` a ring
+that runs out along the ground · `tail` a chain that hangs behind a flight · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash ·
+`rise` · `stroke` circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to
+another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand
 
-What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Four things to know before you write a piece:
+What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Six things to know before you write a piece:
 
 - **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
   Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
-- **Stretched sprites lie down.** Kiln draws a sprite with `"align": "velocity"` at its full length even when it points at the eye, so a circle on
-  the ground grows spikes at its sides. `seen()` corrects it from the sprite's angle on the screen, for a camera that looks down 22 degrees.
+- **Stretched sprites are drawn as if the eye were endlessly far away.** Kiln turns a sprite with `"align": "velocity"` towards its way but gives it no
+  perspective and its full length, even when it points at the eye. `seen()` in the shader puts that right for lines that are drawn. A hook can't ask
+  where the camera is, so it assumes one: it looks down 22 degrees (8 for what goes round a body) from about 6 m, more for what is large. From above or
+  below it is off. That is why whole lines are flat pictures.
+- **A flat picture can't be turned about its own upright axis.** Its rotation is the effect's, times `roll` about the way ahead. `roll` tilts it; a
+  random turn each time has to come from the caller. Whether the game draws its back is not known yet, so nothing depends on it: of the three sheets
+  of a line one always shows its front, and marks on the ground are only seen from above.
+- **Two sprites on the very same spot have no fixed order**, in the game as in the previewer. Put the one that must be in front a little higher,
+  which is nearer to an eye that looks down: a black disc stands 2 to 6 cm above its corona.
 - **Flipbooks start at their first picture.** The flag `+0.125` starts them anywhere, which a crowd of flames needs. Then `size`, `alpha`
   and `color` are plain numbers and the fade comes from the shader.
 - **Smoke and dust are `"lit": true`**, or they glow at night.
@@ -121,9 +139,9 @@ Add a piece only when two spells need it and no tint, size or mix of what is her
 |---|---|
 | Check the recipes and see what each piece costs | `python3 -I tools/looks.py` |
 | Bake the materials again (needs an OpenGL 4.6 GPU; `kit-art.py` doesn't) | `python3 -I tools/kit-fluid.py`, `python3 -I tools/kit-art.py` |
-| Check every motion on the CPU | `python3 -B tests/kit_motion.py <Kiln checkout> <kiln-vfxcook>` |
+| Check every motion on the CPU | `python3 -B tests/kit_motion.py <Kiln checkout> <kiln-vfxcook> [part/parts]`, about 3 minutes in one process, `1/8` to `8/8` side by side |
 | Write scores for the previewer: all pieces, the demo spells, and those as they are today | `python3 -I tools/looks.py --scores DIR` |
-| Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED DIR/*.json --view piece --sky day,night --video --poster --out GALLERY/loops`, or `on-mac.sh` with the same arguments |
+| Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED PIECES --view piece --sky day,night --video --poster --out GALLERY/loops --then DIR/seen-*.json --view caster --video --poster --then DIR/spell-*.json DIR/today-*.json --view caster,side --video --poster`, or `on-mac.sh` with the same arguments. PIECES are the scores without a prefix; `seen-` is the same piece as its caster sees it |
 | Write the gallery page | `python3 -I tools/gallery.py GALLERY` |
 
 `looks/gallery.json` says how each piece is filmed and what it is for.
