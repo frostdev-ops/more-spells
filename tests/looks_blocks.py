@@ -72,7 +72,7 @@ def only_looks_apart(x):
             if k in ("vfx", "vfxAhead", "vfxSpacing"):
                 continue
             w = only_looks_apart(v)
-            if (isinstance(v, list) and v and not w) or (k in ("cast", "style") and w == {}):
+            if (isinstance(v, list) and v and not w) or (k == "cast" and w == {}):
                 continue
             out[k] = w
         return out
