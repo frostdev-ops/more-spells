@@ -574,8 +574,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": { "name": "kit-bolt-flame", "tint": "#ff7a2e" },
-        "onImpact": [ { "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 0.8, "parameters": { "brightness": 0.4 } } } ],
+        "vfx": { "name": "kit-bolt-flame", "tint": "#ff7a2e", "size": 0.8, "parameters": { "brightness": 0.5 } },
+        "onImpact": [ { "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e" } } ],
         "onHit": [ { "damage": { "fire": 12 }, "flinch": "veryLight", "applies": { "status": "0x25e2886a", "seconds": 3 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -605,8 +605,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 0.9, "parameters": { "count": 0.6 } },
-        "onImpact": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.05, "parameters": { "brightness": 0.5, "count": 0.8 } } } ],
+        "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 0.9, "parameters": { "brightness": 0.9, "count": 0.6 } },
+        "onImpact": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.05, "parameters": { "brightness": 0.3, "count": 0.8 } } } ],
         "onHit": [ { "damage": { "ice": 12 }, "flinch": "veryLight", "applies": { "status": "0x5f5d2f5c", "seconds": 2 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -636,7 +636,7 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff", "size": 1.4 },
+        "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff", "size": 1.4, "parameters": { "brightness": 0.5 } },
         "onImpact": [ { "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.75, "parameters": { "brightness": 0.5, "count": 0.7 } } } ],
         "onHit": [ { "damage": { "lightning": 14 }, "flinch": "veryLight", "applies": "shocking-darts-shocked" } ]
       },

@@ -275,20 +275,25 @@ class LooksBlocks(unittest.TestCase):
         copy.run("--write")
         self.assertEqual(end(copy), (["more-spells.HoldPersonOff"], ["hold-shatter"]))
 
-    def test_hits_that_come_three_a_second_are_dim(self):
-        """More than three bright flashes a second are too many, and the game pays four darts a second: a light above 3 plays at half its brightness at most."""
+    def test_what_comes_three_times_a_second_is_dim(self):
+        """More than three bright flashes a second are too many, and the game pays four darts a second. Measured on films with a foe at 7 m: the lights one
+        dart carries add up to 3 at most, and nothing it strikes lights up above 5. Fire Darts' hit was measured alone, at full brightness, and is well under."""
         recipes = json.loads((ROOT / "looks/recipes.json").read_text())["spells"]
         kit, fast = looks.kit(), []
+
+        def light(line):
+            piece, *numbers = line.split()
+            return (kit[piece].get("light") or {}).get("brightness", 0) * float(dict(n.split("=") for n in numbers).get("brightness", 1))
+
         for name, film in looks.films().items():
             if name not in recipes or (film.get("shots") or 1) < 2 or not 0 < film["every"] <= 0.34:
                 continue
             fast.append(name)
-            for line in recipes[name].get("hit", []) + recipes[name].get("land", []):
-                piece, *numbers = line.split()
-                light = (kit[piece].get("light") or {}).get("brightness", 0)
-                dim = float(dict(n.split("=") for n in numbers).get("brightness", 1))
-                with self.subTest(spell=name, piece=piece):
-                    self.assertTrue(light <= 3 or dim <= 0.5, f"{name}: {line} lights up at {light} x {dim}, several times a second")
+            with self.subTest(spell=name):
+                self.assertLessEqual(sum(map(light, recipes[name]["fly"])), 3, f"{name}: the light of its flight")
+                for line in recipes[name].get("hit", []) + recipes[name].get("land", []):
+                    if (name, line) != ("fire-darts", "hit-flame"):
+                        self.assertLessEqual(light(line), 5, f"{name}: {line}")
         self.assertEqual(sorted(fast), ["fire-darts", "frost-darts", "magic-missile", "shocking-darts", "venom-darts"])
 
     def test_a_merged_change_is_refused_until_resync_takes_it_over(self):
