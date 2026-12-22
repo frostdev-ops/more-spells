@@ -172,7 +172,7 @@ footer { height: 4rem; }
 <p>Every piece is filmed alone, at its true size, beside a person who is 1.8 m tall. Each comes in two of the colours its spells give it, by day and by night, and once more as the one who casts it sees it. Filmed in the previewer, not in the game: judge shape, size and timing here, brightness in the game.</p>
 <div class="facts">{{facts}}</div></header>
 <nav><div><span class="switch" role="group" aria-label="How the pieces are shown"><button type="button" data-show="day" aria-pressed="true">Day</button><button type="button" data-show="night" aria-pressed="false">Night</button><button type="button" data-show="seen" aria-pressed="false">As its caster sees it</button></span><a href="#spells">Three spells</a>{{links}}<a href="#materials">Materials</a></div></nav>
-<main><section id="spells"><h2>Three spells made from pieces alone</h2><p class="about">One of each class. Nothing of this is in the mod yet; the spells you play look like the left side.</p>{{demos}}</section>
+<main><section id="spells"><h2>Three spells made from pieces alone</h2><p class="about">One of each class. No spell plays any of it yet; the spells you cast look like the left side.</p>{{demos}}</section>
 {{sections}}
 <section id="materials"><h2>Materials</h2><p class="about">The new pictures the pieces are drawn with, neutral grey so that one flame serves every colour.</p><div class="strip">{{materials}}</div></section><footer></footer></main>
 <dialog><video muted loop playsinline controls></video></dialog>
