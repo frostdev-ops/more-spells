@@ -156,7 +156,7 @@
     "kit-ground-dial": {
       "cullDistance": [90, 120],
       "particles": [
-        {"burst": 1, "maxCount": 1, "lifetime": 3.9, "speed": 0, "size": 10.36, "alpha": 0.62, "intensity": 2.0, "emissive": 1, "blend": "additive", "texture": "vfx/kit-more-dial.png", "sampler": "clamp", "mesh": "quad", "faceCamera": false,
+        {"burst": 1, "maxCount": 1, "lifetime": 3.9, "speed": 0, "size": 10.36, "alpha": 0.62, "intensity": 2.3, "emissive": 1, "blend": "additive", "texture": "vfx/kit-more-dial.png", "sampler": "clamp", "mesh": "quad", "faceCamera": false,
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [8, 0, 0, 0, 0.6, 0, 0, 0]}},
         {"burst": 1, "maxCount": 1, "lifetime": 3.8, "speed": 0, "size": 1, "intensity": 6.5, "emissive": 1, "blend": "additive", "texture": "vfx/kit-more-hands.png", "flipbook": {"columns": 4, "rows": 1, "fps": 0.01}, "sampler": "clamp", "mesh": "quad", "faceCamera": false,
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [11, 4.35, 30, 0.06, 0, 0, 0, -1]}},

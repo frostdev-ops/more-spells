@@ -33,6 +33,13 @@ def save(name, light, a):
     Image.fromarray(im, "RGBA").save(OUT / f"kit-more-{name}.png", optimize=True)
 
 
+def shine(name, a):
+    """For what is only ever added to the scene: colour and alpha share the light, which gives it fine steps in the dark (see tools/kit-art.py)."""
+    a = np.clip(a, 0, 1)
+    a = np.sqrt(a * a / (a + 0.006) * 1.006)
+    save(name, a, a)
+
+
 def noise(x, seed, period):
     """Smooth, periodic value noise."""
     r = np.random.default_rng(seed).random(period)
@@ -287,7 +294,7 @@ def dial(n=1024):
         return strong * line(off, w) * soft((r - lo) / 0.006) * soft((hi - r) / 0.006) * keep
     out += marks(60, 0.895, 0.928, 0.0016, 0.75, 5) + marks(12, 0.80, 0.928, 0.0045, 1.0) + marks(12, 0.70, 0.785, 0.0014, 0.5) + marks(4, 0.60, 0.785, 0.0030, 0.8) + marks(120, 0.60, 0.615, 0.0012, 0.5)
     worn = 0.62 + 0.55 * noise2((x + 1) * 9, (y + 1) * 9, 3, 32, 32) * noise2((x + 1) * 31, (y + 1) * 31, 4, 64, 64) * 2
-    save("dial", np.ones_like(out), np.clip(out * worn, 0, 1) * soft((1 - r) / 0.012))
+    shine("dial", np.clip(out * worn, 0, 1) * soft((1 - r) / 0.012))
 
 
 def hands(w=256, h=512):
@@ -310,7 +317,7 @@ def hands(w=256, h=512):
     f = np.clip((a + 15) / 30, 0, 1)
     out.append(0.85 * f ** 2.2 * soft((15 - a) / 0.6) * soft((0.93 - r) / 0.05) * soft((r - 0.10) / 0.3))
     a = sheet(out + [np.zeros_like(out[0])], 4)                  # the fourth place is empty: sides must be powers of two
-    save("hands", np.ones_like(a), a)
+    shine("hands", a)
 
 
 def lerp(a, b, f):
