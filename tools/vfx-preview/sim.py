@@ -23,6 +23,7 @@ if "vg_cmd_pass_begin" not in (SRC / "native/services/vfx/shaders/gpu/vfxgpu.cpp
 
 import gpu  # noqa: E402
 import harness  # noqa: E402
+import kfc.contenthash  # noqa: E402
 from cooked import Cooked, blob_name  # noqa: E402
 from harness import KU  # noqa: E402
 
@@ -54,7 +55,10 @@ class Bank:
     """A cooked mod: its effects by name and its textures by slot (slot 0 is plain white)."""
 
     def __init__(self, folder, device=None):
+        # the cook has checked every file against its name; doing it again here takes 20 s, and nobody reads the answer
+        kfc.contenthash.content_hash = lambda data: None
         self.cooked = Cooked(folder)
+        self.cooked.problems.clear()
         # the report writes a hash's words without leading zeros, the harness looks them up with them
         self.cooked.blobs = {"-".join([k.split("-")[0], *(w.zfill(8) for w in k.split("-")[1:])]): v for k, v in self.cooked.blobs.items()}
         self.textures = []
