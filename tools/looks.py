@@ -129,12 +129,14 @@ def check(book, pieces):
     if problems:
         return problems
     use = users(book)
+    more = ROOT / "blocks/kit-more.json"                    # may hold pieces for a single spell, and new ones no recipe has yet
+    single = {k[4:] for k in jsonc(more)["vfx"]} if more.exists() else set()
     for piece, spells in sorted(use.items()):
-        if len(spells) < 2:
+        if len(spells) < 2 and piece not in single:
             problems.append(f"{piece}: only {spells[0]} uses it, so it is no library piece")
         if pieces and piece not in pieces:
             problems.append(f"{piece}: not in blocks/kit.json")
-    problems += [f"kit-{p}: no recipe uses it" for p in pieces if p not in use]
+    problems += [f"kit-{p}: no recipe uses it" for p in pieces if p not in use and p not in single]
     for name, spell in book["spells"].items():
         if spell["class"] != "everyday" or not pieces:
             continue
