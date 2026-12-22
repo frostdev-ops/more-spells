@@ -34,6 +34,9 @@ public sealed class TextsTests
         Assert.Equal("rayon de givre", SpellGuide.Normalize("Rayon de givre éternel"), "French Eternal");
         Assert.Equal("eclair", SpellGuide.Normalize("Éclair"), "accents");
         Assert.Equal("wort der ruckkehr", SpellGuide.Normalize("Wort der Rückkehr"), "umlauts");
+        Assert.Equal("aaaceeeeiioouuu ss oe ae", SpellGuide.Normalize("ÀÂÄÇÈÉÊËÎÏÔÖÙÛÜ ß Œ Æ"), "every accented letter of the two languages");
+        Assert.Equal("aaaceeeeiioouuu ss oe ae", SpellGuide.Normalize("àâäçèéêëîïôöùûü ß œ æ"), "and the small ones");
+        Assert.Equal("eclair", SpellGuide.Normalize("e\u0301clair"), "an accent typed as a character of its own");
         Assert.Equal(SpellGuide.Normalize(Texts.Get(Texts.Fr, "guide/example")),
             SpellGuide.Normalize(Texts.SpellName(Texts.Fr, "hold-person", "Hold Person")), "the French example names a spell");
         Assert.Equal(SpellGuide.Normalize("Fléchettes de givre"), SpellGuide.Normalize("Flechettes de givre éternelles"), "French plural Eternal");

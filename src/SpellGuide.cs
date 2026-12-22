@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using Kiln;
 
 namespace MoreSpells;
@@ -136,8 +135,9 @@ internal sealed class SpellGuide
     /// that makes it the Eternal (English "Eternal ...", German "Ewiger ...", French "... éternel").</summary>
     internal static string Normalize(string text)
     {
-        var name = new string(text.Normalize(NormalizationForm.FormD).Where(ch => CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
-            .ToArray()).ToLowerInvariant().Replace("’", "").Replace("'", "").Replace('-', ' ').Trim();
+        var plain = text.ToLowerInvariant().Where(ch => CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+            .Select(ch => Array.Find(Accented, a => a.Letters.Contains(ch)).Plain ?? ch.ToString());
+        var name = string.Concat(plain).Replace("’", "").Replace("'", "").Replace('-', ' ').Trim();
         foreach (var prefix in Prefixes)
             if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..].Trim();
         foreach (var suffix in Suffixes)
@@ -145,6 +145,12 @@ internal sealed class SpellGuide
         return name;
     }
 
+    // by hand: Kiln runs mods without the languages' data (invariant globalization), where string.Normalize takes no letter apart
+    private static readonly (string Letters, string Plain)[] Accented =
+    [
+        ("àáâãäå", "a"), ("ç", "c"), ("èéêë", "e"), ("ìíîï", "i"), ("ñ", "n"), ("òóôõö", "o"), ("ùúûü", "u"), ("ýÿ", "y"),
+        ("œ", "oe"), ("æ", "ae"), ("ß", "ss"),
+    ];
     private static readonly string[] Prefixes = ["eternal ", "ewiger ", "ewige ", "ewiges "];
     private static readonly string[] Suffixes = [" eternelles", " eternels", " eternelle", " eternel"];
 
