@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "comment": "Written by tools/looks-blocks.py: do not edit. The bolts whose flight or end has no look in their block would show the game's Ice Bolt there.",
+  "templates": {
+    "more-spells.chill-touch.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.disintegrate.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.disintegrate.projectile": {"VfxComponentResource.vfx": "none"},
+    "more-spells.drenching-orb.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.eldritch-blast.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.frost-shard.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.heat-metal.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.hold-person.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.hunters-mark.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.lightning-bolt.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.ray-of-frost.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.scorching-ray.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.scorching-ray.projectile": {"VfxComponentResource.vfx": "none"},
+    "more-spells.thorn-lash.impact": {"VfxComponentResource.vfx": "none"},
+    "more-spells.thorn-lash.projectile": {"VfxComponentResource.vfx": "none"}
+  }
+}

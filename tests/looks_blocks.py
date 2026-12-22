@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/looks-blocks.py on a copy of the mod: the committed blocks are what the recipes give, a second run changes nothing, a spell
 switched off gets today's blocks back byte for byte, only looks ever change (and the one native that only shows), every line of a recipe is in a block or in looks/show.json
-and not in both, a change from a merge is taken over with --resync (the sounds branch's blocks too), and a piece slowed by
+and not in both, no bolt flies or bursts as the game's Ice Bolt, a foe's look is on the foe, a change from a merge is taken over with --resync (the sounds branch's blocks too), and a piece slowed by
 "speed" counts as long as it is then seen.
 
     python3 -I tests/looks_blocks.py
@@ -210,6 +210,45 @@ class LooksBlocks(unittest.TestCase):
             blocked = {(v["name"][4:], v.get("size", 1)) for block in mine for v in refs(block)}
             for key in set(want) | set(shown) | blocked:
                 self.assertEqual(want[key], shown[key] + (key in blocked), f"{name}: {key} recipe {want[key]}, show {shown[key]}, block {key in blocked}")
+
+    def test_every_projectile_and_every_impact_names_a_look(self):
+        """Kiln's projectile and its burst are copies of the game's Ice Bolt: what names no look of its own must be told to have none."""
+        def check(mod, spells):
+            path = mod.root / "content/looks.json"
+            rules = json.loads(path.read_text())["templates"] if path.exists() else {}
+            self.assertTrue(all(r == {"VfxComponentResource.vfx": "none"} for r in rules.values()))
+            bolts = {n: d for n, (_, text) in spells.items() if (d := plain(text).get("delivery") or {}).get("type") == "projectile"}
+            for name, d in bolts.items():
+                bursts = any("vfx" in e or "vfx" in (e.get("area") or {}) for e in d.get("onImpact", []))      # Kiln takes the Ice Bolt's away itself
+                self.assertNotEqual("vfx" in d, f"more-spells.{name}.projectile" in rules, f"{name} in flight")
+                self.assertNotEqual(bursts, f"more-spells.{name}.impact" in rules, f"{name} where it stops")
+            self.assertLessEqual({r.split(".")[1] for r in rules}, set(bolts))
+            return bolts
+        mod = Copy(self)
+        bolts = check(mod, mod.blocks("spells"))
+        self.assertLessEqual({"scorching-ray", "frost-shard", "magic-missile"}, set(bolts))
+        self.assertLessEqual(set(bolts), set(mod.on()))         # every bolt is dressed, so no spell of the mod is left out
+        mod.on([])                      # today's looks are today's: no rule stays behind
+        mod.run("--write")
+        self.assertFalse((mod.root / "content/looks.json").exists())
+
+    def test_a_foes_look_is_on_the_foe(self):
+        """A spell cast on oneself strikes through its areas: what a struck foe wears is there, not on the caster."""
+        mod = Copy(self)
+        shows = json.loads((mod.root / "looks/show.json").read_text())["spells"]
+        spells, statuses = mod.blocks("spells"), mod.blocks("statuses")
+
+        def names(found):
+            return {v["name"] for v in refs(found)}
+        burst = plain(spells["sunburst"][1])["delivery"]["effects"]
+        pulse = plain(statuses["sunburst-aura"][1])["onTick"]
+        self.assertIn("kit-hit-star", names([e["area"]["effects"] for e in burst if "area" in e]))
+        self.assertIn("kit-hit-flame", names([e["area"]["effects"] for e in pulse if "area" in e]))
+        self.assertNotIn("hit", shows["sunburst"])
+        guardians = plain(statuses["spirit-guardians-aura"][1])["onTick"]
+        self.assertTrue(list(every([e["area"]["effects"] for e in guardians if "area" in e], "vfx")))
+        self.assertNotIn("kit-hit-flame", names(plain(spells["meteor-swarm"][1])))       # its code strikes: the show has the look
+        self.assertEqual([p["piece"] for p in shows["meteor-swarm"]["hit"]], ["hit-flame"])
 
     def test_a_merged_change_is_refused_until_resync_takes_it_over(self):
         mod = Copy(self)

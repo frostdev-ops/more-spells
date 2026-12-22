@@ -909,7 +909,7 @@
       "delivery": {
         "type": "self",
         "effects": [
-          { "run": "more-spells.MeteorSwarm", "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 1.4, "slot": "chest" } }
+          { "run": "more-spells.MeteorSwarm" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,

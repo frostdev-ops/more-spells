@@ -2005,22 +2005,6 @@
     }
   },
   "statuses": {
-    "spirit-guardians-aura": {
-      "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 6.5 m and warding your side there.",
-      "texts": {
-        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous, blessant et ralentissant chaque ennemi à moins de 6,5 m et protégeant votre camp qui s'y trouve." },
-        "de": { "name": "Schutzgeister", "description": "Geister kreisen um dich, verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m und schützen deine Seite dort." }
-      },
-      "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
-      "onTick": [
-        { "area": { "radius": 6.5, "affects": "enemies", "effects": [
-          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
-            "vfx": { "name": "spirit-verdict", "slot": "chest" },
-            "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
-        ] } },
-        { "area": { "radius": 6.5, "affects": "friends", "effects": [ { "applies": "spirit-guardians-ward" } ] } }
-      ]
-    },
     "web-stuck": {
       "name": "Stuck in a Web", "description": "Sticky strands hold it. It moves 70% slower.",
       "texts": {

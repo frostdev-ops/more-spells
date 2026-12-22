@@ -211,7 +211,9 @@
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
         { "area": { "radius": 6.5, "affects": "enemies", "effects": [
-          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow" }
+          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
+            "vfx": { "name": "spirit-verdict", "slot": "chest" },
+            "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
         ] } },
         { "area": { "radius": 6.5, "affects": "friends", "effects": [ { "applies": "spirit-guardians-ward" } ] } }
       ]

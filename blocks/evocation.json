@@ -147,7 +147,8 @@
       "onTick": [
         {
           "area": { "radius": 8, "affects": "enemies", "effects": [
-            { "damage": { "fire": 35, "flat": true }, "flinch": "none" }
+            { "damage": { "fire": 35, "flat": true }, "flinch": "none",
+              "vfx": { "name": "kit-hit-flame", "tint": "#ffd27a", "size": 0.55, "slot": "chest" } }
           ] } }
       ],
       "vfx": { "name": "kit-aura-motes", "tint": "#ffd27a", "offset": [0, 1, 0] }
@@ -764,7 +765,7 @@
         "effects": [
           { "applies": "sunburst-aura",
             "area": { "radius": 8, "affects": "enemies", "effects": [
-              { "applies": "sunburst-stun" }
+              { "vfx": { "name": "kit-hit-star", "tint": "#ffd27a", "size": 0.9, "slot": "chest" }, "applies": "sunburst-stun" }
             ] } }
         ],
         "vfx": { "name": "kit-wave-light", "tint": "#ffd27a", "size": 0.8, "parameters": { "brightness": 0.6 } }

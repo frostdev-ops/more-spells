@@ -8,12 +8,13 @@ today's. For each listed spell this script splits its recipe in two:
   place, an area or a status. The game sends those to everybody itself, players who join later too. Today's looks in those places go.
 - everything else goes into looks/show.json, which MoreSpells.dll embeds: pieces that wait, repeat, are turned or set aside, lines, what
   comes on a creature's feet, what code draws, and the camera and screen of the classes. src/Show/LookShow.cs plays it, and only that.
+- a projectile that no block gives a look flies as the game's Ice Bolt, and bursts as one where it stops: content/looks.json takes that away.
 
 Only looks change: "vfx", "vfxAhead", "vfxSpacing" and effects that are nothing but a look. Today's text of every block it dresses is kept in
 looks/today.json; the block is always made from that text, so a second run gives the same, and a spell taken off the list gets it back byte
 for byte.
 
-    python3 -I tools/looks-blocks.py            check: exit 1 when blocks, looks/today.json or looks/show.json differ from the recipes
+    python3 -I tools/looks-blocks.py            check: exit 1 when a file it writes differs from the recipes
     python3 -I tools/looks-blocks.py --write    write them
     python3 -I tools/looks-blocks.py --resync   after something besides a look changed in a dressed block (a merge): take it into today's text
     python3 -I tools/looks-blocks.py --list     today's looks each spell lost and keeps, looks of the mod's own that nothing names
@@ -88,6 +89,9 @@ TINT_BY_RUN = {"more-spells.PrismaticIsFire": "fire", "more-spells.PrismaticIsIc
 
 # copies of the game's spells that get their own fall and landing as looks of their own names (content/core.json): only the cast is the show's
 CAST_ONLY = ("meteor",)
+
+# spells cast on oneself whose strikes come from code: the block's effects reach only the caster, so src/Impacts says who was struck
+CODE_STRIKES = ("meteor-swarm",)
 
 
 class Problem(Exception):
@@ -416,29 +420,37 @@ def statuses_of(spell, statuses):
     return out
 
 
+def struck(effects):
+    """The lists of effects a self spell's areas put on foes."""
+    for e in walk(effects):
+        area = e.get("area")
+        if isinstance(area, dict) and area.get("affects") == "enemies" and area.get("effects"):
+            yield area["effects"]
+
+
 def today_looks(spell, statuses, mine):
     """Every look today's blocks show: (the node that has it, the recipe moments that would say it, where)."""
     d = spell.get("delivery") or {}
     kind = d.get("type", "self")
 
-    def on(e, moments):
+    def on(e, moments, foe):
         """The moments that say an effect's look: a hit; at the aim or on a strike, a landing; on oneself, the sign that the cast took."""
         if e.get("at") == "aim" or str(e.get("run", "")).endswith(("LightningStrike", "LightningFork")):
             return ("hit", "land", "place")
-        if kind == "self" and moments == ("hit",):
+        if kind == "self" and moments == ("hit",) and not foe:
             return ("hit", "place", "wear")
         return moments
 
-    def effects(listed, moments, where):
+    def effects(listed, moments, where, foe=False):
         for e in listed or []:
             if "vfx" in e:
-                yield e, on(e, moments), where
+                yield e, on(e, moments, foe), where
             area = e.get("area")
             if isinstance(area, dict):
                 if "vfx" in area:
                     yield area, moments, where
-                yield from effects(area.get("effects"), moments, where)
-            yield from effects(e.get("then"), moments, where)
+                yield from effects(area.get("effects"), moments, where, foe or area.get("affects") == "enemies")
+            yield from effects(e.get("then"), moments, where, foe)
 
     if "vfx" in (spell.get("cast") or {}):
         yield spell["cast"], ("cast",), "cast"
@@ -621,11 +633,19 @@ def dress(r, spell, statuses):
             d["vfx"] = r.ref(p)
 
     # ---- a hit ----
+    if kind == "self" and r.left["hit"]:                # a self spell strikes foes only through its areas, at once and with each tick of its status
+        ticks = [(statuses[s].get("tickEvery", 1), foes) for s in mine for foes in struck(statuses[s].get("onTick"))]
+        for p in list(r.left["hit"]):
+            lists = [foes for tick, foes in ticks if tick * 1000 == p["every"]] if "every" in p else list(struck(d.get("effects")))
+            for foes in lists:
+                on_hit(r, foes, [p])
+            if lists:
+                r.left["hit"] = [q for q in r.left["hit"] if q is not p]
     wave = next((p for p in r.left["place"] + [looks.part(t, r.book, r.spell) for t in r.spell.get("place", [])] if p["piece"] == "wave-light"), None)
     waves = bool(wave and r.left["hit"])                # the friends are reached as the front passes: the show's
     proc = [(s, k, inner) for s in mine for k, inner in (("onHitDealt", "effects"), ("absorbs", "onAbsorb"))
             if isinstance(statuses[s].get(k), dict) and inner in statuses[s][k]] if kind == "self" else []
-    if r.left["hit"] and not waves and name != "resurrection" and kind != "copy":
+    if r.left["hit"] and not waves and name != "resurrection" and name not in CODE_STRIKES and kind != "copy":
         loops = r.take("hit", lambda p: r.span(p) is None and "for" not in p)    # stays as long as something says so
         element = [e for e in walk(d.get("effects")) if e.get("run") in TINT_BY_RUN]
         fits = lambda p: kind == "self" or not p["piece"].startswith(looks.LOW)      # noqa: E731
@@ -792,6 +812,25 @@ def stored(store):
     return "\n".join(out + ["}"]) + "\n"
 
 
+def ice_bolts(spells):
+    """content/looks.json: Kiln's projectile is a copy of the game's Ice Bolt, and so is its burst. Where the block gives the flight or the end
+    no look (the show draws it, or there is none), the copy keeps the Ice Bolt's own; these rules leave it without one."""
+    rules = {}
+    for name, spell in sorted(spells.items()):
+        d = spell.get("delivery") or {}
+        if d.get("type") != "projectile":
+            continue
+        if not any("vfx" in e or "vfx" in (e.get("area") or {}) for e in d.get("onImpact", [])):       # Kiln's own test (Deliveries.cs, OnImpactHasVfx)
+            rules[f"more-spells.{name}.impact"] = {"VfxComponentResource.vfx": "none"}
+        if "vfx" not in d:
+            rules[f"more-spells.{name}.projectile"] = {"VfxComponentResource.vfx": "none"}
+    if not rules:
+        return ""
+    body = ",\n".join(f"    {json.dumps(n)}: {json.dumps(v)}" for n, v in rules.items())
+    return ('{\n  "format": 1,\n  "comment": "Written by tools/looks-blocks.py: do not edit. The bolts whose flight or end has no look in their block '
+            f'would show the game\'s Ice Bolt there.",\n  "templates": {{\n{body}\n  }}\n}}\n')
+
+
 def build(root, book, on, resync=False):
     """({path: its text}, what each spell got and lost). Raises Problem."""
     tree, pieces = Tree(root), looks.kit()
@@ -816,7 +855,7 @@ def build(root, book, on, resync=False):
             raise Problem(f"{key[1]}: something besides its looks differs from today's text in looks/today.json (run --resync to take it)")
 
     statuses = {n: translations.plain(translations.parse(tree.today(("statuses", n)))) for s, n in list(tree.where) if s == "statuses"}
-    want, shows, report, owner, waiting = {}, {}, {}, {}, {}
+    want, shows, report, owner, waiting, worn_blocks = {}, {}, {}, {}, {}, {}
     for name in on:
         if name in UNTOUCHED:
             raise Problem(f"{name} is never dressed")
@@ -847,6 +886,7 @@ def build(root, book, on, resync=False):
                 owner[status] = name
                 want["statuses", status] = block
         shows[name] = show
+        worn_blocks[name] = new
         report[name] = noted
 
     edits_of, store = {}, {}
@@ -866,7 +906,7 @@ def build(root, book, on, resync=False):
     body = ",\n".join(f"    {json.dumps(n)}: {json.dumps(s, separators=(', ', ': '))}" for n, s in shows.items())
     show = ('{\n  "about": "Written by tools/looks-blocks.py from recipes.json for the spells in on.json. Do not edit.",\n'
             f'  "classes": {json.dumps(classes)},\n  "spells": {{\n{body}\n  }}\n}}\n')
-    for path, text in ((root / "looks/show.json", show), (root / "looks/today.json", stored(store))):
+    for path, text in ((root / "looks/show.json", show), (root / "looks/today.json", stored(store)), (root / "content/looks.json", ice_bolts(worn_blocks))):
         if text != (path.read_text(encoding="utf-8") if path.exists() else ""):
             texts[path] = text
     return texts, report, waiting
