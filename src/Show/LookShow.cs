@@ -469,6 +469,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         if (world.Feet(caster) is not { } feet) return;
         WorldPosition struck = kind == LookImpact.Landed ? position
             : target.IsNone ? position : world.Feet(target) ?? position;
+        if (struck == default) return;   // a status reports no place, and whom it was put on is gone
         var yaw = Heading(Minus(struck, feet)) ?? world.Facing(caster) ?? 0;
         var bolt = spell.Delivery == "projectile";
 

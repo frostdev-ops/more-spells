@@ -174,6 +174,7 @@ public static class LookGame
     private static Logger? _log;
     private static Scheduler? _scheduler;
     private static readonly List<IDisposable> Subscriptions = [];
+    private static readonly HashSet<string> Said = [];   // one log line for each cause
 
     /// <summary>The running show, for code that moves its own pieces (the meteors) or ends a spell itself (Resurrection).</summary>
     internal static LookShow? Show => _show;
@@ -203,7 +204,7 @@ public static class LookGame
         }
         // the sounds' queue of late things, and their word on where a zone appeared (SpellSounds.SoundZone calls Zone)
         _show = new LookShow(new GameLookWorld(_log, _data, _channel), SpellSounds.Timeline, () => Environment.TickCount64,
-            ex => _log?.Warn($"more-spells: a piece of a spell's look: {ex.Message}")) { Signalled = spell => SpellSounds.Signals(spell.Name) };
+            ex => { if (Said.Add(ex.Message)) _log?.Warn($"more-spells: a piece of a spell's look: {ex.Message}"); }) { Signalled = spell => SpellSounds.Signals(spell.Name) };
         mod.Context.Tick.Pre -= Tick;
         mod.Context.Tick.Pre += Tick;
         Subscribe(() => Events.On<ServerStoppingEvent>(_ => _show?.Clear()), "a world that stops doesn't empty the spells' shows");
@@ -243,7 +244,13 @@ public static class LookGame
     internal static void Gone(EntityId who) => _show?.Gone(who);
 
     /// <summary>From the mod's OnUnload: nothing it holds stays up.</summary>
-    internal static void Unload() => _show?.Clear();
+    internal static void Unload()
+    {
+        foreach (var s in Subscriptions) s.Dispose();
+        Subscriptions.Clear();
+        _show?.Clear();
+        _show = null;
+    }
 
     /// <summary>The "searing-strike-ready" status's effect on each blow (its onHitDealt, "run"). Always true: the blow goes on.</summary>
     [ImpactNative("SearingStrikeLook")]

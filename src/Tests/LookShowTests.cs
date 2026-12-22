@@ -684,6 +684,12 @@ internal sealed class LookShowTests
             Run(show, world, 500);
         }
         Assert.Equal(2, world.Plays.Count(p => p.Piece == "ground-snare"), "once, and again when the first is over");
+
+        // a status reports no place of its own: once whom it was put on is gone, there is nowhere to show it
+        world.Plays.Clear();
+        show.Impact(Words.Spells["web"], LookImpact.Buff, Caster, Bolt, new EntityId(999), default);
+        Run(show, world, 500);
+        Assert.Equal(0, world.Plays.Count, "not at the world's origin");
     }
 
     [KilnTest]
