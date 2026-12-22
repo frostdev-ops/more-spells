@@ -1,0 +1,2211 @@
+// Written by tools/looks-blocks.py: the blocks of the spells that wear their recipe's look, as they were before. Switching a spell
+// off in on.json puts its blocks back from here, byte for byte. Do not edit.
+{
+  "spells": {
+    "mage-armor": {
+      "name": "Mage Armor",
+      "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor.",
+      "texts": {
+        "fr": { "name": "Armure du mage", "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique." },
+        "de": { "name": "Magierrüstung", "description": "Ein Schutz aus Kraft legt sich für zehn Minuten über dich: +15 physische und +15 magische Rüstung." }
+      },
+      "cast": { "manaCost": 24, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#9b7bff" }, "applies": "mage-armor-ward" } ] },
+      "level": 8,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } },
+      "eternal": {
+        "damage": {},
+        "level": 10, "manaCost": 38,
+        "description": "A ward of force settles over you for ten minutes: +15 physical and +15 magical armor. It never runs out. Its last enhancement, Bulwark, adds a shield.",
+        "texts": {
+          "fr": { "description": "Une protection de force se pose sur vous pendant dix minutes : +15 d'armure physique et +15 d'armure magique. Il ne s'épuise jamais. Sa dernière amélioration, Rempart, ajoute un bouclier.", "name": "Armure du mage éternelle" },
+          "de": { "description": "Ein Schutz aus Kraft legt sich für zehn Minuten über dich: +15 physische und +15 magische Rüstung. Er verbraucht sich nie. Seine letzte Aufwertung, Bollwerk, fügt einen Schild hinzu.", "name": "Ewige Magierrüstung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T1", "Perk_Resistance_Cut_T1", "Perk_Recharge_Mana_T1", "mage-armor-bulwark" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.mage-armor": 20, "Material_T1_Salt": 10, "Material_T1_MushroomDrop_ShroudLiquid": 5 } }
+      }
+    },
+    "elemental-ward": {
+      "name": "Elemental Ward",
+      "description": "For six seconds you take half damage from fire, ice, lightning and poison.",
+      "texts": {
+        "fr": { "name": "Protection élémentaire", "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison." },
+        "de": { "name": "Elementarschutz", "description": "Sechs Sekunden lang erleidest du nur den halben Schaden durch Feuer, Eis, Blitz und Gift." }
+      },
+      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#59d6ff" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#7fe0c8" }, "applies": "elemental-ward-resist" } ] },
+      "level": 13,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 4, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 15, "manaCost": 42,
+        "description": "For six seconds you take half damage from fire, ice, lightning and poison. It never runs out. Its last enhancement, Siphon, adds a shield.",
+        "texts": {
+          "fr": { "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison. Il ne s'épuise jamais. Sa dernière amélioration, Siphon, ajoute un bouclier.", "name": "Protection élémentaire éternelle" },
+          "de": { "description": "Sechs Sekunden lang erleidest du nur den halben Schaden durch Feuer, Eis, Blitz und Gift. Er verbraucht sich nie. Seine letzte Aufwertung, Entzug, fügt einen Schild hinzu.", "name": "Ewiger Elementarschutz" }
+        },
+        "perks": [ "Perk_Resistance_Fire_T1", "Perk_Resistance_Ice_T1", "Perk_Resistance_Lightning_T1", "Perk_Resistance_Poison_T1", "elemental-ward-siphon" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.elemental-ward": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
+    },
+    "lesser-restoration": {
+      "name": "Lesser Restoration",
+      "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding.",
+      "texts": {
+        "fr": { "name": "Restauration partielle", "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements." },
+        "de": { "name": "Schwache Genesung", "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt." }
+      },
+      "cast": { "manaCost": 35, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "mending-wave", "size": 0.53333, "tint": "#79f8ff", "offset": [0, 0.09, 0] },
+        "effects": [ {
+          "vfx": { "name": "cleanse-rise", "offset": [0, 0.14, 0] },
+          "cleanses": [ "poison", "fire", "frost", "bleed" ] } ] },
+      "level": 16,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 17, "manaCost": 50,
+        "description": "Everyone within 8 m on your side, you included, is cleansed of poison, burning, frost and bleeding. It never runs out. Its last enhancement, Purity, makes them resist fire, ice and poison for 5 seconds.",
+        "texts": {
+          "fr": { "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements. Il ne s'épuise jamais. Sa dernière amélioration, Pureté, les fait résister au feu, à la glace et au poison pendant 5 secondes.", "name": "Restauration partielle éternelle" },
+          "de": { "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt. Er verbraucht sich nie. Seine letzte Aufwertung, Reinheit, macht sie 5 Sekunden lang widerstandsfähig gegen Feuer, Eis und Gift.", "name": "Ewige Schwache Genesung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Health_T3", "Perk_Max_Adder_Health_T3", "Perk_Resistance_Poison_T1", "lesser-restoration-purity" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.lesser-restoration": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
+    },
+    "greater-invisibility": {
+      "name": "Greater Invisibility",
+      "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you.",
+      "texts": {
+        "fr": { "name": "Invisibilité supérieure", "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." },
+        "de": { "name": "Mächtige Unsichtbarkeit", "description": "Sechs Sekunden lang können Gegner dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen." }
+      },
+      "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#8e95ff" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "veil-fold", "offset": [0, 1.02, 0] }, "applies": "greater-invisibility-veil" } ] },
+      "level": 37,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 38, "manaCost": 135,
+        "description": "For six seconds enemies can't see you: they lose track of you, and their attacks can't hurt you. It never runs out. Its last enhancement, Ambush, makes your first hit after it a critical hit.",
+        "texts": {
+          "fr": { "description": "Pendant six secondes, les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser. Il ne s'épuise jamais. Sa dernière amélioration, Embuscade, fait de votre coup suivant un coup critique.", "name": "Invisibilité supérieure éternelle" },
+          "de": { "description": "Sechs Sekunden lang können Gegner dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen. Er verbraucht sich nie. Seine letzte Aufwertung, Hinterhalt, macht deinen ersten Treffer danach zu einem kritischen Treffer.", "name": "Ewige Mächtige Unsichtbarkeit" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Max_Adder_Health_T6", "greater-invisibility-ambush" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.greater-invisibility": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+      }
+    },
+    "spirit-guardians": {
+      "name": "Spirit Guardians",
+      "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage.",
+      "texts": {
+        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins." },
+        "de": { "name": "Schutzgeister", "description": "30 Sekunden lang kreisen Geister um dich und verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m. Du und deine Verbündeten dort erleidet 10 % weniger Schaden." }
+      },
+      "cast": { "manaCost": 145, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ] },
+      "level": 29,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } },
+      "eternal": {
+        "damage": {},
+        "level": 30, "manaCost": 180,
+        "description": "Spirits circle you for 30 seconds, wounding and slowing every enemy within 6.5 m. You and your allies there take 10% less damage. It never runs out. Its last enhancement, Grace, makes them heal your side too.",
+        "texts": {
+          "fr": { "description": "Des esprits tournent autour de vous pendant 30 secondes, blessant et ralentissant chaque ennemi à moins de 6,5 m. Vous et vos alliés qui s'y trouvent subissez 10 % de dégâts en moins. Il ne s'épuise jamais. Sa dernière amélioration, Grâce, leur fait aussi soigner votre camp.", "name": "Esprits gardiens éternels" },
+          "de": { "description": "30 Sekunden lang kreisen Geister um dich und verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m. Du und deine Verbündeten dort erleidet 10 % weniger Schaden. Er verbraucht sich nie. Seine letzte Aufwertung, Gnade, lässt sie auch deine Seite heilen.", "name": "Ewige Schutzgeister" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "spirit-guardians-grace" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+      }
+    },
+    "warding-circle": {
+      "name": "Warding Circle",
+      "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too.",
+      "texts": {
+        "fr": { "name": "Cercle de protection", "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises." },
+        "de": { "name": "Schutzkreis", "description": "Ein weiter Kreis aus schützendem Licht auf dem gewählten Boden, 16 Sekunden lang. Alle 2 Sekunden schirmt er dich und jeden Verbündeten darin ab: Der Schild fängt die nächsten 80 Schaden ab, auch von Explosionen." }
+      },
+      "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "cast-filament", "tint": "#ffd98a" } },
+      "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
+        "vfx": { "name": "warding-circle-field", "seconds": 16, "offset": [0, 0.12, 0] },
+        "effects": [ { "applies": "warding-circle-ward" } ] },
+      "level": 31,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T3_ShroudAdhesive": 4 } },
+      "eternal": {
+        "damage": {},
+        "level": 33, "manaCost": 140,
+        "description": "A wide circle of warding light on the chosen ground for 16 seconds. Every 2 seconds it shields you and every ally inside it: the shield soaks the next 80 damage, explosions too. It never runs out. Its last enhancement, Hallowed Ground, also cleanses burning, poison and frost at each pulse.",
+        "texts": {
+          "fr": { "description": "Un large cercle de lumière protectrice sur le sol choisi pendant 16 secondes. Toutes les 2 secondes, il vous protège, vous et chaque allié à l'intérieur, d'un bouclier qui absorbe les 80 prochains points de dégâts, explosions comprises. Il ne s'épuise jamais. Sa dernière amélioration, Terre sacrée, purifie aussi des brûlures, du poison et du gel à chaque pulsation.", "name": "Cercle de protection éternel" },
+          "de": { "description": "Ein weiter Kreis aus schützendem Licht auf dem gewählten Boden, 16 Sekunden lang. Alle 2 Sekunden schirmt er dich und jeden Verbündeten darin ab: Der Schild fängt die nächsten 80 Schaden ab, auch von Explosionen. Er verbraucht sich nie. Seine letzte Aufwertung, Geweihter Boden, reinigt bei jedem Puls auch von Verbrennung, Gift und Frost.", "name": "Ewiger Schutzkreis" }
+        },
+        "onCast": [ { "run": "more-spells.WardCircleCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "poison", "fire", "frost" ] } ],
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T5", "Perk_Recharge_Health_T5", "Perk_Recharge_Mana_T5", "warding-circle-hallowed-ground" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.warding-circle": 20, "Material_T5_Amethyst": 12, "Material_T5_ChitinPowder": 8, "Material_T5_Obsidian": 4 } }
+      }
+    },
+    "web": {
+      "name": "Web", "level": 16,
+      "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web.",
+      "texts": {
+        "fr": { "name": "Toile d'araignée", "description": "Couvrez le sol choisi de fils collants pendant 12 secondes. Les ennemis qui s'y prennent se déplacent 70 % plus lentement tant qu'ils restent dans la toile." },
+        "de": { "name": "Netz", "description": "Bedecke den gewählten Boden 12 Sekunden lang mit klebrigen Fäden. Gegner, die sich darin verfangen, bewegen sich um 70 % langsamer, solange sie im Netz bleiben." }
+      },
+      "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
+        "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
+        "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_SpiderGland": 6, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Web", "level": 26, "manaCost": 38,
+        "description": "Cover the chosen ground in sticky strands for 12 seconds. Enemies caught in them move 70% slower while they stay in the web. It never runs out. Its last enhancement, Sticky Hide, tangles whoever hits you.",
+        "texts": {
+          "fr": { "name": "Toile d'araignée éternelle", "description": "Couvrez le sol choisi de fils collants pendant 12 secondes. Les ennemis qui s'y prennent se déplacent 70 % plus lentement tant qu'ils restent dans la toile. Il ne s'épuise jamais. Sa dernière amélioration, Peau collante, empêtre quiconque vous frappe." },
+          "de": { "name": "Ewiges Netz", "description": "Bedecke den gewählten Boden 12 Sekunden lang mit klebrigen Fäden. Gegner, die sich darin verfangen, bewegen sich um 70 % langsamer, solange sie im Netz bleiben. Er verbraucht sich nie. Seine letzte Aufwertung, Klebrige Haut, verstrickt jeden, der dich trifft." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "web-sticky-hide" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.web": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 6 } }
+      }
+    },
+    "spike-growth": {
+      "name": "Spike Growth", "level": 17,
+      "description": "Raise a wide patch of thorns on the chosen ground for 14 seconds. Enemies in them take 14 pierce damage a second and move 40% slower.",
+      "texts": {
+        "fr": { "name": "Croissance d'épines", "description": "Faites pousser un large tapis d'épines sur le sol choisi pendant 14 secondes. Les ennemis qui s'y trouvent subissent 14 dégâts perforants par seconde et se déplacent 40 % plus lentement." },
+        "de": { "name": "Dornenwuchs", "description": "Lass auf dem gewählten Boden 14 Sekunden lang ein weites Dornenfeld wachsen. Gegner darin erleiden 14 Stichschaden pro Sekunde und bewegen sich um 40 % langsamer." }
+      },
+      "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
+      "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
+        "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
+        "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } },
+      "eternal": {
+        "name": "Eternal Spike Growth", "level": 27, "manaCost": 76,
+        "description": "Raise a wide patch of thorns on the chosen ground for 14 seconds. Enemies in them take 14 pierce damage a second and move 40% slower. It never runs out. Its last enhancement, Thornmail, hurts whoever hits you.",
+        "texts": {
+          "fr": { "name": "Croissance d'épines éternelle", "description": "Faites pousser un large tapis d'épines sur le sol choisi pendant 14 secondes. Les ennemis qui s'y trouvent subissent 14 dégâts perforants par seconde et se déplacent 40 % plus lentement. Il ne s'épuise jamais. Sa dernière amélioration, Cotte d'épines, blesse quiconque vous frappe." },
+          "de": { "name": "Ewiger Dornenwuchs", "description": "Lass auf dem gewählten Boden 14 Sekunden lang ein weites Dornenfeld wachsen. Gegner darin erleiden 14 Stichschaden pro Sekunde und bewegen sich um 40 % langsamer. Er verbraucht sich nie. Seine letzte Aufwertung, Dornenpanzer, verletzt jeden, der dich trifft." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Increase_Crit_Chance_Magic_4", "spike-growth-thornmail" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.spike-growth": 20, "Material_T4_Iron_Bar": 3, "Material_T4_Sulfur": 8, "Material_T4_FellMist": 2 } }
+      }
+    },
+    "stinking-cloud": {
+      "name": "Stinking Cloud", "level": 22,
+      "description": "A wide, foul cloud hangs over the chosen ground for 12 seconds. Enemies in it take 15 poison damage a second plus 1% of their maximum health (at most 8 more, less on bosses) and stagger.",
+      "texts": {
+        "fr": { "name": "Nuage nauséabond", "description": "Un large nuage fétide plane sur le sol choisi pendant 12 secondes. Les ennemis qui s'y trouvent subissent 15 dégâts de poison par seconde plus 1 % de leur santé maximale (8 de plus au maximum, moins sur les boss) et chancellent." },
+        "de": { "name": "Stinkende Wolke", "description": "Eine weite, faulige Wolke hängt 12 Sekunden lang über dem gewählten Boden. Gegner darin erleiden 15 Giftschaden pro Sekunde plus 1 % ihrer maximalen Gesundheit (höchstens 8 mehr, weniger bei Bossen) und taumeln." }
+      },
+      "cast": { "aim": "ground", "manaCost": 82, "vfx": "spore-release" },
+      "delivery": { "type": "zone", "radius": 7, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
+        "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
+        "effects": [ { "damage": { "poison": 15, "flat": true, "maxHealthShare": { "poison": 0.01 }, "maxHealthCap": 8, "boss": { "maxHealthCap": 4 } },
+          "flinch": "veryLight" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Sulfur": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "name": "Eternal Stinking Cloud", "level": 32, "manaCost": 96,
+        "description": "A wide, foul cloud hangs over the chosen ground for 12 seconds. Enemies in it take 15 poison damage a second plus 1% of their maximum health (at most 8 more, less on bosses) and stagger. It never runs out. Its last enhancement, Foul Breath, sickens whoever hits you.",
+        "texts": {
+          "fr": { "name": "Nuage nauséabond éternel", "description": "Un large nuage fétide plane sur le sol choisi pendant 12 secondes. Les ennemis qui s'y trouvent subissent 15 dégâts de poison par seconde plus 1 % de leur santé maximale (8 de plus au maximum, moins sur les boss) et chancellent. Il ne s'épuise jamais. Sa dernière amélioration, Souffle fétide, rend malade quiconque vous frappe." },
+          "de": { "name": "Ewige Stinkende Wolke", "description": "Eine weite, faulige Wolke hängt 12 Sekunden lang über dem gewählten Boden. Gegner darin erleiden 15 Giftschaden pro Sekunde plus 1 % ihrer maximalen Gesundheit (höchstens 8 mehr, weniger bei Bossen) und taumeln. Er verbraucht sich nie. Seine letzte Aufwertung, Fauliger Atem, macht jeden krank, der dich trifft." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Max_Adder_Health_T4", "stinking-cloud-foul-breath" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.stinking-cloud": 20, "Material_T4_Sulfur": 10, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
+      }
+    },
+    "spiritual-weapon": {
+      "name": "Spiritual Weapon", "level": 24,
+      "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds.",
+      "texts": {
+        "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes." },
+        "de": { "name": "Spirituelle Waffe", "description": "Ein Geistertotem erhebt sich vor dir in einem blassblauen Puls und schießt 30 Sekunden lang Blitze auf deine Gegner." }
+      },
+      "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
+        "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] } },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Spiritual Weapon", "level": 34, "manaCost": 90,
+        "description": "A spirit totem rises ahead in a pale blue pulse and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
+        "texts": {
+          "fr": { "name": "Arme spirituelle éternelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." },
+          "de": { "name": "Ewige Spirituelle Waffe", "description": "Ein Geistertotem erhebt sich vor dir in einem blassblauen Puls und schießt 30 Sekunden lang Blitze auf deine Gegner. Er verbraucht sich nie. Seine letzte Aufwertung, Schutzgeist, heilt dich, wenn du getroffen wirst." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
+      }
+    },
+    "goodberry": {
+      "name": "Goodberry", "level": 5,
+      "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten.",
+      "texts": {
+        "fr": { "name": "Baie nourricière", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange." },
+        "de": { "name": "Gute Beere", "description": "Zehn Beeren wachsen in deinen Händen, jede eine kleine Mahlzeit, die beim Essen auch heilt." }
+      },
+      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
+      "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0.4] }, "gives": { "item": "goodberry-berry", "count": 10 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 4,
+        "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Goodberry", "level": 15, "manaCost": 22,
+        "description": "Ten berries grow in your hands, each one a small meal that also heals when eaten. It never runs out. Its last enhancement, Wild Bounty, makes every heal you receive stronger.",
+        "texts": {
+          "fr": { "name": "Baie nourricière éternelle", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange. Il ne s'épuise jamais. Sa dernière amélioration, Abondance sauvage, renforce tous les soins que vous recevez." },
+          "de": { "name": "Ewige Gute Beere", "description": "Zehn Beeren wachsen in deinen Händen, jede eine kleine Mahlzeit, die beim Essen auch heilt. Er verbraucht sich nie. Seine letzte Aufwertung, Wilde Fülle, verstärkt jede Heilung, die du erhältst." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "goodberry-wild-bounty" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.goodberry": 20, "Material_T2_Amber": 8, "Material_T2_Glow_Dust": 6 } }
+      }
+    },
+    "word-of-recall": {
+      "name": "Word of Recall", "level": 26,
+      "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. If no respawn point can be found, you get the spell back.",
+      "texts": {
+        "fr": { "name": "Mot de retour", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Si aucun point de réapparition n'est trouvé, le sort vous est rendu." },
+        "de": { "name": "Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Lässt sich kein Wiedereinstiegspunkt finden, bekommst du den Zauber zurück." }
+      },
+      "cast": { "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "tint": "#ffbc79", "offset": [0, 0.13, 0] }, "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Word of Recall", "level": 36, "manaCost": 45,
+        "description": "Five seconds after you cast it, you are carried back to where you respawn: your Flame Altar or save point, else the start. Dying stops it. It never runs out. Its last enhancement, Traveller's Stride, makes you move faster.",
+        "texts": {
+          "fr": { "name": "Mot de retour éternel", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Il ne s'épuise jamais. Sa dernière amélioration, Pas du voyageur, vous fait vous déplacer plus vite." },
+          "de": { "name": "Ewiges Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Er verbraucht sich nie. Seine letzte Aufwertung, Schritt des Reisenden, macht dich schneller." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "word-of-recall-travellers-stride" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.word-of-recall": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 8, "Material_T6_Aquamarine_Dust": 4 } }
+      }
+    },
+    "ray-of-frost": {
+      "name": "Ray of Frost",
+      "description": "A thin, fast ray of cold. It hurts and chills what it strikes.",
+      "texts": {
+        "fr": { "name": "Rayon de givre", "description": "Un rayon de froid fin et rapide. Il blesse et refroidit ce qu'il frappe." },
+        "de": { "name": "Froststrahl", "description": "Ein dünner, schneller Kältestrahl. Er verletzt und unterkühlt, was er trifft." }
+      },
+      "level": 6,
+      "cast": { "manaCost": 40, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
+        "vfx": "game:Projectile_Player_Wand_Ice_Heavy_Piercing",
+        "onHit": [
+          {
+            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "impact-rime", "slot": "chest" },
+            "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
+          }
+        ],
+        // Where the bolt stops (a foe or the ground), a ray of frost is drawn back to the staff (DamageSpells.FrostTrace, ray-of-frost-trace).
+        "onImpact": [ { "run": "more-spells.FrostTrace" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 2, "Material_T1_Resin": 2, "Material_T1_MushroomDrop_ShroudLiquid": 1 }
+      },
+      "eternal": {
+        "manaCost": 48,
+        "description": "A thin, fast ray of cold, harder than the plain spell. It hurts and chills what it strikes, and a chilled target turns brittle and takes more ice damage. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un rayon de froid fin et rapide, plus puissant que le sort ordinaire. Il blesse et refroidit ce qu'il frappe, et une cible refroidie devient fragile et subit plus de dégâts de glace. Il ne s'épuise jamais.", "name": "Rayon de givre éternel" },
+          "de": { "description": "Ein dünner, schneller Kältestrahl, stärker als der gewöhnliche Zauber. Er verletzt und unterkühlt, was er trifft, und ein unterkühltes Ziel wird spröde und erleidet mehr Eisschaden. Er verbraucht sich nie.", "name": "Ewiger Froststrahl" }
+        },
+        "damage": { "ice": 36 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "ray-of-frost-deep-freeze" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ray-of-frost": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
+      }
+    },
+    "thunderclap": {
+      "name": "Thunderclap",
+      "description": "A sharp crack of thunder around you. It hits everything close and shoves it back a little.",
+      "texts": {
+        "fr": { "name": "Coup de tonnerre", "description": "Un claquement de tonnerre sec autour de vous. Il frappe tout ce qui est proche et le repousse un peu." },
+        "de": { "name": "Donnerschlag", "description": "Ein scharfes Donnerkrachen um dich herum. Es trifft alles in der Nähe und stößt es ein wenig zurück." }
+      },
+      "level": 12,
+      "cast": { "manaCost": 48, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "onCast": [
+        { "vfx": { "name": "impact-clap", "offset": [0, 0.16, 0] } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 3,
+        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 }
+      },
+      "eternal": {
+        "manaCost": 58,
+        "description": "A sharp crack of thunder around you, harder than the plain spell. It hits everything close and shoves it back a little, and a hit may give you mana back. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un claquement de tonnerre sec autour de vous, plus puissant que le sort ordinaire. Il frappe tout ce qui est proche et le repousse un peu, et un coup peut vous rendre du mana. Il ne s'épuise jamais.", "name": "Coup de tonnerre éternel" },
+          "de": { "description": "Ein scharfes Donnerkrachen um dich herum, stärker als der gewöhnliche Zauber. Es trifft alles in der Nähe und stößt es ein wenig zurück, und ein Treffer kann dir Mana zurückgeben. Er verbraucht sich nie.", "name": "Ewiger Donnerschlag" }
+        },
+        "damage": { "lightning": 54 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderclap-static-charge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderclap": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "burning-hands": {
+      "name": "Burning Hands",
+      "description": "A fan of flame from your open hands. It burns what it hits and sets it alight.",
+      "texts": {
+        "fr": { "name": "Mains brûlantes", "description": "Un éventail de flammes jaillit de vos mains ouvertes. Il brûle ce qu'il touche et l'embrase." },
+        "de": { "name": "Brennende Hände", "description": "Ein Fächer aus Flammen aus deinen offenen Händen. Er verbrennt, was er trifft, und setzt es in Brand." }
+      },
+      "level": 13,
+      // A flash in the hand, a bank of flames along the aim (the delivery turns with it in 32.37), then coals at contact.
+      "cast": { "manaCost": 54, "vfx": "game:VFX_Ability_Casting_Fire" },
+      "delivery": {
+        "type": "cone", "range": 6, "angle": 60, "vfx": "impact-fan", "vfxAhead": 3.5,
+        "effects": [
+          { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
+            "vfx": { "name": "impact-spark", "slot": "chest" } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 2 }
+      },
+      "eternal": {
+        "manaCost": 64,
+        "description": "A fan of flame from your open hands, hotter than the plain spell. It burns what it hits and sets it alight, and a kill spreads the fire to enemies near it. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éventail de flammes jaillit de vos mains ouvertes, plus chaud que le sort ordinaire. Il brûle ce qu'il touche et l'embrase, et une mise à mort propage le feu aux ennemis proches. Il ne s'épuise jamais.", "name": "Mains brûlantes éternelles" },
+          "de": { "description": "Ein Fächer aus Flammen aus deinen offenen Händen, heißer als der gewöhnliche Zauber. Er verbrennt, was er trifft, und setzt es in Brand, und ein Todesstoß überträgt das Feuer auf Gegner in der Nähe. Er verbraucht sich nie.", "name": "Ewige Brennende Hände" }
+        },
+        "damage": { "fire": 62 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "burning-hands-spreading-fire" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.burning-hands": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "thunderwave": {
+      "name": "Thunderwave",
+      "description": "A wave of thunder rolls out from you and throws everything near you back.",
+      "texts": {
+        "fr": { "name": "Vague tonnante", "description": "Une vague de tonnerre déferle depuis vous et repousse tout ce qui vous entoure." },
+        "de": { "name": "Donnerwoge", "description": "Eine Donnerwoge rollt von dir aus und schleudert alles in deiner Nähe zurück." }
+      },
+      "level": 14,
+      "cast": { "manaCost": 65, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "onCast": [
+        { "vfx": { "name": "impact-wave", "offset": [0, 0.16, 0] } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 5,
+        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 }
+      },
+      "eternal": {
+        "manaCost": 76,
+        "description": "A wave of thunder rolls out from you, harder than the plain spell, and throws everything near you back. What it hits is stunned for a second. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une vague de tonnerre déferle depuis vous, plus puissante que le sort ordinaire, et repousse tout ce qui vous entoure. Ce qu'elle frappe est paralysé pendant une seconde. Il ne s'épuise jamais.", "name": "Vague tonnante éternelle" },
+          "de": { "description": "Eine Donnerwoge rollt von dir aus, stärker als der gewöhnliche Zauber, und schleudert alles in deiner Nähe zurück. Was sie trifft, ist eine Sekunde lang betäubt. Er verbraucht sich nie.", "name": "Ewige Donnerwoge" }
+        },
+        "damage": { "lightning": 66 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderwave-ringing-ears" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderwave": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "frost-shard": {
+      "name": "Frost Shard",
+      "description": "A shard of ice that bursts where it lands, hurting and chilling everything near.",
+      "texts": {
+        "fr": { "name": "Éclat de givre", "description": "Un éclat de glace qui explose là où il tombe, blessant et refroidissant tout ce qui est proche." },
+        "de": { "name": "Frostsplitter", "description": "Ein Eissplitter, der beim Aufschlag zerbirst und alles in der Nähe verletzt und unterkühlt." }
+      },
+      "level": 12,
+      "cast": { "manaCost": 58, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
+        "vfx": "game:Projectile_Player_Staff_IceBolt_1_NoExplosion",
+        "onImpact": [
+          {
+            "area": {
+              "radius": 3,
+              "vfx": "impact-fracture",
+              "effects": [
+                {
+                  "damage": { "ice": 48 }, "flinch": "light",
+                  "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 1, "Material_T1_Salt": 3 }
+      },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's shard pierces (delivery "pierce"), in
+      // place of the Splinters perk.
+      "eternal": {
+        "manaCost": 70,
+        "description": "A shard of ice that bursts where it lands, harder than the plain spell, hurting and chilling everything near. A hit may throw ice splinters. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éclat de glace qui explose là où il tombe, plus puissant que le sort ordinaire, blessant et refroidissant tout ce qui est proche. Un coup peut projeter des esquilles de glace. Il ne s'épuise jamais.", "name": "Éclat de givre éternel" },
+          "de": { "description": "Ein Eissplitter, der beim Aufschlag zerbirst, stärker als der gewöhnliche Zauber, und alles in der Nähe verletzt und unterkühlt. Ein Treffer kann Eissplitter verstreuen. Er verbraucht sich nie.", "name": "Ewiger Frostsplitter" }
+        },
+        "damage": { "ice": 57 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "drenching-orb": {
+      "name": "Drenching Orb",
+      "description": "An orb of water that bursts where it lands. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies.",
+      "texts": {
+        "fr": { "name": "Orbe détrempant", "description": "Un orbe d'eau qui éclate là où il tombe. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés." },
+        "de": { "name": "Durchnässende Kugel", "description": "Eine Wasserkugel, die beim Aufschlag platzt. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten." }
+      },
+      "level": 13,
+      "cast": { "manaCost": 50, "vfx": { "name": "cast-filament", "tint": "#7cc8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
+        "vfx": "drenching-orb-ball",
+        "onImpact": [
+          { "area": { "radius": 4, "affects": "enemies", "vfx": "drenching-orb-splash",
+              "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
+          { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 2, "Material_T2_Glow_Dust": 2, "Material_T2_Amber": 1 }
+      },
+      "eternal": {
+        "manaCost": 60,
+        "description": "An orb of water that bursts where it lands, harder than the plain spell. Enemies in the splash are soaked: for 10 seconds their lightning resistance drops by 25%, so lightning hurts them more. The splash also puts out the flames on you and your allies. It never runs out. Its last enhancement, Deep Soak, lowers it by 15% more.",
+        "texts": {
+          "fr": { "description": "Un orbe d'eau qui éclate là où il tombe, plus puissant que le sort ordinaire. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés. Il ne s'épuise jamais. Sa dernière amélioration, Trempage profond, la baisse de 15 % de plus.", "name": "Orbe détrempant éternel" },
+          "de": { "description": "Eine Wasserkugel, die beim Aufschlag platzt, stärker als der gewöhnliche Zauber. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten. Er verbraucht sich nie. Seine letzte Aufwertung, Tiefe Nässe, senkt sie um weitere 15 %.", "name": "Ewige Durchnässende Kugel" }
+        },
+        "damage": { "ice": 36 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "drenching-orb-deep-soak" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.drenching-orb": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "faerie-fire": {
+      "name": "Faerie Fire",
+      "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it.",
+      "texts": {
+        "fr": { "name": "Lueurs féeriques", "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent." },
+        "de": { "name": "Feenfeuer", "description": "Licht markiert Gegner auf einer weiten Bodenfläche, auf die du zielst. Sie erleiden mehr Schaden, solange sie darin stehen." }
+      },
+      "level": 14,
+      "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "delivery": {
+        // Drifting lights leave sight lines through the zone open. The marked foes glow.
+        "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
+        "vfx": { "name": "impact-faerie-glade", "offset": [0, 0.12, 0] },
+        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Glow_Dust": 3, "Material_T2_Amber": 1, "Material_T2_CorruptedBoarTusk": 1 }
+      },
+      // No damage to make bigger: the twin's mark is stronger (resist -0.25, not -0.15) and goes on whoever hits you, besides the zone's own.
+      // It deals no damage, so its stat perks are mana, health and stamina, not damage or crits.
+      "eternal": {
+        "damage": {},
+        "manaCost": 66,
+        "description": "Light marks enemies on a wide patch of ground where you aim. They take more damage while they stand in it. Whoever hits you is marked too, for longer and more strongly. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une lumière marque les ennemis sur une large zone du sol que vous visez. Ils subissent plus de dégâts tant qu'ils s'y tiennent. Quiconque vous frappe est marqué lui aussi, plus longtemps et plus fortement. Il ne s'épuise jamais.", "name": "Lueurs féeriques éternelles" },
+          "de": { "description": "Licht markiert Gegner auf einer weiten Bodenfläche, auf die du zielst. Sie erleiden mehr Schaden, solange sie darin stehen. Wer dich trifft, wird ebenfalls markiert, länger und stärker. Er verbraucht sich nie.", "name": "Ewiges Feenfeuer" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "faerie-fire-exposed-mark" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.faerie-fire": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
+      }
+    },
+    "shatter": {
+      "name": "Shatter",
+      "description": "A deafening burst of sound hits and staggers enemies on the ground where you aim.",
+      "texts": {
+        "fr": { "name": "Fracassement", "description": "Une explosion sonore assourdissante frappe et fait chanceler les ennemis sur le sol que vous visez." },
+        "de": { "name": "Zersplittern", "description": "Ein ohrenbetäubender Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln." }
+      },
+      "level": 16,
+      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
+      "delivery": {
+        "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
+        "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
+        "effects": [ { "damage": { "lightning": 80 }, "knockback": "small", "flinch": "heavy" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 2 }
+      },
+      "eternal": {
+        "manaCost": 94,
+        "description": "A stronger burst of sound hits and staggers enemies on the ground where you aim. They take more physical damage for a while. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une explosion sonore plus forte frappe et fait chanceler les ennemis sur le sol que vous visez. Ils subissent plus de dégâts physiques pendant un moment. Il ne s'épuise jamais.", "name": "Fracassement éternel" },
+          "de": { "description": "Ein stärkerer Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln. Eine Weile erleiden sie mehr physischen Schaden. Er verbraucht sich nie.", "name": "Ewiges Zersplittern" }
+        },
+        "damage": { "lightning": 94 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
+      }
+    },
+    "lightning-bolt": {
+      "name": "Lightning Bolt",
+      "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
+      "texts": {
+        "fr": { "name": "Éclair", "description": "Un éclair le long d'une ligne. Il traverse jusqu'à huit ennemis et frappe chacun d'eux." },
+        "de": { "name": "Blitz", "description": "Ein Blitz entlang einer Linie. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen." }
+      },
+      "level": 22,
+      "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
+        "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
+        "onImpact": [ { "run": "more-spells.LightningTrace", "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_Nitrate": 2, "Material_T4_Sulfur": 1 }
+      },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's bolt chains to the next enemies (a chain
+      // delivery's "targets"), in place of the Fork perk's area.
+      "eternal": {
+        "manaCost": 128,
+        "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éclair le long d'une ligne, plus puissant que le sort ordinaire. Il traverse jusqu'à huit ennemis et frappe chacun d'eux, et un coup peut se ramifier vers les ennemis proches. Il ne s'épuise jamais.", "name": "Éclair éternel" },
+          "de": { "description": "Ein Blitz entlang einer Linie, stärker als der gewöhnliche Zauber. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen, und ein Treffer kann auf Gegner in der Nähe überspringen. Er verbraucht sich nie.", "name": "Ewiger Blitz" }
+        },
+        "damage": { "lightning": 112 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+      }
+    },
+    "ice-storm": {
+      "name": "Ice Storm",
+      "description": "Ice bursts from the ground where you aim. Hail falls for four seconds, hurting and slowing enemies in the storm.",
+      "texts": {
+        "fr": { "name": "Tempête de grêle", "description": "La glace jaillit du sol là où vous visez. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête." },
+        "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
+      },
+      "level": 24,
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
+        "vfx": "field-hail",
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
+        "effects": [
+          {
+            "damage": { "ice": 18, "flat": true }, "flinch": "none",
+            "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1, "Material_T4_Nitrate": 1 }
+      },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's storm follows the nearest enemy (zone
+      // "moves" toward nearestEnemy), beside or in place of Flash Freeze.
+      "eternal": {
+        "manaCost": 160,
+        "description": "Ice bursts from the ground where you aim, briefly freezing enemies. Hail falls for four seconds, hurting and slowing enemies in the storm. It never runs out.",
+        "texts": {
+          "fr": { "description": "La glace jaillit du sol là où vous visez et gèle brièvement les ennemis. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête. Il ne s'épuise jamais.", "name": "Tempête de grêle éternelle" },
+          "de": { "description": "Eis bricht aus dem Boden, wo du hinzielst, und friert Gegner kurz ein. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm. Er verbraucht sich nie.", "name": "Ewiger Eissturm" }
+        },
+        "damage": { "ice": 72 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+      }
+    },
+    "cone-of-cold": {
+      "name": "Cone of Cold",
+      "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
+      "texts": {
+        "fr": { "name": "Cône de froid", "description": "Un souffle de froid mortel. Il blesse et ralentit tout ce qui se trouve devant vous, et peut le geler sur place un instant." },
+        "de": { "name": "Kältekegel", "description": "Ein Stoß tödlicher Kälte. Er verletzt und verlangsamt alles vor dir und kann es für einen Moment an Ort und Stelle einfrieren." }
+      },
+      "level": 29,
+      // a frost flash in the hand, the frost bat's snowstorm laid 6 m out along the aim (vfxAhead, 32.37), and the icicle burst on each
+      // foe hit.
+      "cast": { "manaCost": 140, "vfx": "game:VFX_Ability_Casting_Ice" },
+      "delivery": {
+        "type": "cone", "range": 12, "angle": 70,
+        "vfx": "game:Enemy_Bat_Frost_Attack_SnowStorm", "vfxAhead": 6,
+        "effects": [
+          {
+            "vfx": "game:Explosion_Player_Spell_Icicle_Explosion",
+            "damage": { "ice": 110 }, "flinch": "medium",
+            "applies": { "status": "0xa738df45", "seconds": 5 },
+            "then": [ { "chance": 0.25, "applies": "cone-of-cold-freeze" } ]
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 }
+      },
+      "eternal": {
+        "manaCost": 164,
+        "description": "A wide blast of killing cold, harder than the plain spell. It hurts and slows everything in front of you and may freeze it in place. A hit may also freeze a creature solid, and the ice shatters around it when it thaws. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un large souffle de froid mortel, plus puissant que le sort ordinaire. Il blesse et ralentit tout ce qui se trouve devant vous et peut le geler sur place. Un coup peut aussi geler complètement une créature, et la glace vole en éclats autour d'elle quand elle dégèle. Il ne s'épuise jamais.", "name": "Cône de froid éternel" },
+          "de": { "description": "Ein weiter Stoß tödlicher Kälte, stärker als der gewöhnliche Zauber. Er verletzt und verlangsamt alles vor dir und kann es an Ort und Stelle einfrieren. Ein Treffer kann eine Kreatur auch zu festem Eis erstarren lassen, und das Eis zerspringt um sie herum, wenn es taut. Er verbraucht sich nie.", "name": "Ewiger Kältekegel" }
+        },
+        "damage": { "ice": 130 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
+      }
+    },
+    "prismatic-spray": {
+      "name": "Prismatic Spray",
+      "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
+      "texts": {
+        "fr": { "name": "Embruns prismatiques", "description": "Un éventail de couleurs changeantes. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard : feu, glace, foudre, poison ou Brume." },
+        "de": { "name": "Prismatischer Sprühregen", "description": "Ein Fächer wechselnder Farben. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen: Feuer, Eis, Blitz, Gift oder Miasma." }
+      },
+      "level": 37,
+      // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
+      // blocks/looks.json), and on each foe the burst of the element it drew. The game's light flash in the hand alone showed next to
+      // nothing.
+      "cast": { "manaCost": 185, "vfx": "prismatic-flare" },
+      "delivery": {
+        "type": "cone", "range": 15, "angle": 70,
+        "vfx": "prismatic-fan", "vfxAhead": 7,
+        "effects": [
+          {
+            "run": "more-spells.PrismaticRoll",
+            "damage": { "fire": 160 }, "flinch": "medium",
+            "then": [
+              { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_Fireball_1" },
+              { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_IceBolt_1" },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": "game:VFX_Trap_Electro_Impact" },
+              { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" },
+                "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80" },  // the spider ant's acid splash
+              { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" },
+                "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" }
+            ]
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 2 }
+      },
+      "eternal": {
+        "manaCost": 215,
+        "description": "A fan of shifting colours, harder than the plain spell. Each enemy in it is struck by one element chosen at random, and then by lightning as well. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éventail de couleurs changeantes, plus puissant que le sort ordinaire. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard, puis aussi par la foudre. Il ne s'épuise jamais.", "name": "Embruns prismatiques éternels" },
+          "de": { "description": "Ein Fächer wechselnder Farben, stärker als der gewöhnliche Zauber. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen und danach auch noch vom Blitz. Er verbraucht sich nie.", "name": "Ewiger Prismatischer Sprühregen" }
+        },
+        "damage": { "fire": 188 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
+      }
+    },
+    "sunburst": {
+      "name": "Sunburst",
+      "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment.",
+      "texts": {
+        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant." },
+        "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment." }
+      },
+      "level": 46,
+      "cast": { "manaCost": 245, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 8 } } }
+      ],
+      "delivery": {
+        "type": "self",
+        "effects": [
+          { "applies": "sunburst-aura",
+            "area": { "radius": 8, "affects": "enemies", "effects": [
+              { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" }, "applies": "sunburst-stun" }
+            ] } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 2, "Material_T7_LavaPlant_Magma_Gel": 2, "Material_T7_Celesthium_Bar": 1 }
+      },
+      "eternal": {
+        "manaCost": 285,
+        "description": "Searing sunlight pours from you for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second. The first flash stuns them for a moment. It never runs out. Its last enhancement, Healing Light, heals you for each enemy in the light.",
+        "texts": {
+          "fr": { "description": "Une lumière solaire brûlante jaillit de vous pendant 15 secondes : chaque ennemi à moins de 8 mètres brûle et subit 35 dégâts de feu par seconde. Le premier éclat les paralyse un instant. Il ne s'épuise jamais. Sa dernière amélioration, Lumière guérisseuse, vous soigne pour chaque ennemi dans la lumière.", "name": "Éclat du soleil éternel" },
+          "de": { "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment. Er verbraucht sich nie. Seine letzte Aufwertung, Heilendes Licht, heilt dich für jeden Gegner im Licht.", "name": "Ewige Sonnenexplosion" }
+        },
+        "damage": {},
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "sunburst-healing-light" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.sunburst": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
+      }
+    },
+    "false-life": {
+      "name": "False Life", "level": 13,
+      "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it.",
+      "texts": {
+        "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge." },
+        "de": { "name": "Falsches Leben", "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Erneutes Wirken füllt sie wieder auf." }
+      },
+      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "delivery": {
+        "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#f4eedc" }, "applies": "false-life-ward" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 22,
+        "manaCost": 24,
+        "description": "Borrowed vitality soaks the next 30 damage you take, for up to 10 minutes. Casting it again refills it. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Simulacre de vie éternel" },
+          "de": { "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Erneutes Wirken füllt sie wieder auf. Er verbraucht sich nie.", "name": "Ewiges Falsches Leben" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T4", "Perk_Recharge_Health_T4", "Perk_Recharge_Mana_T4", "false-life-vital-surge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.false-life": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 3 } }
+      }
+    },
+    "armor-of-agathys": {
+      "name": "Armor of Agathys", "level": 17,
+      "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it.",
+      "texts": {
+        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge." },
+        "de": { "name": "Rüstung des Agathys", "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird 3 Sekunden lang verlangsamt. Erneutes Wirken füllt sie wieder auf." }
+      },
+      "cast": { "manaCost": 35, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "delivery": {
+        "type": "self",
+        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#8fd3ff" }, "applies": "armor-of-agathys-frost" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T1_Salt": 4 } },
+      "eternal": {
+        "damage": {},
+        "level": 29,
+        "manaCost": 42,
+        "description": "A shell of frost soaks the next 40 damage you take, for up to 10 minutes. While it holds, whoever hits you takes 10 ice damage and is slowed for 3 seconds. Casting it again refills it. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge. Il ne s'épuise jamais.", "name": "Armure d'Agathys éternelle" },
+          "de": { "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird 3 Sekunden lang verlangsamt. Erneutes Wirken füllt sie wieder auf. Er verbraucht sich nie.", "name": "Ewige Rüstung des Agathys" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Resistance_Ice_T1", "Perk_Max_Adder_Health_T5", "armor-of-agathys-hoarfrost" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.armor-of-agathys": 20, "Material_T5_Amethyst": 4, "Material_T5_Obsidian": 3, "Material_T5_ChitinPowder": 3 } }
+      }
+    },
+    "cloudkill": {
+      "name": "Cloudkill", "level": 29,
+      "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower.",
+      "texts": {
+        "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
+        "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
+      },
+      "cast": { "manaCost": 150, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
+        "moves": { "speed": 0.8, "toward": "forward" },
+        "vfx": { "name": "field-cloudkill", "offset": [0, 0.23, 0] },
+        "effects": [ { "damage": { "poison": 18, "flat": true, "maxHealthShare": { "poison": 0.015 }, "maxHealthCap": 12, "boss": { "maxHealthCap": 5 } },
+          "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 2 } },
+      "eternal": {
+        "level": 45,
+        "manaCost": 180,
+        "description": "A wide cloud of poison gas forms ahead of you and slowly rolls forward for 18 seconds. Enemies in it take 18 poison damage a second plus 1.5% of their maximum health (at most 12 more, less on bosses) and move 35% slower. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement. Il ne s'épuise jamais.", "name": "Nuage mortel éternel" },
+          "de": { "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer. Er verbraucht sich nie.", "name": "Ewige Todeswolke" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Resistance_Poison_T1", "Perk_Max_Adder_Mana_T7", "cloudkill-miasma" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.cloudkill": 20, "Material_T7_Moonstone": 4, "Material_T7_Diamond_Dust": 4, "Material_T7_Sparkling_Dust": 3 } }
+      }
+    },
+    "conjure-animals": {
+      "name": "Conjure Animals", "level": 28,
+      "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up.",
+      "texts": {
+        "fr": { "name": "Invocation d'animaux", "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée." },
+        "de": { "name": "Tierbeschwörung", "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen." }
+      },
+      "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
+      "delivery": {
+        "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
+        "max": 2, "onMax": "replaceOldest",
+        // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
+        "vfx": { "name": "field-pack", "offset": [0.75, 0.14, 0] }
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 45,
+        "manaCost": 135,
+        "description": "Two wolves appear in front of you and fight your enemies for 60 seconds. You can call them again once the minute is up. It never runs out.",
+        "texts": {
+          "fr": { "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée. Il ne s'épuise jamais.", "name": "Invocation d'animaux éternelle" },
+          "de": { "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen. Er verbraucht sich nie.", "name": "Ewige Tierbeschwörung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
+      }
+    },
+    "blade-barrier": {
+      "name": "Blade Barrier", "level": 37,
+      "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second.",
+      "texts": {
+        "fr": { "name": "Barrière de lames", "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes." },
+        "de": { "name": "Klingenbarriere", "description": "Ein Ring wirbelnder Schwerter kreist 15 Sekunden lang um dich. Gegner, durch die die Klingen fahren, erleiden jede halbe Sekunde 12 Schnittschaden." }
+      },
+      "cast": { "manaCost": 150, "vfx": { "name": "cast-sparks", "tint": "#d0e0ff" } },
+      "delivery": {
+        "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "blade-barrier-cut", "slot": "chest" } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },
+      "eternal": {
+        "level": 47,
+        "manaCost": 180,
+        "description": "A ring of whirling swords circles you for 15 seconds. Enemies the blades pass through take 12 cut damage every half second. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes. Il ne s'épuise jamais.", "name": "Barrière de lames éternelle" },
+          "de": { "description": "Ein Ring wirbelnder Schwerter kreist 15 Sekunden lang um dich. Gegner, durch die die Klingen fahren, erleiden jede halbe Sekunde 12 Schnittschaden. Er verbraucht sich nie.", "name": "Ewige Klingenbarriere" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Cut_All_Physical_10", "Perk_Resistance_Cut_T1", "Perk_Max_Adder_Health_T7", "blade-barrier-razor-ward" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.blade-barrier": 20, "Material_T7_Moonstone": 3, "Material_T7_Celesthium_Bar": 3, "Material_T7_Sparkling_Dust": 3 } }
+      }
+    },
+    "earthquake": {
+      "name": "Earthquake", "level": 46,
+      "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A hard first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance.",
+      "texts": {
+        "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
+        "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
+      },
+      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
+      "delivery": {
+        "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
+        "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
+        "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
+        "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium",
+                       "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 2.5 } } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 2, "Material_T7_Celesthium_Bar": 2 } },
+      "eternal": {
+        "level": 50,
+        "manaCost": 320,
+        "description": "The ground shakes where you aim, 15 m around, for 10 seconds. A harder first shock hurts enemies and knocks them down, and opens a crater in loose ground where it lands. Every 2 seconds the shaking hurts them and throws them off balance. It never runs out.",
+        "texts": {
+          "fr": { "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse plus violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent. Il ne s'épuise jamais.", "name": "Tremblement de terre éternel" },
+          "de": { "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein härterer erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht. Er verbraucht sich nie.", "name": "Ewiges Erdbeben" }
+        },
+        "damage": { "blunt": 135 },
+        "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_DamageMod_Blunt_All_Physical_10", "Perk_Max_Adder_Health_T7", "Perk_Resistance_Blunt_T1", "earthquake-tremor" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.earthquake": 20, "Material_T7_LavaPlant_Magma_Gel": 6, "Material_T7_Celesthium_Bar": 4, "Material_T7_Sparkling_Dust": 4 } }
+      }
+    },
+    "shape-earth": {
+      "name": "Shape Earth", "level": 6,
+      "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build.",
+      "texts": {
+        "fr": { "name": "Façonnage de la terre", "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire." },
+        "de": { "name": "Erdformung", "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst." }
+      },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
+      "delivery": {
+        "type": "self",
+        "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
+                       "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 3, "Material_T1_Tar": 2, "Material_T1_Bonemeal": 2 } },
+      "eternal": {
+        "damage": {},
+        "level": 16,
+        "manaCost": 12,
+        "description": "Dig out a ball of loose earth 1 m across where you aim, up to 20 m away. It only digs soft ground such as dirt and sand, never raises ground, and will not dig where you may not build. It never runs out.",
+        "texts": {
+          "fr": { "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire. Il ne s'épuise jamais.", "name": "Façonnage de la terre éternel" },
+          "de": { "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst. Er verbraucht sich nie.", "name": "Ewige Erdformung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Mana_T3", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "shape-earth-stone-skin" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.shape-earth": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 4, "Material_T3_Ammoniak_Gland": 3 } }
+      }
+    },
+    "magic-missile": {
+      "name": "Magic Missile", "level": 7, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes.",
+      "texts": {
+        "fr": { "name": "Projectile magique", "description": "Maintenez pour décocher un flot de fléchettes de Brume. Chaque fléchette se verrouille sur l'ennemi que vous visez et le poursuit où qu'il aille." },
+        "de": { "name": "Magisches Geschoss", "description": "Halte gedrückt, um einen Strom aus Miasma-Geschossen zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, und verfolgt ihn, wohin er auch geht." }
+      },
+      "cast": { "manaCost": 12 },
+      "delivery": {
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
+        // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
+        "vfx": "missile-dart",
+        "onImpact": [ { "vfx": "missile-contact" } ],
+        "onHit": [ { "damage": { "shroud": 11 }, "flinch": "veryLight" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
+      "eternal": {
+        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 26, "damage": { "shroud": 16 },
+        "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes. It never runs out.",
+        "texts": {
+          "fr": { "name": "Projectile magique éternel", "description": "Maintenez pour décocher un flot de fléchettes de Brume. Chaque fléchette se verrouille sur l'ennemi que vous visez et le poursuit où qu'il aille. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiges Magisches Geschoss", "description": "Halte gedrückt, um einen Strom aus Miasma-Geschossen zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, und verfolgt ihn, wohin er auch geht. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "magic-missile-extra-dart" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.magic-missile": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } }
+      }
+    },
+    "fire-darts": {
+      "name": "Fire Darts", "level": 13, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of fiery darts. Each dart locks on to the enemy you aim at, chases it down and sets it burning.",
+      "texts": {
+        "fr": { "name": "Fléchettes de feu", "description": "Maintenez pour décocher un flot de fléchettes ardentes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'embrase." },
+        "de": { "name": "Feuergeschosse", "description": "Halte gedrückt, um einen Strom feuriger Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und setzt ihn in Brand." }
+      },
+      "cast": { "manaCost": 15 },
+      "delivery": {
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
+        "vfx": "fire-dart",
+        "onImpact": [ { "vfx": "fire-dart-contact" } ],
+        "onHit": [ { "damage": { "fire": 12 }, "flinch": "veryLight", "applies": { "status": "0x25e2886a", "seconds": 3 } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T1_Tar": 2, "Material_T2_Glow_Dust": 1 } },
+      "eternal": {
+        "name": "Eternal Fire Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 25, "manaCost": 30, "damage": { "fire": 17 },
+        "description": "Hold to loose a stream of fiery darts. Each dart locks on to the enemy you aim at, chases it down and sets it burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes de feu éternelles", "description": "Maintenez pour décocher un flot de fléchettes ardentes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'embrase. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Feuergeschosse", "description": "Halte gedrückt, um einen Strom feuriger Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und setzt ihn in Brand. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "fire-darts-flare" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.fire-darts": 20, "Material_T4_Sulfur": 3, "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1 } }
+      }
+    },
+    "frost-darts": {
+      "name": "Frost Darts", "level": 12, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of frost darts. Each dart locks on to the enemy you aim at, chases it down and chills it, slowing it by half.",
+      "texts": {
+        "fr": { "name": "Fléchettes de givre", "description": "Maintenez pour décocher un flot de fléchettes de givre. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et le refroidit, ce qui le ralentit de moitié." },
+        "de": { "name": "Frostgeschosse", "description": "Halte gedrückt, um einen Strom aus Frostgeschossen zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und unterkühlt ihn, sodass er nur noch halb so schnell ist." }
+      },
+      "cast": { "manaCost": 15 },
+      "delivery": {
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
+        "vfx": "frost-dart",
+        "onImpact": [ { "vfx": "frost-dart-contact" } ],
+        "onHit": [ { "damage": { "ice": 12 }, "flinch": "veryLight", "applies": { "status": "0x5f5d2f5c", "seconds": 2 } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Glow_Dust": 2, "Material_T1_Salt": 2, "Material_T2_Amber": 1 } },
+      "eternal": {
+        "name": "Eternal Frost Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 24, "manaCost": 30, "damage": { "ice": 17 },
+        "description": "Hold to loose a stream of frost darts. Each dart locks on to the enemy you aim at, chases it down and chills it, slowing it by half. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes de givre éternelles", "description": "Maintenez pour décocher un flot de fléchettes de givre. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et le refroidit, ce qui le ralentit de moitié. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Frostgeschosse", "description": "Halte gedrückt, um einen Strom aus Frostgeschossen zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und unterkühlt ihn, sodass er nur noch halb so schnell ist. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Ice_All_Magical_5", "frost-darts-frostbite" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.frost-darts": 20, "Material_T4_Lapislazuli": 3, "Material_T4_Nitrate": 2, "Material_T4_FellMist": 1 } }
+      }
+    },
+    "shocking-darts": {
+      "name": "Shocking Darts", "level": 17, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of crackling darts. Each dart locks on to the enemy you aim at, chases it down and shocks it: it moves slower and lightning hurts it more.",
+      "texts": {
+        "fr": { "name": "Fléchettes électrisantes", "description": "Maintenez pour décocher un flot de fléchettes crépitantes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'électrise : il se déplace plus lentement et la foudre le blesse davantage." },
+        "de": { "name": "Blitzgeschosse", "description": "Halte gedrückt, um einen Strom knisternder Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und schockt ihn: Er bewegt sich langsamer, und Blitze schaden ihm mehr." }
+      },
+      "cast": { "manaCost": 17 },
+      "delivery": {
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
+        "vfx": "shocking-dart",
+        "onImpact": [ { "vfx": "shocking-dart-contact" } ],
+        "onHit": [ { "damage": { "lightning": 14 }, "flinch": "veryLight", "applies": "shocking-darts-shocked" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T3_Fossilized_Bone_Dust": 1 } },
+      "eternal": {
+        "name": "Eternal Shocking Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 30, "manaCost": 34, "damage": { "lightning": 20 },
+        "description": "Hold to loose a stream of crackling darts. Each dart locks on to the enemy you aim at, chases it down and shocks it: it moves slower and lightning hurts it more. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes électrisantes éternelles", "description": "Maintenez pour décocher un flot de fléchettes crépitantes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'électrise : il se déplace plus lentement et la foudre le blesse davantage. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Blitzgeschosse", "description": "Halte gedrückt, um einen Strom knisternder Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und schockt ihn: Er bewegt sich langsamer, und Blitze schaden ihm mehr. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "shocking-darts-chain-spark" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.shocking-darts": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T4_Nitrate": 3 } }
+      }
+    },
+    "venom-darts": {
+      "name": "Venom Darts", "level": 19, "like": "Ammo_T2_Spell_Bone_Channel_lvl15",
+      "description": "Hold to loose a stream of venomous darts. Each dart locks on to the enemy you aim at, chases it down and poisons it for 6 damage a second, for 5 seconds after the last dart.",
+      "texts": {
+        "fr": { "name": "Fléchettes venimeuses", "description": "Maintenez pour décocher un flot de fléchettes venimeuses. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'empoisonne pour 6 dégâts par seconde, pendant 5 secondes après la dernière fléchette." },
+        "de": { "name": "Giftgeschosse", "description": "Halte gedrückt, um einen Strom giftiger Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und vergiftet ihn mit 6 Schaden pro Sekunde, bis 5 Sekunden nach dem letzten Geschoss." }
+      },
+      "cast": { "manaCost": 17 },
+      "delivery": {
+        "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
+        "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
+        "vfx": "venom-dart",
+        "onImpact": [ { "vfx": "venom-dart-contact" } ],
+        "onHit": [ { "damage": { "poison": 9 }, "flinch": "veryLight", "applies": "venom-darts-venom" } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_CorrosiveBlood": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "name": "Eternal Venom Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 32, "manaCost": 34, "damage": { "poison": 13 },
+        "description": "Hold to loose a stream of venomous darts. Each dart locks on to the enemy you aim at, chases it down and poisons it for 6 damage a second, for 5 seconds after the last dart. It never runs out.",
+        "texts": {
+          "fr": { "name": "Fléchettes venimeuses éternelles", "description": "Maintenez pour décocher un flot de fléchettes venimeuses. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'empoisonne pour 6 dégâts par seconde, pendant 5 secondes après la dernière fléchette. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Giftgeschosse", "description": "Halte gedrückt, um einen Strom giftiger Geschosse zu entfesseln. Jedes Geschoss erfasst den Gegner, auf den du zielst, verfolgt ihn und vergiftet ihn mit 6 Schaden pro Sekunde, bis 5 Sekunden nach dem letzten Geschoss. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T3", "Perk_Recharge_Mana_T3", "venom-darts-contagion" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.venom-darts": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
+      }
+    },
+    "eldritch-blast": {
+      "name": "Eldritch Blast", "level": 13,
+      "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back.",
+      "texts": {
+        "fr": { "name": "Décharge occulte", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse." },
+        "de": { "name": "Schauerlicher Strahl", "description": "Ein Strahl aus knisterndem Miasma. Er verletzt, was er trifft, und stößt es zurück." }
+      },
+      "cast": { "manaCost": 52, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "delivery": {
+        "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
+        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        "onHit": [ { "damage": { "shroud": 48 }, "knockback": "big", "flinch": "medium",
+          "vfx": { "name": "impact-rift", "slot": "chest" } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 } },
+      "eternal": {
+        "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 115, "damage": { "shroud": 64 },
+        "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back. It never runs out.",
+        "texts": {
+          "fr": { "name": "Décharge occulte éternelle", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Schauerlicher Strahl", "description": "Ein Strahl aus knisterndem Miasma. Er verletzt, was er trifft, und stößt es zurück. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fog_All_Magical_5", "eldritch-blast-twin-bolt" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.eldritch-blast": 20, "Material_T4_Lapislazuli": 4, "Material_T4_FellMist": 2, "Material_T5_Amethyst": 1 } }
+      }
+    },
+    "scorching-ray": {
+      "name": "Scorching Ray", "level": 16,
+      "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning.",
+      "texts": {
+        "fr": { "name": "Rayon ardent", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase." },
+        "de": { "name": "Sengender Strahl", "description": "Drei Feuerstrahlen fächern sich aus deinem Magierstab auf. Jeder verletzt, was er trifft, und setzt es in Brand." }
+      },
+      "cast": { "manaCost": 80, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "delivery": {
+        "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
+        "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
+        "onHit": [ { "damage": { "fire": 26 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 },
+          "vfx": { "name": "impact-spark", "slot": "chest" } } ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "name": "Eternal Scorching Ray", "level": 31, "manaCost": 145, "damage": { "fire": 32 },
+        "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Rayon ardent éternel", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Sengender Strahl", "description": "Drei Feuerstrahlen fächern sich aus deinem Magierstab auf. Jeder verletzt, was er trifft, und setzt es in Brand. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "scorching-ray-extra-rays" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.scorching-ray": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 4 } }
+      }
+    },
+    "moonbeam": {
+      "name": "Moonbeam", "level": 16,
+      "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it.",
+      "texts": {
+        "fr": { "name": "Rayon de lune", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent." },
+        "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
+      },
+      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground" },
+      "delivery": {
+        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
+        // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
+        "vfx": { "name": "impact-moonbeam", "offset": [0, 0.12, 0] },
+        "effects": [
+          { "damage": { "fire": 20, "flat": true }, "flinch": "none" }
+        ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 3, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "name": "Eternal Moonbeam", "level": 31, "manaCost": 138, "damage": { "mul": 1.5 },
+        "description": "A column of silver-white light falls where you aim and stays for 10 seconds. It burns the foes standing in it. It never runs out.",
+        "texts": {
+          "fr": { "name": "Rayon de lune éternel", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen. Er verbraucht sich nie." }
+        },
+        "onCast": [ { "run": "more-spells.MoonbeamCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "moonbeam-dazzle" } ],
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "moonbeam-dazzling-moonlight" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.moonbeam": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
+      }
+    },
+    "flaming-sphere": {
+      "name": "Flaming Sphere", "level": 17,
+      "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning.",
+      "texts": {
+        "fr": { "name": "Sphère de feu", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase." },
+        "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
+      },
+      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground" },
+      "delivery": {
+        "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
+        "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
+        "vfx": { "name": "flaming-sphere-orb", "offset": [0, 0.8, 0] },
+        "effects": [
+          { "damage": { "fire": 4, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
+        ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 3 } },
+      "eternal": {
+        "name": "Eternal Flaming Sphere", "level": 32, "manaCost": 162, "damage": { "mul": 1.5 },
+        "description": "An orb of fire appears where you aim and rolls after the nearest foe for 15 seconds. It burns the foes it touches and sets them burning. It never runs out.",
+        "texts": {
+          "fr": { "name": "Sphère de feu éternelle", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand. Er verbraucht sich nie." }
+        },
+        "onCast": [ { "run": "more-spells.SphereCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "flaming-sphere-scorch" } ],
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.flaming-sphere": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 5 } }
+      }
+    },
+    "call-lightning": {
+      "name": "Call Lightning", "level": 29,
+      "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe.",
+      "texts": {
+        "fr": { "name": "Appel de la foudre", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis." },
+        "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
+      },
+      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
+      "delivery": {
+        // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
+        // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
+        // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
+        "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 12, "tickEvery": 1.5,
+        "vfx": "call-lightning-strike",
+        "effects": [
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true }, "flinch": "heavy", "vfx": "call-lightning-strike",
+            "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } }
+        ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
+      "eternal": {
+        "name": "Eternal Call Lightning", "level": 44, "manaCost": 245, "damage": { "mul": 1.5 },
+        "description": "A storm gathers over the ground where you aim and lasts 12 seconds. Every 1.5 seconds lightning strikes one foe under it, at random, and stuns the foes right around it for a moment. A roof keeps foes safe. It never runs out.",
+        "texts": {
+          "fr": { "name": "Appel de la foudre éternel", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner. Er verbraucht sich nie." }
+        },
+        "onCast": [ { "run": "more-spells.StormCast" } ],
+        "onHit": [ { "run": "more-spells.LightningFork", "damage": { "lightning": 26, "flat": true }, "flinch": "light", "vfx": "call-lightning-strike",
+          "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } } ],
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
+      }
+    },
+    "wall-of-fire": {
+      "name": "Wall of Fire", "level": 30,
+      "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it.",
+      "texts": {
+        "fr": { "name": "Mur de feu", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent." },
+        "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
+      },
+      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5 },
+      "delivery": {
+        "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
+        "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,
+        "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
+        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
+        "effects": [
+          { "damage": { "fire": 18, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
+        ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 1, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 1 } },
+      "eternal": {
+        "name": "Eternal Wall of Fire", "level": 45, "manaCost": 220, "damage": { "mul": 1.5 },
+        "description": "A wall of fire rises across the ground where you aim, 15 metres from side to side, and burns for 15 seconds. It burns the foes standing in it. It never runs out.",
+        "texts": {
+          "fr": { "name": "Mur de feu éternel", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent. Il ne s'épuise jamais." },
+          "de": { "name": "Ewige Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen. Er verbraucht sich nie." }
+        },
+        "onCast": [ { "run": "more-spells.WallCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "applies": "wall-of-fire-inferno" } ],
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "wall-of-fire-roaring-wall" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.wall-of-fire": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 4, "Material_T6_Aquamarine_Dust": 3 } }
+      }
+    },
+    "meteor-swarm": {
+      "name": "Meteor Swarm", "level": 46,
+      "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",
+      "texts": {
+        "fr": { "name": "Nuée de météores", "description": "Quatre météores tombent du ciel : un là où vous visez, jusqu'à 40 mètres, et trois autour. Chacun brûle les ennemis proches de son point d'impact. Un toit les arrête." },
+        "de": { "name": "Meteoritenschwarm", "description": "Vier Meteore fallen vom Himmel: einer, wo du hinzielst, bis zu 40 Meter entfernt, und drei um ihn herum. Jeder verbrennt die Gegner nahe seinem Einschlag. Ein Dach hält sie auf." }
+      },
+      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "delivery": {
+        "type": "self",
+        "effects": [
+          { "run": "more-spells.MeteorSwarm", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "tint": "#ff8a2aff" } }
+        ]
+      },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 2, "Material_T7_LavaPlant_Magma_Gel": 3, "Material_T7_Celesthium_Bar": 1 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Meteor Swarm", "level": 50, "manaCost": 390,
+        "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them. It never runs out.",
+        "texts": {
+          "fr": { "name": "Nuée de météores éternelle", "description": "Quatre météores tombent du ciel : un là où vous visez, jusqu'à 40 mètres, et trois autour. Chacun brûle les ennemis proches de son point d'impact. Un toit les arrête. Il ne s'épuise jamais." },
+          "de": { "name": "Ewiger Meteoritenschwarm", "description": "Vier Meteore fallen vom Himmel: einer, wo du hinzielst, bis zu 40 Meter entfernt, und drei um ihn herum. Jeder verbrennt die Gegner nahe seinem Einschlag. Ein Dach hält sie auf. Er verbraucht sich nie." }
+        },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "meteor-swarm-fifth-meteor" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.meteor-swarm": 20, "Material_T7_LavaPlant_Magma_Gel": 10, "Material_T7_Celesthium_Bar": 2, "Material_T7_Sparkling_Dust": 3 } }
+      }
+    },
+    "healing-word": {
+      "name": "Healing Word",
+      "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you.",
+      "texts": {
+        "fr": { "name": "Mot de guérison", "description": "Un mot qui soigne l'allié face à vous, jusqu'à 25 m, de 60 points de vie. Sans allié devant vous, il vous soigne." },
+        "de": { "name": "Heilendes Wort", "description": "Ein Wort, das den Verbündeten vor dir, bis zu 25 m entfernt, um 60 Lebenspunkte heilt. Ist kein Verbündeter vor dir, heilt es dich." }
+      },
+      "cast": { "manaCost": 30, "vfx": { "name": "mending-bud", "tint": "#83f3c7" } },
+      "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
+        "effects": [ { "heal": 60, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#85ffca", "size": 1 } } ] },
+      "level": 13,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 15, "manaCost": 36,
+        "description": "A word that mends the ally you face, up to 25 m away, for 60 health. With no ally in front of you, it mends you. It never runs out. Its last enhancement, Safeguard, adds a shield.",
+        "texts": {
+          "fr": { "description": "Un mot qui soigne l'allié face à vous, jusqu'à 25 m, de 60 points de vie. Sans allié devant vous, il vous soigne. Il ne s'épuise jamais. Sa dernière amélioration, Sauvegarde, ajoute un bouclier.", "name": "Mot de guérison éternel" },
+          "de": { "description": "Ein Wort, das den Verbündeten vor dir, bis zu 25 m entfernt, um 60 Lebenspunkte heilt. Ist kein Verbündeter vor dir, heilt es dich. Er verbraucht sich nie. Seine letzte Aufwertung, Schutzwall, fügt einen Schild hinzu.", "name": "Ewiges Heilendes Wort" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "healing-word-safeguard" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.healing-word": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
+    },
+    "mass-healing-word": {
+      "name": "Mass Healing Word",
+      "description": "A word heard by all your side within 15 m, you included: 90 health each.",
+      "texts": {
+        "fr": { "name": "Mot de guérison de groupe", "description": "Un mot entendu par tout votre camp à moins de 15 m, vous compris : 90 points de vie chacun." },
+        "de": { "name": "Massen-Heilendes Wort", "description": "Ein Wort, das deine ganze Seite im Umkreis von 15 m hört, du eingeschlossen: je 90 Lebenspunkte." }
+      },
+      "cast": { "manaCost": 68, "vfx": { "name": "mending-bud", "tint": "#77e6f6" } },
+      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#91efff", "size": 1, "offset": [0, 0.08, 0] },
+        "effects": [ { "heal": 90, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#84efff", "size": 0.92 } } ] },
+      "level": 29,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } },
+      "eternal": {
+        "damage": {},
+        "level": 30, "manaCost": 78,
+        "description": "A word heard by all your side within 15 m, you included: 90 health each. It never runs out. Its last enhancement, Quickening, makes them run faster for a moment.",
+        "texts": {
+          "fr": { "description": "Un mot entendu par tout votre camp à moins de 15 m, vous compris : 90 points de vie chacun. Il ne s'épuise jamais. Sa dernière amélioration, Accélération, les fait courir plus vite un moment.", "name": "Mot de guérison de groupe éternel" },
+          "de": { "description": "Ein Wort, das deine ganze Seite im Umkreis von 15 m hört, du eingeschlossen: je 90 Lebenspunkte. Er verbraucht sich nie. Seine letzte Aufwertung, Beschleunigung, lässt sie für einen Moment schneller laufen.", "name": "Ewiges Massen-Heilendes Wort" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Mana_T5", "Perk_Max_Adder_Health_T5", "mass-healing-word-quickening" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.mass-healing-word": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
+      }
+    },
+    "mass-cure-wounds": {
+      "name": "Mass Cure Wounds",
+      "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding.",
+      "texts": {
+        "fr": { "name": "Soins de groupe", "description": "Tous les membres de votre camp à moins de 10 m, vous compris, récupèrent 180 points de vie et cessent de saigner." },
+        "de": { "name": "Massenheilung", "description": "Alle auf deiner Seite im Umkreis von 10 m, du eingeschlossen, werden um 180 Lebenspunkte geheilt und hören auf zu bluten." }
+      },
+      "cast": { "manaCost": 95, "vfx": { "name": "mending-bud", "tint": "#ffdfa1" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffd998", "size": 0.66667, "offset": [0, 0.08, 0] },
+        "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
+          "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffdea1", "size": 1.19 } } ] },
+      "level": 37,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } },
+      "eternal": {
+        "damage": {},
+        "level": 38, "manaCost": 110,
+        "description": "Everyone on your side within 10 m, you included, is healed 180 health and stops bleeding. It never runs out. Its last enhancement, Purge, also cleanses poison and burning.",
+        "texts": {
+          "fr": { "description": "Tous les membres de votre camp à moins de 10 m, vous compris, récupèrent 180 points de vie et cessent de saigner. Il ne s'épuise jamais. Sa dernière amélioration, Purge, purifie aussi du poison et des brûlures.", "name": "Soins de groupe éternels" },
+          "de": { "description": "Alle auf deiner Seite im Umkreis von 10 m, du eingeschlossen, werden um 180 Lebenspunkte geheilt und hören auf zu bluten. Er verbraucht sich nie. Seine letzte Aufwertung, Läuterung, reinigt auch von Gift und Verbrennung.", "name": "Ewige Massenheilung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_2", "Perk_Recharge_Health_T6", "Perk_Max_Adder_Health_T6", "mass-cure-wounds-purge" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.mass-cure-wounds": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Green_Vitriol_Dust": 10, "Material_T6_Aquamarine_Dust": 4 } }
+      }
+    },
+    "healing-grove": {
+      "name": "Healing Grove",
+      "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second).",
+      "texts": {
+        "fr": { "name": "Bosquet guérisseur", "description": "Faites pousser un large bosquet guérisseur sur le sol choisi pendant 12 secondes. Vous et vos alliés récupérez 16 points de vie par seconde à l'intérieur, plus 1 pour chaque tranche de 5 points de votre Intelligence (40 par seconde au maximum)." },
+        "de": { "name": "Heilhain", "description": "Lass auf dem gewählten Boden 12 Sekunden lang einen weiten Heilhain wachsen. Du und deine Verbündeten erhaltet darin jede Sekunde 16 Lebenspunkte zurück, plus 1 für je 5 Punkte deiner Intelligenz (höchstens 40 pro Sekunde)." }
+      },
+      "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
+      "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
+        "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
+        "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
+      "level": 23,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 27, "manaCost": 72,
+        "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second). It never runs out. Its last enhancement, Balm, also stops bleeding.",
+        "texts": {
+          "fr": { "description": "Faites pousser un large bosquet guérisseur sur le sol choisi pendant 12 secondes. Vous et vos alliés récupérez 16 points de vie par seconde à l'intérieur, plus 1 pour chaque tranche de 5 points de votre Intelligence (40 par seconde au maximum). Il ne s'épuise jamais. Sa dernière amélioration, Baume, arrête aussi les saignements.", "name": "Bosquet guérisseur éternel" },
+          "de": { "description": "Lass auf dem gewählten Boden 12 Sekunden lang einen weiten Heilhain wachsen. Du und deine Verbündeten erhaltet darin jede Sekunde 16 Lebenspunkte zurück, plus 1 für je 5 Punkte deiner Intelligenz (höchstens 40 pro Sekunde). Er verbraucht sich nie. Seine letzte Aufwertung, Balsam, stillt auch Blutungen.", "name": "Ewiger Heilhain" }
+        },
+        "onCast": [ { "run": "more-spells.GroveCast" } ],
+        "onHit": [ { "run": "more-spells.ZoneSignature", "cleanses": [ "bleed" ] } ],
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "healing-grove-balm" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.healing-grove": 20, "Material_T4_Lapislazuli": 15, "Material_T4_FellMist": 3 } }
+      }
+    },
+    "resurrection": {
+      "name": "Resurrection",
+      "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. With no downed ally in reach, it says so and the charge comes back.",
+      "texts": {
+        "fr": { "name": "Résurrection", "description": "Relevez l'allié à terre le plus proche à moins de 30 m avec la moitié de sa santé, et avec votre temps de Brume, votre chaleur et votre souffle. Pendant les 6 secondes qui suivent, il subit moitié moins de dégâts. Si aucun allié à terre n'est à portée, le sort vous le dit et la charge vous est rendue." },
+        "de": { "name": "Auferstehung", "description": "Belebe den nächsten niedergestreckten Verbündeten im Umkreis von 30 m mit der Hälfte seiner Gesundheit wieder, mit deiner Miasma-Zeit, deiner Wärme und deinem Atem. In den 6 Sekunden danach erleidet er nur halben Schaden. Ist kein niedergestreckter Verbündeter in Reichweite, sagt der Zauber es dir, und die Ladung kommt zurück." }
+      },
+      "cast": { "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#ffe9a8" } },
+      "delivery": { "type": "self",
+        "effects": [ { "run": "more-spells.Resurrect", "vfx": { "name": "mending-wave", "tint": "#ffe3a0", "size": 0.5, "offset": [0, 0.08, 0] } } ] },
+      "level": 25,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 3, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 27, "manaCost": 75,
+        "description": "Raise the nearest downed ally within 30 m at half their health, with your Shroud time, warmth and breath. For 6 seconds after, they take half damage. It never runs out. Its last enhancement, Mass Revival, raises every downed ally in reach.",
+        "texts": {
+          "fr": { "description": "Relevez l'allié à terre le plus proche à moins de 30 m avec la moitié de sa santé, et avec votre temps de Brume, votre chaleur et votre souffle. Pendant les 6 secondes qui suivent, il subit moitié moins de dégâts. Il ne s'épuise jamais. Sa dernière amélioration, Résurrection de masse, relève tous les alliés à terre à portée.", "name": "Résurrection éternelle" },
+          "de": { "description": "Belebe den nächsten niedergestreckten Verbündeten im Umkreis von 30 m mit der Hälfte seiner Gesundheit wieder, mit deiner Miasma-Zeit, deiner Wärme und deinem Atem. In den 6 Sekunden danach erleidet er nur halben Schaden. Er verbraucht sich nie. Seine letzte Aufwertung, Massenauferstehung, belebt jeden niedergestreckten Verbündeten in Reichweite wieder.", "name": "Ewige Auferstehung" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Skill_Level_Mage_Healer_1", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "resurrection-mass-revival" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.resurrection": 20, "Material_T4_Lapislazuli": 12, "Material_T4_FellMist": 4, "Material_T4_Nitrate": 6 } }
+      }
+    },
+    "bless": {
+      "name": "Bless",
+      "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken.",
+      "texts": {
+        "fr": { "name": "Bénédiction", "description": "Votre camp à moins de 10 m, vous compris, est béni pendant une minute : 10 % de dégâts en plus et 20 % de dégâts subis en moins." },
+        "de": { "name": "Segen", "description": "Deine Seite im Umkreis von 10 m, du eingeschlossen, wird eine Minute lang gesegnet: 10 % mehr Schaden und 20 % weniger erlittener Schaden." }
+      },
+      "cast": { "manaCost": 44, "vfx": { "name": "mending-bud", "tint": "#ffbe60" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffae54", "size": 0.66667, "offset": [0, 0.08, 0] },
+        "effects": [ { "applies": "bless-blessing" } ] },
+      "level": 14,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 1, "Material_T2_CorruptedBoarTusk": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 15, "manaCost": 52,
+        "description": "Your side within 10 m, you included, is blessed for a minute: 10% more damage and 20% less damage taken. It never runs out. Its last enhancement, Fortune, adds critical strike chance.",
+        "texts": {
+          "fr": { "description": "Votre camp à moins de 10 m, vous compris, est béni pendant une minute : 10 % de dégâts en plus et 20 % de dégâts subis en moins. Il ne s'épuise jamais. Sa dernière amélioration, Fortune, ajoute des chances de coup critique.", "name": "Bénédiction éternelle" },
+          "de": { "description": "Deine Seite im Umkreis von 10 m, du eingeschlossen, wird eine Minute lang gesegnet: 10 % mehr Schaden und 20 % weniger erlittener Schaden. Er verbraucht sich nie. Seine letzte Aufwertung, Glück, erhöht die Chance auf kritische Treffer.", "name": "Ewiger Segen" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Health_T2", "Perk_Increase_Crit_Chance_Magic_2", "bless-fortune" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.bless": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
+    },
+    "hunters-mark": {
+      "name": "Hunter's Mark",
+      "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana.",
+      "texts": {
+        "fr": { "name": "Marque du chasseur", "description": "Marque ce que touche le trait pendant 30 secondes : la cible subit 20 % de dégâts en plus, et si elle meurt marquée, vous récupérez 10 points de mana." },
+        "de": { "name": "Mal des Jägers", "description": "Markiert, was der Bolzen trifft, 30 Sekunden lang: Das Ziel erleidet 20 % mehr Schaden, und stirbt es markiert, erhältst du 10 Mana zurück." }
+      },
+      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#87dc65" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "vfx": "game:Projectile_Player_ArrowT2_Flare", "homing": { "turnSpeed": 60 },
+        "onHit": [ { "run": "more-spells.HuntersMarkApply", "applies": "hunters-mark-mark" } ] },
+      "level": 14,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T2_Amber": 2, "Material_T2_CorruptedBoarTusk": 2, "Material_T2_Glow_Dust": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 15, "manaCost": 35,
+        "description": "Marks what the bolt strikes for 30 seconds: it takes 20% more damage, and if it dies marked you regain 10 mana. It never runs out. Its last enhancement, Quarry, gives stamina back too.",
+        "texts": {
+          "fr": { "description": "Marque ce que touche le trait pendant 30 secondes : la cible subit 20 % de dégâts en plus, et si elle meurt marquée, vous récupérez 10 points de mana. Il ne s'épuise jamais. Sa dernière amélioration, Gibier, rend aussi de l'endurance.", "name": "Marque du chasseur éternelle" },
+          "de": { "description": "Markiert, was der Bolzen trifft, 30 Sekunden lang: Das Ziel erleidet 20 % mehr Schaden, und stirbt es markiert, erhältst du 10 Mana zurück. Er verbraucht sich nie. Seine letzte Aufwertung, Beute, gibt auch Ausdauer zurück.", "name": "Ewiges Mal des Jägers" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "hunters-mark-quarry" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.hunters-mark": 20, "Material_T2_Glow_Dust": 8, "Material_T2_Amber": 10 } }
+      }
+    },
+    "searing-strike": {
+      "name": "Searing Strike",
+      "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds.",
+      "texts": {
+        "fr": { "name": "Frappe ardente", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 10 dégâts de feu et embrase la cible : 4 dégâts de feu par seconde pendant 4 secondes." },
+        "de": { "name": "Sengender Schlag", "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 10 Feuerschaden hinzu und setzt das Ziel in Brand: 4 Feuerschaden pro Sekunde, 4 Sekunden lang." }
+      },
+      "cast": { "manaCost": 48, "chargeSeconds": 0.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
+      "level": 16,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 17, "manaCost": 56,
+        "description": "For 12 seconds, every melee or ranged hit adds 10 fire damage and sets the target burning: 4 fire a second for 4 seconds. It never runs out. Its last enhancement, Spreading Flame, spreads the burning.",
+        "texts": {
+          "fr": { "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 10 dégâts de feu et embrase la cible : 4 dégâts de feu par seconde pendant 4 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Flamme propagée, propage l'embrasement.", "name": "Frappe ardente éternelle" },
+          "de": { "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 10 Feuerschaden hinzu und setzt das Ziel in Brand: 4 Feuerschaden pro Sekunde, 4 Sekunden lang. Er verbraucht sich nie. Seine letzte Aufwertung, Übergreifende Flamme, lässt den Brand übergreifen.", "name": "Ewiger Sengender Schlag" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Fire_T1", "searing-strike-spread" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.searing-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
+    },
+    "thunder-strike": {
+      "name": "Thunder Strike",
+      "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back.",
+      "texts": {
+        "fr": { "name": "Frappe tonitruante", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 15 dégâts de foudre et repousse la cible." },
+        "de": { "name": "Donnernder Schlag", "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 15 Blitzschaden hinzu und stößt das Ziel zurück." }
+      },
+      "cast": { "manaCost": 44, "chargeSeconds": 0.5, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "delivery": { "type": "self",
+        "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
+      "level": 17,
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
+      "eternal": {
+        "damage": {},
+        "level": 17, "manaCost": 52,
+        "description": "For 12 seconds, every melee or ranged hit adds 15 lightning damage and pushes the target back. It never runs out. Its last enhancement, Arc, sends lightning to the foes around it.",
+        "texts": {
+          "fr": { "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 15 dégâts de foudre et repousse la cible. Il ne s'épuise jamais. Sa dernière amélioration, Arc, envoie la foudre aux ennemis autour d'elle.", "name": "Frappe tonitruante éternelle" },
+          "de": { "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 15 Blitzschaden hinzu und stößt das Ziel zurück. Er verbraucht sich nie. Seine letzte Aufwertung, Lichtbogen, schickt Blitze zu den Gegnern um das Ziel herum.", "name": "Ewiger Donnernder Schlag" }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T3", "Perk_Recharge_Mana_T3", "Perk_Resistance_Lightning_T1", "thunder-strike-arc" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.thunder-strike": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 10 } }
+      }
+    },
+    "chill-touch": {
+      "name": "Chill Touch",
+      "description": "A ghostly hand of shroud strikes what you aim at. For six seconds, heals on the target do half as much.",
+      "texts": {
+        "fr": { "name": "Contact glacial", "description": "Une main spectrale de Brume frappe ce que vous visez. Pendant six secondes, les soins sur la cible sont deux fois moins efficaces." },
+        "de": { "name": "Kalte Hand", "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst. Sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark." }
+      },
+      "level": 8,
+      "cast": { "manaCost": 36, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "delivery": {
+        "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
+        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        "onHit": [
+          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-withered",
+            "vfx": { "name": "impact-grasp", "slot": "chest" } }
+        ],
+        "onImpact": [ { "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Bonemeal": 2, "Material_T1_Salt": 1 }
+      },
+      "eternal": {
+        "manaCost": 42,
+        "description": "A ghostly hand of shroud strikes what you aim at, harder than the plain spell, and heals on the target do half as much for six seconds. A kill gives you back a little health. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort ordinaire, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
+          "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der gewöhnliche Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
+        },
+        "damage": { "shroud": 38 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
+      }
+    },
+    "heat-metal": {
+      "name": "Heat Metal",
+      "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, a hit of fire each second, and one time in four the metal grows too hot to hold: the enemy can't attack for 4 seconds.",
+      "texts": {
+        "fr": { "name": "Métal chauffé", "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, avec des dégâts de feu chaque seconde, et une fois sur quatre le métal devient trop chaud pour être tenu : l'ennemi ne peut plus attaquer pendant 4 secondes." },
+        "de": { "name": "Glühendes Metall", "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, jede Sekunde ein Feuertreffer, und in einem von vier Fällen wird das Metall zu heiß zum Halten: Der Gegner kann 4 Sekunden lang nicht angreifen." }
+      },
+      "level": 16,
+      "cast": { "manaCost": 68, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "delivery": {
+        "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": "game:Projectile_Player_Wand_Fire_Heavy_Piercing",
+        "onHit": [
+          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch",
+            "vfx": { "name": "impact-forge", "slot": "rightHand" } },
+          { "chance": 0.25, "applies": "heat-metal-disarmed", "vfx": { "name": "heat-metal-clatter", "slot": "rightHand" } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T3_Fossilized_Bone_Dust": 1 }
+      },
+      "eternal": {
+        "manaCost": 80,
+        "description": "A bolt that sets the target's metal glowing. It burns hard for ten seconds, one time in four the enemy can't attack for 4 seconds, and the heat jumps to enemies within 5 metres. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, une fois sur quatre l'ennemi ne peut plus attaquer pendant 4 secondes, et la chaleur bondit sur les ennemis à moins de 5 mètres. Il ne s'épuise jamais.", "name": "Métal chauffé éternel" },
+          "de": { "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, in einem von vier Fällen kann der Gegner 4 Sekunden lang nicht angreifen, und die Hitze springt auf Gegner im Umkreis von 5 Metern über. Er verbraucht sich nie.", "name": "Ewiges Glühendes Metall" }
+        },
+        "damage": { "fire": 30 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
+      }
+    },
+    "void-hunger": {
+      "name": "Void Hunger",
+      "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed.",
+      "texts": {
+        "fr": { "name": "Faim du néant", "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti." },
+        "de": { "name": "Hunger der Leere", "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt." }
+      },
+      "level": 30,
+      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
+        "vfx": "field-void",
+        "effects": [
+          {
+            "damage": { "ice": 10, "shroud": 14, "flat": true }, "flinch": "none",
+            "applies": "void-hunger-drag"
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T3_ShroudAdhesive": 2, "Material_T5_ChitinPowder": 1 }
+      },
+      // Its ticks are flat, so the twin's strength is the bonus (shroud and ice magic) and its perks, not a bigger number on the zone.
+      "eternal": {
+        "manaCost": 195,
+        "description": "Starving darkness covers the chosen ground for ten seconds. Everything in it takes cold and shroud damage and is slowed. Holding it makes your shroud and ice magic stronger, and its kills give you some mana back. It never runs out.",
+        "texts": {
+          "fr": { "description": "Des ténèbres affamées couvrent le sol choisi pendant dix secondes. Tout ce qui s'y trouve subit des dégâts de glace et de Brume, et est ralenti. Le tenir renforce votre magie de Brume et de glace, et ses mises à mort vous rendent un peu de mana. Il ne s'épuise jamais.", "name": "Faim du néant éternelle" },
+          "de": { "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt. Solange du ihn hältst, wird deine Miasma- und Eismagie stärker, und seine Todesstöße geben dir etwas Mana zurück. Er verbraucht sich nie.", "name": "Ewiger Hunger der Leere" }
+        },
+        "bonus": { "magic-shroud-damage": 0.25, "magic-ice-damage": 0.25 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Mana_Cost_Mod_5", "void-hunger-feast" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.void-hunger": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
+      }
+    },
+    "disintegrate": {
+      "name": "Disintegrate",
+      "description": "A thin red ray that unmakes what it strikes. One hit does enormous shroud damage, and what it kills crumbles to dust. Where it hits soft ground away from bases, it blasts out a small hole.",
+      "texts": {
+        "fr": { "name": "Désintégration", "description": "Un fin rayon rouge qui défait ce qu'il frappe. Un seul coup inflige d'énormes dégâts de Brume, et ce qu'il tue tombe en poussière. Là où il touche un sol meuble loin des bases, il creuse un petit trou." },
+        "de": { "name": "Auflösung", "description": "Ein dünner roter Strahl, der auflöst, was er trifft. Ein Treffer verursacht enormen Miasmaschaden, und was er tötet, zerfällt zu Staub. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein." }
+      },
+      "level": 38,
+      "cast": { "manaCost": 195, "vfx": { "name": "cast-filament", "tint": "#ff4838" } },
+      "delivery": {
+        // a bolt too quick to follow (50 m in a quarter second), the fire wand's piercing streak turned red; where it stops, the red ray is
+        // drawn back to the caster (DisintegrateRay) with a red flash
+        "type": "projectile", "speed": 200, "gravity": 0, "range": 50,
+        "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff2a2a" },
+        "onHit": [
+          { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 190 }, "flinch": "heavy" }
+        ],
+        "onImpact": [
+          { "vfx": "disintegrate-impact", "run": "more-spells.DisintegrateRay" },
+          { "run": "more-spells.DisintegrateDig", "dig": { "radius": 1, "strength": "soft" } }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 3, "Material_T6_Aquamarine_Dust": 1 }
+      },
+      "eternal": {
+        "manaCost": 235,
+        "description": "A thin red ray that unmakes what it strikes, harder than the plain spell. What it kills crumbles to dust and gives you mana back. Where it hits soft ground away from bases, it blasts out a small hole. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort ordinaire. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
+          "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der gewöhnliche Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
+        },
+        "damage": { "shroud": 225 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
+      }
+    },
+    "circle-of-death": {
+      "name": "Circle of Death",
+      "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends.",
+      "texts": {
+        "fr": { "name": "Cercle de mort", "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis." },
+        "de": { "name": "Todeskreis", "description": "Eine Welle des Todes breitet sich in einem riesigen Kreis um dich aus. Sie reißt mit Miasmaschaden an jedem Gegner darin und verschont deine Freunde." }
+      },
+      "level": 47,
+      "cast": { "manaCost": 260, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "onCast": [
+        { "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 18, "color": "#7a3cffff" } } }
+      ],
+      "delivery": {
+        "type": "around", "radius": 18, "affects": "enemies",
+        "effects": [ { "damage": { "shroud": 175 }, "flinch": "heavy", "vfx": { "name": "impact-soul", "slot": "chest" } } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T7_Moonstone": 2, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 }
+      },
+      "eternal": {
+        "manaCost": 305,
+        "description": "A wave of death washes out in a huge circle around you. It tears at every enemy in it with shroud damage and spares your friends. A kill sends a second, smaller wave out from the body. It never runs out.",
+        "texts": {
+          "fr": { "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis. Une mise à mort lance une seconde vague, plus petite, depuis le corps. Il ne s'épuise jamais.", "name": "Cercle de mort éternel" },
+          "de": { "description": "Eine Welle des Todes breitet sich in einem riesigen Kreis um dich aus. Sie reißt mit Miasmaschaden an jedem Gegner darin und verschont deine Freunde. Ein Todesstoß schickt eine zweite, kleinere Welle vom Körper aus. Er verbraucht sich nie.", "name": "Ewiger Todeskreis" }
+        },
+        "damage": { "shroud": 205 },
+        "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
+      }
+    },
+    "thorn-lash": {
+      "name": "Thorn Lash", "level": 8,
+      "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
+      "texts": {
+        "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." },
+        "de": { "name": "Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran." }
+      },
+      "cast": { "manaCost": 38, "vfx": "spore-release" },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
+        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
+          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
+      "eternal": {
+        "name": "Eternal Thorn Lash", "level": 18, "manaCost": 44,
+        "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you. It never runs out. Its last enhancement, Barbed Hide, roots whoever hits you for a moment.",
+        "texts": {
+          "fr": { "name": "Fouet d'épines éternel", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous. Il ne s'épuise jamais. Sa dernière amélioration, Peau barbelée, immobilise un instant quiconque vous frappe." },
+          "de": { "name": "Ewige Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran. Er verbraucht sich nie. Seine letzte Aufwertung, Stachelhaut, hält jeden, der dich trifft, kurz fest." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "thorn-lash-barbed-hide" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.thorn-lash": 20, "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 4 } }
+      }
+    },
+    "gust-of-wind": {
+      "name": "Gust of Wind", "level": 15,
+      "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage.",
+      "texts": {
+        "fr": { "name": "Bourrasque", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât." },
+        "de": { "name": "Windstoß", "description": "Ein starker Windstoß bläst 12 Meter vor dir hinaus und stößt Gegner zurück. Er verursacht keinen Schaden." }
+      },
+      "cast": { "manaCost": 16, "vfx": "gust-thread" },
+      "delivery": { "type": "cone", "range": 12, "angle": 70,
+        "vfxAhead": 3.5, "vfx": { "name": "field-gust", "offset": [0, 0.65, 0] },
+        "effects": [ { "knockback": "veryBig", "flinch": "heavy",
+          "vfx": { "name": "field-wake", "offset": [0, 0.75, 0] } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Gust of Wind", "level": 25, "manaCost": 20,
+        "description": "A strong gust blows out 12 metres in front of you and knocks enemies back. It does no damage. It never runs out. Its last enhancement, Gale Ward, blows back whoever hits you.",
+        "texts": {
+          "fr": { "name": "Bourrasque éternelle", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât. Il ne s'épuise jamais. Sa dernière amélioration, Garde du vent, repousse quiconque vous frappe." },
+          "de": { "name": "Ewiger Windstoß", "description": "Ein starker Windstoß bläst 12 Meter vor dir hinaus und stößt Gegner zurück. Er verursacht keinen Schaden. Er verbraucht sich nie. Seine letzte Aufwertung, Sturmwehr, stößt jeden zurück, der dich trifft." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T3", "Perk_Max_Adder_Stamina_T3", "Perk_Max_Adder_Health_T3", "gust-of-wind-gale-ward" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.gust-of-wind": 20, "Material_T3_Bronze_Bar": 3, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Feather": 6 } }
+      }
+    },
+    "hold-person": {
+      "name": "Hold Person", "level": 25,
+      "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move.",
+      "texts": {
+        "fr": { "name": "Immobilisation de personne", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger." },
+        "de": { "name": "Personenbann", "description": "Ein Bolzen, der alles, was er trifft, 4 Sekunden lang festhält: Eine Kreatur steht da und tut nichts, ein Spieler kann sich nicht bewegen." }
+      },
+      "cast": { "manaCost": 38, "vfx": { "name": "cast-filament", "tint": "#f2476a" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
+        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Hold Person", "level": 34, "manaCost": 46,
+        "description": "A bolt that holds whatever it strikes still for 4 seconds: a creature stands and does nothing, a player cannot move. It never runs out. Its last enhancement, Numbing Touch, sometimes holds whoever hits you.",
+        "texts": {
+          "fr": { "name": "Immobilisation de personne éternelle", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger. Il ne s'épuise jamais. Sa dernière amélioration, Toucher engourdissant, immobilise parfois quiconque vous frappe." },
+          "de": { "name": "Ewiger Personenbann", "description": "Ein Bolzen, der alles, was er trifft, 4 Sekunden lang festhält: Eine Kreatur steht da und tut nichts, ein Spieler kann sich nicht bewegen. Er verbraucht sich nie. Seine letzte Aufwertung, Betäubende Berührung, hält manchmal jeden fest, der dich trifft." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Mana_T4", "Perk_Increase_Crit_Chance_Magic_4", "hold-person-numbing-touch" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.hold-person": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 3 } }
+      }
+    },
+    "slow": {
+      "name": "Slow", "level": 21,
+      "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds.",
+      "texts": {
+        "fr": { "name": "Lenteur", "description": "Le temps ralentit sur le sol que vous visez. Les ennemis pris dedans se déplacent 50 % plus lentement pendant 15 secondes." },
+        "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
+      },
+      "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
+      "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
+        "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
+        "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 6, "Material_T4_Nitrate": 4 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Slow", "level": 31, "manaCost": 48,
+        "description": "Time slows on the ground where you aim. Enemies caught in it move 50% slower for 15 seconds. It never runs out. Its last enhancement, Borrowed Time, makes your spells charge faster.",
+        "texts": {
+          "fr": { "name": "Lenteur éternelle", "description": "Le temps ralentit sur le sol que vous visez. Les ennemis pris dedans se déplacent 50 % plus lentement pendant 15 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Temps emprunté, fait se charger vos sorts plus vite." },
+          "de": { "name": "Ewige Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer. Er verbraucht sich nie. Seine letzte Aufwertung, Geborgte Zeit, lässt deine Zauber schneller aufladen." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
+      }
+    },
+    "longstrider": {
+      "name": "Longstrider", "level": 6,
+      "description": "Your stride lengthens. You move 15% faster for 10 minutes.",
+      "texts": {
+        "fr": { "name": "Grande foulée", "description": "Votre foulée s'allonge. Vous vous déplacez 15 % plus vite pendant 10 minutes." },
+        "de": { "name": "Großer Schritt", "description": "Dein Schritt wird länger. Du bewegst dich 10 Minuten lang um 15 % schneller." }
+      },
+      "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "offset": [0, 0.17, 0] }, "applies": "longstrider-stride" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Longstrider", "level": 16, "manaCost": 14,
+        "description": "Your stride lengthens. You move 15% faster for 10 minutes. It never runs out. Its last enhancement, Easy Breath, makes sprinting cost less stamina.",
+        "texts": {
+          "fr": { "name": "Grande foulée éternelle", "description": "Votre foulée s'allonge. Vous vous déplacez 15 % plus vite pendant 10 minutes. Il ne s'épuise jamais. Sa dernière amélioration, Souffle aisé, rend le sprint moins coûteux en endurance." },
+          "de": { "name": "Ewiger Großer Schritt", "description": "Dein Schritt wird länger. Du bewegst dich 10 Minuten lang um 15 % schneller. Er verbraucht sich nie. Seine letzte Aufwertung, Leichter Atem, lässt Sprinten weniger Ausdauer kosten." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Stamina_T2", "Perk_Max_Adder_Health_T2", "longstrider-easy-breath" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.longstrider": 20, "Material_T2_Amber": 10, "Material_T2_Glow_Dust": 8 } }
+      }
+    },
+    "feather-fall": {
+      "name": "Feather Fall", "level": 7,
+      "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall.",
+      "texts": {
+        "fr": { "name": "Feuille morte", "description": "Vous et vos amis à moins de dix mètres tombez comme des plumes pendant une minute et ne subissez aucun dégât de chute." },
+        "de": { "name": "Federfall", "description": "Du und deine Freunde im Umkreis von zehn Metern fallt eine Minute lang wie Federn und erleidet keinen Fallschaden." }
+      },
+      "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends",
+        "effects": [ { "vfx": { "name": "field-feathers", "offset": [0, 1.28, 0] }, "applies": "feather-fall-ward" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Salt": 4, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Feather Fall", "level": 17, "manaCost": 15,
+        "description": "You and your friends within ten metres fall like feathers for a minute and take no damage from a fall. It never runs out. Its last enhancement, Light Step, makes climbing cost less stamina.",
+        "texts": {
+          "fr": { "name": "Feuille morte éternelle", "description": "Vous et vos amis à moins de dix mètres tombez comme des plumes pendant une minute et ne subissez aucun dégât de chute. Il ne s'épuise jamais. Sa dernière amélioration, Pas léger, rend l'escalade moins coûteuse en endurance." },
+          "de": { "name": "Ewiger Federfall", "description": "Du und deine Freunde im Umkreis von zehn Metern fallt eine Minute lang wie Federn und erleidet keinen Fallschaden. Er verbraucht sich nie. Seine letzte Aufwertung, Leichter Schritt, lässt Klettern weniger Ausdauer kosten." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Max_Adder_Health_T2", "Perk_Max_Adder_Stamina_T2", "Perk_Recharge_Mana_T2", "feather-fall-light-step" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.feather-fall": 20, "Material_T2_Amber": 8, "Material_T2_CorruptedBoarTusk": 3 } }
+      }
+    },
+    "haste": {
+      "name": "Haste", "level": 23,
+      "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds.",
+      "texts": {
+        "fr": { "name": "Hâte", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes." },
+        "de": { "name": "Hast", "description": "Du bewegst dich, schlägst und schießt 30 Sekunden lang um 30 % schneller. Endet der Zauber, bist du erschöpft und bewegst dich 5 Sekunden lang um 30 % langsamer." }
+      },
+      "cast": { "manaCost": 48, "vfx": { "name": "cast-filament", "tint": "#ffa85c" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "impact-clap", "size": 0.35, "tint": "#ffad4a", "offset": [0, 0.18, 0] }, "applies": "haste-quickened" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Haste", "level": 33, "manaCost": 56,
+        "description": "You move, swing and shoot 30% faster for 30 seconds. When the spell ends you are drained and move 30% slower for 5 seconds. It never runs out. Its last enhancement, Quick Feet, makes your sprint faster.",
+        "texts": {
+          "fr": { "name": "Hâte éternelle", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Pieds légers, accélère votre sprint." },
+          "de": { "name": "Ewige Hast", "description": "Du bewegst dich, schlägst und schießt 30 Sekunden lang um 30 % schneller. Endet der Zauber, bist du erschöpft und bewegst dich 5 Sekunden lang um 30 % langsamer. Er verbraucht sich nie. Seine letzte Aufwertung, Flinke Füße, macht deinen Sprint schneller." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Stamina_T4", "Perk_Max_Adder_Stamina_T4", "Perk_Skill_Level_Mage_QuickCharge_1", "haste-quick-feet" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.haste": 20, "Material_T4_Lapislazuli": 10, "Material_T4_Sulfur": 6, "Material_T4_Nitrate": 4 } }
+      }
+    },
+    "fly": {
+      "name": "Fly", "level": 37,
+      "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying; elsewhere you get the spell back.",
+      "texts": {
+        "fr": { "name": "Vol", "description": "Vous volez pendant 30 secondes : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas jusqu'à 10 secondes après la fin. Ne fonctionne que sur les serveurs qui autorisent le vol ; ailleurs, le sort vous est rendu." },
+        "de": { "name": "Fliegen", "description": "Du fliegst 30 Sekunden lang: Halte Springen, um aufzusteigen, und Schleichen, um sanft zu sinken (schneller beim Sprinten). Stürze verletzen dich bis 10 Sekunden nach dem Ende nicht. Funktioniert nur auf Servern, die Fliegen erlauben; anderswo bekommst du den Zauber zurück." }
+      },
+      "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Fly", "level": 44, "manaCost": 88,
+        "description": "You fly for 30 seconds: hold jump to rise and sneak to sink, gently (faster while sprinting). Falls don't hurt you until 10 seconds after it ends. Only works on servers that allow flying. It never runs out. Its last enhancement, Wind Rider, makes gliding cost less stamina.",
+        "texts": {
+          "fr": { "name": "Vol éternel", "description": "Vous volez pendant 30 secondes : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas jusqu'à 10 secondes après la fin. Ne fonctionne que sur les serveurs qui autorisent le vol. Il ne s'épuise jamais. Sa dernière amélioration, Chevaucheur des vents, rend le vol plané moins coûteux en endurance." },
+          "de": { "name": "Ewiges Fliegen", "description": "Du fliegst 30 Sekunden lang: Halte Springen, um aufzusteigen, und Schleichen, um sanft zu sinken (schneller beim Sprinten). Stürze verletzen dich bis 10 Sekunden nach dem Ende nicht. Funktioniert nur auf Servern, die Fliegen erlauben. Er verbraucht sich nie. Seine letzte Aufwertung, Windreiter, lässt Gleiten weniger Ausdauer kosten." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T6", "Perk_Max_Adder_Stamina_T6", "Perk_Max_Adder_Health_T6", "fly-wind-rider" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.fly": 20, "Material_T6_Gold_Bar": 3, "Material_T6_Aquamarine_Dust": 6, "Material_T6_Pearl": 4 } }
+      }
+    },
+    "light": {
+      "name": "Light", "level": 5,
+      "description": "A mote of light follows over your shoulder for 10 minutes.",
+      "texts": {
+        "fr": { "name": "Lumière", "description": "Une parcelle de lumière vous suit par-dessus l'épaule pendant 10 minutes." },
+        "de": { "name": "Licht", "description": "Ein Lichtfunke folgt dir 10 Minuten lang über der Schulter." }
+      },
+      "cast": { "manaCost": 3, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "ward-flare", "tint": "#ffeab4", "offset": [0.45, 1.94, 0], "size": 0.48 }, "applies": "light-orb" } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 1 } },
+      "eternal": {
+        "damage": {},
+        "name": "Eternal Light", "level": 15, "manaCost": 3,
+        "description": "A mote of light follows over your shoulder for 10 minutes. It never runs out. Its last enhancement, Radiance, adds damage against the Fell.",
+        "texts": {
+          "fr": { "name": "Lumière éternelle", "description": "Une parcelle de lumière vous suit par-dessus l'épaule pendant 10 minutes. Il ne s'épuise jamais. Sa dernière amélioration, Rayonnement, ajoute des dégâts contre les Déchus." },
+          "de": { "name": "Ewiges Licht", "description": "Ein Lichtfunke folgt dir 10 Minuten lang über der Schulter. Er verbraucht sich nie. Seine letzte Aufwertung, Strahlkraft, fügt Schaden gegen die Brut hinzu." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T2", "Perk_Max_Adder_Mana_T2", "Perk_Increase_Crit_Chance_Magic_2", "light-radiance" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.light": 20, "Material_T2_Glow_Dust": 10, "Material_T2_Amber": 6 } }
+      }
+    }
+  },
+  "statuses": {
+    "greater-invisibility-veil": {
+      "name": "Greater Invisibility", "description": "Enemies can't see you: they lose track of you, and their attacks can't hurt you.",
+      "texts": {
+        "fr": { "name": "Invisibilité supérieure", "description": "Les ennemis ne vous voient plus : ils perdent votre trace et leurs attaques ne peuvent pas vous blesser." },
+        "de": { "name": "Mächtige Unsichtbarkeit", "description": "Gegner können dich nicht sehen: Sie verlieren deine Spur, und ihre Angriffe können dich nicht verletzen." }
+      },
+      "kind": "buff", "seconds": 6, "invisible": true,
+      "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
+      "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
+    },
+    "warding-circle-ward": {
+      "name": "Warding Circle", "description": "The circle's ward soaks the next 80 damage you take, explosions too. It renews every 2 seconds while you stand in the circle.",
+      "texts": {
+        "fr": { "name": "Cercle de protection", "description": "La protection du cercle absorbe les 80 prochains points de dégâts que vous subissez, explosions comprises. Elle se renouvelle toutes les 2 secondes tant que vous restez dans le cercle." },
+        "de": { "name": "Schutzkreis", "description": "Der Schutz des Kreises fängt die nächsten 80 Schaden ab, die du erleidest, auch von Explosionen. Er erneuert sich alle 2 Sekunden, solange du im Kreis stehst." }
+      },
+      "kind": "buff", "seconds": 2.5, "refreshes": false,
+      "absorbs": { "color": "#ffd98aff", "amount": 80 }
+    },
+    "web-stuck": {
+      "name": "Stuck in a Web", "description": "Sticky strands hold it. It moves 70% slower.",
+      "texts": {
+        "fr": { "name": "Pris dans la toile", "description": "Des fils collants le retiennent. Il se déplace 70 % plus lentement." },
+        "de": { "name": "Im Netz gefangen", "description": "Klebrige Fäden halten es fest. Es bewegt sich um 70 % langsamer." }
+      },
+      "kind": "debuff", "seconds": 1,
+      "modifies": { "move-speed": -0.7 },
+      "onApply": [ { "vfx": { "name": "field-snare", "offset": [0, 0.12, 0] } } ]
+    },
+    "spike-growth-snagged": {
+      "name": "Snagged on Thorns", "description": "Thorns drag at it. It moves 40% slower.",
+      "texts": {
+        "fr": { "name": "Accroché aux épines", "description": "Des épines le retiennent. Il se déplace 40 % plus lentement." },
+        "de": { "name": "In Dornen verfangen", "description": "Dornen zerren an ihm. Es bewegt sich um 40 % langsamer." }
+      },
+      "kind": "debuff", "seconds": 1.5,
+      "modifies": { "move-speed": -0.4 },
+      "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
+    },
+    "sunburst-aura": {
+      "name": "Sunburst", "description": "Searing sunlight pours from you, burning every enemy within 8 m.",
+      "texts": {
+        "fr": { "name": "Éclat du soleil", "description": "Une lumière solaire brûlante jaillit de vous et brûle chaque ennemi à moins de 8 m." },
+        "de": { "name": "Sonnenexplosion", "description": "Sengendes Sonnenlicht strömt aus dir und verbrennt jeden Gegner im Umkreis von 8 m." }
+      },
+      "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
+      "onTick": [
+        { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest", "tint": "#fff2b0" },
+          "area": { "radius": 8, "affects": "enemies", "effects": [
+            { "damage": { "fire": 35, "flat": true }, "flinch": "none",
+              "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" } }
+          ] } }
+      ]
+    },
+    "faerie-fire-glow": {
+      "name": "Faerie Fire",
+      "description": "Outlined in light: takes more damage.",
+      "texts": {
+        "fr": { "name": "Lueurs féeriques", "description": "Entouré de lumière : subit plus de dégâts." },
+        "de": { "name": "Feenfeuer", "description": "Von Licht umrissen: erleidet mehr Schaden." }
+      },
+      "kind": "debuff",
+      "seconds": 2.5,
+      "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
+      // a light wisp on each marked foe, in faerie pink-violet: it lights them up where they stand
+      "vfx": { "name": "game:VFX_Consumable_LightWisp", "slot": "chest", "tint": "#e8b4ff" }
+    },
+    "drenching-orb-soaked": {
+      "name": "Soaked",
+      "description": "Drenched to the skin: lightning resistance down by 25%.",
+      "texts": {
+        "fr": { "name": "Trempé", "description": "Trempé jusqu'aux os : résistance à la foudre réduite de 25 %." },
+        "de": { "name": "Durchnässt", "description": "Bis auf die Haut nass: Blitzresistenz um 25 % gesenkt." }
+      },
+      "kind": "debuff",
+      "seconds": 10,
+      "modifies": { "resist-lightning": -0.25 }
+    },
+    "armor-of-agathys-frost": {
+      "name": "Armor of Agathys", "description": "A shell of frost soaks the next 40 damage you take. While it holds, whoever hits you takes 10 ice damage and is slowed.",
+      "texts": {
+        "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti." },
+        "de": { "name": "Rüstung des Agathys", "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird verlangsamt." }
+      },
+      "kind": "buff", "seconds": 600, "refreshes": false,
+      "absorbs": { "color": "#8fd3ffff",
+        "amount": 40,
+        "onAbsorb": [ { "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
+          "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
+      }
+    },
+    "cloudkill-choked": {
+      "name": "Choking Gas", "description": "Poison gas fills the lungs: it moves 35% slower.",
+      "texts": {
+        "fr": { "name": "Gaz suffocant", "description": "Le gaz toxique emplit les poumons : il se déplace 35 % plus lentement." },
+        "de": { "name": "Würgendes Gas", "description": "Giftgas füllt die Lungen: Es bewegt sich um 35 % langsamer." }
+      },
+      "kind": "debuff", "seconds": 1.5, "look": "poison",
+      "modifies": { "move-speed": -0.35 }
+    },
+    "shocking-darts-shocked": {
+      "name": "Shocked",
+      "description": "Jolted by lightning: lightning resistance down by 10%, and it moves slower.",
+      "texts": {
+        "fr": { "name": "Électrisé", "description": "Secoué par la foudre : résistance à la foudre réduite de 10 %, et il se déplace plus lentement." },
+        "de": { "name": "Geschockt", "description": "Vom Blitz durchzuckt: Blitzresistenz um 10 % gesenkt, und es bewegt sich langsamer." }
+      },
+      "kind": "debuff",
+      "seconds": 3,
+      "modifies": { "resist-lightning": -0.1, "move-speed": -0.15 }
+    },
+    "venom-darts-venom": {
+      "name": "Envenomed",
+      "description": "Venom in the blood: poison damage every second.",
+      "texts": {
+        "fr": { "name": "Envenimé", "description": "Du venin dans le sang : des dégâts de poison chaque seconde." },
+        "de": { "name": "Vergiftet", "description": "Gift im Blut: jede Sekunde Giftschaden." }
+      },
+      "kind": "debuff",
+      "seconds": 5, "tickEvery": 1, "look": "poison",
+      "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
+    },
+    "resurrection-second-wind": {
+      "name": "Second Wind", "description": "You were raised from the brink: you take half damage for a moment.",
+      "texts": {
+        "fr": { "name": "Second souffle", "description": "Vous avez été ramené du bord du gouffre : vous subissez moitié moins de dégâts pendant un instant." },
+        "de": { "name": "Zweiter Atem", "description": "Du wurdest vom Abgrund zurückgeholt: Für einen Moment erleidest du nur halben Schaden." }
+      },
+      "kind": "buff", "seconds": 6,
+      "modifies": { "resist-physical": 0.5, "resist-magical": 0.5, "resist-poison": 0.5 },
+      "onApply": [ { "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffe9a8", "size": 1.3 } } ]
+    },
+    "hunters-mark-mark": {
+      "name": "Hunter's Mark", "description": "Marked as prey: it takes 20% more damage from everything.",
+      "texts": {
+        "fr": { "name": "Marque du chasseur", "description": "Marqué comme proie : subit 20 % de dégâts en plus de toutes les sources." },
+        "de": { "name": "Mal des Jägers", "description": "Als Beute markiert: erleidet 20 % mehr Schaden durch alles." }
+      },
+      "kind": "debuff", "seconds": 30,
+      "vfx": { "name": "mending-quarry", "slot": "head", "offset": [0, 0.16, 0] },
+      "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
+    },
+    "searing-strike-ready": {
+      "name": "Searing Strike", "description": "Your melee and ranged hits burn: extra fire damage, and the target is set alight.",
+      "texts": {
+        "fr": { "name": "Frappe ardente", "description": "Vos coups de mêlée et à distance brûlent : dégâts de feu en plus, et la cible s'embrase." },
+        "de": { "name": "Sengender Schlag", "description": "Deine Nahkampf- und Fernkampftreffer brennen: zusätzlicher Feuerschaden, und das Ziel wird in Brand gesetzt." }
+      },
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
+          "vfx": { "name": "mending-sear", "slot": "chest" },
+          "applies": "searing-strike-burn" } ] }
+    },
+    "thunder-strike-ready": {
+      "name": "Thunder Strike", "description": "Your melee and ranged hits thunder: extra lightning damage, and they push the target back.",
+      "texts": {
+        "fr": { "name": "Frappe tonitruante", "description": "Vos coups de mêlée et à distance tonnent : dégâts de foudre en plus, et ils repoussent la cible." },
+        "de": { "name": "Donnernder Schlag", "description": "Deine Nahkampf- und Fernkampftreffer donnern: zusätzlicher Blitzschaden, und sie stoßen das Ziel zurück." }
+      },
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
+          "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
+    },
+    "chill-touch-withered": {
+      "name": "Withered",
+      "description": "A grave chill: heals it receives are halved.",
+      "texts": {
+        "fr": { "name": "Flétri", "description": "Un froid sépulcral : les soins qu'il reçoit sont réduits de moitié." },
+        "de": { "name": "Verdorrt", "description": "Eine Grabeskälte: Heilungen, die es erhält, werden halbiert." }
+      },
+      "kind": "debuff",
+      "seconds": 6
+    },
+    "heat-metal-scorch": {
+      "name": "Scorched",
+      "description": "Red-hot metal: burned every second.",
+      "texts": {
+        "fr": { "name": "Roussi", "description": "Métal chauffé au rouge : brûle chaque seconde." },
+        "de": { "name": "Versengt", "description": "Rotglühendes Metall: brennt jede Sekunde." }
+      },
+      "kind": "debuff",
+      "seconds": 10, "tickEvery": 1, "look": "fire",
+      "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ]
+    },
+    "void-hunger-drag": {
+      "name": "Void Hunger",
+      "description": "Held by the dark: moves slower.",
+      "texts": {
+        "fr": { "name": "Faim du néant", "description": "Retenu par les ténèbres : se déplace plus lentement." },
+        "de": { "name": "Hunger der Leere", "description": "Von der Finsternis gehalten: bewegt sich langsamer." }
+      },
+      "kind": "debuff",
+      "seconds": 2, "look": "frost",
+      "modifies": { "move-speed": -0.4 }
+    },
+    "hold-person-held": {
+      "name": "Held", "description": "Bound in crimson crystal: it can't move, and a creature can't act.",
+      "texts": {
+        "fr": { "name": "Immobilisé", "description": "Pris dans un cristal pourpre : il ne peut pas bouger, et une créature ne peut pas agir." },
+        "de": { "name": "Gebannt", "description": "In purpurnem Kristall gefangen: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
+      },
+      "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
+      "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },
+      "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
+      "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
+    },
+    "slow-slowed": {
+      "name": "Slowed", "description": "Its feet drag. It moves 50% slower.",
+      "texts": {
+        "fr": { "name": "Ralenti", "description": "Ses pieds traînent. Il se déplace 50 % plus lentement." },
+        "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
+      },
+      "kind": "debuff", "seconds": 15,
+      "modifies": { "move-speed": -0.5 }
+    }
+  }
+}

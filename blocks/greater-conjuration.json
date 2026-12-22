@@ -122,7 +122,8 @@
         "de": { "name": "Würgendes Gas", "description": "Giftgas füllt die Lungen: Es bewegt sich um 35 % langsamer." }
       },
       "kind": "debuff", "seconds": 1.5, "look": "poison",
-      "modifies": { "move-speed": -0.35 }
+      "modifies": { "move-speed": -0.35 },
+      "vfx": { "name": "kit-aura-drip", "tint": "#a9e34b", "offset": [0, 1, 0] }
     },
     // Eternal Cloudkill's signature perk: what an enemy that hits you is left with.
     "cloudkill-miasma-poison": {
@@ -248,11 +249,11 @@
         "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
         "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
-      "cast": { "manaCost": 150, "animation": "lob" },
+      "cast": { "manaCost": 150, "animation": "lob", "vfx": { "name": "kit-cast-veil", "tint": "#a9e34b" } },
       "delivery": {
         "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
         "moves": { "speed": 0.8, "toward": "forward" },
-        "vfx": { "name": "field-cloudkill", "offset": [0, 0.23, 0] },
+        "vfx": { "name": "kit-volume-gas", "tint": "#a9e34b", "size": 1.6, "parameters": { "brightness": 0.7 }, "seconds": 2 },
         "effects": [ { "damage": { "poison": 18, "flat": true, "maxHealthShare": { "poison": 0.015 }, "maxHealthCap": 12, "boss": { "maxHealthCap": 5 } },
           "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
       },
@@ -283,12 +284,12 @@
         "fr": { "name": "Invocation d'animaux", "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée." },
         "de": { "name": "Tierbeschwörung", "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen." }
       },
-      "cast": { "manaCost": 115, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
+      "cast": { "manaCost": 115, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
         // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
-        "vfx": { "name": "field-pack", "offset": [0.75, 0.14, 0] }
+        "vfx": { "name": "kit-volume-gas", "tint": "#dfe4ff", "size": 0.5 }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
@@ -304,7 +305,8 @@
         "perks": [ "Perk_Mana_Cost_Mod_10", "Perk_Max_Adder_Health_T7", "Perk_Max_Adder_Stamina_T7", "Perk_Recharge_Mana_T7", "conjure-animals-pack-tactics" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
-      }
+      },
+      "onCast": [ { "vfx": { "name": "kit-volume-gas", "tint": "#dfe4ff", "size": 0.5, "offset": [0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "offset": [-0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "offset": [0.75, 0, 3] } } ]
     },
 
     // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.
@@ -320,10 +322,10 @@
         "fr": { "name": "Barrière de lames", "description": "Un anneau d'épées tournoyantes vous entoure pendant 15 secondes. Les ennemis que traversent les lames subissent 12 dégâts tranchants toutes les demi-secondes." },
         "de": { "name": "Klingenbarriere", "description": "Ein Ring wirbelnder Schwerter kreist 15 Sekunden lang um dich. Gegner, durch die die Klingen fahren, erleiden jede halbe Sekunde 12 Schnittschaden." }
       },
-      "cast": { "manaCost": 150, "vfx": { "name": "cast-sparks", "tint": "#d0e0ff" } },
+      "cast": { "manaCost": 150, "vfx": { "name": "kit-cast-rune", "tint": "#cfe0ff" } },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
-        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "blade-barrier-cut", "slot": "chest" } } ]
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "kit-slash", "tint": "#cfe0ff", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },
@@ -403,14 +405,13 @@
         "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
         "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
-      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.4 } },
       "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
-        "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
+        "vfx": { "name": "kit-wave-dust", "tint": "#cda56e", "size": 1.6 },
         "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
-        "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium",
-                       "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 2.5 } } } ]
+        "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 2, "Material_T7_Celesthium_Bar": 2 } },
@@ -443,11 +444,11 @@
         "fr": { "name": "Façonnage de la terre", "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire." },
         "de": { "name": "Erdformung", "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst." }
       },
-      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.4 } },
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
-                       "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion" } ]
+                       "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 2 } }, { "at": "aim", "aimRange": 20, "onFail": [], "vfx": { "name": "kit-ground-crack", "tint": "#cda56e", "size": 0.4 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 3, "Material_T1_Tar": 2, "Material_T1_Bonemeal": 2 } },

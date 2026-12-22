@@ -87,7 +87,8 @@
       },
       "kind": "debuff", "seconds": 1,
       "modifies": { "move-speed": -0.7 },
-      "onApply": [ { "vfx": { "name": "field-snare", "offset": [0, 0.12, 0] } } ]
+      "onApply": [ { "vfx": { "name": "field-snare", "offset": [0, 0.12, 0] } } ],
+      "vfx": { "name": "kit-shell-bands", "tint": "#dfe4ff", "offset": [0, 1, 0] }
     },
     // Spike Growth: the thorns catch at it while it is in them.
     "spike-growth-snagged": {
@@ -97,8 +98,7 @@
         "de": { "name": "In Dornen verfangen", "description": "Dornen zerren an ihm. Es bewegt sich um 40 % langsamer." }
       },
       "kind": "debuff", "seconds": 1.5,
-      "modifies": { "move-speed": -0.4 },
-      "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
+      "modifies": { "move-speed": -0.4 }
     },
     // Eternal Stinking Cloud's Foul Breath: poison for a few seconds.
     "stinking-cloud-sickened": {
@@ -180,7 +180,7 @@
         "fr": { "name": "Toile d'araignée", "description": "Couvrez le sol choisi de fils collants pendant 12 secondes. Les ennemis qui s'y prennent se déplacent 70 % plus lentement tant qu'ils restent dans la toile." },
         "de": { "name": "Netz", "description": "Bedecke den gewählten Boden 12 Sekunden lang mit klebrigen Fäden. Gegner, die sich darin verfangen, bewegen sich um 70 % langsamer, solange sie im Netz bleiben." }
       },
-      "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "kit-cast-veil", "tint": "#dfe4ff" } },
       "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
         "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
@@ -208,10 +208,10 @@
         "fr": { "name": "Croissance d'épines", "description": "Faites pousser un large tapis d'épines sur le sol choisi pendant 14 secondes. Les ennemis qui s'y trouvent subissent 14 dégâts perforants par seconde et se déplacent 40 % plus lentement." },
         "de": { "name": "Dornenwuchs", "description": "Lass auf dem gewählten Boden 14 Sekunden lang ein weites Dornenfeld wachsen. Gegner darin erleiden 14 Stichschaden pro Sekunde und bewegen sich um 40 % langsamer." }
       },
-      "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
+      "cast": { "aim": "ground", "manaCost": 65, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
-        "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
-        "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
+        "vfx": { "name": "kit-ground-thorns", "tint": "#8fdc5e", "size": 2, "loop": true, "seconds": 6.9 },
+        "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 }, "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.6, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Ammoniak_Gland": 2, "Material_T1_Charcoal": 5 } },
       "eternal": {
@@ -236,9 +236,9 @@
         "fr": { "name": "Nuage nauséabond", "description": "Un large nuage fétide plane sur le sol choisi pendant 12 secondes. Les ennemis qui s'y trouvent subissent 15 dégâts de poison par seconde plus 1 % de leur santé maximale (8 de plus au maximum, moins sur les boss) et chancellent." },
         "de": { "name": "Stinkende Wolke", "description": "Eine weite, faulige Wolke hängt 12 Sekunden lang über dem gewählten Boden. Gegner darin erleiden 15 Giftschaden pro Sekunde plus 1 % ihrer maximalen Gesundheit (höchstens 8 mehr, weniger bei Bossen) und taumeln." }
       },
-      "cast": { "aim": "ground", "manaCost": 82, "vfx": "spore-release" },
+      "cast": { "aim": "ground", "manaCost": 82, "vfx": { "name": "kit-cast-veil", "tint": "#a9e34b" } },
       "delivery": { "type": "zone", "radius": 7, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
-        "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
+        "vfx": { "name": "kit-volume-gas", "tint": "#a9e34b", "size": 1.4, "loop": true, "seconds": 3.9 },
         "effects": [ { "damage": { "poison": 15, "flat": true, "maxHealthShare": { "poison": 0.01 }, "maxHealthCap": 8, "boss": { "maxHealthCap": 4 } },
           "flinch": "veryLight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -269,9 +269,9 @@
         "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel se dresse devant vous dans une pulsation bleu pâle et lance des éclairs sur vos ennemis pendant 30 secondes." },
         "de": { "name": "Spirituelle Waffe", "description": "Ein Geistertotem erhebt sich vor dir in einem blassblauen Puls und schießt 30 Sekunden lang Blitze auf deine Gegner." }
       },
-      "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
+      "cast": { "manaCost": 75, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
-        "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] } },
+        "vfx": { "name": "kit-column-light", "tint": "#ffd27a", "size": 0.4 } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } },
       "eternal": {
@@ -285,7 +285,8 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spiritual-weapon": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Iron_Bar": 4, "Material_T4_FellMist": 3 } }
-      }
+      },
+      "onCast": [ { "vfx": { "name": "kit-hit-star", "tint": "#ffd27a", "size": 1.4, "offset": [0, 0, 2] } } ]
     },
 
     // T1, the caster. Ten Goodberries land in the bags (32.37's gives: what does not fit drops at the caster's feet). Four charges per craft.
@@ -296,8 +297,8 @@
         "fr": { "name": "Baie nourricière", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange." },
         "de": { "name": "Gute Beere", "description": "Zehn Beeren wachsen in deinen Händen, jede eine kleine Mahlzeit, die beim Essen auch heilt." }
       },
-      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#87efb0" } },
-      "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0.4] }, "gives": { "item": "goodberry-berry", "count": 10 } } ] },
+      "cast": { "manaCost": 20, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
+      "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "field-harvest", "offset": [0, 1.1, 0.4] }, "gives": { "item": "goodberry-berry", "count": 10 } } ], "vfx": { "name": "kit-ground-bloom", "tint": "#8fdc5e", "size": 0.3 } },
       "recipe": { "station": "0xc86873f9", "makes": 4,
         "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
       "eternal": {
@@ -324,8 +325,8 @@
         "fr": { "name": "Mot de retour", "description": "Cinq secondes après l'incantation, vous êtes ramené là où vous réapparaissez : votre Autel de la Flamme ou votre point de sauvegarde, sinon le point de départ. Mourir l'interrompt. Si aucun point de réapparition n'est trouvé, le sort vous est rendu." },
         "de": { "name": "Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Lässt sich kein Wiedereinstiegspunkt finden, bekommst du den Zauber zurück." }
       },
-      "cast": { "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "tint": "#ffbc79", "offset": [0, 0.13, 0] }, "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ] },
+      "cast": { "manaCost": 40, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
+      "delivery": { "type": "self", "effects": [ { "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ], "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 0.4 } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {

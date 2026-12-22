@@ -25,7 +25,8 @@
       },
       "kind": "debuff",
       "seconds": 3,
-      "modifies": { "resist-lightning": -0.1, "move-speed": -0.15 }
+      "modifies": { "resist-lightning": -0.1, "move-speed": -0.15 },
+      "vfx": { "name": "kit-aura-spark", "tint": "#8ab8ff", "size": 0.9, "offset": [0, 1, 0] }
     },
     // Venom Darts: 6 poison a second for 5 s. Each dart restarts the timer (a refresh, never a second stack), so a held stream keeps one
     // venom running and it lingers 5 s after the last dart.
@@ -38,7 +39,8 @@
       },
       "kind": "debuff",
       "seconds": 5, "tickEvery": 1, "look": "poison",
-      "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ]
+      "onTick": [ { "damage": { "poison": 6, "flat": true }, "flinch": "none" } ],
+      "vfx": { "name": "kit-aura-drip", "tint": "#a9e34b", "offset": [0, 1, 0] }
     },
     // Eternal Frost Darts' Frostbite: a dart may freeze its foe for a second. Bosses shrug it off, and a foe frozen again within 6 s is frozen
     // half as long, then a quarter (Kiln's stunDiminish, as Call Lightning's), so a held stream can't pin one foe down.
@@ -538,8 +540,8 @@
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
-        "vfx": "missile-dart",
-        "onImpact": [ { "vfx": "missile-contact" } ],
+        "vfx": { "name": "kit-bolt-star", "tint": "#a58bff" },
+        "onImpact": [ { "vfx": { "name": "kit-hit-star", "tint": "#a58bff" } } ],
         "onHit": [ { "damage": { "shroud": 11 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -603,8 +605,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": "frost-dart",
-        "onImpact": [ { "vfx": "frost-dart-contact" } ],
+        "vfx": { "name": "kit-bolt-frost", "tint": "#8fd9ff", "size": 0.6 },
+        "onImpact": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 0.45, "parameters": { "count": 0.6 } } } ],
         "onHit": [ { "damage": { "ice": 12 }, "flinch": "veryLight", "applies": { "status": "0x5f5d2f5c", "seconds": 2 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -634,8 +636,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": "shocking-dart",
-        "onImpact": [ { "vfx": "shocking-dart-contact" } ],
+        "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff" },
+        "onImpact": [ { "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.45, "parameters": { "count": 0.6 } } } ],
         "onHit": [ { "damage": { "lightning": 14 }, "flinch": "veryLight", "applies": "shocking-darts-shocked" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -665,8 +667,8 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": "venom-dart",
-        "onImpact": [ { "vfx": "venom-dart-contact" } ],
+        "vfx": { "name": "kit-bolt-drop", "tint": "#a9e34b" },
+        "onImpact": [ { "vfx": { "name": "kit-hit-splash", "tint": "#a9e34b" } } ],
         "onHit": [ { "damage": { "poison": 9 }, "flinch": "veryLight", "applies": "venom-darts-venom" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -692,12 +694,12 @@
         "fr": { "name": "Décharge occulte", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse." },
         "de": { "name": "Schauerlicher Strahl", "description": "Ein Strahl aus knisterndem Miasma. Er verletzt, was er trifft, und stößt es zurück." }
       },
-      "cast": { "manaCost": 52, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "cast": { "manaCost": 52, "vfx": { "name": "kit-cast-veil", "tint": "#9a5cff" } },
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
-        "vfx": "game:Projectile_Player_Wand_Fog_Heavy_Piercing",
+        "vfx": { "name": "kit-bolt-shroud", "tint": "#9a5cff" },
         "onHit": [ { "damage": { "shroud": 48 }, "knockback": "big", "flinch": "medium",
-          "vfx": { "name": "impact-rift", "slot": "chest" } } ]
+          "vfx": { "name": "kit-hit-shroud", "tint": "#9a5cff", "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 } },
@@ -722,12 +724,12 @@
         "fr": { "name": "Rayon ardent", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase." },
         "de": { "name": "Sengender Strahl", "description": "Drei Feuerstrahlen fächern sich aus deinem Magierstab auf. Jeder verletzt, was er trifft, und setzt es in Brand." }
       },
-      "cast": { "manaCost": 80, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "cast": { "manaCost": 80, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
-        "vfx": { "name": "game:Projectile_Player_Wand_Fire_Heavy_Piercing", "tint": "#ff7a1aff" },
+        "vfx": { "name": "kit-bolt-flame", "tint": "#ff7a2e", "size": 1.3 },
         "onHit": [ { "damage": { "fire": 26 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 },
-          "vfx": { "name": "impact-spark", "slot": "chest" } } ]
+          "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 1.3, "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 1 } },
@@ -752,11 +754,11 @@
         "fr": { "name": "Rayon de lune", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-dawn", "tint": "#dfe4ff" } },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
-        "vfx": { "name": "impact-moonbeam", "offset": [0, 0.12, 0] },
+        "vfx": { "name": "kit-column-light", "tint": "#dfe4ff", "loop": true, "seconds": 1.9 },
         "effects": [
           { "damage": { "fire": 20, "flat": true }, "flinch": "none" }
         ]
@@ -775,7 +777,8 @@
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "moonbeam-dazzling-moonlight" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.moonbeam": 20, "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T4_FellMist": 2 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "vfx": { "name": "kit-ground-bloom", "tint": "#dfe4ff", "parameters": { "brightness": 0.6 } } } ]
     },
 
     // T3: an orb of fire that appears where you aim and rolls toward the nearest foe (within 20 m of it) for 15 seconds, 1 m every quarter
@@ -788,13 +791,13 @@
         "fr": { "name": "Sphère de feu", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase." },
         "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
       },
-      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
-        "vfx": { "name": "flaming-sphere-orb", "offset": [0, 0.8, 0] },
+        "vfx": { "name": "kit-orb-sun", "tint": "#ff7a2e", "offset": [0, 0.8, 0] },
         "effects": [
-          { "damage": { "fire": 4, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
+          { "damage": { "fire": 4, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 }, "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "slot": "chest" } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -811,7 +814,8 @@
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.flaming-sphere": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 5 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-volume-flame", "tint": "#ff7a2e", "size": 0.35 } }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-ground-scorch", "tint": "#ff7a2e", "size": 0.6 } } ]
     },
 
     // T5: a storm over the ground where you aim (5 m) for 12 seconds. Every 1.5 seconds a bolt strikes one foe in it under open sky, picked at
@@ -851,7 +855,8 @@
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Lightning_All_Magical_5", "call-lightning-forked-strike" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.call-lightning": 20, "Material_T6_Aquamarine_Dust": 4, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Essence03_ShroudRelic": 2 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "vfx": { "name": "kit-sky-rain", "tint": "#6fc3ff" } } ]
     },
 
     // T5: a wall of fire for 15 seconds where you aim (up to 30 m away), 15 m from side to side across the way you face, level whatever
@@ -866,12 +871,12 @@
         "fr": { "name": "Mur de feu", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5 },
+      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
         "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,
-        "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
-        "vfx": { "name": "game:Zone_Spell_Fire_Pillar_1", "tint": "#ff5a14ff", "parameters": { "duration": 15 } },
+        "seconds": 15, "tickEvery": 1, "vfxSpacing": 5,
+        "vfx": { "name": "kit-volume-flame", "tint": "#ff7a2e", "loop": true, "seconds": 4.9 },
         "effects": [
           { "damage": { "fire": 18, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 } }
         ]
@@ -890,7 +895,8 @@
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "wall-of-fire-roaring-wall" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.wall-of-fire": 20, "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 4, "Material_T6_Aquamarine_Dust": 3 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-ground-scorch", "tint": "#ff7a2e" } } ]
     },
 
     // T7: four meteors fall where you aim (C#: the native MeteorSwarm): one on the aim point, three on a 4.5 m ring around it, each a 3 m blast
@@ -904,11 +910,11 @@
         "fr": { "name": "Nuée de météores", "description": "Quatre météores tombent du ciel : un là où vous visez, jusqu'à 40 mètres, et trois autour. Chacun brûle les ennemis proches de son point d'impact. Un toit les arrête." },
         "de": { "name": "Meteoritenschwarm", "description": "Vier Meteore fallen vom Himmel: einer, wo du hinzielst, bis zu 40 Meter entfernt, und drei um ihn herum. Jeder verbrennt die Gegner nahe seinem Einschlag. Ein Dach hält sie auf." }
       },
-      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "cast": { "manaCost": 300, "aim": "ground", "aimRange": 40, "aimRadius": 7.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": {
         "type": "self",
         "effects": [
-          { "run": "more-spells.MeteorSwarm", "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Trigger_OnPlayer", "tint": "#ff8a2aff" } }
+          { "run": "more-spells.MeteorSwarm" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -924,7 +930,8 @@
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "meteor-swarm-fifth-meteor" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.meteor-swarm": 20, "Material_T7_LavaPlant_Magma_Gel": 10, "Material_T7_Celesthium_Bar": 2, "Material_T7_Sparkling_Dust": 3 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "vfx": { "name": "kit-sky-storm", "tint": "#ff7a2e", "size": 1.2 } } ]
     }
   }
 }

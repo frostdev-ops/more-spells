@@ -4,20 +4,25 @@
 looks/recipes.json says what every spell looks like. looks/on.json names the spells that wear that look in the game; a spell off the list keeps
 today's. For each listed spell this script splits its recipe in two:
 
-- what a block can carry goes into the spell's block (blocks/*.json): the cast look, the projectile, and one look per effect on a hit, a landing,
-  an area or a status. The game sends those to everybody itself, players who join later too. Today's looks in those places are replaced.
-- everything else goes into looks/show.json, which MoreSpells.dll embeds: pieces that wait, repeat, are turned or set aside, lines, what lies on the
-  ground, what a second piece would need a slot for, what code draws, and the camera and screen of the classes. src/Show/LookShow.cs plays it.
+- what a block can carry goes into the spell's blocks (blocks/*.json): the cast look, the projectile, and the looks of a hit, a landing, a
+  place, an area or a status. The game sends those to everybody itself, players who join later too. Today's looks in those places go.
+- everything else goes into looks/show.json, which MoreSpells.dll embeds: pieces that wait, repeat, are turned or set aside, lines, what
+  comes on a creature's feet, what code draws, and the camera and screen of the classes. src/Show/LookShow.cs plays it, and only that.
 
-    python3 -I tools/looks-blocks.py            check: exit 1 when blocks or looks/show.json differ from the recipes
-    python3 -I tools/looks-blocks.py --write    write both
+Only looks change: "vfx", "vfxAhead", "vfxSpacing" and effects that are nothing but a look. Today's text of every block it dresses is kept in
+looks/today.json; the block is always made from that text, so a second run gives the same, and a spell taken off the list gets it back byte
+for byte.
 
-To switch a spell on, put its name into looks/on.json and run --write. To switch it off again, take the name out and restore its block from git.
+    python3 -I tools/looks-blocks.py            check: exit 1 when blocks, looks/today.json or looks/show.json differ from the recipes
+    python3 -I tools/looks-blocks.py --write    write them
+    python3 -I tools/looks-blocks.py --resync   after something besides a look changed in a dressed block (a merge): take it into today's text
+    python3 -I tools/looks-blocks.py --list     what each spell's blocks and the show carry, today's looks that went, looks nothing uses
 """
 import argparse
 import copy
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -26,26 +31,59 @@ import looks  # noqa: E402
 import translations  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-ON, SHOW = ROOT / "looks/on.json", ROOT / "looks/show.json"
-looks.PLACES = tuple(dict.fromkeys(looks.PLACES + ("every",)))   # "every" is Attack's word; harmless once looks.py has it
-
-LOW = ("ground-", "blast-", "wave-")                  # pieces that stand on the ground, wherever above it the spell struck
-MOVED = ("at", "every", "yaw", "pitch", "long", "up", "ahead")   # what no block can say: late, repeated, turned, set aside
-KEPT = ("onExpire",)                                  # a status ending is no moment of a recipe: today's look stays
-WEAR_HEIGHT = 1.0                                     # over the feet: where tools/looks.py plays what somebody wears
+UNTOUCHED = ("blink", "dimension-door", "orbital-strike")             # never dressed, whatever a list says
+LOOKS = ("vfx", "vfxAhead", "vfxSpacing")                             # the keys of a block that are looks and nothing else
+LOOK_ONLY = {"vfx", "on", "at", "aimRange", "onFail"}                 # an effect with no other key does nothing but show
+ACTS = ("damage", "heal", "applies", "run", "dig", "cleanses")        # the effect of a list that carries its hit look
+MOVED = ("at", "every", "yaw", "pitch", "long", "up", "ahead", "side", "nth")   # what no block can say: late, repeated, turned, set aside
+PERSISTENT = ("volume-", "sky-", "ground-", "sigil", "column-")       # pieces that are a place: a zone that outlasts one plays it again
+WEAR_HEIGHT = 1.0                                                     # over the feet: where tools/looks.py plays what somebody wears
+BALL_HEIGHT = 0.8                                                     # over the ground: where a rolling thing that stays rides
+WEAR_FIELDS = ("onHit", "onStart", "onImpact", "effects", "onCast")
 
 # statuses whose looks src/Impacts/CharacterEffects.cs attaches, not their blocks
 CODE_WORN = ("spirit-guardians-aura", "mage-armor-ward", "elemental-ward-resist", "false-life-ward", "armor-of-agathys-frost", "bless-blessing",
              "haste-quickened", "longstrider-stride", "feather-fall-ward", "fly-flight", "fly-landing", "light-orb", "word-of-recall-channel",
              "searing-strike-ready", "thunder-strike-ready")
 
+# who wears a recipe's "wear": the status that says so. Empty: no status of the spell's lasts as long as the look, the show attaches it.
+WEAR = {
+    "mage-armor": ["mage-armor-ward"], "elemental-ward": ["elemental-ward-resist"], "greater-invisibility": ["greater-invisibility-veil"],
+    "spirit-guardians": ["spirit-guardians-aura"], "warding-circle": ["warding-circle-ward"], "web": ["web-stuck"], "stinking-cloud": [],
+    "word-of-recall": ["word-of-recall-channel"], "armor-of-agathys": ["armor-of-agathys-frost"], "false-life": ["false-life-ward"],
+    "bless": ["bless-blessing"], "faerie-fire": ["faerie-fire-glow"], "cloudkill": ["cloudkill-choked"], "sunburst": ["sunburst-aura"],
+    "shocking-darts": ["shocking-darts-shocked"], "venom-darts": ["venom-darts-venom"], "drenching-orb": ["drenching-orb-soaked"],
+    "moonbeam": [], "searing-strike": ["searing-strike-ready"], "thunder-strike": ["thunder-strike-ready"], "chill-touch": ["chill-touch-withered"],
+    "heat-metal": ["heat-metal-scorch"], "void-hunger": ["void-hunger-drag"], "thorn-lash": [], "hold-person": ["hold-person-held"],
+    "slow": ["slow-slowed"], "longstrider": ["longstrider-stride"], "feather-fall": ["feather-fall-ward"], "haste": ["haste-quickened"],
+    "fly": ["fly-flight", "fly-landing"], "light": ["light-orb"],
+}
+
+# a recipe with "own" keeps what only that spell has: these looks of today's stay where they are
+OWN = {
+    "spirit-guardians": ("spirit-arrival", "spirit-verdict", "spirit-fetter", "spirit-halo", "spirit-mercy"),
+    "web": ("field-web", "field-snare"),
+    "goodberry": ("field-harvest",),
+    "slow": ("field-dial",),
+    "chill-touch": ("impact-grasp",),
+    "feather-fall": ("field-feathers", "ward-feather"),
+    "blade-barrier": ("blade-barrier-whirl",),
+}
+
 # prismatic spray picks an element per foe, and the burst says which: the hit piece keeps the element's colour
 TINT_BY_RUN = {"more-spells.PrismaticIsFire": "fire", "more-spells.PrismaticIsIce": "ice", "more-spells.PrismaticIsLightning": "spark",
                "more-spells.PrismaticIsPoison": "venom", "more-spells.PrismaticIsShroud": "shroud"}
 
+# copies of the game's spells that get their own fall and landing as looks of their own names (content/core.json): only the cast is the show's
+CAST_ONLY = ("meteor",)
+
 
 class Problem(Exception):
     pass
+
+
+def number(v):
+    return int(v) if isinstance(v, float) and v.is_integer() else v
 
 
 def span(piece):
@@ -60,28 +98,198 @@ def span(piece):
     return round(longest, 2)
 
 
-def number(v):
-    return int(v) if isinstance(v, float) and v.is_integer() else v
+# ------------------------------------------------------------------------------------------------------ what is a look ----
 
+def name_of(ref):
+    return ref if isinstance(ref, str) else (ref or {}).get("name")
+
+
+def look_only(e):
+    return isinstance(e, dict) and "vfx" in e and set(e) <= LOOK_ONLY and not e.get("onFail")
+
+
+def bare(x):
+    """A block without its looks: what must be the same before and after."""
+    if isinstance(x, dict):
+        out = {}
+        for k, v in x.items():
+            if k in LOOKS:
+                continue
+            w = bare(v)
+            if (isinstance(v, list) and v and not w) or (k == "cast" and w == {}):
+                continue
+            out[k] = w
+        return out
+    if isinstance(x, list):
+        return [bare(v) for v in x if not look_only(v)]
+    return x
+
+
+def ordered(x):
+    """The same with looks-only effects last: they do nothing, so where they stand in a list says nothing."""
+    if isinstance(x, dict):
+        return {k: ordered(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [ordered(v) for v in x if not look_only(v)] + sorted((v for v in x if look_only(v)), key=lambda v: json.dumps(v, sort_keys=True))
+    return x
+
+
+def relook(now, old):
+    """`now`'s block with `old`'s looks."""
+    if isinstance(now, dict) and isinstance(old, dict):
+        out = {k: relook(v, old.get(k)) for k, v in now.items() if k not in LOOKS}
+        out.update({k: old[k] for k in LOOKS if k in old})
+        out.update({k: v for k, v in old.items() if k not in now and isinstance(v, list) and v and all(look_only(i) for i in v)})
+        return out
+    if isinstance(now, list) and isinstance(old, list):
+        real = [v for v in now if not look_only(v)]
+        out = []
+        for item in old:
+            if look_only(item):
+                out.append(item)
+            elif real:
+                out.append(relook(real.pop(0), item))
+        return out + real
+    return now
+
+
+# --------------------------------------------------------------------------------------- a block's text, edited where it stands ----
+
+def render(v):
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f"{json.dumps(k)}: {render(x)}" for k, x in v.items()) + " }" if v else "{}"
+    if isinstance(v, list):
+        if v and any(isinstance(x, (dict, list)) for x in v):
+            return "[ " + ", ".join(render(x) for x in v) + " ]"
+        return "[" + ", ".join(render(x) for x in v) + "]"
+    return json.dumps(number(v), ensure_ascii=False)
+
+
+def removal(text, start, end, before):
+    """The span that takes one member or element out. `before`: where the one before it ends (None: it is the first)."""
+    j = end
+    while text[j] in " \t":
+        j += 1
+    if text[j] == ",":
+        e = j + 1
+        while text[e] in " \t":
+            e += 1
+        if text[e] in "\r\n":
+            line = text.rfind("\n", 0, start) + 1
+            if not text[line:start].strip():
+                return line, text.index("\n", e) + 1
+            while text[start - 1] in " \t":
+                start -= 1
+        return start, e
+    return (start if before is None else text.index(",", before)), end
+
+
+def between(text, node, sibling):
+    """What goes before a member or element added to `node`: a line of its own, indented like `sibling`, where `node` has several."""
+    line = text.rfind("\n", 0, sibling) + 1
+    indent = text[line:sibling]
+    return "\n" + indent if "\n" in text[node.start:node.end] and not indent.strip() else " "
+
+
+def edits(node, want, text):
+    """The text edits that make `node` say `want`, leaving comments and everything that stays as it was."""
+    have = translations.plain(node)
+    if have == want and type(have) is type(want):
+        return []
+    if node.kind == "object" and isinstance(want, dict) and node.members:
+        members = node.members
+        stays = [i for i, (k, _, _) in enumerate(members) if k in want]
+        if stays:
+            out = []
+            for i, (key, start, value) in enumerate(members):
+                if key not in want:
+                    s, e = removal(text, start, value.end, next((members[j][2].end for j in reversed(stays) if j < i), None))
+                    out.append((s, e, ""))
+                elif key in LOOKS and translations.plain(value) != want[key]:
+                    out.append((value.start, value.end, render(want[key])))     # a look is said anew as a whole
+                else:
+                    out += edits(value, want[key], text)
+            keys = {k for k, _, _ in members}
+            _, start, value = members[stays[-1]]
+            gap = between(text, node, start)
+            new = "".join(f",{gap}{json.dumps(k)}: {render(v)}" for k, v in want.items() if k not in keys)
+            if new:
+                out.append((value.end, value.end, new))
+            return out
+    if node.kind == "array" and isinstance(want, list) and node.value:
+        items = node.value
+        old = [translations.plain(i) for i in items]
+        real_old = [i for i, v in enumerate(old) if not look_only(v)]
+        real_new = [v for v in want if not look_only(v)]
+        lo_old = [i for i, v in enumerate(old) if look_only(v)]
+        lo_new = [v for v in want if look_only(v)]
+        pairs = dict(zip(real_old, real_new)) | dict(zip(lo_old, lo_new))
+        if len(real_old) == len(real_new) and pairs:
+            out = []
+            for i, item in enumerate(items):
+                if i in pairs:
+                    out += edits(item, pairs[i], text)
+                else:
+                    s, e = removal(text, item.start, item.end, next((items[j].end for j in sorted(pairs, reverse=True) if j < i), None))
+                    out.append((s, e, ""))
+            last = items[max(pairs)]
+            gap = between(text, node, last.start)
+            new = "".join(f",{gap}{render(v)}" for v in lo_new[len(lo_old):])
+            if new:
+                out.append((last.end, last.end, new))
+            return out
+    return [(node.start, node.end, render(want))]
+
+
+def apply(text, spans):
+    merged = []
+    for start, end, repl in sorted(spans, key=lambda s: (s[0], s[1])):
+        if merged and repl == "" and merged[-1][2] == "" and start < merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end), "")
+        else:
+            merged.append((start, end, repl))
+    for start, end, repl in reversed(merged):
+        text = text[:start] + repl + text[end:]
+    return text
+
+
+def rewrite(text, want, who):
+    """`text`, a block, made to say `want`."""
+    out = apply(text, edits(translations.parse(text), want, text))
+    got = translations.plain(translations.parse(out))
+    try:
+        json.loads(re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*', lambda m: m[1] or "", out))   # no comma left over
+    except ValueError as e:
+        raise Problem(f"{who}: the edited text is no JSON: {e}\n{out}") from e
+    if ordered(got) != ordered(want):
+        raise Problem(f"{who}: the edited text does not say what it should")
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------ the recipe ----
 
 class Recipe:
     def __init__(self, name, book, pieces):
         self.name, self.book, self.pieces = name, book, pieces
         self.spell = book["spells"][name]
-        self.parts = {m: [looks.part(t, book, self.spell) for t in self.spell.get(m, [])] for m in looks.MOMENTS}
-        for p in (p for ps in self.parts.values() for p in ps):
+        self.left = {m: [looks.part(t, book, self.spell) for t in self.spell.get(m, [])] for m in looks.MOMENTS}
+        self.moments = {m for m, ps in self.left.items() if ps}
+        for p in (p for ps in self.left.values() for p in ps):
             if p["piece"] not in pieces:
-                raise Problem(f"{name}: no piece {p['piece']} in blocks/kit.json")
+                raise Problem(f"{name}: no piece {p['piece']} in blocks/kit*.json")
+
+    def span(self, p):
+        return span(self.pieces[p["piece"]])
 
     def plain(self, p):
         return not any(k in p for k in MOVED)
 
-    def take(self, moment, fits=lambda p: True):
-        """The first part of a moment a block can carry, taken out of the moment; what is left is the show's."""
-        for i, p in enumerate(self.parts[moment]):
-            if self.plain(p) and fits(p):
-                return self.parts[moment].pop(i)
-        return None
+    def take(self, moment, fits=lambda p: True, many=True):
+        """The parts of a moment a block can carry, taken out of the moment; what is left is the show's."""
+        got = [p for p in self.left[moment] if self.plain(p) and fits(p)]
+        got = got if many else got[:1]
+        self.left[moment] = [p for p in self.left[moment] if not any(p is g for g in got)]
+        return got
 
     def ref(self, p, **more):
         """A block's "vfx" for a part."""
@@ -93,14 +301,16 @@ class Recipe:
         factors = {k: number(p[k]) for k in ("speed", "brightness", "count") if k in p}
         if factors:
             out["parameters"] = factors
+        if "for" in p:
+            out["seconds"] = number(p["for"] / 1000)
         out.update(more)
         return out
 
-    def shown(self, p):
+    def shown(self, p, **more):
         """A part as looks/show.json has it."""
         piece = self.pieces[p["piece"]]
         out = {"piece": p["piece"]}
-        for k in ("tint", "size", "speed", "brightness", "count") + MOVED:
+        for k in ("tint", "size", "speed", "brightness", "count", "for") + MOVED:
             if p.get(k) is not None:
                 out[k] = number(p[k])
         seconds = span(piece)
@@ -110,389 +320,477 @@ class Recipe:
         reach = max(cull) if isinstance(cull, list) else 0
         if reach > 120:
             out["radius"] = reach
-        if p["piece"].startswith(LOW):
+        if p["piece"].startswith(looks.LOW):
             out["low"] = True
+        for k, v in more.items():
+            out.setdefault(k, v)
         return out
 
 
-def walk_effects(effects):
+# ------------------------------------------------------------------------------------------------------------- one spell ----
+
+def walk(effects):
     for e in effects or []:
         yield e
-        yield from walk_effects(e.get("then"))
-        yield from walk_effects((e.get("area") or {}).get("effects"))
+        yield from walk(e.get("then"))
+        yield from walk((e.get("area") or {}).get("effects"))
 
 
-def strip(effects):
+def effect_lists(node):
+    """Every list of effects a spell or a status block has."""
+    for key in WEAR_FIELDS + ("onApply", "onTick"):
+        if isinstance(node.get(key), list):
+            yield node[key]
+    for key, inner in (("delivery", WEAR_FIELDS), ("eternal", WEAR_FIELDS), ("onHitDealt", ("effects",)), ("absorbs", ("onAbsorb",))):
+        if isinstance(node.get(key), dict):
+            for k in inner:
+                if isinstance(node[key].get(k), list):
+                    yield node[key][k]
+
+
+def statuses_of(spell, statuses):
+    """The mod's statuses the spell's blocks give, through each other too."""
+    out, todo = [], [spell]
+    while todo:
+        for effect in (e for one in effect_lists(todo.pop(0)) for e in walk(one)):
+            a = effect.get("applies")
+            a = a.get("status") if isinstance(a, dict) else a
+            if isinstance(a, str) and a in statuses and a not in out:
+                out.append(a)
+                todo.append(statuses[a])
+    return out
+
+
+def strip(effects, keep, gone):
     """Takes every look out of a list of effects. An effect that was nothing but a look goes with it."""
     out = []
     for e in effects:
-        had = e.pop("vfx", None)
+        had = "vfx" in e and name_of(e["vfx"]) not in keep
+        if had:
+            gone.append(name_of(e.pop("vfx")))
         if isinstance(e.get("area"), dict):
-            e["area"].pop("vfx", None)
-            if "effects" in e["area"]:
-                e["area"]["effects"] = strip(e["area"]["effects"])
+            undress(e["area"], keep, gone)
         if "then" in e:
-            e["then"] = strip(e["then"])
+            e["then"] = strip(e["then"], keep, gone)
             if not e["then"]:
                 del e["then"]
-        if e or had is None:
+        if not (had and set(e) <= LOOK_ONLY and not e.get("onFail")):
             out.append(e)
     return out
 
 
+def undress(node, keep, gone):
+    """Takes today's looks out of a spell block, a status block or an area. What happens when a status ends is no moment of a recipe."""
+    if "vfx" in node and name_of(node["vfx"]) not in keep:
+        gone.append(name_of(node.pop("vfx")))
+        node.pop("vfxAhead", None)
+    for key in WEAR_FIELDS + ("onApply", "onTick"):
+        if isinstance(node.get(key), list):
+            node[key] = strip(node[key], keep, gone)
+            if not node[key]:
+                del node[key]
+    for key in ("cast", "delivery", "eternal", "onHitDealt", "absorbs", "area"):
+        if isinstance(node.get(key), dict):
+            if key == "absorbs" and isinstance(node[key].get("onAbsorb"), list):
+                node[key]["onAbsorb"] = strip(node[key]["onAbsorb"], keep, gone)
+            else:
+                undress(node[key], keep, gone)
+
+
 def main_effect(effects):
-    return next((e for e in effects if any(k in e for k in ("damage", "heal", "applies", "run", "dig", "cleanses"))), effects[0] if effects else None)
+    return next((e for e in effects if any(k in e for k in ACTS)), effects[0] if effects else None)
 
 
-def put_list(holder, key, effects):
-    if effects:
-        holder[key] = effects
-    else:
-        holder.pop(key, None)
+def on_hit(r, effects, parts, **more):
+    """Puts looks on a list of effects: the first on the effect that acts, the rest (and all, where a kept look sits) beside it."""
+    target = main_effect(effects)
+    for p in parts:
+        low = p["piece"].startswith(looks.LOW)
+        ref = r.ref(p, slot="root" if low else "chest", **more)
+        if target is not None and "vfx" not in target:
+            target["vfx"] = ref
+        else:
+            effects.append({"vfx": ref})
 
 
-def applied(spell, statuses):
-    """The mod's statuses the spell gives, in the order it gives them."""
-    out = []
-    lists = [(spell.get("delivery") or {}).get(k) for k in ("effects", "onHit", "onStart", "onImpact")]
-    for effect in (e for one in lists for e in walk_effects(one)):
-        a = effect.get("applies")
-        a = a.get("status") if isinstance(a, dict) else a
-        if isinstance(a, str) and a in statuses and a not in out:
-            out.append(a)
-    return out
+def place_timing(r, p, d):
+    """How long a zone's own look lasts, and whether it plays again."""
+    seconds, zone, tick = r.span(p), d.get("seconds", 0), d.get("tickEvery", 1)
+    if seconds is None:
+        return {}
+    persistent = p["piece"].startswith(PERSISTENT)
+    if "moves" in d:                                    # shown again where the zone is at every hit: each play lasts until the next but one
+        return {"seconds": number(max(2 * tick, 2))} if persistent else {}
+    if persistent and seconds < zone - 0.5:             # shorter than its zone: again and again on a tick of it, ending about when the zone does
+        longest = math.floor(seconds / tick + 1e-6) * tick
+        if longest >= max(tick, 0.5):
+            plays = math.ceil(zone / longest - 1e-6)
+            each = math.ceil(zone / plays / tick - 1e-6) * tick
+            return {"loop": True, "seconds": number(round(each - 0.1, 2))}
+    if seconds > zone:                                  # a short zone must not cut its look off
+        return {"seconds": number(seconds)}
+    return {}
 
 
-def split(r, spell, statuses):
-    """(the spell block as it should be, {status: block as it should be}, its entry in looks/show.json)"""
+def dress(r, spell, statuses):
+    """(the spell block as it should be, {status: block as it should be}, its entry in looks/show.json, today's looks that went)"""
     spell, statuses = copy.deepcopy(spell), copy.deepcopy(statuses)
-    name, own = r.name, "own" in r.spell
+    name, gone = r.name, []
     d = spell.get("delivery") or {}
     kind = d.get("type", "self")
+    cast = spell.get("cast") or {}
     like = str(spell.get("like", ""))
-    mine = applied(spell, statuses)
-    show = {"class": r.spell["class"], "tint": r.book["tints"].get(r.spell.get("tint"), r.spell.get("tint")), "delivery": kind}
-    cls = r.book["classes"][r.spell["class"]]
-    if "kick" in cls:
-        show["kick"] = "land" if r.parts["land"] and kind not in ("self",) else "cast"
-    if kind == "zone":
-        show["seconds"] = d.get("seconds", 0)
-    if kind == "summon":
-        show["ahead"] = d.get("ahead", 0)
-    aims = kind in ("zone",) or d.get("at") == "aim" or any(e.get("at") == "aim" for e in d.get("effects", [])) or "aim" in (spell.get("cast") or {})
-    if aims:
-        show["aim"] = d.get("aimRange") or (spell.get("cast") or {}).get("aimRange") or next((e.get("aimRange") for e in d.get("effects", []) if e.get("aimRange")), 30)
+    mine = statuses_of(spell, statuses)
+    if name == "resurrection":                          # C# applies it to whoever it revives
+        mine.append("resurrection-second-wind")
 
-    # ---- today's looks out (a spell with an "own" look keeps what the recipe says nothing about) ----
-    eternal = spell.get("eternal") if isinstance(spell.get("eternal"), dict) else {}
-    held = copy.deepcopy((spell, statuses)) if own else None
-    lists = [(d, k) for k in ("effects", "onHit", "onStart", "onImpact")] + [(spell, "onCast")] + [(eternal, k) for k in ("onCast", "onHit", "effects", "onImpact")]
-    if isinstance(spell.get("cast"), dict):
-        spell["cast"].pop("vfx", None)
-    d.pop("vfx", None)
-    d.pop("vfxAhead", None)
-    for holder, key in lists:
-        if key in holder:
-            put_list(holder, key, strip(holder[key]))
+    keep = ()
+    if "own" in r.spell:
+        keep = OWN.get(name)
+        if keep is None:
+            raise Problem(f"{name}: its recipe has a look of its own; say in OWN which of today's looks that is")
+
+    aim = 0
+    if kind == "zone" or cast.get("aim") == "ground":
+        aim = d.get("aimRange") or cast.get("aimRange") or next((e.get("aimRange") for e in d.get("effects", []) if e.get("aimRange")), 30)
+        if kind == "zone" and d.get("at") != "aim":
+            aim = 0
+    at_aim = lambda ref: {"at": "aim", "aimRange": aim, "onFail": [], "vfx": ref}   # noqa: E731
+
+    # ---- today's looks out ----
+    strikes = [e for e in walk(d.get("effects")) if str(e.get("run", "")).endswith("LightningStrike")]
+    extra = [e for key in ("onHit", "effects") for e in (spell.get("eternal") or {}).get(key, []) if "vfx" in e and "damage" in e]
+    undress(spell, keep, gone)
     for status in mine:
-        block = statuses[status]
-        block.pop("vfx", None)
-        for key, value in list(block.items()):
-            if key in KEPT:
-                continue
-            if key in ("onApply", "onTick", "onHitDealt", "absorbs"):
-                nodes = value if isinstance(value, list) else [value]
-                for node in nodes:
-                    if not isinstance(node, dict):
-                        continue
-                    node.pop("vfx", None)
-                    for inner in ("effects", "onAbsorb"):
-                        if inner in node:
-                            node[inner] = strip(node[inner])
-                    if isinstance(node.get("area"), dict):
-                        node["area"].pop("vfx", None)
-                        node["area"]["effects"] = strip(node["area"].get("effects", []))
-                if isinstance(value, list):
-                    put_list(block, key, [v for v in value if v])
+        undress(statuses[status], keep, gone)
 
-    # ---- cast ----
-    if kind != "copy" and "_Channel_" not in like:        # a held stream refuses a cast look in its block
-        p = r.take("cast")
-        if p:
+    add_cast = lambda effect: spell.setdefault("onCast", []).append(effect)   # noqa: E731
+
+    # ---- the cast: a held stream's block refuses one ----
+    if kind != "copy" and "_Channel_" not in like:
+        for p in r.take("cast", lambda p: r.span(p) is not None, many=False):
             spell.setdefault("cast", {})["vfx"] = r.ref(p)
 
-    # ---- flight ----
+    # ---- what flies ----
     if kind == "projectile":
-        p = r.take("fly")
-        if p:
+        for p in r.take("fly", many=False):
             d["vfx"] = r.ref(p)
-        if r.parts["fly"]:
-            raise Problem(f"{name}: a projectile carries one piece, unmoved: {r.parts['fly']}")
-    elif r.parts["fly"] and name != "meteor-swarm" and kind != "copy":
-        raise Problem(f"{name}: \"fly\" on a delivery that doesn't fly ({kind})")
 
-    # ---- place ----
-    if kind in ("zone", "around", "summon", "cone"):
-        p = r.take("place", lambda p: kind != "cone" or not p["piece"].startswith(LOW))
-        if p:
-            more = {}
-            seconds = span(r.pieces[p["piece"]])
-            if kind == "zone" and "moves" not in d and seconds is not None and seconds < d.get("seconds", 0) - 0.5:
-                # a piece shorter than its zone plays again and again, on a tick of the zone
-                tick = d.get("tickEvery", 1)
-                beats = max(math.floor(seconds / tick + 1e-6), 1)
-                more = {"loop": True, "seconds": number(round(beats * tick - 0.1, 2))}
-            d["vfx"] = r.ref(p, **more)
+    # ---- the place ----
+    if kind == "zone":
+        moving = "moves" in d
+        if moving:                                      # what the zone carries with it: its "fly", held as high as the recipe says
+            for p in [p for p in r.left["fly"] if set(p) & set(MOVED) <= {"up"}][:1]:
+                d["vfx"] = r.ref(p, offset=[0, number(p.get("up", BALL_HEIGHT)), 0])
+                r.left["fly"].remove(p)
+        for p in r.take("place", many=not moving or "vfx" in d):
+            if "vfx" not in d:
+                d["vfx"] = r.ref(p, **place_timing(r, p, d))
+                if moving and r.span(p) is None:        # a ball rolls over the ground, not through it
+                    d["vfx"]["offset"] = [0, BALL_HEIGHT, 0]
+                if d.get("shape") == "line" and p["piece"] == "volume-flame":       # a wall 5.2 m wide at size 1: copies that far apart
+                    d["vfxSpacing"] = number(round(5 * p.get("size", 1), 2))
+            else:
+                ref = r.ref(p, **({"seconds": number(d.get("seconds", 1))} if r.span(p) is None else {}))
+                add_cast(at_aim(ref) if aim else {"vfx": dict(ref, offset=[0, 0, number(d.get("ahead", 0))])})
+    elif kind in ("around", "self", "summon", "copy") and name != "resurrection" and kind != "copy":
+        count, ahead = d.get("count", 1), d.get("ahead", 0)
+        spots = [number((i - (count - 1) / 2) * 1.5) for i in range(count)] if kind == "summon" else [0]
+        for p in r.take("place"):
+            ref = r.ref(p, **({"seconds": 2} if r.span(p) is None else {}))
+            for i, x in enumerate(spots):
+                if kind == "self" and aim:
+                    add_cast(at_aim(ref))
+                elif i == 0 and "vfx" not in d:
+                    d["vfx"] = ref                      # at the caster's feet; a summon's: at the first summoned
+                elif kind == "summon":
+                    add_cast({"vfx": dict(ref, offset=[x, 0, number(ahead)])})
+                else:
+                    add_cast({"vfx": ref})
+    elif kind == "cone":
+        for p in r.take("place", lambda p: not p["piece"].startswith(looks.LOW), many=False):
+            d["vfx"] = r.ref(p)
 
     # ---- a hit ----
-    worn_by_hit = [(s, k, inner) for s in mine for k, inner in (("onHitDealt", "effects"), ("absorbs", "onAbsorb"))
-                   if isinstance(statuses[s].get(k), dict) and inner in statuses[s][k]]
-    element = []
-    if d.get("effects"):
-        element = [e for e in walk_effects(d["effects"]) if e.get("run") in TINT_BY_RUN]
-    if r.parts["hit"]:
-        p = r.take("hit", lambda p: not p["piece"].startswith(LOW))
-        if p:
-            chest = r.ref(p, slot="chest")
-            if worn_by_hit:                                  # the hit is the blow struck while the status is on
-                for s, k, inner in worn_by_hit:
-                    target = main_effect(statuses[s][k][inner])
-                    if target is None:
-                        statuses[s][k][inner] = [{"vfx": chest}]
-                    else:
-                        target["vfx"] = chest
-            elif element:
+    wave = next((p for p in r.left["place"] + [looks.part(t, r.book, r.spell) for t in r.spell.get("place", [])] if p["piece"] == "wave-light"), None)
+    waves = bool(wave and r.left["hit"])                # the friends are reached as the front passes: the show's
+    proc = [(s, k, inner) for s in mine for k, inner in (("onHitDealt", "effects"), ("absorbs", "onAbsorb"))
+            if isinstance(statuses[s].get(k), dict) and inner in statuses[s][k]] if kind == "self" else []
+    if r.left["hit"] and not waves and name != "resurrection" and kind != "copy":
+        loops = r.take("hit", lambda p: r.span(p) is None)
+        element = [e for e in walk(d.get("effects")) if e.get("run") in TINT_BY_RUN]
+        fits = lambda p: kind == "self" or not p["piece"].startswith(looks.LOW)      # noqa: E731
+        if proc:                                        # the hit is the blow struck while the status is on
+            got = r.take("hit")
+            for s, k, inner in proc:
+                on_hit(r, statuses[s][k][inner], got)
+        elif element:
+            for p in r.take("hit", fits, many=False):
                 for e in element:
-                    e["vfx"] = dict(chest, tint=r.book["tints"][TINT_BY_RUN[e["run"]]])
-            else:
+                    e["vfx"] = r.ref(dict(p, tint=r.book["tints"][TINT_BY_RUN[e["run"]]]), slot="chest")
+        else:
+            got = r.take("hit", fits)
+            if got:
                 key = "onHit" if kind == "projectile" else "effects"
-                if kind != "copy":
-                    target = main_effect(d.get(key) or [])
-                    if target is None:
-                        d[key] = [{"vfx": chest}]
-                    else:
-                        target["vfx"] = chest
-                    for e in walk_effects(eternal.get("onHit")):
-                        if "damage" in e or "heal" in e:
-                            e["vfx"] = chest
-                else:
-                    r.parts["hit"].insert(0, p)
+                on_hit(r, d.setdefault(key, []), got)
+        for p in loops:                                 # a mark that stays: on the status the hit gives
+            if not mine:
+                raise Problem(f"{name}: {p['piece']} loops and the hit gives no status to hold it")
+            statuses[mine[0]]["vfx"] = r.ref(p, slot="head", offset=[0, 0.16, 0])
 
     # ---- a landing ----
-    if r.parts["land"] and kind != "copy":
-        low = lambda p: not p["piece"].startswith(LOW)  # noqa: E731
+    if r.left["land"] and kind != "copy":
+        low = lambda p: not p["piece"].startswith(looks.LOW)                          # noqa: E731
         if kind == "projectile":
-            p = r.take("land", low)
-            if p:
-                listed = d.setdefault("onImpact", [])
-                area = next((e for e in listed if isinstance(e.get("area"), dict)), None)
-                if area:
-                    area["area"]["vfx"] = r.ref(p)
+            listed = d.get("onImpact", [])
+            area = next((e["area"] for e in listed if isinstance(e.get("area"), dict)), None)
+            for p in r.take("land", low):
+                if area is not None and "vfx" not in area:
+                    area["vfx"] = r.ref(p)
                 else:
-                    listed.append({"vfx": r.ref(p)})
-        elif kind in ("zone", "self") and d.get("effects"):
-            target = main_effect(d["effects"])
-            if target is not None and "vfx" not in target:
-                p = r.take("land", low)
-                if p:
-                    target["vfx"] = r.ref(p)
-                    for e in walk_effects(eternal.get("onHit")):
-                        if "damage" in e:
-                            e["vfx"] = r.ref(p)
+                    d.setdefault("onImpact", []).append({"vfx": r.ref(p)})
+        elif kind == "zone" and strikes:                # it lands where the strike does
+            for p in r.take("land", low, many=False):
+                for e in strikes:
+                    e["vfx"] = r.ref(p)
+                for e in extra:         # the Eternal's extra strike, which had the look of its own too
+                    e["vfx"] = r.ref(p)
+        elif kind == "zone" or (kind == "self" and aim and name != "meteor-swarm"):
+            for p in r.take("land"):
+                ref = r.ref(p, **({"seconds": number(d.get("seconds", 2))} if r.span(p) is None else {}))
+                digs = next((e for e in d.get("effects", []) if e.get("at") == "aim" and "vfx" not in e), None) if kind == "self" else None
+                if digs is not None:
+                    digs["vfx"] = ref
+                elif kind == "self":
+                    d.setdefault("effects", []).append(at_aim(ref))
+                else:
+                    add_cast(at_aim(ref))
 
-    # ---- worn ----
-    worn = {}
-    carried = [s for s in mine if s in CODE_WORN]
-    if r.parts["wear"]:
-        for status in carried:
-            worn[status] = [r.shown(p) for p in r.parts["wear"]]
-        if not carried:
-            if not mine:
-                show["wear"] = [r.shown(p) for p in r.parts["wear"]]     # a status of the game: the show attaches them
-            else:
-                p = r.take("wear")
-                if p:
-                    statuses[mine[0]]["vfx"] = r.ref(p, offset=[0, WEAR_HEIGHT, 0])
-                if r.parts["wear"]:
-                    show["wear"] = [r.shown(p) for p in r.parts["wear"]]
+    # ---- what somebody wears ----
+    show_wear, worn = [], {}
+    if r.left["wear"]:
+        wearers = WEAR.get(name, [] if kind == "copy" else mine[:1])
+        coded = [s for s in wearers if s in CODE_WORN]
+        if coded:
+            for status in coded:
+                worn[status] = [r.shown(p) for p in r.left["wear"]]
+            r.left["wear"] = []
+        elif wearers:
+            status = wearers[0]
+            for p in r.take("wear", many=False):
+                statuses[status]["vfx"] = r.ref(p, offset=[0, WEAR_HEIGHT, 0])
+        if r.left["wear"]:                              # the show holds these: a looping one as long as the status, or till the next hit
+            lasts = statuses[wearers[0]].get("duration", statuses[wearers[0]].get("seconds")) if wearers else None
+            lasts = lasts or d.get("tickEvery", 1) + 0.5
+            show_wear = [r.shown(p, **({"for": int(lasts * 1000)} if r.span(p) is None else {})) for p in r.left["wear"]]
+            r.left["wear"] = []
+
+    # ---- the show's entry ----
+    show = {"class": r.spell["class"], "tint": r.book["tints"].get(r.spell.get("tint"), r.spell.get("tint")), "delivery": kind}
+    if "kick" in r.book["classes"][r.spell["class"]]:
+        show["kick"] = "land" if "land" in r.moments and (kind != "self" or name == "meteor-swarm") else "cast"
+    if "blow" in r.spell:
+        show["blow"] = r.spell["blow"]
+    if keep:
+        show["keep"] = list(keep)
+
+    if kind == "self" and not proc and name not in ("meteor-swarm", "resurrection"):
+        r.left["place"] += r.left["hit"] + r.left["land"]   # nothing reports a hit on oneself: what no block took comes with the cast
+        r.left["hit"], r.left["land"] = [], []
+    if kind == "zone":
+        show["seconds"] = d.get("seconds", 0)
+        if r.left["hit"]:
+            show["tick"] = d.get("tickEvery", 1)
+    if kind == "summon":
+        show["ahead"] = d.get("ahead", 0)
+    if aim:
+        show["aim"] = aim
+    if kind in ("around", "cone"):
+        show["radius"] = d.get("radius") or d.get("range", 0)
+    if waves:
+        show["wave"] = {"size": number(wave.get("size", 1)), "speed": number(wave.get("speed", 1))}
+    for moment in ("cast", "place", "trace", "hit", "land", "fly"):
+        more = {"moves": {"speed": d["moves"]["speed"], "ahead": d.get("ahead", 0)}} if moment == "place" and "moves" in d else {}
+        if r.left[moment] and not (name in CAST_ONLY and moment != "cast"):
+            show[moment] = [r.shown(p, **more) for p in r.left[moment]]
+    if show_wear:
+        show["wear"] = show_wear
     if worn:
         show["worn"] = worn
-        show["replaces"] = ["worn"]
-
-    # ---- "own": what the recipe filled stays filled, what it says nothing about comes back ----
-    if own:
-        spell, statuses = give_back((spell, statuses), held)
-
-    # ---- the rest is the show's ----
-    if kind == "self":   # nothing strikes anybody here as far as events tell: what a block couldn't take happens with the cast
-        r.parts["place"] += r.parts["hit"] + r.parts["land"]
-        r.parts["hit"], r.parts["land"] = [], []
-    for moment in ("cast", "place", "trace", "hit", "land", "fly"):
-        rest = r.parts[moment]
-        if rest:
-            show[moment] = [r.shown(p) for p in rest]
-    return spell, statuses, show
+    return spell, {s: statuses[s] for s in mine}, show, gone
 
 
-def give_back(new, old):
-    """Puts looks back where a spell with a look of its own had one and the recipe put none."""
-    def fill(n, o):
-        if isinstance(n, dict) and isinstance(o, dict):
-            for k, v in o.items():
-                if k == "vfx" and k not in n:
-                    n[k] = v
-                elif k in n:
-                    fill(n[k], v)
-                elif k in ("onCast", "onApply", "onTick", "onStart", "onHit", "effects"):
-                    n[k] = v
-        elif isinstance(n, list) and isinstance(o, list) and len(n) == len(o):
-            for a, b in zip(n, o):
-                fill(a, b)
-    out = copy.deepcopy(new)
-    fill(out[0], old[0])
-    fill(out[1], old[1])
-    return out
+# ------------------------------------------------------------------------------------------------------------- the files ----
+
+def jsonc(path):
+    return translations.plain(translations.parse(path.read_text(encoding="utf-8")))
 
 
-# ------------------------------------------------------------------------------------------- blocks, edited where they stand ----
+class Tree:
+    """The mod's blocks, and today's text of the dressed ones."""
 
-def render(v):
-    if isinstance(v, dict):
-        return "{ " + ", ".join(f"{json.dumps(k)}: {render(x)}" for k, x in v.items()) + " }" if v else "{}"
-    if isinstance(v, list):
-        return "[ " + ", ".join(render(x) for x in v) + " ]" if v and any(isinstance(x, (dict, list)) for x in v) else \
-            "[" + ", ".join(render(x) for x in v) + "]"
-    return json.dumps(number(v), ensure_ascii=False)
-
-
-def edits(node, want, text):
-    """The text edits that make `node` say `want`, leaving comments and everything that stays as it was."""
-    have = translations.plain(node)
-    if have == want:
-        return []
-    if node.kind == "object" and isinstance(want, dict):
-        out, members = [], node.members
-        keys = [k for k, _, _ in members]
-        for i, (key, start, value) in enumerate(members):
-            if key in want:
-                out += edits(value, want[key], text)
-        gone = [i for i, k in enumerate(keys) if k not in want]
-        new = [k for k in want if k not in keys]
-        if gone and len(gone) == len(keys):
-            return [(node.start, node.end, render(want))]
-        for i in gone:
-            _, start, value = members[i]
-            after = next((members[j][1] for j in range(i + 1, len(members)) if j not in gone), None)
-            if after is not None:                       # up to the next member that stays
-                out.append((start, after, ""))
-            else:                                       # the last ones: from the end of the last that stays
-                last = max(j for j in range(i) if j not in gone)
-                out.append((members[last][2].end, value.end, ""))
-        out = merge(out)
-        if new:
-            stays = [i for i in range(len(members)) if i not in gone]
-            end = members[stays[-1]][2].end
-            out.append((end, end, "".join(f", {json.dumps(k)}: {render(want[k])}" for k in new)))
-        return out
-    if node.kind == "array" and isinstance(want, list) and len(want) == len(node.value):
-        return [e for item, w in zip(node.value, want) for e in edits(item, w, text)]
-    return [(node.start, node.end, render(want))]
-
-
-def merge(spans):
-    """Removals that overlap become one."""
-    out = []
-    for start, end, repl in sorted(spans, key=lambda s: (s[0], s[1])):
-        if out and repl == "" and out[-1][2] == "" and start < out[-1][1]:
-            out[-1] = (out[-1][0], max(out[-1][1], end), "")
-        else:
-            out.append((start, end, repl))
-    return out
-
-
-class Blocks:
-    def __init__(self):
-        self.files, self.spells, self.statuses = {}, {}, {}
-        for path in sorted((ROOT / "blocks").glob("*.json")):
-            if path.name == "kit.json":
+    def __init__(self, root):
+        self.root = root
+        self.texts, self.where = {}, {}
+        for path in sorted((root / "blocks").glob("*.json")):
+            if path.name.startswith("kit"):
                 continue
             text = path.read_text(encoding="utf-8")
-            root = translations.parse(text)
-            self.files[path] = text
-            for section, table in (("spells", self.spells), ("statuses", self.statuses)):
-                found = root.member(section)
-                if found:
-                    for name, _, node in found[2].members:
-                        table[name] = (path, node)
-        core = ROOT / "content/core.json"
-        items = translations.plain(translations.parse(core.read_text(encoding="utf-8")))["items"]["add"]
+            self.texts[path] = text
+            top = translations.parse(text)
+            for section in ("spells", "statuses"):
+                found = top.member(section)
+                for name, _, node in found[2].members if found else []:
+                    self.where[section, name] = (path, node.start, node.end)
+        items = jsonc(root / "content/core.json")["items"]["add"]
         self.copies = {i["name"].split(".", 1)[1]: i["guid"] for i in items}
+        self.store = {}
+        store = root / "looks/today.json"
+        if store.exists():
+            text = store.read_text(encoding="utf-8")
+            top = translations.parse(text)
+            for section in ("spells", "statuses"):
+                found = top.member(section)
+                for name, _, node in found[2].members if found else []:
+                    self.store[section, name] = text[node.start:node.end]
 
-    def plain(self, table, name):
-        return translations.plain(getattr(self, table)[name][1])
+    def current(self, key):
+        path, start, end = self.where[key]
+        return self.texts[path][start:end]
+
+    def today(self, key):
+        return self.store.get(key, self.current(key))
 
 
-def build(book, on, blocks):
-    """({file: new text}, show.json's text). Raises Problem."""
-    pieces = looks.kit()
-    statuses = {n: blocks.plain("statuses", n) for n in blocks.statuses}
-    changes, shows = {}, {}
+def stored(store):
+    """looks/today.json: each block's text as it was, byte for byte."""
+    if not store:
+        return ""
+    out = ["// Written by tools/looks-blocks.py: the blocks of the spells that wear their recipe's look, as they were before. Switching a spell",
+           "// off in on.json puts its blocks back from here, byte for byte. Do not edit.", "{"]
+    for section in ("spells", "statuses"):
+        names = [n for s, n in store if s == section]
+        body = ",\n".join(f"    {json.dumps(n)}: {store[section, n]}" for n in names)
+        out.append(f'  "{section}": {{\n{body}\n  }}' + ("," if section == "spells" else ""))
+    return "\n".join(out + ["}"]) + "\n"
+
+
+def build(root, book, on, resync=False):
+    """({path: its text}, what each spell got and lost). Raises Problem."""
+    tree, pieces = Tree(root), looks.kit()
+    if resync:
+        for key, old in list(tree.store.items()):
+            now = tree.current(key)
+            was, has = translations.plain(translations.parse(old)), translations.plain(translations.parse(now))
+            if bare(was) != bare(has):
+                tree.store[key] = rewrite(now, relook(has, was), key[1])
+    for key, old in tree.store.items():
+        if key not in tree.where:
+            raise Problem(f"{key[1]}: looks/today.json holds a block that is gone")
+        was, has = translations.plain(translations.parse(old)), translations.plain(translations.parse(tree.current(key)))
+        if bare(was) != bare(has):
+            raise Problem(f"{key[1]}: something besides its looks differs from today's text in looks/today.json (run --resync to take it)")
+
+    statuses = {n: translations.plain(translations.parse(tree.today(("statuses", n)))) for s, n in list(tree.where) if s == "statuses"}
+    want, shows, report, owner = {}, {}, {}, {}
     for name in on:
+        if name in UNTOUCHED:
+            raise Problem(f"{name} is never dressed")
         if name not in book["spells"]:
             raise Problem(f"{name}: no recipe")
-        if book["spells"][name].get("own") == "stays as it is":
-            raise Problem(f"{name}: its recipe says it stays as it is")
         r = Recipe(name, book, pieces)
-        if name in blocks.spells:
-            spell = blocks.plain("spells", name)
-            new, changed, show = split(r, spell, statuses)
-            path, node = blocks.spells[name]
-            changes.setdefault(path, []).extend(edits(node, new, blocks.files[path]))
-            for status, block in changed.items():
-                if block != statuses[status]:
-                    statuses[status] = block
-                    path, node = blocks.statuses[status]
-                    changes.setdefault(path, []).extend(edits(node, block, blocks.files[path]))
-        elif name in blocks.copies:       # a copy of a game spell: no block to write into, the show plays all of it
-            _, _, show = split(r, {"delivery": {"type": "copy"}}, {})
-            show["guid"] = [g for g in (blocks.copies.get(name), blocks.copies.get(name + "-eternal")) if g]
+        key = ("spells", name)
+        if key in tree.where:
+            spell = translations.plain(translations.parse(tree.today(key)))
+        elif name in tree.copies:       # a copy of a game spell: no block to write into, the show plays it
+            spell = {"delivery": {"type": "copy"}}
         else:
             raise Problem(f"{name}: no spell block and no copied spell of that name")
+        new, changed, show, gone = dress(r, spell, statuses)
+        if key in tree.where:
+            if new != spell:
+                want[key] = new
+        else:
+            show["guid"] = [g for g in (tree.copies.get(name), tree.copies.get(name + "-eternal")) if g]
+        for status, block in changed.items():
+            if block != statuses[status]:
+                if status in owner:
+                    raise Problem(f"{status}: both {owner[status]} and {name} dress it")
+                owner[status] = name
+                want["statuses", status] = block
         shows[name] = show
-    texts = {}
-    for path, spans in changes.items():
-        text = blocks.files[path]
-        for start, end, repl in sorted(spans, key=lambda s: (s[0], s[1]), reverse=True):
-            text = text[:start] + repl + text[end:]
-        if text != blocks.files[path]:
-            texts[path] = text
+        report[name] = {"blocks": [k[1] for k in want if k[1] == name or owner.get(k[1]) == name], "gone": sorted(set(gone))}
+
+    edits_of, store = {}, {}
+    for key, (path, start, end) in tree.where.items():
+        if key in want:
+            store[key] = tree.today(key)
+            text = rewrite(store[key], want[key], key[1])
+        elif key in tree.store:
+            text = tree.store[key]
+        else:
+            continue
+        if text != tree.current(key):
+            edits_of.setdefault(path, []).append((start, end, text))
+    texts = {path: apply(tree.texts[path], spans) for path, spans in edits_of.items()}
+
     classes = {k: {f: v for f, v in c.items() if f != "about"} for k, c in book["classes"].items() if "kick" in c}
     body = ",\n".join(f"    {json.dumps(n)}: {json.dumps(s, separators=(', ', ': '))}" for n, s in shows.items())
     show = ('{\n  "about": "Written by tools/looks-blocks.py from recipes.json for the spells in on.json. Do not edit.",\n'
             f'  "classes": {json.dumps(classes)},\n  "spells": {{\n{body}\n  }}\n}}\n')
-    return texts, show
+    for path, text in ((root / "looks/show.json", show), (root / "looks/today.json", stored(store))):
+        if text != (path.read_text(encoding="utf-8") if path.exists() else ""):
+            texts[path] = text
+    return texts, report
+
+
+def unused(root):
+    """Looks of the mod's own that no block, content file or C# line names."""
+    defined, text = {}, []
+    for path in sorted((root / "blocks").glob("*.json")):
+        data = jsonc(path)
+        if not path.name.startswith("kit"):
+            defined.update({n: path.name for n in data.get("vfx", {})})
+        for section, value in data.items():
+            if section != "vfx":
+                text.append(json.dumps(value))
+        text.append(json.dumps([v for v in data.get("vfx", {}).values()]))
+    for path in [*root.glob("content/*.json"), *root.glob("src/**/*.cs")]:
+        text.append(path.read_text(encoding="utf-8"))
+    said = set(re.findall(r'[A-Za-z][A-Za-z0-9_.-]*', "\n".join(text)))
+    return {n: f for n, f in defined.items() if n not in said and "more-spells." + n not in said}
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--write", action="store_true")
-    a.add_argument("--recipes", metavar="FILE", help="other recipes, to try them")
+    a.add_argument("--resync", action="store_true")
+    a.add_argument("--list", action="store_true")
+    a.add_argument("--root", type=Path, default=ROOT, help="another checkout of the mod (the test's copy)")
+    a.add_argument("--recipes", type=Path, help="other recipes, to try them")
     o = a.parse_args()
-    book = json.loads(Path(o.recipes).read_text()) if o.recipes else looks.recipes()
-    on = json.loads(ON.read_text())["spells"]
+    root = o.root.resolve()
     try:
-        texts, show = build(book, on, Blocks())
+        book = json.loads((o.recipes or root / "looks/recipes.json").read_text())
+        on = json.loads((root / "looks/on.json").read_text())["spells"]
+        texts, report = build(root, book, on, o.resync)
     except (Problem, ValueError) as e:
         print(f"looks-blocks: {e}")
         return 1
-    if show != (SHOW.read_text() if SHOW.exists() else ""):
-        texts[SHOW] = show
+    write = o.write or o.resync
     for path, text in texts.items():
-        if o.write:
-            path.write_text(text, encoding="utf-8")
-        print(f"{'wrote' if o.write else 'differs from the recipes'}: {path.relative_to(ROOT)}")
+        if write:
+            if text:
+                path.write_text(text, encoding="utf-8")
+            else:
+                path.unlink()
+        print(f"{'wrote' if write else 'differs from the recipes'}: {path.relative_to(root)}")
+    if o.list:
+        for name, got in report.items():
+            print(f"{name}: today's looks gone: {', '.join(got['gone']) or '-'}")
+        print("looks of the mod's own that nothing names:", ", ".join(f"{n} ({f})" for n, f in sorted(unused(root).items())) or "-")
     print(f"looks-blocks: {len(on)} spells on")
-    return 1 if texts and not o.write else 0
+    return 1 if texts and not write else 0
 
 
 if __name__ == "__main__":

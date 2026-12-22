@@ -140,8 +140,7 @@
         "de": { "name": "Zweiter Atem", "description": "Du wurdest vom Abgrund zurückgeholt: Für einen Moment erleidest du nur halben Schaden." }
       },
       "kind": "buff", "seconds": 6,
-      "modifies": { "resist-physical": 0.5, "resist-magical": 0.5, "resist-poison": 0.5 },
-      "onApply": [ { "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffe9a8", "size": 1.3 } } ]
+      "modifies": { "resist-physical": 0.5, "resist-magical": 0.5, "resist-poison": 0.5 }
     },
 
     // Eternal Mass Healing Word: 40% faster for 3 s.
@@ -165,9 +164,9 @@
         "fr": { "name": "Mot de guérison", "description": "Un mot qui soigne l'allié face à vous, jusqu'à 25 m, de 60 points de vie. Sans allié devant vous, il vous soigne." },
         "de": { "name": "Heilendes Wort", "description": "Ein Wort, das den Verbündeten vor dir, bis zu 25 m entfernt, um 60 Lebenspunkte heilt. Ist kein Verbündeter vor dir, heilt es dich." }
       },
-      "cast": { "manaCost": 30, "vfx": { "name": "mending-bud", "tint": "#83f3c7" } },
+      "cast": { "manaCost": 30, "vfx": { "name": "kit-cast-dew", "tint": "#7df0b4" } },
       "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
-        "effects": [ { "heal": 60, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#85ffca", "size": 1 } } ] },
+        "effects": [ { "heal": 60, "vfx": { "name": "kit-heal-bloom", "tint": "#7df0b4", "slot": "chest" } } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } },
@@ -193,9 +192,9 @@
         "fr": { "name": "Mot de guérison de groupe", "description": "Un mot entendu par tout votre camp à moins de 15 m, vous compris : 90 points de vie chacun." },
         "de": { "name": "Massen-Heilendes Wort", "description": "Ein Wort, das deine ganze Seite im Umkreis von 15 m hört, du eingeschlossen: je 90 Lebenspunkte." }
       },
-      "cast": { "manaCost": 68, "vfx": { "name": "mending-bud", "tint": "#77e6f6" } },
-      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#91efff", "size": 1, "offset": [0, 0.08, 0] },
-        "effects": [ { "heal": 90, "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#84efff", "size": 0.92 } } ] },
+      "cast": { "manaCost": 68, "vfx": { "name": "kit-cast-dew", "tint": "#6fc3ff" } },
+      "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#6fc3ff" },
+        "effects": [ { "heal": 90 } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } },
@@ -221,10 +220,9 @@
         "fr": { "name": "Soins de groupe", "description": "Tous les membres de votre camp à moins de 10 m, vous compris, récupèrent 180 points de vie et cessent de saigner." },
         "de": { "name": "Massenheilung", "description": "Alle auf deiner Seite im Umkreis von 10 m, du eingeschlossen, werden um 180 Lebenspunkte geheilt und hören auf zu bluten." }
       },
-      "cast": { "manaCost": 95, "vfx": { "name": "mending-bud", "tint": "#ffdfa1" } },
-      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffd998", "size": 0.66667, "offset": [0, 0.08, 0] },
-        "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
-          "vfx": { "name": "mending-bloom", "slot": "chest", "tint": "#ffdea1", "size": 1.19 } } ] },
+      "cast": { "manaCost": 95, "vfx": { "name": "kit-cast-dew", "tint": "#ffd27a" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#ffd27a" },
+        "effects": [ { "heal": 180, "cleanses": [ "bleed" ] } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 1, "Material_T6_Aquamarine_Dust": 2 } },
@@ -253,10 +251,10 @@
         "fr": { "name": "Bosquet guérisseur", "description": "Faites pousser un large bosquet guérisseur sur le sol choisi pendant 12 secondes. Vous et vos alliés récupérez 16 points de vie par seconde à l'intérieur, plus 1 pour chaque tranche de 5 points de votre Intelligence (40 par seconde au maximum)." },
         "de": { "name": "Heilhain", "description": "Lass auf dem gewählten Boden 12 Sekunden lang einen weiten Heilhain wachsen. Du und deine Verbündeten erhaltet darin jede Sekunde 16 Lebenspunkte zurück, plus 1 für je 5 Punkte deiner Intelligenz (höchstens 40 pro Sekunde)." }
       },
-      "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
+      "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "kit-cast-leaf", "tint": "#7df0b4" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
-        "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
-        "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
+        "vfx": { "name": "kit-ground-bloom", "tint": "#7df0b4", "size": 1.2, "loop": true, "seconds": 5.9 },
+        "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "kit-heal-bloom", "tint": "#7df0b4", "size": 0.7, "slot": "chest" } } ] },
       "level": 23,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 4, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 1 } },
@@ -287,9 +285,9 @@
         "fr": { "name": "Résurrection", "description": "Relevez l'allié à terre le plus proche à moins de 30 m avec la moitié de sa santé, et avec votre temps de Brume, votre chaleur et votre souffle. Pendant les 6 secondes qui suivent, il subit moitié moins de dégâts. Si aucun allié à terre n'est à portée, le sort vous le dit et la charge vous est rendue." },
         "de": { "name": "Auferstehung", "description": "Belebe den nächsten niedergestreckten Verbündeten im Umkreis von 30 m mit der Hälfte seiner Gesundheit wieder, mit deiner Miasma-Zeit, deiner Wärme und deinem Atem. In den 6 Sekunden danach erleidet er nur halben Schaden. Ist kein niedergestreckter Verbündeter in Reichweite, sagt der Zauber es dir, und die Ladung kommt zurück." }
       },
-      "cast": { "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#ffe9a8" } },
+      "cast": { "manaCost": 60, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": { "type": "self",
-        "effects": [ { "run": "more-spells.Resurrect", "vfx": { "name": "mending-wave", "tint": "#ffe3a0", "size": 0.5, "offset": [0, 0.08, 0] } } ] },
+        "effects": [ { "run": "more-spells.Resurrect" } ] },
       "level": 25,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 3, "Material_T4_FellMist": 2, "Material_T4_Sulfur": 1 } },
@@ -315,8 +313,8 @@
         "fr": { "name": "Bénédiction", "description": "Votre camp à moins de 10 m, vous compris, est béni pendant une minute : 10 % de dégâts en plus et 20 % de dégâts subis en moins." },
         "de": { "name": "Segen", "description": "Deine Seite im Umkreis von 10 m, du eingeschlossen, wird eine Minute lang gesegnet: 10 % mehr Schaden und 20 % weniger erlittener Schaden." }
       },
-      "cast": { "manaCost": 44, "vfx": { "name": "mending-bud", "tint": "#ffbe60" } },
-      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "mending-wave", "tint": "#ffae54", "size": 0.66667, "offset": [0, 0.08, 0] },
+      "cast": { "manaCost": 44, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
+      "delivery": { "type": "around", "radius": 10, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#ffd27a", "size": 0.7 },
         "effects": [ { "applies": "bless-blessing" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,

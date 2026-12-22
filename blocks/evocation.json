@@ -145,12 +145,12 @@
       },
       "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
       "onTick": [
-        { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "slot": "chest", "tint": "#fff2b0" },
+        {
           "area": { "radius": 8, "affects": "enemies", "effects": [
-            { "damage": { "fire": 35, "flat": true }, "flinch": "none",
-              "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" } }
+            { "damage": { "fire": 35, "flat": true }, "flinch": "none" }
           ] } }
-      ]
+      ],
+      "vfx": { "name": "kit-aura-flame", "tint": "#ffd27a", "offset": [0, 1, 0] }
     },
     // Eternal Sunburst's Healing Light (code 14, cast by src/Impacts/SupportSpells.cs with the Eternal): the same 15 s, and each second every
     // enemy within the sunlight's 8 m heals its caster 3 health.
@@ -180,7 +180,7 @@
       "seconds": 2.5,
       "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
       // a light wisp on each marked foe, in faerie pink-violet: it lights them up where they stand
-      "vfx": { "name": "game:VFX_Consumable_LightWisp", "slot": "chest", "tint": "#e8b4ff" }
+      "vfx": { "name": "kit-mark", "tint": "#ff8fd8", "offset": [0, 1, 0] }
     },
 
     // Prismatic Spray, one status per element (fire and ice use the game's Burning and frost slow).
@@ -232,7 +232,8 @@
       },
       "kind": "debuff",
       "seconds": 10,
-      "modifies": { "resist-lightning": -0.25 }
+      "modifies": { "resist-lightning": -0.25 },
+      "vfx": { "name": "kit-aura-drip", "tint": "#6fc3ff", "offset": [0, 1, 0] }
     },
     // Eternal Drenching Orb's Deep Soak: 15% more on top of Soaked, 40% in all, for the same 10 s.
     "drenching-orb-drenched": {
@@ -290,13 +291,13 @@
         "de": { "name": "Froststrahl", "description": "Ein dünner, schneller Kältestrahl. Er verletzt und unterkühlt, was er trifft." }
       },
       "level": 6,
-      "cast": { "manaCost": 40, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "cast": { "manaCost": 40, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
-        "vfx": "game:Projectile_Player_Wand_Ice_Heavy_Piercing",
+        "vfx": { "name": "kit-bolt-frost", "tint": "#8fd9ff", "size": 0.6 },
         "onHit": [
           {
-            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "impact-rime", "slot": "chest" },
+            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 0.75, "slot": "chest" },
             "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
           }
         ],
@@ -329,13 +330,14 @@
         "de": { "name": "Donnerschlag", "description": "Ein scharfes Donnerkrachen um dich herum. Es trifft alles in der Nähe und stößt es ein wenig zurück." }
       },
       "level": 12,
-      "cast": { "manaCost": 48, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
       "onCast": [
-        { "vfx": { "name": "impact-clap", "offset": [0, 0.16, 0] } }
+        { "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.4 } }
       ],
       "delivery": {
         "type": "around", "radius": 3,
-        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ]
+        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ],
+        "vfx": { "name": "kit-blast-thunder", "tint": "#b9b2ff" }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -364,12 +366,12 @@
       },
       "level": 13,
       // A flash in the hand, a bank of flames along the aim (the delivery turns with it in 32.37), then coals at contact.
-      "cast": { "manaCost": 54, "vfx": "game:VFX_Ability_Casting_Fire" },
+      "cast": { "manaCost": 54, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": {
-        "type": "cone", "range": 6, "angle": 60, "vfx": "impact-fan", "vfxAhead": 3.5,
+        "type": "cone", "range": 6, "angle": 60, "vfx": { "name": "kit-cone-flame", "tint": "#ff7a2e" },
         "effects": [
           { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
-            "vfx": { "name": "impact-spark", "slot": "chest" } }
+            "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "slot": "chest" } }
         ]
       },
       "recipe": {
@@ -398,13 +400,15 @@
         "de": { "name": "Donnerwoge", "description": "Eine Donnerwoge rollt von dir aus und schleudert alles in deiner Nähe zurück." }
       },
       "level": 14,
-      "cast": { "manaCost": 65, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 65, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
       "onCast": [
-        { "vfx": { "name": "impact-wave", "offset": [0, 0.16, 0] } }
+        { "vfx": { "name": "kit-blast-thunder", "tint": "#b9b2ff", "size": 0.7 } },
+        { "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.5 } }
       ],
       "delivery": {
         "type": "around", "radius": 5,
-        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium" } ]
+        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium" } ],
+        "vfx": { "name": "kit-cone-breath", "tint": "#b9b2ff" }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -432,15 +436,14 @@
         "de": { "name": "Frostsplitter", "description": "Ein Eissplitter, der beim Aufschlag zerbirst und alles in der Nähe verletzt und unterkühlt." }
       },
       "level": 12,
-      "cast": { "manaCost": 58, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "cast": { "manaCost": 58, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.25 } },
       "delivery": {
         "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
-        "vfx": "game:Projectile_Player_Staff_IceBolt_1_NoExplosion",
+        "vfx": { "name": "kit-bolt-frost", "tint": "#8fd9ff", "size": 2, "parameters": { "count": 0.6 } },
         "onImpact": [
           {
             "area": {
               "radius": 3,
-              "vfx": "impact-fracture",
               "effects": [
                 {
                   "damage": { "ice": 48 }, "flinch": "light",
@@ -481,12 +484,12 @@
         "de": { "name": "Durchnässende Kugel", "description": "Eine Wasserkugel, die beim Aufschlag platzt. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten." }
       },
       "level": 13,
-      "cast": { "manaCost": 50, "vfx": { "name": "cast-filament", "tint": "#7cc8ff" } },
+      "cast": { "manaCost": 50, "vfx": { "name": "kit-cast-dew", "tint": "#6fc3ff" } },
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
-        "vfx": "drenching-orb-ball",
+        "vfx": { "name": "kit-bolt-drop", "tint": "#6fc3ff", "size": 2.4 },
         "onImpact": [
-          { "area": { "radius": 4, "affects": "enemies", "vfx": "drenching-orb-splash",
+          { "area": { "radius": 4, "affects": "enemies", "vfx": { "name": "kit-hit-splash", "tint": "#6fc3ff", "size": 2.2 },
               "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
           { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
         ]
@@ -517,12 +520,12 @@
         "de": { "name": "Feenfeuer", "description": "Licht markiert Gegner auf einer weiten Bodenfläche, auf die du zielst. Sie erleiden mehr Schaden, solange sie darin stehen." }
       },
       "level": 14,
-      "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "kit-cast-leaf", "tint": "#ff8fd8" } },
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
-        "vfx": { "name": "impact-faerie-glade", "offset": [0, 0.12, 0] },
-        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
+        "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.4, "loop": true, "seconds": 6.9 },
+        "effects": [ { "applies": "faerie-fire-glow" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -552,10 +555,10 @@
         "de": { "name": "Zersplittern", "description": "Ein ohrenbetäubender Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln." }
       },
       "level": 16,
-      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
+      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
-        "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
+        "vfx": { "name": "kit-volume-void", "tint": "#b9b2ff", "size": 0.35, "seconds": 3.6 },
         "effects": [ { "damage": { "lightning": 80 }, "knockback": "small", "flinch": "heavy" } ]
       },
       "recipe": {
@@ -584,12 +587,12 @@
         "de": { "name": "Blitz", "description": "Ein Blitz entlang einer Linie. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen." }
       },
       "level": 22,
-      "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 108, "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff", "size": 1.3 } },
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
-        "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
-        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
-        "onImpact": [ { "run": "more-spells.LightningTrace", "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
+        "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff" },
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.7, "slot": "chest" } } ],
+        "onImpact": [ { "run": "more-spells.LightningTrace" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -622,11 +625,11 @@
         "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
-      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.3 } },
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
-        "vfx": "field-hail",
-        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
+        "vfx": { "name": "kit-blast-frost", "tint": "#8fd9ff", "size": 1.3 },
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
         "effects": [
           {
             "damage": { "ice": 18, "flat": true }, "flinch": "none",
@@ -667,7 +670,8 @@
       "cast": { "manaCost": 140, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "cone", "range": 12, "angle": 70,
-        "vfx": { "name": "kit-cone-breath", "tint": "#8fd9ff" }, "effects": [
+        "vfx": { "name": "kit-cone-breath", "tint": "#8fd9ff" },
+        "effects": [
           {
             "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.3, "slot": "chest" },
             "damage": { "ice": 110 }, "flinch": "medium",
@@ -706,24 +710,24 @@
       // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
       // blocks/looks.json), and on each foe the burst of the element it drew. The game's light flash in the hand alone showed next to
       // nothing.
-      "cast": { "manaCost": 185, "vfx": "prismatic-flare" },
+      "cast": { "manaCost": 185, "vfx": { "name": "kit-cast-rune", "tint": "#dfe4ff" } },
       "delivery": {
         "type": "cone", "range": 15, "angle": 70,
-        "vfx": "prismatic-fan", "vfxAhead": 7,
+        
         "effects": [
           {
             "run": "more-spells.PrismaticRoll",
             "damage": { "fire": 160 }, "flinch": "medium",
             "then": [
               { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
-                "vfx": "game:Explosion_Player_Spell_Fireball_1" },
+                "vfx": { "name": "kit-hit-star", "tint": "#ff7a2e", "slot": "chest" } },
               { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 },
-                "vfx": "game:Explosion_Player_Spell_IceBolt_1" },
-              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": "game:VFX_Trap_Electro_Impact" },
+                "vfx": { "name": "kit-hit-star", "tint": "#8fd9ff", "slot": "chest" } },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": { "name": "kit-hit-star", "tint": "#8ab8ff", "slot": "chest" } },
               { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" },
-                "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80" },  // the spider ant's acid splash
+                "vfx": { "name": "kit-hit-star", "tint": "#a9e34b", "slot": "chest" } },  // the spider ant's acid splash
               { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" },
-                "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" }
+                "vfx": { "name": "kit-hit-star", "tint": "#9a5cff", "slot": "chest" } }
             ]
           }
         ]
@@ -757,18 +761,16 @@
         "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment." }
       },
       "level": 46,
-      "cast": { "manaCost": 245, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
-      "onCast": [
-        { "vfx": { "name": "game:Explosion_Player_Spell_LightBurst_Explosion1", "parameters": { "radius": 8 } } }
-      ],
+      "cast": { "manaCost": 245, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": {
         "type": "self",
         "effects": [
           { "applies": "sunburst-aura",
             "area": { "radius": 8, "affects": "enemies", "effects": [
-              { "vfx": { "name": "game:VFX_Skill_Aura_SunFire_Impact", "tint": "#fff2b0" }, "applies": "sunburst-stun" }
+              { "applies": "sunburst-stun" }
             ] } }
-        ]
+        ],
+        "vfx": { "name": "kit-column-light", "tint": "#ffd27a" }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,

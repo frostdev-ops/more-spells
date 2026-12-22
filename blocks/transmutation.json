@@ -134,7 +134,7 @@
         "de": { "name": "Gebannt", "description": "In purpurnem Kristall gefangen: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
       },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
-      "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },
+      "vfx": { "name": "kit-shell-bands", "tint": "#f2476a", "offset": [0, 1, 0] },
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
       "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
     },
@@ -146,7 +146,8 @@
         "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
       },
       "kind": "debuff", "seconds": 15,
-      "modifies": { "move-speed": -0.5 }
+      "modifies": { "move-speed": -0.5 },
+      "vfx": { "name": "kit-shell-bands", "tint": "#a58bff", "offset": [0, 1, 0] }
     },
     // Longstrider: 10 minutes of a longer stride.
     "longstrider-stride": {
@@ -243,10 +244,10 @@
         "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." },
         "de": { "name": "Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran." }
       },
-      "cast": { "manaCost": 38, "vfx": "spore-release" },
-      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
+      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": { "name": "kit-bolt-star", "tint": "#8fdc5e", "size": 0.7 },
         "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
-          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
+          "vfx": { "name": "kit-slash", "tint": "#8fdc5e", "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {
@@ -271,11 +272,11 @@
         "fr": { "name": "Bourrasque", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât." },
         "de": { "name": "Windstoß", "description": "Ein starker Windstoß bläst 12 Meter vor dir hinaus und stößt Gegner zurück. Er verursacht keinen Schaden." }
       },
-      "cast": { "manaCost": 16, "vfx": "gust-thread" },
+      "cast": { "manaCost": 16, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
-        "vfxAhead": 3.5, "vfx": { "name": "field-gust", "offset": [0, 0.65, 0] },
+        "vfx": { "name": "kit-cone-breath", "tint": "#d6f2ec", "size": 1.3 },
         "effects": [ { "knockback": "veryBig", "flinch": "heavy",
-          "vfx": { "name": "field-wake", "offset": [0, 0.75, 0] } } ] },
+          "vfx": { "name": "kit-hit-grit", "tint": "#d6f2ec", "size": 0.8, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {
@@ -300,9 +301,9 @@
         "fr": { "name": "Immobilisation de personne", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger." },
         "de": { "name": "Personenbann", "description": "Ein Bolzen, der alles, was er trifft, 4 Sekunden lang festhält: Eine Kreatur steht da und tut nichts, ein Spieler kann sich nicht bewegen." }
       },
-      "cast": { "manaCost": 38, "vfx": { "name": "cast-filament", "tint": "#f2476a" } },
-      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": "game:Projectile_Player_ArrowT3_Stun",
-        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 } } ] },
+      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-rune", "tint": "#f2476a" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": { "name": "kit-bolt-star", "tint": "#f2476a" },
+        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 }, "vfx": { "name": "kit-hit-star", "tint": "#f2476a", "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {
@@ -328,7 +329,7 @@
         "fr": { "name": "Lenteur", "description": "Le temps ralentit sur le sol que vous visez. Les ennemis pris dedans se déplacent 50 % plus lentement pendant 15 secondes." },
         "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
       },
-      "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
+      "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "kit-cast-rune", "tint": "#a58bff" } },
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
@@ -345,7 +346,8 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
-      }
+      },
+      "onCast": [ { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-sigil", "tint": "#a58bff", "size": 1.2 } } ]
     },
 
     // T1, the caster: 15% faster for 10 minutes.
@@ -356,8 +358,8 @@
         "fr": { "name": "Grande foulée", "description": "Votre foulée s'allonge. Vous vous déplacez 15 % plus vite pendant 10 minutes." },
         "de": { "name": "Großer Schritt", "description": "Dein Schritt wird länger. Du bewegst dich 10 Minuten lang um 15 % schneller." }
       },
-      "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-stride", "offset": [0, 0.17, 0] }, "applies": "longstrider-stride" } ] },
+      "cast": { "manaCost": 12, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.15, "slot": "root" }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
       "eternal": {
@@ -382,7 +384,7 @@
         "fr": { "name": "Feuille morte", "description": "Vous et vos amis à moins de dix mètres tombez comme des plumes pendant une minute et ne subissez aucun dégât de chute." },
         "de": { "name": "Federfall", "description": "Du und deine Freunde im Umkreis von zehn Metern fallt eine Minute lang wie Federn und erleidet keinen Fallschaden." }
       },
-      "cast": { "manaCost": 12, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
+      "cast": { "manaCost": 12, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends",
         "effects": [ { "vfx": { "name": "field-feathers", "offset": [0, 1.28, 0] }, "applies": "feather-fall-ward" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -409,8 +411,8 @@
         "fr": { "name": "Hâte", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes." },
         "de": { "name": "Hast", "description": "Du bewegst dich, schlägst und schießt 30 Sekunden lang um 30 % schneller. Endet der Zauber, bist du erschöpft und bewegst dich 5 Sekunden lang um 30 % langsamer." }
       },
-      "cast": { "manaCost": 48, "vfx": { "name": "cast-filament", "tint": "#ffa85c" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "impact-clap", "size": 0.35, "tint": "#ffad4a", "offset": [0, 0.18, 0] }, "applies": "haste-quickened" } ] },
+      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#ff7a2e" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-blast-thunder", "tint": "#ff7a2e", "size": 0.3, "slot": "root" }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
       "eternal": {
@@ -437,8 +439,8 @@
         "fr": { "name": "Vol", "description": "Vous volez pendant 30 secondes : maintenez Saut pour monter et Furtivité pour descendre, en douceur (plus vite en sprintant). Les chutes ne vous blessent pas jusqu'à 10 secondes après la fin. Ne fonctionne que sur les serveurs qui autorisent le vol ; ailleurs, le sort vous est rendu." },
         "de": { "name": "Fliegen", "description": "Du fliegst 30 Sekunden lang: Halte Springen, um aufzusteigen, und Schleichen, um sanft zu sinken (schneller beim Sprinten). Stürze verletzen dich bis 10 Sekunden nach dem Ende nicht. Funktioniert nur auf Servern, die Fliegen erlauben; anderswo bekommst du den Zauber zurück." }
       },
-      "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#a6f0de" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "field-lift", "offset": [0, 0.2, 0] }, "applies": "fly-flight" } ] },
+      "cast": { "manaCost": 75, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.25, "slot": "root" }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } },
       "eternal": {
@@ -463,8 +465,8 @@
         "fr": { "name": "Lumière", "description": "Une parcelle de lumière vous suit par-dessus l'épaule pendant 10 minutes." },
         "de": { "name": "Licht", "description": "Ein Lichtfunke folgt dir 10 Minuten lang über der Schulter." }
       },
-      "cast": { "manaCost": 3, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "ward-flare", "tint": "#ffeab4", "offset": [0.45, 1.94, 0], "size": 0.48 }, "applies": "light-orb" } ] },
+      "cast": { "manaCost": 3, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
+      "delivery": { "type": "self", "effects": [ { "applies": "light-orb" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 1 } },
       "eternal": {

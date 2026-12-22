@@ -34,7 +34,7 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
+        "onAbsorb": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "slot": "chest" },
           "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }
     }
@@ -77,10 +77,10 @@
         "fr": { "name": "Simulacre de vie", "description": "Une vitalité d'emprunt absorbe les 30 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Le relancer la recharge." },
         "de": { "name": "Falsches Leben", "description": "Geliehene Lebenskraft fängt die nächsten 30 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Erneutes Wirken füllt sie wieder auf." }
       },
-      "cast": { "manaCost": 20, "vfx": { "name": "cast-filament", "tint": "#db86fd" } },
+      "cast": { "manaCost": 20, "vfx": { "name": "kit-cast-veil", "tint": "#9a5cff" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#f4eedc" }, "applies": "false-life-ward" } ]
+        "effects": [ { "applies": "false-life-ward" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 } },
@@ -108,10 +108,10 @@
         "fr": { "name": "Armure d'Agathys", "description": "Une carapace de givre absorbe les 40 prochains points de dégâts que vous subissez, pendant 10 minutes au plus. Tant qu'elle tient, quiconque vous frappe subit 10 dégâts de glace et est ralenti pendant 3 secondes. Le relancer la recharge." },
         "de": { "name": "Rüstung des Agathys", "description": "Eine Hülle aus Frost fängt die nächsten 40 Schaden ab, die du erleidest, bis zu 10 Minuten lang. Solange sie hält, erleidet jeder, der dich trifft, 10 Eisschaden und wird 3 Sekunden lang verlangsamt. Erneutes Wirken füllt sie wieder auf." }
       },
-      "cast": { "manaCost": 35, "vfx": { "name": "cast-splinters", "tint": "#73d8ff" } },
+      "cast": { "manaCost": 35, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "vfx": { "name": "ward-flare", "slot": "chest", "tint": "#8fd3ff" }, "applies": "armor-of-agathys-frost" } ]
+        "effects": [ { "applies": "armor-of-agathys-frost" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T1_Salt": 4 } },

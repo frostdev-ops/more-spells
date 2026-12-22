@@ -68,7 +68,7 @@
         "de": { "name": "Mal des Jägers", "description": "Als Beute markiert: erleidet 20 % mehr Schaden durch alles." }
       },
       "kind": "debuff", "seconds": 30,
-      "vfx": { "name": "mending-quarry", "slot": "head", "offset": [0, 0.16, 0] },
+      "vfx": { "name": "kit-mark", "tint": "#8fdc5e", "slot": "head", "offset": [0, 0.16, 0] },
       "modifies": { "resist-physical": -0.2, "resist-magical": -0.2, "resist-poison": -0.2 }
     },
 
@@ -83,8 +83,8 @@
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
-          "vfx": { "name": "mending-sear", "slot": "chest" },
-          "applies": "searing-strike-burn" } ] }
+          "vfx": { "name": "kit-slash", "tint": "#ff7a2e", "slot": "chest" },
+          "applies": "searing-strike-burn" }, { "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "slot": "chest" } } ] }
     },
     // What it puts on its target: 4 fire a second for 4 s (16 in all; 4.5 s so the fourth tick lands before it ends). Dealt as the one who
     // struck. Each new hit starts it over (a status applied again restarts its timer). It is a fire debuff, so Lesser Restoration and any
@@ -121,7 +121,7 @@
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
-          "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
+          "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.7, "slot": "chest" } }, { "vfx": { "name": "kit-blast-thunder", "tint": "#8ab8ff", "size": 0.25, "parameters": { "count": 0.4 }, "slot": "root" } } ] }
     },
     // Eternal Thunder Strike: a second "ready" status, the same 12 s; each hit's lightning also arcs, 8 to every foe within 5 m of what was hit.
     "thunder-strike-arc-ready": {
@@ -147,8 +147,8 @@
         "fr": { "name": "Marque du chasseur", "description": "Marque ce que touche le trait pendant 30 secondes : la cible subit 20 % de dégâts en plus, et si elle meurt marquée, vous récupérez 10 points de mana." },
         "de": { "name": "Mal des Jägers", "description": "Markiert, was der Bolzen trifft, 30 Sekunden lang: Das Ziel erleidet 20 % mehr Schaden, und stirbt es markiert, erhältst du 10 Mana zurück." }
       },
-      "cast": { "manaCost": 30, "vfx": { "name": "cast-filament", "tint": "#87dc65" } },
-      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "vfx": "game:Projectile_Player_ArrowT2_Flare", "homing": { "turnSpeed": 60 },
+      "cast": { "manaCost": 30, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "vfx": { "name": "kit-bolt-star", "tint": "#8fdc5e" }, "homing": { "turnSpeed": 60 },
         "onHit": [ { "run": "more-spells.HuntersMarkApply", "applies": "hunters-mark-mark" } ] },
       "level": 14,
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -175,9 +175,9 @@
         "fr": { "name": "Frappe ardente", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 10 dégâts de feu et embrase la cible : 4 dégâts de feu par seconde pendant 4 secondes." },
         "de": { "name": "Sengender Schlag", "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 10 Feuerschaden hinzu und setzt das Ziel in Brand: 4 Feuerschaden pro Sekunde, 4 Sekunden lang." }
       },
-      "cast": { "manaCost": 48, "chargeSeconds": 0.5, "vfx": { "name": "cast-embers", "tint": "#ff7641" } },
+      "cast": { "manaCost": 48, "chargeSeconds": 0.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "mending-sear", "slot": "chest", "size": 0.45 }, "applies": "searing-strike-ready" } ] },
+        "effects": [ { "applies": "searing-strike-ready" } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
@@ -203,9 +203,9 @@
         "fr": { "name": "Frappe tonitruante", "description": "Pendant 12 secondes, chaque coup de mêlée ou à distance ajoute 15 dégâts de foudre et repousse la cible." },
         "de": { "name": "Donnernder Schlag", "description": "12 Sekunden lang fügt jeder Nahkampf- oder Fernkampftreffer 15 Blitzschaden hinzu und stößt das Ziel zurück." }
       },
-      "cast": { "manaCost": 44, "chargeSeconds": 0.5, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 44, "chargeSeconds": 0.5, "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff" } },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.49 }, "applies": "thunder-strike-ready" } ] },
+        "effects": [ { "applies": "thunder-strike-ready" } ] },
       "level": 17,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
