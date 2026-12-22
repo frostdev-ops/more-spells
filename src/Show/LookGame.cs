@@ -238,6 +238,12 @@ public static class LookGame
         if (Spell(spell) is { } look) _show?.Zone(look, caster, zone, at);
     }
 
+    /// <summary><paramref name="who"/> died or left (tick thread).</summary>
+    internal static void Gone(EntityId who) => _show?.Gone(who);
+
+    /// <summary>From the mod's OnUnload: nothing it holds stays up.</summary>
+    internal static void Unload() => _show?.Clear();
+
     /// <summary>The "searing-strike-ready" status's effect on each blow (its onHitDealt, "run"). Always true: the blow goes on.</summary>
     [ImpactNative("SearingStrikeLook")]
     public static bool SearingStrikeLook(EntityId caster, EntityId target) => Strike("searing-strike", caster, target);

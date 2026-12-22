@@ -485,6 +485,26 @@ internal sealed class LookShowTests
     }
 
     [KilnTest]
+    public void A_late_blow_is_left_out_when_the_caster_fell_also_if_they_are_back()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        var spell = Words.Spells["void-hunger"];
+        world.Bodies[Zone] = new WorldPosition(104, 0, 100);
+        show.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(show, world, 300);
+        world.Dead.Add(Caster);
+        show.Gone(Caster);
+        world.Dead.Remove(Caster);
+        Run(show, world, 6000);
+        Assert.Equal(1, world.Kicks.Count, "the blow at 4 s is not made up for");
+        Assert.True(!world.Plays.Any(p => p.Piece is "hit-shroud" or "hit-grit"), "nor anything else that was still to come");
+        show.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(show, world, 6000);
+        Assert.Equal(3, world.Kicks.Count, "their next cast is whole");
+    }
+
+    [KilnTest]
     public void A_held_beam_has_one_line_that_follows_until_it_is_let_go()
     {
         var (show, world) = Stage();

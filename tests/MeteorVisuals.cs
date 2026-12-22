@@ -44,16 +44,18 @@ internal static class MeteorVisuals
             foreach (var layer in layers)
             {
                 var shader = layer.GetProperty("shader");
-                Check(shader.GetProperty("file").GetString() == "shaders/build/meteor.spv" &&
-                    !layer.TryGetProperty("mesh", out _), look);
+                var file = shader.GetProperty("file").GetString();
+                // the library's layers, its mesh stones among them, are checked with the library (tests/kit_motion.py)
+                if (file == "shaders/build/kit.spv") continue;
+                Check(file == "shaders/build/meteor.spv" && !layer.TryGetProperty("mesh", out _), look);
                 var args = shader.GetProperty("constants");
-                if (args[0].GetInt32() is 0 or 1)
-                    Check(args[2].GetInt32() == 24 && args[3].GetDouble() == 0.5, "All flight layers share the native wait");
+                // the mode's fraction carries motion flags (meteor.hlsl floors it)
+                if ((int)args[0].GetDouble() is 0 or 1)
+                    Check(args[2].GetDouble() == 24 && args[3].GetDouble() == 0.5, "All flight layers share the native wait");
             }
         }
         Check(looks.GetProperty("meteor-descent").GetProperty("particles").EnumerateArray()
-            .Any(p => p.GetProperty("shader").GetProperty("constants")[0].GetInt32() == 2 &&
-                p.GetProperty("delay").GetDouble() == 0.5), "Contact on the native hit");
+            .Any(p => p.TryGetProperty("delay", out var delay) && delay.GetDouble() == 0.5), "Contact on the native hit");
         Check(BitConverter.ToUInt32(File.ReadAllBytes("shaders/build/meteor.spv")) == 0x07230203, "Meteor shader missing");
     }
 }

@@ -62,8 +62,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     internal const int MeteorBurstMs = 500;
     /// <summary>A held beam that has struck nothing for this long has no line to draw; the longest one is drawn at all.</summary>
     internal const int BeamSilenceMs = 1000, BeamLimitMs = 60_000;
-    /// <summary>A zone still there this long before its end has lived its life: it may be gone a moment before its last piece is due.</summary>
-    private const int EndingMs = 500;
+    /// <summary>A zone still there this long before its end has lived its life: it may be gone a moment before its last piece is due.
+    /// A blow due earlier asks the zone at its own time, as its sound does (SoundDesk.Blows).</summary>
+    private const int EndingMs = 150;
 
     private readonly Timeline _timeline = timeline ?? new Timeline();
     private readonly Action<Exception> _failed = failed ?? (ex => System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex).Throw());
@@ -74,6 +75,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private long _tidied;
     // what stays only while something else does (a zone's looping pieces, a beam's line): each step it follows, or it is over
     private readonly List<Staying> _staying = [];
+    // one owner on the timeline per caster, so that what is still to come of theirs can be taken off it
+    private readonly Dictionary<EntityId, object> _lives = [];
     private readonly Dictionary<(string Spell, int Part, EntityId Caster), Beam> _beams = [];
 
     private sealed class Staying(ILookPiece piece)
@@ -111,11 +114,19 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <paramref name="act"/>: again in the next step.</summary>
     internal void After(int ms, EntityId caster, Func<bool> act)
     {
+        if (!_lives.TryGetValue(caster, out var life)) _lives[caster] = life = new object();
         void Do()
         {
-            if (world.Here(caster) && !act()) _timeline.At(Now + 1, Do, this);
+            if (world.Here(caster) && !act()) _timeline.At(Now + 1, Do, life);
         }
-        _timeline.At(Now + Math.Max(ms, 0), Do, this);
+        _timeline.At(Now + Math.Max(ms, 0), Do, life);
+    }
+
+    /// <summary><paramref name="who"/> died or left: nothing that was still to come of their spells happens, also if they are back by
+    /// then. The sounds say when (SpellSounds.Gone), so that a late blow is seen exactly when it is heard.</summary>
+    internal void Gone(EntityId who)
+    {
+        if (_lives.Remove(who, out var life)) _timeline.Cancel(life);
     }
 
     /// <summary>Each server step (<paramref name="ms"/>: the time since the last, where there is no clock).</summary>
@@ -139,7 +150,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>The world is gone: nothing that waits may play, and nothing that is held stays.</summary>
     internal void Clear()
     {
-        _timeline.Cancel(this);
+        foreach (var life in _lives.Values) _timeline.Cancel(life);
+        _lives.Clear();
         foreach (var stays in _staying) stays.Piece.Stop();
         _staying.Clear();
         _beams.Clear();

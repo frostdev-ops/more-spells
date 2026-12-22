@@ -37,5 +37,9 @@ public sealed class MoreSpellsMod : Mod
     }
 
     // A loop left playing by an unloaded mod would never end.
-    public override void OnUnload() => SpellSounds.Unload();
+    public override void OnUnload()
+    {
+        LookGame.Unload();
+        SpellSounds.Unload();
+    }
 }

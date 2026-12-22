@@ -12,9 +12,10 @@ using MoreSpells;
 internal static class SpellSoundChecks
 {
     /// <summary>The digest of the approved sound of the 73 spells (tools/spell-sounds.json). Change it only with a change the owner
-    /// has heard. Since the approval only delays changed (from 497581F06A44B457): the page counts from the cast's sound, which the game
-    /// plays at the release, as the burst is seen; a burst's sound now starts with its look. No cue, layer, volume or pitch did.</summary>
-    private const string Approved = "E723AADE600C59CB";
+    /// has heard. Since the approval (497581F06A44B457) no cue, take, volume or pitch changed, only when they play: a burst is loudest as
+    /// its look is brightest, and nine casts' swells come while the staff charges, before the burst as on the approved page. Earthquake's
+    /// second and third shock and Void Hunger's collapse, which had a look and no sound, play layers of their own opening at 0.6.</summary>
+    private const string Approved = "947520ABB76387D1";
 
     /// <summary>Orbital Strike's cue volumes, a quarter down from the first build of them ("you can lower it's volume a little").</summary>
     private static readonly (string Cue, double Was)[] Orbital =
@@ -224,6 +225,7 @@ internal static class SpellSoundChecks
         public required float Volume { get; init; }
         public required long When { get; init; }
         public long? Stopped;
+        public double Fade;
         public int Stops;
     }
 
@@ -252,7 +254,7 @@ internal static class SpellSoundChecks
         public void Stop(object sound, TimeSpan fade)
         {
             var played = (Played)sound;
-            played.Stopped ??= Now;
+            if (played.Stopped == null) (played.Stopped, played.Fade) = (Now, fade.TotalMilliseconds);
             played.Stops++;
         }
         public WorldPosition? Ahead(EntityId who, float metres) => Facing is { } way ? SpellSounds.InFront(Here, way, metres) : null;
@@ -270,12 +272,21 @@ internal static class SpellSoundChecks
             }
         }
 
+        /// <summary>The staff starts to charge: from the next step on the caster is in the cast's action.</summary>
+        public void Charge(string spell, int ms)
+        {
+            Actions[Caster] = (Sequence, Now);
+            Desk.Charging(Now, spell, Caster, Here, ms);
+        }
+
         public void Release(string spell)
         {
             Actions[Caster] = (Sequence, Now);
             Desk.Released(Now, spell, Caster, Here, Sequence, () => There);
         }
     }
+
+    private const int LongChargeMs = 4000;
 
     /// <summary>Makes the moment happen and returns the delay the rules owe it before its layers.</summary>
     private static int Trigger(Rig rig, string spell, string name, SoundMoment m)
@@ -284,6 +295,9 @@ internal static class SpellSoundChecks
         switch (m.Play)
         {
             case "release": rig.Release(spell); return 0;
+            // long enough for every layer's lead
+            case "charge": rig.Charge(spell, LongChargeMs); return LongChargeMs + SoundDesk.ReleaseMs;
+            case "during": rig.Desk.Zone(rig.Now, spell, Caster, Zone, There); return m.Times[0];
             case "after": rig.Release(spell); return m.Delay;
             case "beam": rig.Release(spell); return m.Delay;
             case "event" when m.AtAim: rig.Release(spell); return m.Delay;
@@ -315,15 +329,15 @@ internal static class SpellSoundChecks
             rig.Run(delay + moment.Layers.Max(l => l.At) + 100);
             foreach (var layer in moment.Layers)
             {
-                var due = start + delay + layer.At;
+                var due = start + delay + layer.At - layer.Lead;
                 var volume = layer.Repeat.Length > 0 ? layer.Repeat[0] : 1f;
                 Check(rig.Log.Any(p => p.Cue == layer.Cue && p.Volume == volume && p.When >= due && p.When <= due + 20),
-                    $"{spell} {name}: {layer.Name} at {delay + layer.At} ms, volume {volume}: not played so");
+                    $"{spell} {name}: {layer.Name} at {due - start} ms, volume {volume}: not played so");
             }
             Check(rig.Said.Count == 0, $"{spell} {name}: {rig.Said.FirstOrDefault()}");
             moments++;
         }
-        Check(moments == 125, $"{moments} moments are played by the mod, not 125");
+        Check(moments == 135, $"{moments} moments are played by the mod, not 135");
     }
 
     public static void EveryLoopEndsEveryWayItsSpellCan()
@@ -522,12 +536,169 @@ internal static class SpellSoundChecks
         Check(rig.Log.All(p => p.At.Follow == Caster), "a cast sound that stays behind");
     }
 
+    /// <summary>The nine casts that swell before their burst: how long before the release each layer starts with the staff's own charge of
+    /// a second. Less than its lead: there is no time for all of it.</summary>
+    private static readonly (string Spell, string Moment, int[] Before)[] Swells =
+    [
+        ("thunderclap", "cast", [400]), ("thunderwave", "cast", [720]), ("sunburst", "cast", [900]), ("circle-of-death", "cast", [1250, 900]),
+        ("prismatic-spray", "cast", [400]), ("bless", "charge", [800]), ("lesser-restoration", "cast", [1250]),
+        ("mass-healing-word", "cast", [1250]), ("mass-cure-wounds", "cast", [1250]),
+    ];
+
+    /// <summary>The swell is heard while the staff charges, once, and it is over or past its loudest when the burst comes.</summary>
+    public static void ASwellIsHeardWhileTheStaffCharges()
+    {
+        var table = Table();
+        var sequences = Json("content/spell-sounds.json").GetProperty("sequences");
+        Check(table.Spells.Where(s => s.Value.Values.Any(m => m.Play == "charge")).Select(s => s.Key).ToHashSet()
+            .SetEquals(Swells.Select(s => s.Spell)), "other spells swell than the nine");
+        foreach (var (spell, name, before) in Swells)
+        {
+            Check(sequences.GetProperty($"more-spells.{spell}.cast").GetProperty("events[SfxNotifierEvent#0].sound").GetString() == "none",
+                $"{spell}: the game's data plays its swell a second time");
+            var moment = table.Moment(spell, name)!;
+            foreach (var charge in new[] { 1000, 300, 0 })
+            {
+                var rig = new Rig(table);
+                var release = rig.Now + charge + SoundDesk.ReleaseMs;
+                rig.Charge(spell, charge);
+                rig.Run(release - rig.Now);
+                rig.Release(spell);
+                rig.Run(250);
+                rig.Release(spell);   // a second shot of the same cast
+                rig.Run(6000);
+                foreach (var (layer, lead) in moment.Layers.Zip(before))
+                {
+                    var played = rig.Log.Where(p => p.Cue == layer.Cue).ToList();
+                    Check(played.Count == 1, $"{spell}: {layer.Name} heard {played.Count} times in one cast");
+                    var due = release - Math.Min(lead, charge + SoundDesk.ReleaseMs);
+                    Check(Math.Abs(played[0].When - due) <= 10, $"{spell}: {layer.Name} at {played[0].When - 1000} ms of a {charge} ms charge, not {due - 1000}");
+                    Check(played[0].At.Follow == Caster, $"{spell}: its swell stays behind");
+                    var cut = layer.Lead > charge + SoundDesk.ReleaseMs;
+                    Check(cut ? played[0].Stopped == release && played[0].Fade == moment.Fade && moment.Fade is >= 200 and <= 400 : played[0].Stopped == null,
+                        $"{spell}: {layer.Name} {(cut ? "runs into the burst" : "is cut off")} after a {charge} ms charge");
+                }
+                Check(rig.Desk is { Watches: false, Pending: 0 } || table.Moment(spell, "loop") != null, $"{spell}: its charge is never over");
+            }
+
+            // A button held on: every charge has its own.
+            var held = new Rig(table);
+            for (var cast = 0; cast < 3; cast++)
+            {
+                held.Charge(spell, 1000);
+                held.Run(1250);
+                held.Release(spell);
+                held.Run(800);
+            }
+            foreach (var layer in moment.Layers)
+                Check(held.Log.Count(p => p.Cue == layer.Cue) == 3, $"{spell}: three casts of a held button swell {held.Log.Count(p => p.Cue == layer.Cue)} times");
+        }
+    }
+
+    /// <summary>However a cast is broken off, its swell fades soon and nothing of it starts later.</summary>
+    public static void ABrokenOffCastLeavesNoSwell()
+    {
+        var table = Table();
+        var ways = new (string How, Action<Rig> End, int Within)[]
+        {
+            ("the button is let go", r => r.Actions[Caster] = (0, 0), 20),
+            ("the caster does something else", r => r.Actions[Caster] = (Sequence + 1, r.Now), 20),
+            ("the caster dies or leaves", r => r.Desk.Gone(Caster), 0),
+            ("the caster is no longer there", r => r.Gone.Add(Caster), 20),
+            ("the world stops or the mod unloads", r => r.Desk.Reset(), 0),
+            ("another spell is charged", r => r.Desk.Charging(r.Now, "fire-bolt", Caster, Here, 1000), 0),
+            // the action cannot be read: the release that does not come tells
+            ("nobody says so", r => r.Actions.Remove(Caster), 1000 + SoundDesk.ReleaseMs + SoundDesk.LateMs),
+        };
+        foreach (var (spell, name, _) in Swells)
+        foreach (var (how, end, within) in ways)
+        foreach (var after in new[] { 0, 100, 600, 1000 })
+        {
+            var rig = new Rig(table);
+            var cues = table.Moment(spell, name)!.Layers.Select(l => l.Cue).ToHashSet();
+            rig.Charge(spell, 1000);
+            // the game puts the caster in the cast's action a moment later: what they did before is not the cast broken off
+            rig.Actions[Caster] = (Sequence + 7, 0);
+            rig.Desk.Tick(rig.Now);
+            rig.Actions[Caster] = (Sequence, rig.Now);
+            rig.Run(after);
+            var early = after < SoundDesk.SettleMs;
+            end(rig);
+            var ended = rig.Now;
+            rig.Run((early ? SoundDesk.SettleMs + SoundDesk.LateMs + 1000 + SoundDesk.ReleaseMs : within) + 20);
+            var sounded = rig.Log.Where(p => cues.Contains(p.Cue)).ToList();
+            Check(sounded.All(p => p.Stopped != null), $"{spell}: its swell hangs on after {after} ms when {how}");
+            if (!early) Check(sounded.All(p => p.Stopped <= ended + within + 20), $"{spell}: its swell fades late when {how}");
+            rig.Run(5000);
+            Check(rig.Log.Count(p => cues.Contains(p.Cue)) == sounded.Count, $"{spell}: it swells after {how}");
+            Check(rig.Desk is { Watches: false, Pending: 0 }, $"{spell}: something is kept when {how}");
+        }
+
+        // A new cast at once: the first one's swell gives way to its own.
+        var again = new Rig(table);
+        again.Charge("mass-cure-wounds", 1000);
+        again.Run(500);
+        again.Charge("mass-cure-wounds", 1000);
+        again.Run(500);
+        Check(again.Log.Count == 2 && again.Log[0].Stopped != null && again.Log[1].Stopped == null, "a new cast swells over the one broken off");
+    }
+
+    /// <summary>Earthquake's later shocks and Void Hunger's collapse: when they are seen, quieter than the opening, and only while the zone
+    /// stands.</summary>
+    public static void AZonesLaterBlowsNeedTheZone()
+    {
+        var table = Table();
+        foreach (var (spell, name, times) in new (string, string, int[])[] { ("earthquake", "shocks", [4000, 8000]), ("void-hunger", "collapse", [9800]) })
+        {
+            var moment = table.Moment(spell, name)!;
+            var opening = table.Moment(spell, "place")!.Layers.Select(l => l.Cue).ToHashSet();
+            Check(moment.Layers.All(l => opening.Contains(l.Cue) && l.Repeat is [< 0.7f]), $"{spell} {name}: not a quieter part of its opening");
+            List<Played> Blows(Rig r) => [.. r.Log.Where(p => p.Volume < 1 && moment.Layers.Any(l => l.Cue == p.Cue))];
+
+            var rig = new Rig(table);
+            rig.Desk.Zone(rig.Now, spell, Caster, Zone, There);
+            rig.Run(10_000);
+            rig.Gone.Add(Zone);
+            rig.Run(40_000);
+            Check(Blows(rig).Select(p => p.When - 1000).Order().SequenceEqual(times.SelectMany(t => moment.Layers.Select(l => (long)t + l.At)).Order()),
+                $"{spell} {name}: heard at {string.Join(", ", Blows(rig).Select(p => p.When - 1000))} ms");
+            Check(Blows(rig).All(p => p.Stopped == null && p.At.Follow.IsNone && p.At.At == There), $"{spell} {name}: cut off by the zone's own end, or elsewhere");
+            Check(rig.Desk is { Watches: false, Pending: 0 }, $"{spell} {name}: something is kept");
+
+            foreach (var (how, end) in new (string, Action<Rig>)[]
+            {
+                ("the zone ends", r => r.Gone.Add(Zone)), ("the caster dies", r => r.Desk.Gone(Caster)), ("the world stops", r => r.Desk.Reset()),
+            })
+            foreach (var at in times)
+            {
+                rig = new Rig(table);
+                rig.Desk.Zone(rig.Now, spell, Caster, Zone, There);
+                rig.Run(at - 20);
+                end(rig);
+                var before = Blows(rig).Count;
+                rig.Run(12_000);
+                Check(Blows(rig).Count == before, $"{spell} {name}: heard though {how} just before {at} ms");
+                Check(Blows(rig).All(p => p.Stopped != null), $"{spell} {name}: the last one rings on when {how}");
+            }
+
+            // A recast takes the zone's place: only the new one's blows.
+            rig = new Rig(table);
+            rig.Release(spell);
+            rig.Desk.Zone(rig.Now, spell, Caster, Zone, There);
+            rig.Run(2000);
+            rig.Release(spell);
+            rig.Desk.Zone(rig.Now, spell, Caster, new(101), There);
+            rig.Run(20_000);
+            Check(Blows(rig).Count == times.Length * moment.Layers.Length && Blows(rig).Min(p => p.When) >= 3000 + times[0], $"{spell} {name}: a recast has the old zone's too");
+        }
+    }
+
     /// <summary>The burst of a spell that happens at its release is heard as it is seen, not when the approval page's film had it.</summary>
     public static void ABurstIsHeardAsItIsSeen()
     {
         var table = Table();
         foreach (var spell in new[] { "thunderclap", "thunderwave", "sunburst", "circle-of-death", "prismatic-spray", "burning-hands",
-                     "gust-of-wind", "bless" })
+                     "gust-of-wind", "bless", "mass-cure-wounds" })
         {
             var rig = new Rig(table);
             rig.Release(spell);
@@ -535,6 +706,9 @@ internal static class SpellSoundChecks
             Check(rig.Log.Any(p => p.Cue == first), $"{spell}: its burst is heard after it is seen");
         }
         Check(table.Moment("sunburst", "loop")!.Delay == 700, "Sunburst's glow no longer follows its burst by 0.7 s");
+        // With the wave as it passes, and loudest (its sounds take 0.2 s to swell) on the white flash 0.8 to 1 s after the release.
+        Check(table.Moment("mass-healing-word", "hit")!.Delay == 50, "Mass Healing Word no longer swells with its wave");
+        Check(table.Moment("lesser-restoration", "hit")!.Delay == 650, "Lesser Restoration is not loudest on its flash");
     }
 
     /// <summary>A summon is heard where it appears, as far ahead of its caster as its block puts it.</summary>
@@ -604,10 +778,12 @@ internal static class SpellSoundChecks
         var table = Table();
         var rig = new Rig(table);
         for (uint who = 1; who <= 50; who++)
-            foreach (var spell in new[] { "sunburst", "blade-barrier", "chill-touch", "flaming-sphere", "resurrection" })
+            foreach (var spell in new[] { "sunburst", "blade-barrier", "chill-touch", "flaming-sphere", "resurrection", "earthquake" })
             {
                 var caster = new EntityId(1000 + who);
+                rig.Desk.Charging(rig.Now, spell, caster, Here, 1000);
                 rig.Desk.Released(rig.Now, spell, caster, Here, Sequence, () => There);
+                rig.Desk.Charging(rig.Now, spell, caster, Here, 1000);
                 rig.Desk.Zone(rig.Now, spell, caster, new(2000 + who), There);
                 rig.Desk.Impact(rig.Now, spell, caster, new(3000 + who), Foe, SpellImpactKind.Hit, There);
                 rig.Desk.Event(rig.Now, spell, "hit", caster, There);
