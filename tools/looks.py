@@ -4,16 +4,19 @@
   python3 -I tools/looks.py                 checks the recipes and says what each piece costs
   python3 -I tools/looks.py --table         the table of docs/VFX-LIBRARY.md (--write puts it there)
   python3 -I tools/looks.py --scores DIR    scores for tools/vfx-preview: every piece (looks/gallery.json), alone and as its caster sees it, and
-                                            the demo spells new and as they are today
+                                            the spells of looks/gallery.json and looks/film-*.json, new and as they are today
 """
 import argparse
 import collections
+import functools
+import importlib.util
 import json
 import math
 import re
 import struct
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 MOMENTS = ("cast", "fly", "trace", "place", "hit", "land", "wear")
@@ -240,11 +243,39 @@ def seen_score(book, name, g):
     return dict(seconds=g["seconds"], stills=g["stills"], crf=23, plays=[play(dict(piece=name, tint=tint), .02, pos, yaw, seed=3, **more)], views=dict(caster=view))
 
 
+@functools.cache
+def stages():
+    """Deliveries that tools/stage_*.py know how to film: each file has STAGES = {delivery: function}. The function gets what spell_score
+    has worked out so far, adds to plays and kicks, and may return foes and what is different in a view (eye, target, people)."""
+    found = {}
+    for path in sorted((ROOT / "tools").glob("stage_*.py")):
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        twice = set(found) & set(module.STAGES)
+        if twice:
+            raise SystemExit(f"{path.name}: {sorted(twice)} is already filmed by another file")
+        found |= module.STAGES
+    return found
+
+
+def films():
+    """How spells are filmed: the demo spells in looks/gallery.json, the others in looks/film-*.json (the same entries, spell by spell)."""
+    shown = dict(json.loads((ROOT / "looks/gallery.json").read_text())["spells"])
+    for path in sorted((ROOT / "looks").glob("film-*.json")):
+        more = json.loads(path.read_text())
+        twice = set(shown) & set(more)
+        if twice:
+            raise SystemExit(f"{path.name}: {sorted(twice)} is already filmed by another file")
+        shown |= more
+    return shown
+
+
 def spell_score(book, name, d, today=False):
     """The caster stands at 0 and looks along +z. What the show would do (kick, breath of colour) comes from the spell's class."""
     spell, got = book["spells"][name], {} if today else parts(name, book)
     cls, go, reach = book["classes"][spell["class"]], d["release"], d["reach"]
-    hand, plays, kicks, foes = (.38, 1.25, .45), [], [], [[0, reach, 0]]
+    hand, plays, kicks, foes, shown = (.38, 1.25, .45), [], [], [[0, reach, 0]], {}
     for p in got.get("cast", []):
         plays.append(play(p, .05, hand))
     def moment(key, at, pos, yaw=0.0, line=None):
@@ -281,6 +312,10 @@ def spell_score(book, name, d, today=False):
         for x, z, _ in foes:
             moment("hit", go + z / 24, (x, 0, z))
         kicks.append((go, 1.0))
+    elif d["delivery"] in stages():
+        at = SimpleNamespace(d=d, spell=spell, parts=got, today=today, go=go, reach=reach, hand=hand, plays=plays, kicks=kicks, moment=moment, play=play)
+        shown = stages()[d["delivery"]](at) or {}
+        foes = shown.get("foes", foes)
     else:
         moment("place", go + .1, (0, .03, reach))
         foes = [[x, reach + z, 0] for _, x, z in d["strikes"]] + [[2.6, reach + 2.4, 0]]
@@ -297,7 +332,7 @@ def spell_score(book, name, d, today=False):
                 camera.append(dict(at=at * 1000, op="set", request=dict(duration=ms, blendOut=ms * .5, lens=58 + cls["lens"] * near, shake=dict(metres=cls["kick"] * near, hz=17, falloff=ms, seed=7))))
                 tint = [int(book["tints"][spell["tint"]][i:i + 2], 16) / 255 for i in (1, 3, 5)]
                 screen.append(dict(at=at * 1000, effect=dict(fadeIn=.0, seconds=.03, fadeOut=cls["tintSeconds"], strength=near, exposure=.35 * near, fill=[*tint, cls["tint"] * .5])))
-        views[view] = dict(eye=eye, target=target, fov=58, people=[[0, 0, 0], *foes], camera=camera, screen=screen)
+        views[view] = dict(eye=eye, target=target, fov=58, people=[[0, 0, 0], *foes], camera=camera, screen=screen) | shown.get("views", {}).get(view, {})
     return dict(seconds=d["seconds"], stills=[], stillsBy=d["stills"], centre=[0, 0, reach * .5], plays=sorted(plays, key=lambda p: p["at"]), views=views)
 
 
@@ -310,7 +345,7 @@ def write_scores(book, pieces, out):
     for name, g in shown["pieces"].items():
         (out / f"{name}.json").write_text(json.dumps(piece_score(book, name, g)))
         (out / f"seen-{name}.json").write_text(json.dumps(seen_score(book, name, g)))
-    for name, d in shown["spells"].items():
+    for name, d in films().items():
         (out / f"spell-{name}.json").write_text(json.dumps(spell_score(book, name, d)))
         if "none" not in d["today"]:
             (out / f"today-{name}.json").write_text(json.dumps(spell_score(book, name, d, today=True)))
