@@ -155,12 +155,19 @@ public static class GreaterConjuration
     {
         var mine = ++_whirlCount;
         Whirls[caster] = mine;
-        VfxHandle ring = VfxHandle.None;
+        var rings = new List<VfxHandle>();
+        // The ring of swords of the recipe's look where the spell wears it (the show leaves the spell's "wear" to this), else today's.
+        var look = LookGame.Spell("blade-barrier") is { Wear.Count: > 0 } worn && !worn.Keep.Contains("blade-barrier-whirl") ? worn : null;
         try
         {
             if (!Vfx.Available || World.Position(caster) == null) return;
-            ring = Vfx.PlayOn(BarrierWhirl, caster, Slot.Root, BarrierHeight, lifetime: TimeSpan.FromSeconds(BarrierSeconds));
-            if (ring.IsNone) return;
+            var time = TimeSpan.FromSeconds(BarrierSeconds);
+            if (look == null) rings.Add(Vfx.PlayOn(BarrierWhirl, caster, Slot.Root, BarrierHeight, lifetime: time));
+            else
+                foreach (var part in look.Wear)
+                    rings.Add(Vfx.PlayOn(GameLookWorld.Id(part.Piece), caster, Slot.Root, new Offset(new Vector3(0, LookShow.WornHeight + part.Up, 0)),
+                        GameLookWorld.Params(part), time, part.Radius));
+            if (rings.TrueForAll(r => r.IsNone)) return;
             var until = Environment.TickCount64 + BarrierSeconds * 1000L;
             while (Environment.TickCount64 < until && Whirls.TryGetValue(caster, out var now) && now == mine
                 && World.Position(caster) != null)
@@ -176,8 +183,10 @@ public static class GreaterConjuration
         }
         finally
         {
-            if (!ring.IsNone)
-                try { Vfx.Stop(ring, immediate: true); } catch (Exception) { /* the ring goes with its lifetime */ }
+            foreach (var ring in rings)
+                // today's ring goes at once; the look's swords fade as they are made to
+                if (!ring.IsNone)
+                    try { Vfx.Stop(ring, immediate: look == null); } catch (Exception) { /* the ring goes with its lifetime */ }
             if (Whirls.TryGetValue(caster, out var last) && last == mine) Whirls.Remove(caster);
         }
     }

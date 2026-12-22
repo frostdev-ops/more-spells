@@ -73,6 +73,40 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { Say(part.Piece, ex.Message); }
     }
 
+    public ILookPiece? Hold(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan lifetime)
+    {
+        if (!Known(part.Piece)) return null;
+        try
+        {
+            if (!Vfx.Available) return null;
+            var handle = Vfx.PlayAt(Id(part.Piece), at, turn, scale, Params(part), lifetime, part.Radius);
+            return handle.IsNone ? null : new Piece(handle);
+        }
+        catch (Exception ex) when (Expected(ex)) { Say(part.Piece, ex.Message); return null; }
+    }
+
+    public (uint Sequence, long Started)? ActionOf(EntityId who)
+    {
+        try { return Abilities.SequenceOf(who) is { } s ? (s.Sequence, s.TriggerTime) : null; }
+        catch (Exception ex) when (Expected(ex)) { return null; }
+    }
+
+    // Where the game can't move an effect it stays where it was put; it still stops when it is told to.
+    private sealed class Piece(VfxHandle handle) : ILookPiece
+    {
+        public void Move(WorldPosition at, Quaternion turn)
+        {
+            try { if (Vfx.MoveAvailable) Vfx.Move(handle, at, turn); }
+            catch (Exception ex) when (Expected(ex)) { }
+        }
+
+        public void Stop()
+        {
+            try { Vfx.Stop(handle); }
+            catch (Exception ex) when (Expected(ex)) { }
+        }
+    }
+
     public void Kick(LookSpell spell, WorldPosition at)
     {
         if (!data.Classes.TryGetValue(spell.Class, out var cls)) return;

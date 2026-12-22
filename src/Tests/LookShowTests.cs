@@ -40,6 +40,28 @@ internal sealed class RecordingWorld : ILookWorld
     public void PlayOn(LookPart part, EntityId on, Slot slot, float height, TimeSpan lifetime) =>
         Plays.Add(new Played(Now, part.Piece, default, Quaternion.Identity, 1, lifetime, on, slot));
     public void Kick(LookSpell spell, WorldPosition at) => Kicks.Add((Now, spell.Name, at));
+
+    internal sealed class Held(RecordingWorld world, Played play) : ILookPiece
+    {
+        internal readonly Played Play = play;
+        internal readonly List<WorldPosition> Moves = [];
+        internal long? Stopped;
+        public void Move(WorldPosition at, Quaternion turn) => Moves.Add(at);
+        public void Stop() => Stopped ??= world.Now;
+    }
+
+    internal readonly List<Held> Holds = [];
+    internal (uint, long)? Action;
+
+    public ILookPiece? Hold(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan lifetime)
+    {
+        var held = new Held(this, new Played(Now, part.Piece, at, turn, scale, lifetime, default, default));
+        Plays.Add(held.Play);
+        Holds.Add(held);
+        return held;
+    }
+
+    public (uint Sequence, long Started)? ActionOf(EntityId who) => Action;
 }
 
 internal sealed class LookShowTests
@@ -271,6 +293,11 @@ internal sealed class LookShowTests
         "flaming-sphere": { "class": "event", "delivery": "zone", "seconds": 5,
           "land": [ { "piece": "volume-flame", "every": 800, "seconds": 2, "low": true } ] },
         "greater-invisibility": { "class": "event", "delivery": "self", "wear": [ { "piece": "aura-motes", "for": 500 } ] },
+        "void-hunger": { "class": "event", "delivery": "zone", "seconds": 6, "kick": "cast", "blow": [0, 4000],
+          "place": [ { "piece": "volume-front", "moves": { "speed": 1, "ahead": 4 } }, { "piece": "volume-maw", "at": 120 },
+                     { "piece": "hit-shroud", "at": 5000, "seconds": 1 }, { "piece": "hit-grit", "at": 5900, "seconds": 1 } ] },
+        "drain-life": { "class": "event", "delivery": "copy", "trace": [ { "piece": "beam-siphon" } ] },
+        "blade-barrier": { "class": "event", "delivery": "zone", "seconds": 15, "wear": [ { "piece": "ring-swords" } ] },
         "word-of-recall": { "class": "event", "worn": { "word-of-recall-channel": [
           { "piece": "aura-motes", "for": 1600 }, { "piece": "shell-ward", "for": 100, "at": 6000, "every": 9000 } ] } }
       } }
@@ -415,6 +442,91 @@ internal sealed class LookShowTests
         trail.Impact(ball, LookImpact.Hit, Caster, Zone, Foe, default);
         Run(trail, there, 100);
         Assert.Equal(2, there.Plays.Count, "one trail, not a second from its first hit");
+    }
+
+    [KilnTest]
+    public void A_zones_looping_pieces_go_with_it_and_end_with_it()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        var spell = Words.Spells["void-hunger"];
+        world.Bodies[Zone] = new WorldPosition(104, 0, 100);
+        show.Cast(spell, Caster, Vector3.UnitX);
+        show.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(show, world, 300);
+        Assert.Equal(2, world.Holds.Count, "the front and the hole are held");
+        Assert.True(world.Holds.All(h => Near(h.Play.Where, 104, 0, 100) && h.Play.Life <= TimeSpan.FromSeconds(6)), "at the zone, for no longer than it");
+        world.Bodies[Zone] = new WorldPosition(105, 0, 100);
+        Run(show, world, 100);
+        Assert.True(world.Holds.All(h => Near(h.Moves.Single(), 105, 0, 100)), "they go where the zone goes, told once a move");
+        world.Bodies.Remove(Zone);
+        Run(show, world, 6000);
+        Assert.True(world.Holds.All(h => h.Stopped != null) && show.Holding == 0, "stopped with the zone");
+        Assert.True(world.Plays.Count == 2 && world.Kicks.Count == 1, "a zone that ended early has no collapse and no second blow");
+
+        var (full, there) = Stage();
+        full.Signalled = spell => spell.Delivery == "zone";
+        there.Bodies[Zone] = new WorldPosition(104, 0, 100);
+        full.Cast(spell, Caster, Vector3.UnitX);
+        full.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(full, there, 5870);
+        there.Bodies.Remove(Zone);
+        Run(full, there, 200);
+        Assert.True(there.Plays.Any(p => p.Piece == "hit-shroud") && there.Plays.Any(p => p.Piece == "hit-grit"), "its closing piece still plays");
+        Assert.Equal(2, there.Kicks.Count, "both blows");
+
+        var (stopped, gone) = Stage();
+        stopped.Signalled = spell => spell.Delivery == "zone";
+        gone.Bodies[Zone] = new WorldPosition(104, 0, 100);
+        stopped.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(stopped, gone, 300);
+        stopped.Clear();
+        Assert.True(gone.Holds.Count == 2 && gone.Holds.All(h => h.Stopped != null) && stopped.Holding == 0, "a world that stops takes them down");
+    }
+
+    [KilnTest]
+    public void A_held_beam_has_one_line_that_follows_until_it_is_let_go()
+    {
+        var (show, world) = Stage();
+        var spell = Words.Spells["drain-life"];
+        world.Action = (7, 1000);
+        void Strike(int times)
+        {
+            for (var i = 0; i < times; i++)
+            {
+                show.Impact(spell, LookImpact.Hit, Caster, Bolt, Foe, default);
+                Run(show, world, 250);
+            }
+        }
+        Strike(8);
+        var line = world.Holds.Single();
+        Assert.True(Math.Abs(line.Play.Scale - 0.956f) < 0.01f && line.Moves.Count == 0, "from the hand to the foe, and still");
+        world.Bodies[Foe] = new WorldPosition(110, 0, 100.3);
+        Run(show, world, 20);
+        Assert.True(world.Holds.Count == 1 && line.Moves.Count == 1, "it turns after the foe");
+        world.Bodies[Foe] = new WorldPosition(105, 0, 100);
+        Run(show, world, 20);
+        Assert.True(world.Holds.Count == 2 && line.Stopped != null && world.Holds[1].Play.Scale < 0.5f, "much shorter: played anew at its length");
+        world.Action = (9, 5000);
+        Run(show, world, 20);
+        Assert.True(world.Holds[1].Stopped != null && show.Holding == 0, "let go");
+        Strike(2);
+        Assert.Equal(3, world.Holds.Count, "taken up again");
+        Run(show, world, LookShow.BeamSilenceMs);
+        Assert.True(world.Holds[2].Stopped != null && show.Holding == 0, "nothing struck for a while");
+        Strike(1);
+        world.Dead.Add(Caster);
+        Run(show, world, 20);
+        Assert.True(world.Holds.Count == 4 && show.Holding == 0, "and with its caster");
+    }
+
+    [KilnTest]
+    public void Blade_Barriers_swords_are_the_casters_not_the_foes()
+    {
+        var (show, world) = Stage();
+        show.Impact(Words.Spells["blade-barrier"], LookImpact.Hit, Caster, Zone, Foe, default);
+        Run(show, world, 1000);
+        Assert.Equal(0, world.Plays.Count, "src/Impacts/GreaterConjuration.cs puts them on the caster");
     }
 
     [KilnTest]
