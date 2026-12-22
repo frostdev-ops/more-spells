@@ -138,7 +138,7 @@
         "de": { "name": "Heimgetragen", "description": "Das Wort ist gesprochen, und du wirst nach Hause getragen." }
       },
       "kind": "buff", "seconds": 2,
-      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": { "name": "kit-heal-bloom", "tint": "#ffd27a", "size": 1.4, "offset": [0, 1.1, 0] },
         "onFail": [ { "run": "more-spells.RecallBlockedAmmo", "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
     },
     "word-of-recall-jump": {
@@ -148,7 +148,7 @@
         "de": { "name": "Heimgetragen", "description": "Das Wort ist gesprochen, und du wirst nach Hause getragen." }
       },
       "kind": "buff", "seconds": 2,
-      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": { "name": "kit-heal-bloom", "tint": "#ffd27a", "size": 1.4, "offset": [0, 1.1, 0] },
         "onFail": [ { "run": "more-spells.RecallBlocked" } ] } ]
     }
   },

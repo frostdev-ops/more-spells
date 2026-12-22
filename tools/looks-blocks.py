@@ -66,12 +66,15 @@ WEAR = {
     "fly": ["fly-flight", "fly-landing"], "light": ["light-orb"],
 }
 
-# how a status ends, where today's end would belong to another look: Hold Person's crystal shatters, its chains break. In place of the one look in "onExpire"
+# the one look at a status's start or end that no line of a recipe says and today's would belong to another look: Hold Person's crystal shatters, its
+# chains break; Word of Recall leaves in the game's Blink. {status: (the list, what its first effect shows and what is shown besides)}
 ENDS = {
-    "hold-person-held": [
+    "hold-person-held": ("onExpire", [
         {"name": "kit-hit-grit", "tint": "#6a6570", "size": 0.6, "offset": [0, 1.1, 0]},
         {"name": "kit-hit-star", "tint": "#a58bff", "size": 0.6, "offset": [0, 1.1, 0], "parameters": {"brightness": 0.5}},
-    ],
+    ]),
+    **{status: ("onApply", [{"name": "kit-heal-bloom", "tint": "#ffd27a", "size": 1.4, "offset": [0, 1.1, 0]}])
+       for status in ("word-of-recall-jump-ammo", "word-of-recall-jump")},
 }
 
 # a recipe with "own" keeps what only that spell has: these looks of today's stay where they are
@@ -562,6 +565,8 @@ def dress(r, spell, statuses):
     worn_by = statuses_of({k: v for k, v in spell.items() if k != "eternal"}, statuses)   # a look to wear goes on what the plain spell gives
     if name == "resurrection":                          # C# applies it to whoever it revives
         mine.append("resurrection-second-wind")
+    if name == "word-of-recall":                        # C# picks the jump when the countdown is over
+        mine += ["word-of-recall-jump-ammo", "word-of-recall-jump"]
 
     keep, rides = (), []
     if "own" in r.spell:
@@ -728,10 +733,9 @@ def dress(r, spell, statuses):
             r.left["wear"] = []
 
     for status in ENDS.keys() & set(mine):
-        last = statuses[status]["onExpire"]
-        first, *more = copy.deepcopy(ENDS[status])
-        next(e for e in last if "vfx" in e)["vfx"] = first
-        last += [{"vfx": v} for v in more]
+        where, (first, *more) = copy.deepcopy(ENDS[status])
+        statuses[status][where][0]["vfx"] = first
+        statuses[status][where] += [{"vfx": v} for v in more]
 
     # ---- the show's entry ----
     show = {"class": r.spell["class"], "tint": r.book["tints"].get(r.spell.get("tint"), r.spell.get("tint")), "delivery": kind}

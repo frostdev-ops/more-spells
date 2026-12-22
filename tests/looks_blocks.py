@@ -207,7 +207,7 @@ class LooksBlocks(unittest.TestCase):
                 shown.update((p["piece"], p.get("size", 1)) for p in worn)
             mine = [plain(spells[name][1])] if name in spells else []
             mine += [plain(text) for s, (_, text) in statuses.items() if s.startswith(name) or (name, s) == ("resurrection", "resurrection-second-wind")]
-            ends = [v for vs in tool.ENDS.values() for v in vs]     # how a status ends is the tool's, no line of the recipe
+            ends = [v for _, vs in tool.ENDS.values() for v in vs]     # how a status ends is the tool's, no line of the recipe
             blocked = {(v["name"][4:], v.get("size", 1)) for block in mine for v in refs(block) if v not in ends}
             for key in set(want) | set(shown) | blocked:
                 self.assertEqual(want[key], shown[key] + (key in blocked), f"{name}: {key} recipe {want[key]}, show {shown[key]}, block {key in blocked}")
@@ -264,16 +264,33 @@ class LooksBlocks(unittest.TestCase):
                     self.assertGreater(show["seconds"] * 1000, p.get("at", 0) + p["every"], f"{name}: {p['piece']} never comes again")
         self.assertIn("sunburst", found)
 
-    def test_hold_person_ends_in_its_own_look(self):
-        """Its chains break; switched back, its crystal shatters as before. What the code does at the end stays in both."""
-        def end(copy):
-            effects = plain(copy.blocks("statuses")["hold-person-held"][1])["onExpire"]
-            return [e["run"] for e in effects if "run" in e], [e["vfx"]["name"] for e in effects if "vfx" in e]
+    def test_a_status_starts_and_ends_in_its_spells_own_look(self):
+        """Hold Person's chains break, Word of Recall leaves in gold; switched back, a crystal shatters and the game's Blink bursts as before. What the
+        effects do stays in both."""
+        def shown(copy, status, where):
+            effects = plain(copy.blocks("statuses")[status][1])[where]
+            names = [v["name"] if isinstance(v, dict) else v for v in (e["vfx"] for e in effects if "vfx" in e)]
+            return names, [{k: v for k, v in e.items() if k != "vfx"} for e in effects if set(e) != {"vfx"}]
         copy = Copy(self)
-        self.assertEqual(end(copy), (["more-spells.HoldPersonOff"], ["kit-hit-grit", "kit-hit-star"]))
-        copy.on([s for s in copy.on() if s != "hold-person"])
+        new = {status: shown(copy, status, where) for status, (where, _) in tool.ENDS.items()}
+        copy.on([s for s in copy.on() if s not in ("hold-person", "word-of-recall")])
         copy.run("--write")
-        self.assertEqual(end(copy), (["more-spells.HoldPersonOff"], ["hold-shatter"]))
+        old = {status: shown(copy, status, where) for status, (where, _) in tool.ENDS.items()}
+        self.assertEqual({s: names for s, (names, _) in new.items()}, {"hold-person-held": ["kit-hit-grit", "kit-hit-star"],
+                         "word-of-recall-jump-ammo": ["kit-heal-bloom"], "word-of-recall-jump": ["kit-heal-bloom"]})
+        self.assertEqual({s: names for s, (names, _) in old.items()}, {"hold-person-held": ["hold-shatter"],
+                         "word-of-recall-jump-ammo": ["game:VFX_Skill_Blink_Attack_Explosion"], "word-of-recall-jump": ["game:VFX_Skill_Blink_Attack_Explosion"]})
+        for status in new:
+            self.assertEqual(new[status][1], old[status][1], status)
+        self.assertEqual(new["word-of-recall-jump"][1][0]["teleport"], {"to": "respawn"})
+
+    def test_the_rays_lines_lie_on_the_rays(self):
+        """Kiln turns the extra bolts of a fan by "spread" to each side (docs/kiln/modding/blocks.md, "Multishot"); a struck foe burns where it stands."""
+        spell = plain(Copy(self).blocks("spells")["scorching-ray"][1])
+        show = json.loads((ROOT / "looks/show.json").read_text())["spells"]["scorching-ray"]
+        fan = spell["delivery"]["spread"]
+        self.assertEqual(sorted(p.get("yaw", 0) for p in show["trace"]), [-fan, 0, fan])
+        self.assertEqual([p["piece"] for p in show["hit"] if "side" in p], [])
 
     def test_what_comes_three_times_a_second_is_dim(self):
         """More than three bright flashes a second are too many, and the game pays four darts a second. Measured on films with a foe at 7 m: the lights one

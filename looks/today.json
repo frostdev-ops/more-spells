@@ -2025,6 +2025,26 @@
       "modifies": { "move-speed": -0.4 },
       "onApply": [ { "vfx": { "name": "field-barbs", "offset": [0, 0.14, 0] } } ]
     },
+    "word-of-recall-jump-ammo": {
+      "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "texts": {
+        "fr": { "name": "Ramené chez vous", "description": "Le mot est prononcé et vous êtes ramené chez vous." },
+        "de": { "name": "Heimgetragen", "description": "Das Wort ist gesprochen, und du wirst nach Hause getragen." }
+      },
+      "kind": "buff", "seconds": 2,
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+        "onFail": [ { "run": "more-spells.RecallBlockedAmmo", "gives": { "item": "more-spells.word-of-recall", "count": 1 } } ] } ]
+    },
+    "word-of-recall-jump": {
+      "name": "Carried Home", "description": "The word is spoken and you are carried home.",
+      "texts": {
+        "fr": { "name": "Ramené chez vous", "description": "Le mot est prononcé et vous êtes ramené chez vous." },
+        "de": { "name": "Heimgetragen", "description": "Das Wort ist gesprochen, und du wirst nach Hause getragen." }
+      },
+      "kind": "buff", "seconds": 2,
+      "onApply": [ { "teleport": { "to": "respawn" }, "vfx": "game:VFX_Skill_Blink_Attack_Explosion",
+        "onFail": [ { "run": "more-spells.RecallBlocked" } ] } ]
+    },
     "sunburst-aura": {
       "name": "Sunburst", "description": "Searing sunlight pours from you, burning every enemy within 8 m.",
       "texts": {
