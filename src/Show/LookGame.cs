@@ -40,9 +40,9 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { return null; }
     }
 
-    public WorldPosition? Aim(EntityId caster, float range)
+    public WorldPosition? Aim(EntityId caster, float range, bool through)
     {
-        try { return Players.AimPoint(caster, range)?.Position; }
+        try { return (through ? Players.GroundAimPoint(caster, range) : Players.AimPoint(caster, range))?.Position; }
         catch (Exception ex) when (Expected(ex)) { return null; }
     }
 
@@ -253,7 +253,15 @@ public static class LookGame
     [ImpactNative("ThunderStrikeLook")]
     public static bool ThunderStrikeLook(EntityId caster, EntityId target) => Strike("thunder-strike", caster, target);
 
-    private static bool Strike(string name, EntityId caster, EntityId target)
+    /// <summary>A block's effect struck at <paramref name="at"/> (any thread): the line of the spell's look goes there.</summary>
+    internal static void Reached(string name, EntityId caster, Vector3 at)
+    {
+        if (!caster.IsNone && Spell(name) is { Trace.Count: > 0 } spell)
+            _scheduler?.Post(() => _show?.Reached(spell, caster, new WorldPosition(at.X, at.Y, at.Z)));
+    }
+
+    /// <summary>A blow of <paramref name="caster"/>'s hurt <paramref name="target"/> (any thread): the "hit" pieces, on them.</summary>
+    internal static bool Strike(string name, EntityId caster, EntityId target)
     {
         if (!caster.IsNone && !target.IsNone && Spell(name) is { Hit.Count: > 0 } spell)
             _scheduler?.Post(() => _show?.Struck(spell, caster, target));

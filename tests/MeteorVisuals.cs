@@ -12,6 +12,29 @@ internal static class MeteorVisuals
         if (!ok) throw new InvalidDataException(message);
     }
 
+    /// <summary>Meteor Swarm hits as in 0.3.0. That release asked Explosions.Explode for a Fireball of 3 m, which runs the explosion below with
+    /// the values below (Kiln's ExplosionCore.CarrierConfigs) and leaves everything else to it: who counts as a foe, the kind of attack, no blocking.</summary>
+    public static void TheSwarmsBlast()
+    {
+        var copy = Read("content/core.json").GetProperty("templates").GetProperty("add").EnumerateArray()
+            .Single(t => t.GetProperty("name").GetString() == MoreSpells.GreaterEvocation.MeteorBlast);
+        var game = Explosions.CarrierFor(ExplosionLook.Fireball, MoreSpells.GreaterEvocation.MeteorRadius)!.Value;
+        Check(copy.GetProperty("base").GetString() == game.Template && game.HitRadius == 3.2f, $"a copy of {game}");
+        var changed = copy.GetProperty("fields").EnumerateObject().ToList();
+        Check(changed.All(f => f.Value.GetString() == "none") && changed.Select(f => f.Name).Order()
+            .SequenceEqual(["OnDestroy.notifier", "OnDestroy.sfx", "VfxComponentResource.vfx"]), "only its picture and its sound are gone");
+        foreach (var damage in new[] { MoreSpells.GreaterEvocation.MeteorDamage, MoreSpells.GreaterEvocation.EternalMeteorDamage })
+        {
+            var released = new ExplosionSpec { Damage = DamageSetup.FireOnly(damage), Debuff = MoreSpells.GreaterEvocation.Burning, DebuffDuration = TimeSpan.FromSeconds(4) };
+            var now = MoreSpells.GreaterEvocation.BlastConfigs(damage);
+            Check(now.Count == 6 && now["Damage1"].Equals(released.Damage) && now["NoiseRange"].Equals(released.NoiseRange)
+                && now["DebuffType"].Equals(released.Debuff) && now["DebuffDuration"].Equals(released.DebuffDuration), $"the values of a {damage} blast");
+            // sigdb/types, keen::impact: PushBackForce Small is 1, HitReactionType Medium (the default) is 3
+            Check(released.Reaction == HitReaction.Medium && now["PushBackStrength"].Equals(1) && now["hitReactionType"].Equals(3), "push and stagger");
+        }
+        Check((MoreSpells.GreaterEvocation.MeteorDamage, MoreSpells.GreaterEvocation.EternalMeteorDamage) == (95f, 140f), "0.3.0's damage");
+    }
+
     public static void NativeMeteor()
     {
         var core = Read("content/core.json");

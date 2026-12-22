@@ -230,7 +230,11 @@ public static class SpellSounds
     }
 
     [ImpactNative("AgathysSound")]
-    public static bool AgathysSound(in NativeContext ctx, EntityId caster, Vector3 position) => Strike("armor-of-agathys", "hit", caster, position);
+    public static bool AgathysSound(in NativeContext ctx, EntityId caster, Vector3 position)
+    {
+        LookGame.Strike("armor-of-agathys", caster, caster);   // the plates light up on whoever wears them
+        return Strike("armor-of-agathys", "hit", caster, position);
+    }
 
     [ImpactNative("SearingSound")]
     public static bool SearingSound(in NativeContext ctx, EntityId caster, Vector3 position) => Strike("searing-strike", "hit", caster, position);
@@ -242,7 +246,11 @@ public static class SpellSounds
     public static bool SpiritSound(in NativeContext ctx, EntityId caster, Vector3 position) => Strike("spirit-guardians", "hit", caster, position);
 
     [ImpactNative("ShapeEarthSound")]
-    public static bool ShapeEarthSound(in NativeContext ctx, EntityId caster, Vector3 position) => Strike("shape-earth", "landing", caster, position);
+    public static bool ShapeEarthSound(in NativeContext ctx, EntityId caster, Vector3 position)
+    {
+        LookGame.Reached("shape-earth", caster, position);
+        return Strike("shape-earth", "landing", caster, position);
+    }
 
     private static bool Strike(string spell, string moment, EntityId caster, Vector3 position)
     {

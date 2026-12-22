@@ -21,15 +21,18 @@ internal sealed class RecordingWorld : ILookWorld
     internal double? Floor = 0;
     internal int Busy;
     internal long Now;
+    /// <summary>How often the ground was asked for, by the time of the step.</summary>
+    internal readonly Dictionary<long, int> Asked = [];
 
     public WorldPosition? Feet(EntityId who) => Bodies.TryGetValue(who, out var at) ? at : null;
     public bool Here(EntityId caster) => Bodies.ContainsKey(caster) && !Dead.Contains(caster);
     public float? Facing(EntityId who) => 0;
-    public WorldPosition? Aim(EntityId caster, float range) => AimAt;
+    public WorldPosition? Aim(EntityId caster, float range, bool through) => AimAt;
 
     public bool Ground(WorldPosition from, float down, out WorldPosition? ground)
     {
         ground = null;
+        Asked[Now] = Asked.GetValueOrDefault(Now) + 1;
         if (Busy > 0) { Busy--; return false; }
         if (Floor is { } y && from.Y - y >= 0 && from.Y - y <= down) ground = new WorldPosition(from.X, y, from.Z);
         return true;
@@ -404,6 +407,89 @@ internal sealed class LookShowTests
         var bolt = world.Plays.Single();
         Assert.True(Near(bolt.Where, 110, 0.15, 100), $"rising from the foe's feet: {bolt.Where}");
         Assert.True(Math.Abs(bolt.Scale - 0.34f) < 0.001f);
+
+        // Armor of Agathys lights up on its wearer, and Shape Earth's crumbs fly from the hand to where it dug
+        (show, world) = Stage();
+        show.Struck(Spell("armor-of-agathys"), Caster, Caster);
+        show.Reached(Spell("shape-earth"), Caster, new WorldPosition(100, 0, 110));
+        Run(show, world, 500);
+        Assert.True(world.Plays.Count(p => p.Piece == "shell-plates" && p.Where.DistanceTo(new WorldPosition(100, 1, 100)) < 0.1) == 1, "the plates");
+        Assert.True(world.Plays.Count(p => p.Piece == "beam-crumbs" && p.Where.DistanceTo(new WorldPosition(100, 1.25, 100)) < 1) == 1, "the crumbs");
+    }
+
+    [KilnTest]
+    public void A_bolt_that_is_there_at_once_has_its_line_at_the_cast_whatever_it_strikes()
+    {
+        foreach (var (name, reach) in new[] { ("lightning-bolt", 30f), ("thorn-lash", 20f), ("scorching-ray", 32f) })
+        {
+            var spell = Spell(name);
+            var piece = spell.Trace[0].Piece;
+            Assert.True(spell.Delivery == "projectile" && spell.Trace.All(t => t.Piece == piece), $"{name}: a bolt with one kind of line");
+            float Long(RecordingWorld world) => world.Plays.First(p => p.Piece == piece).Scale * 10;
+            // into the air: the game names the ground far below the view's end
+            var (show, world) = Stage();
+            world.AimAt = new WorldPosition(100 + reach, -40, 100);
+            show.Cast(spell, Caster, Vector3.UnitX);
+            Run(show, world, 1000);
+            Assert.Equal(spell.Trace.Count, world.Plays.Count(p => p.Piece == piece), $"{name} into the air: its line, once");
+            Assert.InRange(world.Plays.First(p => p.Piece == piece).At, 10L, 20L, $"{name}: at the cast");
+            Assert.InRange(Long(world), reach - 0.6f, reach + 0.1f, $"{name}: as far as it reaches");
+            // at two foes, a wall behind them
+            (show, world) = Stage();
+            world.AimAt = new WorldPosition(112, 1.2, 100);
+            show.Cast(spell, Caster, Vector3.UnitX);
+            foreach (var foe in new[] { Foe, Second }) show.Impact(spell, LookImpact.Hit, Caster, Bolt, foe, default);
+            show.Impact(spell, LookImpact.Landed, Caster, Bolt, EntityId.None, new WorldPosition(112, 1.2, 100));
+            Run(show, world, 1000);
+            var hits = spell.Hit.Count(h => h.Piece == piece);
+            Assert.Equal(spell.Trace.Count + 2 * hits, world.Plays.Count(p => p.Piece == piece), $"{name} at two foes: its line once");
+            Assert.InRange(Long(world), 11f, 12.1f, $"{name}: to the wall");
+            Assert.Equal(2 * spell.Hit.Count, world.Plays.Count(p => p.Where.X > 108 && spell.Hit.Any(h => h.Piece == p.Piece)), $"{name}: and two hits");
+        }
+        // Ray of Frost's comes as it strikes, without a wait
+        var (frost, there) = Stage();
+        frost.Impact(Spell("ray-of-frost"), LookImpact.Hit, Caster, Bolt, Foe, default);
+        frost.Impact(Spell("ray-of-frost"), LookImpact.Landed, Caster, Bolt, EntityId.None, new WorldPosition(110, 1, 100));
+        Run(frost, there, 500);
+        var line = there.Plays.Where(p => p.Piece == "beam-lattice" && p.Where.X < 102).ToList();
+        Assert.True(line.Count == 1 && line[0].At <= 20, "one line, at once");
+    }
+
+    [KilnTest]
+    public void The_show_leaves_questions_about_the_ground_to_the_spells()
+    {
+        var (show, world) = Stage();
+        var spell = Spell("earthquake");
+        var part = spell.Place.First(p => p.Low);
+        show.Zone(spell with { Place = [.. Enumerable.Range(0, 70).Select(i => part with { At = 0, Every = 0, Piece = "blast-dust", Ahead = i })] }, Caster, Zone,
+            new WorldPosition(100, 0, 120));
+        Run(show, world, 200);
+        Assert.True(world.Asked.Values.Max() <= LookShow.AsksAStep, $"{world.Asked.Values.Max()} in one step");
+        Assert.Equal(70, world.Plays.Count(p => p.Piece == "blast-dust"), "and every piece still comes");
+    }
+
+    [KilnTest]
+    public void What_a_beam_does_only_after_a_while_comes_once_and_not_after_it_is_let_go()
+    {
+        var (show, world) = Stage();
+        void Strike(int times)
+        {
+            for (var i = 0; i < times; i++)
+            {
+                show.Impact(Spell("ice-beam"), LookImpact.Hit, Caster, Bolt, Foe, default);
+                Run(show, world, 250);
+            }
+        }
+        Strike(4);
+        var let = world.Now;
+        Run(show, world, 5000);
+        Assert.Equal(0, world.Plays.Count(p => p.Piece == "blast-frost"), "a second of cold freezes nobody");
+        Assert.True(world.Plays.All(p => p.At <= let + 600), "and nothing more comes once it is let go");
+        var from = world.Now;
+        Strike(16);
+        Run(show, world, 5000);
+        var burst = world.Plays.Single(p => p.Piece == "blast-frost");
+        Assert.InRange(burst.At - from, 3000L, 3030L, "as the foe freezes");
     }
 
     [KilnTest]
@@ -657,6 +743,13 @@ internal sealed class LookShowTests
         world.Dead.Add(Caster);
         Run(show, world, 20);
         Assert.True(world.Holds.Count == 4 && show.Holding == 0, "and with its caster");
+        world.Dead.Clear();
+        show.Impact(spell, LookImpact.Hit, Caster, Bolt, Foe, default);
+        show.Gone(Caster);   // fell before the line began
+        Run(show, world, 2000);
+        Assert.Equal(4, world.Holds.Count, "no line of a caster who fell");
+        Strike(1);
+        Assert.Equal(5, world.Holds.Count, "and their next beam has its line");
     }
 
     [KilnTest]
@@ -701,6 +794,20 @@ internal sealed class LookShowTests
             if (play) plays.Add(now);
         }
         Assert.True(plays.SequenceEqual(new long[] { 6000, 15000, 24000 }), "at 6 s and every 9 s after");
+        // a piece with an end of its own is no loop: the shipped plates come once, and the guardians' circle again only as it ends
+        foreach (var (status, piece, times) in new[] { ("mage-armor-ward", "kit-shell-plates", new long[] { 0 }), ("spirit-guardians-aura", "kit-sigil", [0, 34_000]) })
+        {
+            var look = CharacterEffects.Worn(LookData.Embedded(out _)).First(l => l.Status == status && l.Fx == piece);
+            plays.Clear();
+            next = null;
+            for (long now = 0; now < 60_000; now += 125)
+            {
+                var (play, then) = CharacterEffects.Schedule(look, next, now);
+                next = then;
+                if (play) plays.Add(now);
+            }
+            Assert.True(plays.SequenceEqual(times), $"{status}: at {string.Join(", ", plays)} ms");
+        }
 
         // what rides the caster after the start is the cast's: a buff reported on them later adds nothing
         var (show, world) = Stage();
