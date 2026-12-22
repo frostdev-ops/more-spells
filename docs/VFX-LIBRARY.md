@@ -72,8 +72,10 @@ another · `slash` · `hold` stays with what carries it, also a flat picture tha
 What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Seven things to know before you write a piece:
 
 - **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
-  They hang on the flight like a towed rope, so they bend with its way. A body of fire is `shed` instead: a stiff picture that flies away from the
-  eye on an arc swings round on the screen, while a flame that keeps the direction it was shed with can't.
+  They hang on the flight like a towed rope, so they bend with its way. A body of fire is `shed` instead: many round,
+  ragged flames that stay on the way and shorten by themselves when it leads away from the eye. Never align those: where the way leads straight off,
+  the smallest bend throws a long flame to the other side, and from the one angle a hook gets it can't tell that from a view from the side. The motion
+  test measures the whole burning shape from the caster's place, picture by picture.
   Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
 - **Stretched sprites are drawn as if the eye were endlessly far away.** Kiln turns a sprite with `"align": "velocity"` towards its way but gives it no
   perspective and its full length, even when it points at the eye. `seen()` in the shader puts that right for lines that are drawn. A hook can't ask
@@ -87,6 +89,7 @@ What the eight constants of each mean is written beside it in `shaders/kit.hlsl`
 - **Flipbooks start at their first picture.** The flag `+0.125` starts them anywhere, which a crowd of flames needs. Then `size`, `alpha`
   and `color` are plain numbers and the fade comes from the shader.
 - **Fire is a pair of layers**: `+0.0625` on the one with the real colours, then the same layer with the `-pale` picture and `+0.03125`. The motion test checks that they match.
+  Fire that thins out has to cool, or it turns into pale petals: a `color` list through orange to dark red, and as many greys for its twin.
 - **Smoke and dust are `"lit": true`**, or they glow at night.
 
 ## Pieces
@@ -96,7 +99,7 @@ Metres at `size` 1.
 | Family | Pieces |
 |---|---|
 | Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
-| Flights, body, trail and light | `bolt-flame` a ball that sheds flames · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
+| Flights, body, trail and light | `bolt-flame` a ball that sheds flames and lets them burn out on its way · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
 | Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |

@@ -126,7 +126,8 @@ float3 spot(Part k, float later, float further)
     }
     if (mode < 5.5f) {
         // SHEET, on a "quad-xz" mesh: a picture that lies along the whole line. turned about it (turns), strikes a second (the block's fps), seconds
-        // to run out | turning (turns/s), height. Three of them a third of a turn apart have a body from wherever one looks
+        // to run out | turning (turns/s), height, seconds until only its glow is left, how much that is. Three of them a third of a turn apart
+        // have a body from wherever one looks
         return float3(0.0f, q.y, 0.5f * run(k) * k.length);
     }
     if (mode < 6.5f) {
@@ -297,7 +298,8 @@ void seed(inout KilnSprite s, KilnContext c)
     if (k.mode == 20.0f) {
         // SHED, on the way a flight really took: how much of the flight's speed it keeps (the block's "drag" takes it away), how far it is
         // scattered, how hard the air tears at it (m/s) | how small the eddies are (1/m), rise (m/s), metres behind. It waits a tick to see where
-        // the flight goes, takes a place on that stretch and keeps its direction for life, so nothing turns when the way bends
+        // the flight goes and takes a place on that stretch. Not to be aligned with its way: whether a way leads off or is seen from the side
+        // can't be told here, and the wrong guess throws a tongue out of the tail. Many round, ragged flames shorten by themselves
         s.position = c.origin;
         s.velocity = 0.0f;
         s.spin = 0.10f;
@@ -372,7 +374,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     if (mode == 8.0f || mode == 20.0f || mode == 17.0f && p.z > 0.5f) l.visible = l.visible && s.spin < 0.10f;
     if (l.scale.y > l.scale.x * 1.001f) {
         // what flies is looked at from behind, along its way: a camera taken for higher than it is draws it long, and it swings round
-        bool level = (mode == 3.0f || mode == 12.0f) && p.y < 1.0f || mode == 2.0f || mode == 8.0f || mode >= 20.0f;
+        bool level = (mode == 3.0f || mode == 12.0f) && p.y < 1.0f || mode == 2.0f || mode == 8.0f || mode == 21.0f;
         float2 right;
         float part = seen(s, c, level ? LEVEL : DOWN, l.roll, right);
         l.scale.y = l.scale.x + (l.scale.y - l.scale.x) * part;
@@ -383,13 +385,6 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
             l.alpha *= soft(dot(out_, float2(-right.y, right.x)) * 3.0f);       // behind the ball or not at all, for an eye that looks down
             l.roll = -p.w * dot(out_, right) + 0.3f * (k.v - 0.5f);
             l.scale.y = l.scale.x;
-        }
-        if (mode == 20.0f) {
-            // a flame's foot goes ahead and its tongues trail. One that flies away from the eye or towards it stands up instead: how it would
-            // lie on the screen depends on where in the picture it is, which nothing here knows
-            float up = (k.x - 0.5f) * 0.9f, turn = l.roll + 0.5f * TAU - up, along = soft((part - 0.30f) * 3.5f);
-            l.roll = up + (turn - TAU * floor(turn / TAU + 0.5f)) * along;
-            l.scale *= lerp(0.6f, 1.0f, along);
         }
     }
     if (k.loop) l.alpha *= (mode == 5.0f ? 1.0f : saturate(k.t * (mode == 20.0f ? 30.0f : 7.0f))) * saturate((1.0f - k.t) * (mode == 20.0f ? 1.3f : 3.5f));
@@ -425,6 +420,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale.z = AHEAD * c.scale * run(k);
         // every strike comes at another angle, the same for all sheets of a bolt
         l.roll = TAU * (p.y + q.x * age + (p.z > 0.0f ? hash2(float2(floor(n) + 1.0f, 3.0f)) : 0.0f));
+        if (q.z > 0.0f && age > q.z) l.alpha *= q.w * exp(-2.0f * (age - q.z) / max(k.life - q.z, 0.01f));
         if (p.z > 2.0f) l.alpha *= (0.55f + 0.45f * sin(since * 110.0f + 1.5f)) * exp(-3.0f * since);
     } else if (mode == 6.0f) {
         l.scale *= 0.6f + 0.8f * k.x;
