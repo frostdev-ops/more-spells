@@ -37,7 +37,15 @@ struct Part
 float soft(float f) { f = saturate(f); return f * f * (3.0f - 2.0f * f); }
 float thrown(float age, float k) { return (1.0f - exp(-k * age)) / k; }
 float hash1(float n) { return frac(sin(n * 12.9898f + 4.1414f) * 43758.547f); }
-float quick(KilnContext c) { return max(c.play.speed, 0.05f); }
+// "speed" makes a sprite's life shorter but not the time until an emitter's next burst (Kiln). What hands over in a loop therefore keeps its life, and moves faster in it; and what goes
+// round only takes speeds at which each comes to the place of another in that time: GUARD 1, 2, 3 ..., SWORD in thirds or halves
+float quick(KilnContext c)
+{
+    float v = max(c.play.speed, 0.05f), m = floor(c.user0.x);
+    float steps = m == GUARD ? 3.0f * c.user1.z / c.user0.w : m == SWORD ? c.user0.y * c.user1.y / abs(c.user0.w) : 0.0f;
+    return steps > 0.0f ? max(floor(steps * v + 0.5f), 1.0f) / steps : v;
+}
+bool loops(KilnContext c) { float m = floor(c.user0.x); return m == GUARD || m == SWORD || m == CHAIN || (m == LINE && c.user1.x > 0.0f); }
 
 // the pictures to choose from, 0 if the block plays its flipbook
 float pictures(KilnContext c) { return c.user1.w; }
@@ -62,7 +70,7 @@ Part read(KilnSprite s, KilnContext c)
     float n2 = pictures(c), picture = n2 < 0.0f ? -1.0f - n2 : floor(k.w * n2);
     if (k.mode == PLATE) {
         float i = floor(k.u * n), row = floor((i + 0.5f) / 6.0f);
-        k.u = (i - 6.0f * row + 0.5f * frac(0.5f * row) * 2.0f + 0.45f * k.v) / 6.0f;
+        k.u = frac((i - 6.0f * row + frac(0.5f * row) + 0.30f * (k.v - 0.5f)) / 6.0f + 0.75f);       // every other row has one right at the back, where the player looks
         k.v = (row + 0.5f + 0.5f * (k.x - 0.5f)) / 6.0f;
     }
     if (k.mode == CHAIN) picture = 2.0f * frac(0.5f * floor(k.u * n)) + 2.0f * step(0.5f, k.w);       // a link that shows its broad side, one that shows its edge
@@ -90,7 +98,7 @@ float3 vine(Part k, float g, float age)
     float at = age / CRACK * 1.06f, wide = 0.20f + 0.05f * (1.0f - at);                    // the wave runs out with the point and on to the end
     float hump = exp(-(g - at) * (g - at) / (2.0f * wide * wide * 0.35f)), high = lerp(0.25f, 0.55f, saturate(at)) * (1.0f - soft((age - CRACK) / 0.06f));
     float ring = 0.10f * exp(-9.0f * max(age - CRACK, 0.0f)) * sin(age * 95.0f - g * 14.0f) * step(CRACK, age);      // it rings when it is taut
-    float coil = 0.11f * exp(-age / 0.055f);                                                // still wound up at the hand
+    float coil = 0.05f * exp(-age / 0.055f);                                                // still wound up at the hand
     float free = soft(g * 5.0f) * soft((1.0f - g) * 9.0f);
     float y = hump * high + ring * free + 0.05f * sin(g * 23.0f) * soft(g * 6.0f);
     float x = 0.35f * hump * high * sin(at * 5.0f) + 0.05f * cos(g * 17.0f) * soft(g * 6.0f);
@@ -116,6 +124,9 @@ float loop_(Part k, float age)
     if (shut <= 0.0f) return k.p.z;
     return age < shut ? lerp(k.q.x, k.p.z * 0.90f, f * f) : k.p.z * (1.0f - 0.10f * exp(-since * 16.0f) * cos(since * 70.0f));
 }
+
+// SWORD: how far behind the sword's middle a piece of the light is that its point leaves (turns)
+float behind(Part k) { return k.q.z > 0.0f ? (floor(k.q.z) + 0.5f) * frac(k.q.z) * 0.85f - 0.11f / k.p.z : 0.0f; }
 
 // HAND: how many ticks a clock has done, with the spring of the last one. Each comes later than the one before; the last only trembles
 float tick(float age, float at, bool last, inout float since)
@@ -172,7 +183,7 @@ float3 plume(Part k, float age)
 void seed(inout KilnSprite s, KilnContext c)
 {
     s.aux = kiln_random(s);
-    s.life /= quick(c);
+    if (!loops(c)) s.life /= quick(c);
     Part k = read(s, c);
     s.age = k.head;
     s.life += k.head;
@@ -273,8 +284,8 @@ void travel(inout KilnSprite s, KilnContext c)
         if (k.q.x > 0.0f) { s.roll = a; s.spin = 0.0f; }
     } else if (mode == SWORD) {
         // SWORD: one of a ring of swords that fly round somebody, point first: how many, radius, seconds a round (less than 0: the other way) | height, "every", 0 the sword, else
-        //   the light it leaves: how long (turns), 0, picture. "every" has to bring each to the place of another: so many whole parts of a round
-        float a = TAU * (k.u + k.age / k.p.w) - sign(k.p.w) * TAU * 0.55f * k.q.z, r = k.p.z * (1.0f + 0.05f * sin(3.0f * a));
+        //   the light its point leaves: how long a piece is (turns), +1, +2 the next pieces behind it, picture. "every" has to bring each to the place of another: so many whole parts of a round
+        float a = TAU * (k.u + k.age / k.p.w - sign(k.p.w) * behind(k)), r = k.p.z * (1.0f + 0.05f * sin(3.0f * a));
         float3 out_ = float3(cos(a), 0.0f, sin(a)), way = float3(-sin(a), 0.10f * cos(2.0f * a), cos(a)) * sign(k.p.w);
         place(s, c, k, (out_ * r + float3(0.0f, k.q.x + 0.05f * sin(2.0f * a), 0.0f)) * k.size, normalize(way + 0.10f * out_));
     } else if (mode == SPRAY) {
@@ -327,7 +338,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale.x *= k.thick / max(k.size, 0.0001f);
         l.scale.z = k.length * (k.p.w > 0.0f ? saturate(age / k.p.w) : 1.0f);
         l.roll = TAU * k.p.y;
-        if (k.q.x > 0.0f) l.alpha *= saturate(min(age, k.life - age) / max(k.life - k.q.x, 0.01f));
+        if (k.q.x > 0.0f) l.alpha *= saturate(min(age, k.life - age) / max(k.life - k.q.x * quick(c), 0.01f));
     } else if (mode == RUN) {
         l.scale.x *= k.thick / max(k.size, 0.0001f) * (0.6f + 0.8f * k.v);
         l.scale.z = s.velocity.x;
@@ -375,7 +386,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         float first = k.p.w > 0.0f ? 1.0f : 0.0f, hot = first * exp(-5.0f * max(age - k.p.w, 0.0f)) * step(k.p.w, age), run_ = frac(k.u - age / max(k.q.z, 0.1f));
         l.color *= (0.9f + 0.2f * k.v) * (1.0f + 3.0f * hot) * (1.0f + 1.4f * exp(-run_ * run_ * 160.0f));
         // the first one shuts and hands over to those that stand
-        l.alpha = first > 0.5f ? saturate(age * 22.0f) * (1.0f - pow(1.0f - 0.97f, saturate((k.life - age) / max(k.life - k.q.y, 0.01f)))) : even(k, k.q.y, 0.97f);
+        l.alpha = first > 0.5f ? saturate(age * 22.0f) * (1.0f - pow(1.0f - 0.97f, saturate((k.life - age) / max(k.life - k.q.y * quick(c), 0.01f)))) : even(k, k.q.y * quick(c), 0.97f);
     } else if (mode == HAND) {
         float since, n = ticks(age, since);
         l.roll = s.roll;
@@ -405,19 +416,21 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     } else if (mode == GUARD) {
         if (k.q.y > 0.0f) {
             float f = frac(k.v + age / 2.4f);
-            l.alpha *= saturate(min(age, k.life - age) / max(k.life - k.q.z, 0.01f)) * saturate(f * 7.0f) * (1.0f - f) * (1.0f - f);
+            l.alpha *= saturate(min(age, k.life - age) / max(k.life - k.q.z * quick(c), 0.01f)) * saturate(f * 7.0f) * (1.0f - f) * (1.0f - f);
             l.scale *= (0.55f + 0.9f * f) * (0.7f + 0.6f * k.x);
         } else {
-            l.alpha = even(k, k.q.z, l.alpha);
+            l.alpha = even(k, k.q.z * quick(c), l.alpha);
             l.scale.x *= 0.5f;
         }
     } else if (mode == SPRAY) {
         l.scale *= k.thick / max(k.size, 0.0001f) * (0.6f + 0.8f * k.x);
     } else if (mode == SWORD) {
         float part = seen(s, c, LEVEL, l.roll), gleam = frac(2.0f * (k.u + age / k.p.w)) - 0.5f;
-        l.alpha = even(k, k.q.y, l.alpha);
+        // whoever plays it is looked at from behind: a sword that passes there would cover them, so it is only a shadow of itself then
+        float back = soft((-sin(TAU * (k.u + age / k.p.w - sign(k.p.w) * behind(k))) - 0.35f) / 0.5f);
+        l.alpha = even(k, k.q.y * quick(c), l.alpha * (1.0f - 0.8f * back));
         if (k.q.z > 0.0f) {
-            l.scale.y = TAU * k.p.z * k.q.z * 1.3f * k.size * part;
+            l.scale.y = TAU * k.p.z * frac(k.q.z) * 1.35f * k.size * part;
         } else {
             l.scale.x *= 0.25f;
             l.scale.y *= max(part, 0.16f);
@@ -451,7 +464,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         if (mode == VINE) {
             // short flat pieces that lie along the line, each turned another way about it: a stretched sprite would break into sticks for the one who throws it
             l.scale.x *= k.thick / max(k.size, 0.0001f) * narrow;
-            l.scale.z = k.length / k.p.y * 1.5f * lerp(1.0f, 0.75f, saturate(more * 4.0f));
+            l.scale.z = k.length / k.p.y * (1.5f + 1.3f * exp(-age / 0.05f)) * lerp(1.0f, 0.75f, saturate(more * 4.0f));
             l.roll = TAU * (frac(s.aux * k.p.y) + k.x) + more * 7.0f * (k.w - 0.5f);
             l.color = lerp(l.color, dot(l.color, float3(0.3f, 0.6f, 0.1f)) * float3(1.15f, 0.92f, 0.62f), old);
         } else if (mode == THORN) {

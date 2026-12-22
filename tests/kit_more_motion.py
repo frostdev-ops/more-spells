@@ -92,8 +92,6 @@ for name, piece in list(pieces.items())[part - 1::parts]:
                 shown += d['alpha'] > .02
         assert shown, (where, 'is never seen')
 print(f'More pieces: {len(list(pieces)[part - 1::parts])} of {len(pieces)}, {layers} layers, {len(MOTIONS)} motions in use: finite, in bounds, gone in time, pictures fit')
-if part > 1:
-    sys.exit()
 
 
 def cover(ds, p):                   # what lies over each other, as one number: light adds up, alpha covers
@@ -101,6 +99,49 @@ def cover(ds, p):                   # what lies over each other, as one number: 
         return sum(d['alpha'] for d in ds)
     return 1 - math.prod(1 - min(d['alpha'], 1) for d in ds)
 
+
+# ---- what loops has no gap at any "speed": Kiln shortens lives by it, but not the time between two bursts
+def looped(name, motion, speed):    # the first looped layers of a motion that show the same picture, together, from emitters that really loop
+    ps = [q for q in pieces[name]['particles'] if q.get('loop') and int(q['shader']['constants'][0]) == MOTIONS.index(motion)]
+    ps = [q for q in ps if (q['texture'], q['duration'], q['size']) == (ps[0]['texture'], ps[0]['duration'], ps[0]['size'])]
+    entries = []
+    for q in ps:
+        w = world(q, 1 / 60, burst=1, top=2 * q['burst'] + 4)
+        one, many = w.entries
+        entries += [Entry(emitter, depth=0, child=len(entries) + 1, state_size=P['KE_STATE_SIZE'], params=emitter_block(duration=q['duration'], burst=q['burst'], loop=True)),
+                    Entry(sims[q['shader']['file']], depth=1, parent=len(entries), max_count=2 * q['burst'] + 4, state_size=P['KS_STATE_SIZE'], params=many.params)]
+    w = World(entries, dt=1 / 60, cap=256, position=(0, 0, 0))
+    w.set_play(speed=speed)
+    return w, ps[0]
+
+
+LOOPS = [(*q, speed) for speed in (.5, 1, 2) for q in (('kit-bind-chain', 'CHAIN', 16), ('kit-aura-guardians', 'GUARD', 3), ('kit-ring-swords', 'SWORD', 8), ('kit-beam-hold', 'LINE', 1))]
+for name, motion, count, speed in LOOPS[part - 1::parts]:
+    w, p = looped(name, motion, speed)
+    every, low, high, few = round(p['duration'] * 60), 9., 0., 99
+    for tick in range(every + every // 2 if every < 100 else every + 45):      # past the first time one hands over to the next
+        w.tick(shuffle=False)
+        if tick < 9 or every > 100 and 40 < tick < every - 5:
+            continue
+        ds = sorted(w.draws(), key=lambda d: math.atan2(d['position'][2], d['position'][0]))
+        heaps = []                # what stands together, seen from the middle
+        for d in ds:
+            turn = math.atan2(d['position'][2], d['position'][0])
+            if motion == 'LINE' and heaps or heaps and turn - heaps[-1][0] < math.pi / count:
+                heaps[-1][1].append(d)
+            else:
+                heaps.append((turn, [d]))
+        if len(heaps) > 1 and heaps[0][0] + math.tau - heaps[-1][0] < math.pi / count:
+            heaps[0][1].extend(heaps.pop()[1])
+        few = min(few, len(heaps))
+        if motion in ('LINE', 'GUARD') and tick > 30:
+            covers = [cover(h, p) for _, h in heaps]
+            low, high = min(low, *covers, 9.), max(high, *covers, 0.)
+    assert count - (count > 3) - (count > 10) <= few <= count, (name, 'at speed', speed, 'stands in', few, 'places of', count)
+    assert high < 1.12 * low or not high, (name, 'at speed', speed, 'pulses', low, high)
+print('Loops without a gap:', ', '.join(f'{name[4:]} at {speed:g}' for name, _, _, speed in LOOPS[part - 1::parts]))
+if part > 1:
+    sys.exit()
 
 # ---- what is held neither pulses nor shows where one play hands over to the next
 p = layer('kit-beam-hold', 'LINE')
@@ -138,6 +179,7 @@ for name, motion, count in (('kit-aura-guardians', 'GUARD', 3), ('kit-ring-sword
     assert abs(steps - round(steps)) < .01, (name, 'does not come to the place of another', steps)
     assert p['duration'] == every and p['loop'] and p['lifetime'] > every, (name, 'is not born in step')
 print('Rounds: the guardians and the swords hand over in their places')
+
 
 # ---- the hands of the dial stand still between ticks, and each tick is later than the one before
 p = next(q for q in pieces['kit-ground-dial']['particles'] if int(q['shader']['constants'][0]) == MOTIONS.index('HAND'))

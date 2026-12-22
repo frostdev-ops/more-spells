@@ -15,5 +15,6 @@
   "aura-guardians": {"what": "Three guardians stand round somebody", "stage": "body", "seconds": 5.0, "stills": [0.6, 1.6, 2.8, 4.2], "distance": 9},
   "ring-swords": {"what": "Two rings of swords: Blade Barrier", "stage": "body", "seconds": 3.4, "stills": [0.4, 0.9, 1.5, 2.4], "distance": 8},
   "column-shaft": {"what": "A soft shaft of light that stays: Moonbeam", "stage": "ground", "seconds": 4.2, "stills": [0.4, 1.0, 2.0, 3.2], "distance": 12, "height": 3.0},
-  "ground-rim": {"what": "The edge of a zone", "stage": "ground", "seconds": 3.6, "stills": [0.4, 1.0, 1.8, 2.6], "distance": 7, "height": 0.2}
+  "ground-rim": {"what": "The edge of a zone", "stage": "ground", "seconds": 3.6, "stills": [0.4, 1.0, 1.8, 2.6], "distance": 7, "height": 0.2},
+  "aura-silk": {"what": "Torn threads hang on somebody who stands in a web", "stage": "body", "seconds": 4.0, "stills": [0.4, 1.2, 2.2, 3.4]}
 }

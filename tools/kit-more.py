@@ -120,7 +120,7 @@ def run(w=64, h=512, n=8):
     save("run", np.ones_like(a), a)
 
 
-def shaft(w=128, h=512, n=32):
+def shaft(w=128, h=256, n=32):
     x, y = cell(w, h)
     rng = np.random.default_rng(31)
     side = np.linspace(-0.86, 0.86, 13) + rng.uniform(-0.05, 0.05, 13)
@@ -209,7 +209,7 @@ def vine(w=128, h=512, n=4):
 RINGS = (0.30, 0.55, 0.80, 1.0)
 
 
-def web(n=1024, over=2):
+def web(n=512, over=4):
     """Radials at uneven angles, and turns of thread that hang through between them, towards the middle."""
     rng = np.random.default_rng(5)
     spokes = 17

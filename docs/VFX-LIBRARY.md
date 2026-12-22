@@ -12,8 +12,8 @@ from the previewer, not the game.
 |---|---|---|
 | Materials | `vfx/kit-*.png`, baked by `tools/kit-*.py` | Neutral white and grey, so one picture serves every tint. Fire comes twice: in its real colours, and in grey |
 | Motions | `shaders/kit.hlsl`, one module, a mode each | A particle's place is a function of its number and its age. Nothing drifts, nothing has to be sent |
-| Pieces | `blocks/kit.json`, one VFX each | Kiln's five factors tweak them per play: `color`, `size`, `speed`, `brightness`, `count`. `size` scales the whole piece |
-| Recipes | `looks/recipes.json` | Data. At least two spells use a piece, or it is no library piece |
+| Pieces | `blocks/kit.json` and `blocks/kit-more.json`, `-force`, `-fire`, `-control`, one VFX each | Kiln's five factors tweak them per play: `color`, `size`, `speed`, `brightness`, `count`. `size` scales the whole piece |
+| Recipes | `looks/recipes.json` | Data. Take a piece that exists before you build one. A piece may serve a single spell if nothing else can show it; `tools/looks.py` notes such pieces |
 
 **Why the colour works.** A tint multiplies, and one colour times a picture stays one colour. Real fire doesn't: it is yellow-white where one looks
 through much of it, orange, then dark red where it is thin or nearly out, with soot in the gaps. So fire is two pictures with the same shapes. The **real** one has
@@ -133,9 +133,10 @@ with the same five factors. A piece here may serve a single spell. How each is f
 | `ground-rim` | The edge of a zone: `size` is its radius in metres, the seam keeps its width. **Play it with `pitch=-90`** | until stopped, then 1.5 s |
 | `bind-chain` | One chain snaps shut round a body. Three with other `yaw` and `pitch`, 200 ms apart, cross | until stopped, then 0.9 s |
 | `cast-berries` | Berries and leaves in the palm, in their own colours | 1.3 s |
+| `aura-silk` | Torn threads of a web from somebody's shins to the ground; its middle is at the feet | until stopped, then up to 3 s |
 | `aura-feathers` | Slender feathers rock as they sink | until stopped, then up to 4 s |
-| `aura-guardians` | Three hooded guardians of light walk round somebody, just inside 6.5 m, 9 s a round | until stopped, then up to 3.5 s |
-| `ring-swords` | Two rings of swords against each other, at chest and head height, 2.15 and 1.45 m | until stopped, then 0.9 s |
+| `aura-guardians` | Three hooded guardians of light walk round somebody at 4.5 m, 9 s a round | until stopped, then up to 3.5 s |
+| `ring-swords` | Two rings of swords against each other, at chest and head height, 2.05 and 1.45 m; faint behind the one who wears them, where the player's eye is | until stopped, then 0.9 s |
 | `shell-plates` | Splinters of light close round a body and go one after another | 1.5 s |
 | `hit-grasp` | A hand of bones closes | 1 s |
 | `column-shaft` | A soft shaft of light, 9 m high, that stays | until stopped, then 1.9 s |
@@ -145,6 +146,9 @@ What to know before changing one:
 - **What is held has to be able to end.** Stopping an effect stops births, not what is already born. So such a layer lives a little longer than the time between two births, and two that follow each
   other are the same picture in the same place: `even()` makes them cover each other so that nothing is seen of it. Something that goes round is reborn after the time in which each has come to the place of
   the next one (`tests/kit_more_motion.py` checks it), and with `"loop": true`, never with `"rate"`: a sprite born in between would stand between two places.
+- **`speed` and loops.** Kiln shortens a sprite's life by `speed`, but not the time until the next burst. What hands over in a loop (`loops()` in the shader) therefore keeps its life and only moves
+  faster. What goes round can't take every speed, or it would be reborn between two places: `aura-guardians` 1, 2, 3, `ring-swords` in thirds and halves; anything else is rounded. Pieces that are
+  born with a `"rate"` get denser when they are slower and thinner when they are faster: give `count` the same number as `speed`.
 - **Places.** A particle has a random number but no number in a row. A chain, a vine or a ring of swords therefore has *places*, about five times as many sprites as places, and everything about a sprite
   comes from its place: several in one place are one and the same picture. That works for solid things (`"blend": "alpha"`), not for light, which would add up.
 - **A line that runs away from the eye** is made of flat pictures along it (`"mesh": "quad-xz"`), whole or in short pieces, never of stretched sprites: those break into sticks for the one who casts.
