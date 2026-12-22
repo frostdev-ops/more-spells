@@ -6,6 +6,9 @@
 // A loop ends, whatever happens first: its zone is gone or its time is up; its status is off; its channel is let go; its caster dies,
 // leaves or changes world; the mod unloads or the world stops (Reset). Each has a time limit too, so a missed event cannot leave one on.
 //
+// A charge's swell ends the same way: with the release it leads up to, or faded when the cast is broken off, which the game does not
+// tell: the caster's action changes, or the release does not come in time.
+//
 // Not thread safe: everything here runs on the server's tick thread.
 using System.Numerics;
 using System.Text.Json;
@@ -14,12 +17,13 @@ using Kiln;
 namespace MoreSpells;
 
 /// <summary>One cue of a moment. <paramref name="At"/> ms after the moment; <paramref name="Repeat"/> its volume per repeat;
-/// <paramref name="EndBy"/> ms after the cast at which its tail must be gone (0: it rings out).</summary>
-internal sealed record SoundLayer(Guid Cue, string Name, float Radius, int At, float[] Repeat, int EndBy, bool Loop);
+/// <paramref name="EndBy"/> ms after the cast at which its tail must be gone (0: it rings out); <paramref name="Lead"/> ms before the
+/// release at which a charge's layer starts.</summary>
+internal sealed record SoundLayer(Guid Cue, string Name, float Radius, int At, float[] Repeat, int EndBy, int Lead, bool Loop);
 
 /// <summary>One moment of a spell (tools/spell-sounds.py says what each <paramref name="Play"/> means). Times in ms;
 /// <paramref name="Ahead"/> is metres in front of the caster.</summary>
-internal sealed record SoundMoment(string Play, int Once, int Delay, int Every, int Max, int[] Stagger, float Ahead, double Seconds,
+internal sealed record SoundMoment(string Play, int Once, int Delay, int Every, int Max, int[] Stagger, int[] Times, float Ahead, double Seconds,
     int Fade, string Status, int Merge, bool AtAim, SoundLayer[] Layers);
 
 /// <summary>Where a sound plays: a place, or with <paramref name="Follow"/> on that thing as it moves.</summary>
@@ -70,14 +74,15 @@ internal sealed class SoundTable
     private static SoundMoment Read(JsonElement m)
     {
         int Int(string name) => m.TryGetProperty(name, out var v) ? v.GetInt32() : 0;
-        var stagger = m.TryGetProperty("stagger", out var s) ? s.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [];
+        int[] Ints(string name) => m.TryGetProperty(name, out var v) ? v.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [];
         var layers = m.GetProperty("layers").EnumerateArray().Select(l => new SoundLayer(
             l.GetProperty("cue").GetGuid(), l.GetProperty("name").GetString()!, l.GetProperty("radius").GetSingle(),
             l.TryGetProperty("at", out var at) ? at.GetInt32() : 0,
             l.TryGetProperty("repeat", out var r) ? r.EnumerateArray().Select(x => x.GetSingle()).ToArray() : [],
             l.TryGetProperty("endBy", out var end) ? end.GetInt32() : 0,
+            l.TryGetProperty("lead", out var lead) ? lead.GetInt32() : 0,
             l.TryGetProperty("loop", out var loop) && loop.GetBoolean())).ToArray();
-        return new SoundMoment(m.GetProperty("play").GetString()!, Int("once"), Int("delay"), Int("every"), Int("max"), stagger,
+        return new SoundMoment(m.GetProperty("play").GetString()!, Int("once"), Int("delay"), Int("every"), Int("max"), Ints("stagger"), Ints("times"),
             m.TryGetProperty("ahead", out var ahead) ? ahead.GetSingle() : 0,
             m.TryGetProperty("seconds", out var seconds) ? seconds.GetDouble() : 0, Int("fade"),
             m.TryGetProperty("status", out var status) ? status.GetString()! : "", Int("merge"),
@@ -105,6 +110,13 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     /// <summary>When a loop that has ended is told to stop again, in ms: a player whose connection hung for a while loses messages, and
     /// for a loop nothing else would ever end it there. A game that has stopped it already ignores the repeat.</summary>
     internal static readonly int[] StopAgainMs = [3000, 10_000, 30_000];
+    /// <summary>From a full charge to the release, in the game's staff cast (Attack_Player_Staff_FixedAnim_IceBolt_fast, every charging
+    /// spell's): the charge holds it before 0.4 s, and it spawns the spell at 0.65 s.</summary>
+    internal const int ReleaseMs = 250;
+    /// <summary>A release this much later than expected does not come any more: the cast was broken off.</summary>
+    internal const int LateMs = 400;
+    /// <summary>How long after its start a caster is sure to be in the cast's own action.</summary>
+    internal const int SettleMs = 200;
 
     private sealed class Cast
     {
@@ -135,7 +147,33 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         internal readonly List<object> Sounds = [];
     }
 
+    /// <summary>A spell being charged, and the sounds that swell with it; <c>Cut</c>: started too late to be over by itself.</summary>
+    private sealed class Charge
+    {
+        internal required string Spell { get; init; }
+        internal required long At { get; init; }
+        /// <summary>No release by then: broken off.</summary>
+        internal required long Until { get; init; }
+        internal required int Fade { get; init; }
+        internal uint Sequence;
+        internal readonly List<(object Sound, bool Cut)> Sounds = [];
+    }
+
+    /// <summary>A zone that has blows still to come.</summary>
+    private sealed class Stay
+    {
+        internal required string Spell { get; init; }
+        internal required EntityId Caster { get; init; }
+        internal required EntityId Zone { get; init; }
+        /// <summary>Its last blow: from then on it may end as it likes.</summary>
+        internal required long Until { get; init; }
+        internal required int Fade { get; init; }
+        internal readonly List<object> Sounds = [];
+    }
+
     private readonly Dictionary<(EntityId Caster, string Spell), Cast> _casts = [];
+    private readonly Dictionary<EntityId, Charge> _charges = [];
+    private readonly List<Stay> _stays = [];
     private readonly Dictionary<EntityId, object> _owners = [];
     private readonly List<Loop> _loops = [];
     /// <summary>Deliveries already heard, with when.</summary>
@@ -144,15 +182,40 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     private long _checked, _now;
 
     internal int Loops => _loops.Count;
+    /// <summary>Whether anything must be watched: it needs its <see cref="Tick"/>.</summary>
+    internal bool Watches => _loops.Count > 0 || _charges.Count > 0 || _stays.Count > 0;
     internal int Pending => timeline.Count;
     /// <summary>What it remembers, all in all: this must not grow with the time a server runs.</summary>
-    internal int Remembered => _casts.Count + _owners.Count + _heard.Count + _last.Count;
+    internal int Remembered => _casts.Count + _owners.Count + _heard.Count + _last.Count + _charges.Count + _stays.Count;
 
     // ------------------------------------------------------------------------------------------------------ what happens -----
+
+    /// <summary>A player's staff begins to charge a spell, for <paramref name="chargeMs"/>. Each layer starts its lead before the release,
+    /// so that it is loudest there; one that would have had to start sooner starts now, and fades when the release comes.</summary>
+    internal void Charging(long now, string spell, EntityId caster, WorldPosition casterAt, int chargeMs)
+    {
+        // A staff charges one spell at a time: whatever they charged before is over.
+        BreakOff(caster);
+        if (!table.Spells.TryGetValue(spell, out var moments)) return;
+        if (moments.Values.FirstOrDefault(m => m.Play == "charge") is not { } swell) return;
+        var release = now + chargeMs + ReleaseMs;
+        var charge = _charges[caster] = new Charge { Spell = spell, At = now, Until = release + LateMs, Fade = swell.Fade };
+        foreach (var layer in swell.Layers)
+        {
+            var due = release - layer.Lead;
+            void Play()
+            {
+                if (speakers.Play(layer.Cue, new SoundSpot(casterAt, caster), 1f, layer.Radius) is { } sound) charge.Sounds.Add((sound, due < now));
+            }
+            if (due <= now) Play();
+            else timeline.At(due, Play, charge);
+        }
+    }
 
     /// <summary>A player released a spell: its sequence is <paramref name="sequence"/>.</summary>
     internal void Released(long now, string spell, EntityId caster, WorldPosition casterAt, uint sequence, Func<WorldPosition?> aim)
     {
+        if (_charges.TryGetValue(caster, out var charge) && charge.Spell == spell) Discharge(caster, charge, broken: false);
         if (!table.Spells.TryGetValue(spell, out var moments)) return;
         var release = moments.GetValueOrDefault("cast");
         var once = release is { Once: > 0 } ? release.Once : OnceMs;
@@ -199,6 +262,9 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
             foreach (var (name, moment) in moments)
                 if (moment.Play == "zone" && name != "loop")
                     Later(now, moment, new SoundSpot(at), cast, Owner(caster));
+            foreach (var old in _stays.FindAll(s => s.Caster == caster && s.Spell == spell)) Leave(old);
+            foreach (var moment in moments.Values)
+                if (moment.Play == "during") Blows(now, spell, moment, caster, zone, at, cast);
         }
         if (!cast.Looped && moments.GetValueOrDefault("loop") is { Play: "zone" } over)
         {
@@ -297,6 +363,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     internal void Gone(EntityId who)
     {
         foreach (var loop in _loops.FindAll(l => l.Caster == who || l.On == who)) End(loop, loop.Fade);
+        foreach (var stay in _stays.FindAll(s => s.Caster == who || s.Zone == who)) Leave(stay);
+        BreakOff(who);
         if (_owners.Remove(who, out var owner)) timeline.Cancel(owner);
         foreach (var key in _casts.Keys.Where(k => k.Caster == who).ToList()) _casts.Remove(key);
     }
@@ -305,12 +373,19 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     internal void Tick(long now)
     {
         _now = now;
+        if (_charges.Count > 0)
+            foreach (var (caster, charge) in _charges.ToList())
+                if (now >= charge.Until || !world.Exists(caster) || LetGo(now, caster, charge)) BreakOff(caster);
         timeline.Run(now, failed);
         if (now - _checked < CheckEveryMs) return;
         _checked = now;
         if (_loops.Count > 0)
             foreach (var loop in _loops.ToList())
                 if (Over(now, loop)) End(loop, loop.Fade);
+        if (_stays.Count > 0)
+            foreach (var stay in _stays.ToList())
+                if (now > stay.Until) _stays.Remove(stay);
+                else if (!world.Exists(stay.Zone) || !world.Exists(stay.Caster)) Leave(stay);
         Forget(now);
     }
 
@@ -318,6 +393,8 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     internal void Reset()
     {
         foreach (var loop in _loops.ToList()) End(loop, 0);
+        foreach (var stay in _stays.ToList()) Leave(stay);
+        foreach (var caster in _charges.Keys.ToList()) BreakOff(caster);
         foreach (var owner in _owners.Values) timeline.Cancel(owner);
         timeline.Cancel(this);
         _owners.Clear();
@@ -345,6 +422,59 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         }
         loop.Started ??= action.Started;
         return action.Started != loop.Started;
+    }
+
+    /// <summary>Whether the caster is no longer in the action they began to charge in. When that cannot be read, only the time tells.</summary>
+    private bool LetGo(long now, EntityId caster, Charge charge)
+    {
+        var action = world.ActionOf(caster)?.Sequence;
+        if (now - charge.At >= SettleMs) return charge.Sequence != 0 && action is { } other && other != charge.Sequence;
+        if (action is { } own and not 0) charge.Sequence = own;
+        return false;
+    }
+
+    private void BreakOff(EntityId caster)
+    {
+        if (_charges.TryGetValue(caster, out var charge)) Discharge(caster, charge, broken: true);
+    }
+
+    /// <summary>The charge is over. At its release a swell that peaked there rings out under the burst, as approved.</summary>
+    private void Discharge(EntityId caster, Charge charge, bool broken)
+    {
+        _charges.Remove(caster);
+        timeline.Cancel(charge);
+        foreach (var (sound, cut) in charge.Sounds)
+            if (broken || cut) speakers.Stop(sound, TimeSpan.FromMilliseconds(charge.Fade));
+    }
+
+    /// <summary>The blows of a zone that come while it stands.</summary>
+    private void Blows(long now, string spell, SoundMoment moment, EntityId caster, EntityId zone, WorldPosition at, Cast cast)
+    {
+        var stay = new Stay
+        {
+            Spell = spell, Caster = caster, Zone = zone, Fade = moment.Fade,
+            Until = now + moment.Times.Max() + moment.Layers.Max(l => l.At),
+        };
+        _stays.Add(stay);
+        for (var rep = 0; rep < moment.Times.Length; rep++)
+            foreach (var layer in moment.Layers)
+            {
+                var due = now + moment.Times[rep] + layer.At;
+                var nth = rep;
+                timeline.At(due, () =>
+                {
+                    if (!world.Exists(zone)) Leave(stay);
+                    else if (Layer(due, layer, new SoundSpot(at), nth, cast) is { } sound) stay.Sounds.Add(sound);
+                }, stay);
+            }
+    }
+
+    /// <summary>The zone ended before its last blow: no more of them, and the one still sounding fades.</summary>
+    private void Leave(Stay stay)
+    {
+        if (!_stays.Remove(stay)) return;
+        timeline.Cancel(stay);
+        foreach (var sound in stay.Sounds) speakers.Stop(sound, TimeSpan.FromMilliseconds(stay.Fade));
     }
 
     private void Start(long now, Loop loop, SoundMoment moment, SoundSpot spot)
@@ -389,16 +519,17 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         }
     }
 
-    private void Layer(long now, SoundLayer layer, SoundSpot spot, int rep, Cast cast)
+    private object? Layer(long now, SoundLayer layer, SoundSpot spot, int rep, Cast cast)
     {
         var volume = layer.Repeat.Length > 0 ? layer.Repeat[rep % layer.Repeat.Length] : 1f;
         // A thing that has gone since this was set up: the sound stays where it was.
         if (!spot.Follow.IsNone && !world.Exists(spot.Follow)) spot = spot with { Follow = default };
         var sound = speakers.Play(layer.Cue, spot, volume, layer.Radius);
-        if (sound == null || layer.EndBy <= 0) return;
+        if (sound == null || layer.EndBy <= 0) return sound;
         var fade = TimeSpan.FromMilliseconds(table.FadeOutMs);
         var stop = Math.Max(cast.At + layer.EndBy, now + ShortestCutMs) - table.FadeOutMs;
         timeline.At(stop, () => speakers.Stop(sound, fade), this);
+        return sound;
     }
 
     private Cast CastOf(long now, EntityId caster, string spell)

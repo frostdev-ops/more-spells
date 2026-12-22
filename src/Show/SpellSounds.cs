@@ -50,6 +50,8 @@ public static class SpellSounds
         // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
         mod.Context.Scheduler.Post(() =>
         {
+            // last of all: a start that another handler refuses is asked again every step
+            Subscribe(() => SpellEvents.OnCastStart(OnCastStart, int.MinValue), "casts starting, so no spell swells while it charges");
             Subscribe(() => SpellEvents.OnCast(OnCast), "casts");
             Subscribe(() => SpellEvents.OnImpact(OnImpact), "hits");
         });
@@ -133,6 +135,17 @@ public static class SpellSounds
     }
 
     // ------------------------------------------------------------------------------------------------------- listening -----
+
+    private static void OnCastStart(ref SpellCastStartEvent start)
+    {
+        if (start.IsCanceled || !start.Caster.IsPlayer || SpellOf(start.Spell) is not { } spell) return;
+        var caster = start.Caster;
+        var charge = (int)Math.Min(start.ChargeTime.TotalMilliseconds, 60_000);
+        Later((d, now) =>
+        {
+            if (World.Position(caster) is { } at) d.Charging(now, spell, caster, at, charge);
+        });
+    }
 
     private static void OnCast(ref SpellCastEvent cast)
     {
@@ -236,7 +249,7 @@ public static class SpellSounds
     private static void Update(in TickInfo tick)
     {
         var desk = _desk;
-        if (desk == null || Inbox.IsEmpty && desk.Loops == 0 && Timeline.Count == 0) return;
+        if (desk == null || Inbox.IsEmpty && !desk.Watches && Timeline.Count == 0) return;
         var now = Environment.TickCount64;
         while (Inbox.TryDequeue(out var work))
         {

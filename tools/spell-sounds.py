@@ -12,6 +12,9 @@
 A moment's "play" says what starts it:
   sequence    cast: the spell's cast sequence plays the one cue (data; the player's own game predicts it)
   projectile  flight: the projectile carries the one cue (data)
+  charge      cast, charge: the mod, while the staff charges. Each layer starts "lead" ms before the release, which is as long as it
+              takes to its loudest moment (or, with an even swell, to its end). A charge too short for that starts it at once, and
+              it fades over "fade" ms from the release on; so it does when the cast is broken off
   release     cast: the mod, at the release
   launch      flight: the mod, as each of Meteor Swarm's meteors starts to fall
   impact      hit: the first hit or landing of each thing the cast launched; "stagger" spaces the ones of one cast
@@ -19,6 +22,8 @@ A moment's "play" says what starts it:
   after       hit, place: "delay" ms after the release, which is when the burst of an instant spell is seen (the approved page
               counts from the cast's sound, which the game plays at the release too); a summon's is heard where the summon stands
   zone        place, loop, hit: when the zone or summon appears ("delay" ms later); a loop ends with it
+  during      a zone's later blows, at each of its "times" (ms after it appeared) while it stands; one that ends sooner fades the last
+              over "fade" ms and has no more
   tick        hit: a zone's or beam's hit, at most once "every" ms for each
   status      loop, worn: while the status is on them ("delay" ms after it starts)
   beam        loop: from the release while the cast is held
@@ -129,11 +134,15 @@ def build():
                 continue
             if m["play"] == "zone" and "seconds" in m and m["seconds"] != blocks[spell]["delivery"]["seconds"]:
                 raise SystemExit(f"{spell}: the zone lasts {blocks[spell]['delivery']['seconds']} s, the data says {m['seconds']}")
+            if m["play"] == "during" and max(m["times"]) >= blocks[spell]["delivery"]["seconds"] * 1000:
+                raise SystemExit(f"{spell}: {moment} comes when its zone is over")
             layers = []
             for l in m["layers"]:
+                if ("lead" in l) != (m["play"] == "charge"):
+                    raise SystemExit(f"{spell} {moment}: a charge's layers, and no others, have a lead")
                 c = data["cues"][l["cue"]]
                 row = {"cue": guid[l["cue"]], "name": l["cue"], "radius": c["max"]}
-                row.update({k: l[k] for k in ("at", "repeat", "endBy") if k in l})
+                row.update({k: l[k] for k in ("at", "repeat", "endBy", "lead") if k in l})
                 if c["loop"]:
                     row["loop"] = True
                 layers.append(row)
