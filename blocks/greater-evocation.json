@@ -540,8 +540,8 @@
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
-        "vfx": { "name": "kit-bolt-comet", "tint": "#a58bff" },
-        "onImpact": [ { "vfx": { "name": "kit-hit-star", "tint": "#a58bff", "size": 1.4, "parameters": { "brightness": 0.25, "count": 0.7 } } } ],
+        "vfx": { "name": "kit-bolt-comet", "tint": "#8f68ff" },
+        "onImpact": [ { "vfx": { "name": "kit-hit-star", "tint": "#8f68ff", "size": 0.7, "parameters": { "brightness": 0.4, "count": 0.7 } } } ],
         "onHit": [ { "damage": { "shroud": 11 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
