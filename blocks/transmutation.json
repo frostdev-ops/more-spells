@@ -135,7 +135,7 @@
       },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
-      "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
+      "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "kit-hit-grit", "tint": "#6a6570", "size": 0.6, "offset": [0, 1.1, 0] } }, { "vfx": { "name": "kit-hit-star", "tint": "#a58bff", "size": 0.6, "offset": [0, 1.1, 0], "parameters": { "brightness": 0.5 } } } ]
     },
     // Slow: half speed. 15 s is the length of one hit, the zone re-applies it while it lasts.
     "slow-slowed": {

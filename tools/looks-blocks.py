@@ -66,6 +66,14 @@ WEAR = {
     "fly": ["fly-flight", "fly-landing"], "light": ["light-orb"],
 }
 
+# how a status ends, where today's end would belong to another look: Hold Person's crystal shatters, its chains break. In place of the one look in "onExpire"
+ENDS = {
+    "hold-person-held": [
+        {"name": "kit-hit-grit", "tint": "#6a6570", "size": 0.6, "offset": [0, 1.1, 0]},
+        {"name": "kit-hit-star", "tint": "#a58bff", "size": 0.6, "offset": [0, 1.1, 0], "parameters": {"brightness": 0.5}},
+    ],
+}
+
 # a recipe with "own" keeps what only that spell has: these looks of today's stay where they are
 OWN = {
     "spirit-guardians": ("spirit-arrival", "spirit-verdict", "spirit-fetter", "spirit-halo", "spirit-mercy"),
@@ -718,6 +726,12 @@ def dress(r, spell, statuses):
             lasts = lasts or d.get("tickEvery", 1) + 0.5
             show_wear = [r.shown(p, **({"for": int(lasts * 1000)} if r.span(p) is None else {})) for p in r.left["wear"]]
             r.left["wear"] = []
+
+    for status in ENDS.keys() & set(mine):
+        last = statuses[status]["onExpire"]
+        first, *more = copy.deepcopy(ENDS[status])
+        next(e for e in last if "vfx" in e)["vfx"] = first
+        last += [{"vfx": v} for v in more]
 
     # ---- the show's entry ----
     show = {"class": r.spell["class"], "tint": r.book["tints"].get(r.spell.get("tint"), r.spell.get("tint")), "delivery": kind}

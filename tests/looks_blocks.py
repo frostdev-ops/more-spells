@@ -207,7 +207,8 @@ class LooksBlocks(unittest.TestCase):
                 shown.update((p["piece"], p.get("size", 1)) for p in worn)
             mine = [plain(spells[name][1])] if name in spells else []
             mine += [plain(text) for s, (_, text) in statuses.items() if s.startswith(name) or (name, s) == ("resurrection", "resurrection-second-wind")]
-            blocked = {(v["name"][4:], v.get("size", 1)) for block in mine for v in refs(block)}
+            ends = [v for vs in tool.ENDS.values() for v in vs]     # how a status ends is the tool's, no line of the recipe
+            blocked = {(v["name"][4:], v.get("size", 1)) for block in mine for v in refs(block) if v not in ends}
             for key in set(want) | set(shown) | blocked:
                 self.assertEqual(want[key], shown[key] + (key in blocked), f"{name}: {key} recipe {want[key]}, show {shown[key]}, block {key in blocked}")
 
@@ -262,6 +263,17 @@ class LooksBlocks(unittest.TestCase):
                 for p in again:
                     self.assertGreater(show["seconds"] * 1000, p.get("at", 0) + p["every"], f"{name}: {p['piece']} never comes again")
         self.assertIn("sunburst", found)
+
+    def test_hold_person_ends_in_its_own_look(self):
+        """Its chains break; switched back, its crystal shatters as before. What the code does at the end stays in both."""
+        def end(copy):
+            effects = plain(copy.blocks("statuses")["hold-person-held"][1])["onExpire"]
+            return [e["run"] for e in effects if "run" in e], [e["vfx"]["name"] for e in effects if "vfx" in e]
+        copy = Copy(self)
+        self.assertEqual(end(copy), (["more-spells.HoldPersonOff"], ["kit-hit-grit", "kit-hit-star"]))
+        copy.on([s for s in copy.on() if s != "hold-person"])
+        copy.run("--write")
+        self.assertEqual(end(copy), (["more-spells.HoldPersonOff"], ["hold-shatter"]))
 
     def test_hits_that_come_three_a_second_are_dim(self):
         """More than three bright flashes a second are too many, and the game pays four darts a second: a light above 3 plays at half its brightness at most."""
