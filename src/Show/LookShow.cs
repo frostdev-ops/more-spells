@@ -42,7 +42,8 @@ internal interface ILookWorld
 /// <summary>A piece that is playing and can still be told something.</summary>
 internal interface ILookPiece
 {
-    void Move(WorldPosition at, Quaternion turn);
+    /// <summary>False: it cannot be moved where it plays, and stays where it is.</summary>
+    bool Move(WorldPosition at, Quaternion turn);
     void Stop();
 }
 
@@ -65,6 +66,10 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>A zone still there this long before its end has lived its life: it may be gone a moment before its last piece is due.
     /// A blow due earlier asks the zone at its own time, as its sound does (SoundDesk.Blows).</summary>
     private const int EndingMs = 150;
+    /// <summary>What a moving zone carries goes a tenth faster than the zone, to take up late steps; farther off than this it jumps.</summary>
+    private const float CatchUp = 1.1f, LeapMetres = 3;
+    /// <summary>A carried piece that cannot be moved is played again no more often than this.</summary>
+    private const int ReplayMs = 250;
 
     private readonly Timeline _timeline = timeline ?? new Timeline();
     private readonly Action<Exception> _failed = failed ?? (ex => System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex).Throw());
@@ -264,7 +269,10 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     }
 
     /// <summary>A piece of a zone that says where it is. It plays only while the zone is there; one that loops goes along with it and ends
-    /// with it.</summary>
+    /// with it.
+    /// A moving zone only jumps, a step at a time (Flaming Sphere: a metre each quarter second): what it carries goes to where it was
+    /// last put at the zone's own speed, turned the way it goes. So it is seen moving, is never ahead of where the zone hurts, at most a
+    /// step behind, and ends where the zone stands.</summary>
     private void InZone(LookSpell spell, EntityId caster, EntityId zone, LookPart part, WorldPosition spawned, float yaw)
     {
         var ends = Now + (long)(spell.Seconds * 1000);
@@ -282,13 +290,36 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                 var turn = Turn(turned, part.Pitch * Degrees);
                 if (world.Hold(part, placed, turn, 1, TimeSpan.FromMilliseconds(until - Now)) is not { } piece) return true;
                 var off = Minus(placed, here);
-                var last = here;
+                WorldPosition shown = placed, drawn = placed;   // where it should be by now, and where its playing effect is
+                var speed = part.Moves?.Speed ?? 0;
+                long stepped = Now, replayed = Now;
                 _staying.Add(new Staying(piece)
                 {
                     Follow = stays =>
                     {
                         if (Now >= until || world.Feet(zone) is not { } now) return false;
-                        if (now.DistanceTo(last) > 0.02) stays.Piece.Move(Plus(last = now, off), turn);
+                        var goal = Plus(now, off);
+                        var reach = speed * CatchUp * (Now - stepped) / 1000f;
+                        stepped = Now;
+                        var away = shown.DistanceTo(goal);
+                        if (away >= 0.005)
+                        {
+                            var next = speed <= 0 || away <= reach || away > LeapMetres ? goal : Plus(shown, Minus(goal, shown) * (float)(reach / away));
+                            if (speed > 0 && Heading(Minus(next, shown)) is { } going) turn = Turn(going + part.Yaw * Degrees, part.Pitch * Degrees);
+                            shown = next;
+                        }
+                        if (drawn.DistanceTo(shown) < 0.005) return true;
+                        if (stays.Piece.Move(shown, turn))
+                        {
+                            drawn = shown;
+                            return true;
+                        }
+                        // where a playing effect cannot be moved, it is played again where it is by then
+                        if (Now - replayed < ReplayMs || world.Hold(part, shown, turn, 1, TimeSpan.FromMilliseconds(until - Now)) is not { } anew)
+                            return true;
+                        (replayed, drawn) = (Now, shown);
+                        stays.Piece.Stop();
+                        stays.Piece = anew;
                         return true;
                     },
                 });

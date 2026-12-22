@@ -46,11 +46,19 @@ internal sealed class RecordingWorld : ILookWorld
         internal readonly Played Play = play;
         internal readonly List<WorldPosition> Moves = [];
         internal long? Stopped;
-        public void Move(WorldPosition at, Quaternion turn) => Moves.Add(at);
+        internal Quaternion Turned = play.Turn;
+        public bool Move(WorldPosition at, Quaternion turn)
+        {
+            if (!world.CanMove) return false;
+            Turned = turn;
+            Moves.Add(at);
+            return true;
+        }
         public void Stop() => Stopped ??= world.Now;
     }
 
     internal readonly List<Held> Holds = [];
+    internal bool CanMove = true;
     internal (uint, long)? Action;
 
     public ILookPiece? Hold(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan lifetime)
@@ -296,6 +304,8 @@ internal sealed class LookShowTests
         "void-hunger": { "class": "event", "delivery": "zone", "seconds": 6, "kick": "cast", "blow": [0, 4000],
           "place": [ { "piece": "volume-front", "moves": { "speed": 1, "ahead": 4 } }, { "piece": "volume-maw", "at": 120 },
                      { "piece": "hit-shroud", "at": 5000, "seconds": 1 }, { "piece": "hit-grit", "at": 5900, "seconds": 1 } ] },
+        "rolling-ball": { "class": "everyday", "delivery": "zone", "seconds": 15,
+          "place": [ { "piece": "orb-roll", "up": 0.56, "moves": { "speed": 4, "ahead": 0 } } ] },
         "drain-life": { "class": "event", "delivery": "copy", "trace": [ { "piece": "beam-siphon" } ] },
         "blade-barrier": { "class": "event", "delivery": "zone", "seconds": 15, "wear": [ { "piece": "ring-swords" } ] },
         "word-of-recall": { "class": "event", "worn": { "word-of-recall-channel": [
@@ -457,8 +467,10 @@ internal sealed class LookShowTests
         Assert.Equal(2, world.Holds.Count, "the front and the hole are held");
         Assert.True(world.Holds.All(h => Near(h.Play.Where, 104, 0, 100) && h.Play.Life <= TimeSpan.FromSeconds(6)), "at the zone, for no longer than it");
         world.Bodies[Zone] = new WorldPosition(105, 0, 100);
-        Run(show, world, 100);
-        Assert.True(world.Holds.All(h => Near(h.Moves.Single(), 105, 0, 100)), "they go where the zone goes, told once a move");
+        Run(show, world, 1000);
+        Assert.True(world.Holds.All(h => Near(h.Moves[^1], 105, 0, 100)), "they go where the zone goes");
+        Assert.Equal(1, world.Holds.Single(h => h.Play.Piece == "volume-maw").Moves.Count, "what has no speed of its own is told once a move");
+        Assert.True(world.Holds.Single(h => h.Play.Piece == "volume-front").Moves.Count > 10, "what travels goes there at the zone's speed");
         world.Bodies.Remove(Zone);
         Run(show, world, 6000);
         Assert.True(world.Holds.All(h => h.Stopped != null) && show.Holding == 0, "stopped with the zone");
@@ -502,6 +514,54 @@ internal sealed class LookShowTests
         show.Zone(spell, Caster, Zone, new WorldPosition(104, 0, 100));
         Run(show, world, 6000);
         Assert.Equal(3, world.Kicks.Count, "their next cast is whole");
+    }
+
+    [KilnTest]
+    public void What_a_moving_zone_carries_rolls_with_it_and_never_drifts_off()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        var zone = new WorldPosition(100, 0, 100);
+        world.Bodies[Zone] = zone;
+        show.Zone(Words.Spells["rolling-ball"], Caster, Zone, zone);
+        Run(show, world, 20);
+        var ball = world.Holds.Single();
+        WorldPosition Ball() => ball.Moves.Count > 0 ? ball.Moves[^1] : ball.Play.Where;
+        var before = Ball();
+        double worst = 0, hop = 0;
+        // the zone as the game moves it: a metre a step, now and then early, along x, then along z, then it stands at its foe
+        for (int ms = 10, next = 250, steps = 0; ms <= 5000; ms += 10)
+        {
+            if (ms >= next && steps < 14)
+            {
+                zone = ++steps <= 8 ? new WorldPosition(zone.X + 1, 0, zone.Z) : new WorldPosition(zone.X, 0, zone.Z + 1);
+                next += steps % 3 == 0 ? 230 : 250;
+            }
+            world.Bodies[Zone] = zone;
+            Run(show, world, 10);
+            hop = Math.Max(hop, Ball().DistanceTo(before));
+            before = Ball();
+            worst = Math.Max(worst, new WorldPosition(before.X, 0, before.Z).DistanceTo(zone));
+            if (ms == 1500) Assert.True(Vector3.Dot(Vector3.Transform(Vector3.UnitZ, ball.Turned), Vector3.UnitX) > 0.99f, "it is turned the way it rolls");
+        }
+        Assert.True(worst <= 1.15, $"at most a step behind: {worst}");
+        Assert.True(hop <= 0.05, $"it rolls, it does not hop: {hop}");
+        Assert.True(Near(Ball(), zone.X, 0.56, zone.Z), $"and ends where the zone stands: {Ball()}");
+        Assert.True(world.Holds.Count == 1, "one showing for the whole way");
+        world.Bodies.Remove(Zone);
+        Run(show, world, 20);
+        Assert.True(ball.Stopped != null && show.Holding == 0, "gone with the zone");
+
+        var (stuck, there) = Stage();
+        stuck.Signalled = spell => spell.Delivery == "zone";
+        there.CanMove = false;
+        there.Bodies[Zone] = new WorldPosition(100, 0, 100);
+        stuck.Zone(Words.Spells["rolling-ball"], Caster, Zone, new WorldPosition(100, 0, 100));
+        Run(stuck, there, 20);
+        there.Bodies[Zone] = new WorldPosition(101, 0, 100);
+        Run(stuck, there, 600);
+        Assert.True(there.Holds.Count >= 2 && there.Holds[^1].Play.Where.X > 100.5 && there.Holds.Take(there.Holds.Count - 1).All(h => h.Stopped != null),
+            "where an effect cannot be moved it is played again where the zone is, one at a time");
     }
 
     [KilnTest]

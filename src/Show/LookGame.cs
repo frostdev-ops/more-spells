@@ -94,10 +94,10 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
     // Where the game can't move an effect it stays where it was put; it still stops when it is told to.
     private sealed class Piece(VfxHandle handle) : ILookPiece
     {
-        public void Move(WorldPosition at, Quaternion turn)
+        public bool Move(WorldPosition at, Quaternion turn)
         {
-            try { if (Vfx.MoveAvailable) Vfx.Move(handle, at, turn); }
-            catch (Exception ex) when (Expected(ex)) { }
+            try { return Vfx.MoveAvailable && Vfx.Move(handle, at, turn) != VfxMoveResult.Unavailable; }
+            catch (Exception ex) when (Expected(ex)) { return false; }
         }
 
         public void Stop()
