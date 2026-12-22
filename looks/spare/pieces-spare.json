@@ -1,0 +1,12 @@
+{
+  "beam-draw": {"from": "kit-more", "what": "Threads drawn out of somebody: Drain Life", "stage": "line", "seconds": 2.4, "stills": [0.3, 0.8, 1.4, 2.0]},
+  "column-shaft": {"from": "kit-more", "what": "A soft shaft of light that stays: Moonbeam", "stage": "ground", "seconds": 4.2, "stills": [0.4, 1.0, 2.0, 3.2], "distance": 12, "height": 3.0},
+  "ground-rim": {"from": "kit-more", "what": "The edge of a zone", "stage": "ground", "seconds": 3.6, "stills": [0.4, 1.0, 1.8, 2.6], "distance": 7, "height": 0.2},
+  "aura-silk": {"from": "kit-more", "what": "Torn threads hang on somebody who stands in a web", "stage": "body", "seconds": 4.0, "stills": [0.4, 1.2, 2.2, 3.4]},
+  "bolt-drop": {"from": "kit", "what": "Orbs of water, darts of venom", "stage": "flight", "seconds": 1.3, "stills": [0.25, 0.4, 0.5, 0.6]},
+  "bolt-shroud": {"from": "kit", "what": "Bolts of the void, the hand of the dead", "stage": "flight", "seconds": 1.3, "stills": [0.25, 0.4, 0.5, 0.6]},
+  "hit-splash": {"from": "kit", "what": "Water, venom or acid strikes", "stage": "hit", "seconds": 1.2, "stills": [0.05, 0.15, 0.35, 0.6]},
+  "beam-stream": {"from": "kit", "what": "Life goes from one to another", "stage": "line", "seconds": 1.8, "stills": [0.05, 0.2, 0.45, 1.0]},
+  "volume-gas": {"from": "kit", "what": "Poison, fog, a cloud to hide in", "stage": "place", "seconds": 4.8, "stills": [0.4, 1.2, 2.5, 4.0], "distance": 13, "height": 1.4, "gap": 3.9},
+  "shell-ward": {"from": "kit", "what": "A shield, armour of force", "stage": "body", "seconds": 3.0, "stills": [0.5, 1.1, 1.8, 2.6]}
+}
