@@ -283,12 +283,12 @@
         "fr": { "name": "Invocation d'animaux", "description": "Deux loups apparaissent devant vous et combattent vos ennemis pendant 60 secondes. Vous pouvez les rappeler une fois la minute écoulée." },
         "de": { "name": "Tierbeschwörung", "description": "Zwei Wölfe erscheinen vor dir und kämpfen 60 Sekunden lang gegen deine Gegner. Ist die Minute um, kannst du sie erneut rufen." }
       },
-      "cast": { "manaCost": 115, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
+      "cast": { "manaCost": 115, "vfx": { "name": "kit-cast-leaf", "tint": "#a9bf74" } },
       "delivery": {
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
         // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
-        "vfx": { "name": "kit-volume-mist", "tint": "#cfe0c8" }
+        "vfx": { "name": "kit-ground-pack", "tint": "#cfe08a" }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
@@ -305,7 +305,7 @@
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
       },
-      "onCast": [ { "vfx": { "name": "kit-volume-mist", "tint": "#cfe0c8", "offset": [0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.7, "offset": [-0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.7, "offset": [0.75, 0, 3] } } ]
+      "onCast": [ { "vfx": { "name": "kit-ground-pack", "tint": "#cfe08a", "offset": [0.75, 0, 3] } } ]
     },
 
     // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.

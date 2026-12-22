@@ -145,7 +145,8 @@
         "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
       },
       "kind": "debuff", "seconds": 15,
-      "modifies": { "move-speed": -0.5 }
+      "modifies": { "move-speed": -0.5 },
+      "vfx": { "name": "kit-aura-motes", "tint": "#a58bff", "parameters": { "speed": 0.35, "brightness": 0.7 }, "offset": [0, 1, 0] }
     },
     // Longstrider: 10 minutes of a longer stride.
     "longstrider-stride": {
@@ -298,9 +299,9 @@
         "fr": { "name": "Immobilisation de personne", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger." },
         "de": { "name": "Personenbann", "description": "Ein Bolzen, der alles, was er trifft, 4 Sekunden lang festhält: Eine Kreatur steht da und tut nichts, ein Spieler kann sich nicht bewegen." }
       },
-      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-rune", "tint": "#cfe0ff" } },
-      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": { "name": "kit-bolt-star", "tint": "#cfe0ff" },
-        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 }, "vfx": { "name": "kit-hit-star", "tint": "#cfe0ff", "size": 1.2, "slot": "chest" } } ] },
+      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-rune", "tint": "#a58bff" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": { "name": "kit-bolt-star", "tint": "#a58bff" },
+        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 }, "vfx": { "name": "kit-hit-star", "tint": "#a58bff", "size": 1.2, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {

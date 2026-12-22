@@ -2211,6 +2211,15 @@
       "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
       "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
+    },
+    "slow-slowed": {
+      "name": "Slowed", "description": "Its feet drag. It moves 50% slower.",
+      "texts": {
+        "fr": { "name": "Ralenti", "description": "Ses pieds traînent. Il se déplace 50 % plus lentement." },
+        "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
+      },
+      "kind": "debuff", "seconds": 15,
+      "modifies": { "move-speed": -0.5 }
     }
   }
 }

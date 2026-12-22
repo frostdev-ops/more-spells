@@ -296,8 +296,8 @@
         "fr": { "name": "Baie nourricière", "description": "Dix baies poussent dans vos mains, chacune un petit repas qui soigne aussi quand on la mange." },
         "de": { "name": "Gute Beere", "description": "Zehn Beeren wachsen in deinen Händen, jede eine kleine Mahlzeit, die beim Essen auch heilt." }
       },
-      "cast": { "manaCost": 20, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e", "size": 1.2 } },
-      "delivery": { "type": "self", "effects": [ { "on": "caster", "vfx": { "name": "kit-ground-bloom", "tint": "#8fdc5e", "size": 0.25, "slot": "root" }, "gives": { "item": "goodberry-berry", "count": 10 } } ] },
+      "cast": { "manaCost": 20, "vfx": { "name": "kit-cast-leaf", "tint": "#8fa668", "size": 1.2 } },
+      "delivery": { "type": "self", "effects": [ { "on": "caster", "gives": { "item": "goodberry-berry", "count": 10 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 4,
         "needs": { "Food_T1_raw_fruit_Red_Berries": 5, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
       "eternal": {
