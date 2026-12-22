@@ -16,7 +16,7 @@
 // around it, launched a quarter second apart. Each is this mod's own meteor (the "meteor-fall" and "meteor-impact" VFX of
 // blocks/greater-evocation.json: the game's only meteor look is the Shroud Meteor's purple, and no explosion look takes a colour): it
 // appears 32 m up and 12 m off to one side (the same side for the whole swarm, across the caster's view), falls to its spot in 0.7 s
-// (Vfx.Move each tick), and lands with Explosions.Explode (the Fireball's burst and sound under our impact). Each lands on the highest surface
+// (Vfx.Move each tick), and lands with Explosions.Explode (under our impact and the Fireball's burst). Each lands on the highest surface
 // under the sky at its spot (a roof, not the room below it), deals fire and the game's Burning to the caster's foes only (the game's friend
 // rules: no players, no allies), and digs and breaks nothing (no crater asked for; the carrier's own crater is off). The looks are only that:
 // with no Kiln VFX (no kiln.vfx, no Kiln client near, no move) the meteors land the same, 0.7 s after their launch. The swarm stops when its
@@ -555,6 +555,9 @@ public static class GreaterEvocation
                 Targets = ExplosionTargets.NotFriends,
                 Look = ExplosionLook.None,
                 PushBack = PushBack.Small,
+                // No shield stops a meteor. The blast without a look can be blocked unless told so, the Fireball's never could; where
+                // the game cannot be told, asking would call the blast off, so then it isn't asked.
+                Blockable = Capabilities.Is(Explosions.GuardExactCapability) ? false : null,
                 Debuff = Burning,
                 DebuffDuration = MeteorBurn,
             });
