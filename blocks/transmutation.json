@@ -244,10 +244,9 @@
         "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." },
         "de": { "name": "Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran." }
       },
-      "cast": { "manaCost": 38, "vfx": "spore-release" },
-      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
-        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
-          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
+      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e", "size": 1.3 } },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20,
+        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {

@@ -589,6 +589,77 @@
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
     },
+    "lightning-bolt": {
+      "name": "Lightning Bolt",
+      "description": "A bolt of lightning along a line. It goes through up to eight enemies and hits each one.",
+      "texts": {
+        "fr": { "name": "Éclair", "description": "Un éclair le long d'une ligne. Il traverse jusqu'à huit ennemis et frappe chacun d'eux." },
+        "de": { "name": "Blitz", "description": "Ein Blitz entlang einer Linie. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen." }
+      },
+      "level": 22,
+      "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
+      "delivery": {
+        "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
+        "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
+        "onImpact": [ { "run": "more-spells.LightningTrace", "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_Nitrate": 2, "Material_T4_Sulfur": 1 }
+      },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's bolt chains to the next enemies (a chain
+      // delivery's "targets"), in place of the Fork perk's area.
+      "eternal": {
+        "manaCost": 128,
+        "description": "A bolt of lightning along a line, harder than the plain spell. It goes through up to eight enemies and hits each one, and a hit may fork to enemies near it. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éclair le long d'une ligne, plus puissant que le sort ordinaire. Il traverse jusqu'à huit ennemis et frappe chacun d'eux, et un coup peut se ramifier vers les ennemis proches. Il ne s'épuise jamais.", "name": "Éclair éternel" },
+          "de": { "description": "Ein Blitz entlang einer Linie, stärker als der gewöhnliche Zauber. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen, und ein Treffer kann auf Gegner in der Nähe überspringen. Er verbraucht sich nie.", "name": "Ewiger Blitz" }
+        },
+        "damage": { "lightning": 112 },
+        "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+      }
+    },
+    "ice-storm": {
+      "name": "Ice Storm",
+      "description": "Ice bursts from the ground where you aim. Hail falls for four seconds, hurting and slowing enemies in the storm.",
+      "texts": {
+        "fr": { "name": "Tempête de grêle", "description": "La glace jaillit du sol là où vous visez. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête." },
+        "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
+      },
+      "level": 24,
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
+      "delivery": {
+        "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
+        "vfx": "field-hail",
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
+        "effects": [
+          {
+            "damage": { "ice": 18, "flat": true }, "flinch": "none",
+            "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T4_Lapislazuli": 2, "Material_T4_FellMist": 1, "Material_T4_Nitrate": 1 }
+      },
+      // TODO(Kiln eternal overrides): the signature becomes a real delivery change, the twin's storm follows the nearest enemy (zone
+      // "moves" toward nearestEnemy), beside or in place of Flash Freeze.
+      "eternal": {
+        "manaCost": 160,
+        "description": "Ice bursts from the ground where you aim, briefly freezing enemies. Hail falls for four seconds, hurting and slowing enemies in the storm. It never runs out.",
+        "texts": {
+          "fr": { "description": "La glace jaillit du sol là où vous visez et gèle brièvement les ennemis. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête. Il ne s'épuise jamais.", "name": "Tempête de grêle éternelle" },
+          "de": { "description": "Eis bricht aus dem Boden, wo du hinzielst, und friert Gegner kurz ein. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm. Er verbraucht sich nie.", "name": "Ewiger Eissturm" }
+        },
+        "damage": { "ice": 72 },
+        "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
+      }
+    },
     "cone-of-cold": {
       "name": "Cone of Cold",
       "description": "A blast of killing cold. It hurts and slows everything in front of you, and may freeze it in place for a moment.",
@@ -626,6 +697,55 @@
         "damage": { "ice": 130 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
+      }
+    },
+    "prismatic-spray": {
+      "name": "Prismatic Spray",
+      "description": "A fan of shifting colours. Each enemy in it is struck by one element chosen at random: fire, ice, lightning, poison or shroud.",
+      "texts": {
+        "fr": { "name": "Embruns prismatiques", "description": "Un éventail de couleurs changeantes. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard : feu, glace, foudre, poison ou Brume." },
+        "de": { "name": "Prismatischer Sprühregen", "description": "Ein Fächer wechselnder Farben. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen: Feuer, Eis, Blitz, Gift oder Miasma." }
+      },
+      "level": 37,
+      // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
+      // blocks/looks.json), and on each foe the burst of the element it drew. The game's light flash in the hand alone showed next to
+      // nothing.
+      "cast": { "manaCost": 185, "vfx": "prismatic-flare" },
+      "delivery": {
+        "type": "cone", "range": 15, "angle": 70,
+        "vfx": "prismatic-fan", "vfxAhead": 7,
+        "effects": [
+          {
+            "run": "more-spells.PrismaticRoll",
+            "damage": { "fire": 160 }, "flinch": "medium",
+            "then": [
+              { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_Fireball_1" },
+              { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 },
+                "vfx": "game:Explosion_Player_Spell_IceBolt_1" },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": "game:VFX_Trap_Electro_Impact" },
+              { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" },
+                "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80" },  // the spider ant's acid splash
+              { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" },
+                "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" }
+            ]
+          }
+        ]
+      },
+      "recipe": {
+        "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 2 }
+      },
+      "eternal": {
+        "manaCost": 215,
+        "description": "A fan of shifting colours, harder than the plain spell. Each enemy in it is struck by one element chosen at random, and then by lightning as well. It never runs out.",
+        "texts": {
+          "fr": { "description": "Un éventail de couleurs changeantes, plus puissant que le sort ordinaire. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard, puis aussi par la foudre. Il ne s'épuise jamais.", "name": "Embruns prismatiques éternels" },
+          "de": { "description": "Ein Fächer wechselnder Farben, stärker als der gewöhnliche Zauber. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen und danach auch noch vom Blitz. Er verbraucht sich nie.", "name": "Ewiger Prismatischer Sprühregen" }
+        },
+        "damage": { "fire": 188 },
+        "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
     },
     "sunburst": {
@@ -1642,6 +1762,31 @@
         "damage": { "shroud": 205 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
+      }
+    },
+    "thorn-lash": {
+      "name": "Thorn Lash", "level": 8,
+      "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you.",
+      "texts": {
+        "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." },
+        "de": { "name": "Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran." }
+      },
+      "cast": { "manaCost": 38, "vfx": "spore-release" },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
+        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
+          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
+      "recipe": { "station": "0xc86873f9", "makes": 20,
+        "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
+      "eternal": {
+        "name": "Eternal Thorn Lash", "level": 18, "manaCost": 44,
+        "description": "A whip of thorns lashes out for 34 pierce damage and pulls the target towards you. It never runs out. Its last enhancement, Barbed Hide, roots whoever hits you for a moment.",
+        "texts": {
+          "fr": { "name": "Fouet d'épines éternel", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous. Il ne s'épuise jamais. Sa dernière amélioration, Peau barbelée, immobilise un instant quiconque vous frappe." },
+          "de": { "name": "Ewige Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran. Er verbraucht sich nie. Seine letzte Aufwertung, Stachelhaut, hält jeden, der dich trifft, kurz fest." }
+        },
+        "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T3", "Perk_Max_Adder_Health_T3", "Perk_Increase_Crit_Chance_Magic_3", "thorn-lash-barbed-hide" ],
+        "recipe": { "station": "0xc86873f9", "makes": 1,
+          "needs": { "more-spells.thorn-lash": 20, "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 8, "Material_T3_Ammoniak_Gland": 4 } }
       }
     },
     "gust-of-wind": {
