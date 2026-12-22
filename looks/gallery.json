@@ -57,7 +57,6 @@
     "aura-veil": {"what": "Cursed or unseen", "stage": "body", "seconds": 3.0, "stills": [0.5, 1.1, 1.8, 2.6]},
     "aura-drip": {"what": "Poisoned or soaked", "stage": "body", "seconds": 3.0, "stills": [0.5, 1.1, 1.8, 2.6]},
     "shell-ward": {"what": "A shield, armour of force", "stage": "body", "seconds": 3.0, "stills": [0.5, 1.1, 1.8, 2.6]},
-    "shell-plates": {"what": "Armour of magic or ice that lies on the body", "stage": "body", "seconds": 1.4, "stills": [0.15, 0.3, 0.5, 0.8]},
     "lamp": {"what": "A light that stays", "stage": "thing", "seconds": 3, "stills": [0.6, 1.2, 2, 2.6]},
     "shell-bands": {"what": "Held, slowed, bound", "stage": "body", "seconds": 3.0, "stills": [0.5, 1.1, 1.8, 2.6]},
     "heal-bloom": {"what": "Somebody is healed", "stage": "body", "seconds": 1.8, "stills": [0.2, 0.5, 0.9, 1.3]},

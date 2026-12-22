@@ -53,7 +53,6 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 | `sun` | A ball with a boiling crust | |
 | `fork` | Sixteen different forks of lightning | |
 | `shell` | A shield that lights up from where it was struck | |
-| `plate` | Sixteen thin plates of glass or ice: an almost clear face, one bright edge, a crack here and there | |
 | `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
 | `beam`, `ray`, `bolt` | An even beam from end to end; a thread of heat in eight moments, from the flare until it falls to pieces; eight whole bolts of lightning. Flat | |
 | `ring`, `sigil`, `star`, `swirl` | The front of a wave from above; the outer and inner half of a sign; a ring of wind that turns for ever. Flat | |
@@ -63,14 +62,13 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 
 ## Motions
 
-Twenty-three: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+Twenty-two: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
 braided · `orbit` · `beam` strands along a line · `sheet` a flat picture along a whole line, a new one with every strike · `cone` · `front` a ring
 that runs out along the ground · `tail` a chain that hangs behind a flight · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash ·
 `rise` · `stroke` circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to
 another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand ·
 `low` dust that stands on the ground and is dragged outwards · `shed` torn off a flight and left on its way ·
-`crown` flames that stand up behind a round body, never in front of it (for an eye that looks down, however little; from exactly level they don't show) · `plate` one plate of a ward that lies on a body,
-as narrow as the eye would see it
+`crown` flames that stand up behind a round body, never in front of it (for an eye that looks down, however little; from exactly level they don't show)
 
 What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Seven things to know before you write a piece:
 
@@ -112,7 +110,7 @@ Metres at `size` 1.
 | Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` |
 | Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` · `ground-thorns` |
 | Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
-| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `shell-plates` plates close round the body from the feet up · `shell-bands` · `heal-bloom` · `mark` |
+| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
 | Things | `orb-sun` · `lamp` a small steady light · `slash` an arc that hangs in the air |
 
 ## A recipe

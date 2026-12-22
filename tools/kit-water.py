@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Water, wind, the ray and the plates of the library of looks, all in neutral grey: python3 -I tools/kit-water.py <folder> [spray pool gleam gust ray plate]
+"""Water, wind and the ray of the library of looks, all in neutral grey: python3 -I tools/kit-water.py <folder> [spray pool gleam gust ray]
 
   spray  vfx/kit-spray.png  8 x 8, plays once, 0.9 s, 3.4 m wide: water struck in the air. Some fifty thousand drops leave in threads, are slowed by the air and
          fall; every picture is what a camera with a 60th of a second would have seen of them, with the light from above
@@ -7,7 +7,6 @@
   gleam  vfx/kit-gleam.png  4 x 4, loops: the light on the rings that drops leave on that very puddle
   gust   vfx/kit-gust.png   8 columns, 4 rows, loops: fine dust in a gust, streaming up the picture, the way a stretched sprite flies
   ray    vfx/kit-ray.png    8 beside each other, plays once: a thread of heat from the bottom to the top that flares, thins and falls to pieces
-  plate  vfx/kit-plate.png  4 x 4 thin plates of glass or ice, one picture each
 
 Needs only NumPy, so it runs in Blender's Python too.
 """
@@ -272,38 +271,9 @@ def ray(out, w=128, h=1024, pictures=8):
     save(out / "kit-ray.png", sheet(shots, 8))
 
 
-def plate(out, n=256):
-    """Sixteen thin plates of glass or ice: four to six corners, an almost clear face, one bright edge, here and there a crack"""
-    rng = np.random.default_rng(7)
-    y, x = np.mgrid[0:n, 0:n].astype(F)
-    x, y = (x + .5) / n * 2 - 1, 1 - (y + .5) / n * 2
-    shots = []
-    for _ in range(16):
-        k = rng.integers(4, 7)
-        a = np.sort((np.arange(k) + rng.uniform(-.28, .28, k)) / k * 2 * np.pi + rng.uniform(0, 6.3))
-        r = rng.uniform(.62, .90, k)
-        px, py = r * np.cos(a) * rng.uniform(.62, 1.0), r * np.sin(a)
-        d, side = np.full((n, n), 9., F), np.zeros((n, n), F)
-        warp = .012 * noise((n, n), (18, 18), rng, False)
-        for j in range(k):
-            x0, y0, x1, y1 = px[j], py[j], px[(j + 1) % k], py[(j + 1) % k]
-            ex, ey = x1 - x0, y1 - y0
-            far = np.hypot(ex, ey)
-            e = ((x - x0) * -ey + (y - y0) * ex) / far + warp                            # inside is positive
-            lit = .35 + .65 * max(0, (ex * .9 - ey * .45) / far * .5 + .5)                # an edge catches the light or it doesn't
-            side, d = np.where(e < d, lit, side), np.minimum(d, e)
-        inside, grain, tilt = soft(d, 0, .018), fbm((n, n), (90, 26), rng, 5, .55), rng.uniform(0, 6.3)
-        across = np.cos(tilt) * x + np.sin(tilt) * y
-        edge = np.exp(-(d / .030) ** 2) * side * (.75 + .25 * noise((n, n), (40, 40), rng, False)) + np.exp(-np.abs(d - .085) / .020) * .30 * side
-        face = .07 + .07 * across + .06 * np.clip(grain, 0, 1) + .12 * np.exp(-d / .10)
-        crack = np.exp(-((across - .10 * grain - rng.uniform(-.3, .3)) / .010) ** 2) * .30 * soft(fbm((n, n), (50, 50), rng, 3, .5), -.1, .5)
-        shots.append(np.clip((edge + face + crack) * inside, 0, 1))
-    save(out / "kit-plate.png", sheet(shots, 4))
-
-
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     folder = Path(args[0])
     folder.mkdir(parents=True, exist_ok=True)
-    for name in args[1:] or ["spray", "pool", "gleam", "gust", "ray", "plate"]:
+    for name in args[1:] or ["spray", "pool", "gleam", "gust", "ray"]:
         globals()[name](folder)
