@@ -41,6 +41,12 @@ def kit():
     return {k[4:]: v for path in sorted((ROOT / "blocks").glob("kit*.json")) for k, v in jsonc(path)["vfx"].items()}
 
 
+def spare():
+    """Pieces that no spell uses: looks/spare/kit-spare.json, written as in blocks/kit*.json. Neither cooked nor packed."""
+    path = ROOT / "looks/spare/kit-spare.json"
+    return {k[4:]: v for k, v in jsonc(path)["vfx"].items()} if path.exists() else {}
+
+
 def gallery():
     """How the pieces are filmed: looks/gallery.json, and looks/pieces-*.json for those of blocks/kit-*.json (the same entries, piece by piece)."""
     shown = dict(json.loads((ROOT / "looks/gallery.json").read_text())["pieces"])
@@ -136,7 +142,9 @@ def check(book, pieces):
             problems.append(f"{name}: {e}")
     if problems:
         return problems
-    problems += [f"{piece}: in no blocks/kit*.json" for piece in sorted(users(book)) if pieces and piece not in pieces]
+    aside = spare()
+    problems += [f"{piece}: in {'looks/spare, which is not cooked' if piece in aside else 'no blocks/kit*.json'}" for piece in sorted(users(book)) if pieces and piece not in pieces]
+    problems += [f"{piece}: in blocks/ and in looks/spare" for piece in sorted(set(aside) & set(pieces))]
     for name, spell in book["spells"].items():
         if spell["class"] != "everyday" or not pieces:
             continue

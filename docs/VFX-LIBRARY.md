@@ -136,7 +136,7 @@ with the same five factors. A piece here may serve a single spell. How each is f
 | `aura-silk` | Torn threads of a web from somebody's shins to the ground; its middle is at the feet | until stopped, then up to 3 s |
 | `aura-feathers` | Slender feathers rock as they sink | until stopped, then up to 4 s |
 | `aura-guardians` | Three hooded guardians of light walk round somebody at 4.5 m, 9 s a round | until stopped, then up to 3.5 s |
-| `ring-swords` | Two rings of swords against each other, at chest and head height, 2.05 and 1.45 m; faint behind the one who wears them, where the player's eye is | until stopped, then 0.9 s |
+| `ring-swords` | Two rings of swords against each other, at chest and head height, 2.05 and 1.45 m; they come and go one after the other; faint behind the one who wears them, where the player's eye is | until stopped, then 1.1 s |
 | `shell-plates` | Splinters of light close round a body and go one after another | 1.5 s |
 | `hit-grasp` | A hand of bones closes | 1 s |
 | `column-shaft` | A soft shaft of light, 9 m high, that stays | until stopped, then 1.9 s |
