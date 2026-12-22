@@ -40,6 +40,7 @@ Action[] tests =
     show.It_fades_with_distance_and_the_front_arrives_later_further_out,
     show.The_ride_starts_at_the_players_own_view_and_follows_the_star_without_a_jolt,
     show.The_whole_show_gives_everything_back_by_itself,
+    show.Everyone_hears_the_blow_at_contact_and_the_front_as_it_arrives,
     show.A_strike_that_stops_gives_the_view_back_at_once,
     show.A_teleport_or_a_refused_camera_ends_the_ride,
     show.Each_player_can_turn_off_the_camera_and_the_flashes,

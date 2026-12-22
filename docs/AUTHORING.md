@@ -160,12 +160,20 @@ Look at it before anyone plays it: `tools/vfx-preview/README.md` films the cooke
 
 ## Sound
 
-`python3 tools/orbital-audio.py` recreates the original 48 kHz WAV files using NumPy: six mono ones with a place in the
-world, and two stereo ones (`ride`, `front`) that only one player hears. An optional output
-path writes a reference mix. Keep the two leading transients under one second for inline playback. When changing
+The character is a force of nature: recordings of real things, no instruments and nothing that sounds synthesized. Take
+only recordings in the public domain, and name them in the README's credits.
+
+`python3 -I tools/orbital-audio.py SOURCES` builds Orbital Strike's 15 files (48 kHz, 16 bit) with NumPy and ffmpeg.
+SOURCES is a folder for the recordings, which are not in this repository: `--fetch` downloads what is missing, and each one
+is checked against its SHA-256. The mono files have a place in the world. The stereo ones (`ride`, `blow`, `front`) play in
+one player's own head and hold the width of the mix. A clip of up to one second plays at once, a longer one is streamed and
+can start a little late, so each blow is two clips: its first second, and the rest that fades in under it. The script stops
+if the mix loses its silence before contact, its weight or its headroom. `--mix FILE` writes the whole soundtrack.
+
+Short clips are WAV, long ones FLAC, which keeps the package small. When changing
 the recipe, run Kiln’s soundcook with `recipe assets/cook.json --update-manifest --cross-check`, then
 `python3 tools/spell-icons.py --write`. Verify an extracted package by cooking the sources again in isolation.
-Commit the WAVs, recipe and manifest. Leave `assets/cooked/` to each player’s local installation.
+Commit the sound files, recipe and manifest. Leave `assets/cooked/` to each player’s local installation.
 
 Burning, frost slow, stun, poison, bleeding: use the game's buffs (`GameBuffs`, JSON names as the schema lists) before a
 status of our own.
