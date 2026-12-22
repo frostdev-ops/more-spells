@@ -189,20 +189,23 @@ public static class SpellSounds
 
     private static void Gone(EntityId who)
     {
-        if (!who.IsNone) Later((d, _) => d.Gone(who));
+        if (who.IsNone) return;
+        ZoneCasts.TryRemove(who, out _);
+        Later((d, _) => d.Gone(who));
     }
 
     // --------------------------------------------------------------------------------------------------------- natives -----
     // Run by the blocks. Each answers true (the effect goes on) and only queues.
 
-    /// <summary>A zone spell's onCast: self is the zone, which has its place a step later.</summary>
+    /// <summary>A zone spell's onCast: self is the zone, which has its place a step later. One aimed at no place it can stand is gone by
+    /// then: no zone, no sound.</summary>
     [ImpactNative("SoundZone")]
     public static bool SoundZone(in NativeContext ctx, EntityId self, EntityId caster)
     {
         if (!ZoneCasts.TryGetValue(caster, out var cast) || Environment.TickCount64 - cast.At > ZoneJoinMs) return true;
         Later((d, now) =>
         {
-            if ((World.Position(self) ?? World.Position(caster)) is { } at) d.Zone(now, cast.Spell, caster, self, at);
+            if (World.Position(self) is { } at) d.Zone(now, cast.Spell, caster, self, at);
         });
         return true;
     }
@@ -242,6 +245,15 @@ public static class SpellSounds
         }
         try { desk.Tick(now); }
         catch (Exception ex) { Say("the spells' sounds", ex); }
+    }
+
+    /// <summary>The place <paramref name="metres"/> in front of <paramref name="at"/>, on the level, for someone turned so.</summary>
+    internal static WorldPosition InFront(WorldPosition at, Quaternion turned, float metres)
+    {
+        var way = Vector3.Transform(Vector3.UnitZ, turned) with { Y = 0 };
+        if (!(way.LengthSquared() > 1e-6f)) return at;
+        way = Vector3.Normalize(way) * metres;
+        return new WorldPosition(at.X + way.X, at.Y, at.Z + way.Z);
     }
 
     private static string? StatusName(uint id)
@@ -302,6 +314,12 @@ public static class SpellSounds
 
     private sealed class GameWorld : ISoundWorld
     {
+        public WorldPosition? Ahead(EntityId who, float metres)
+        {
+            try { return World.Transform(who) is { } t ? InFront(t.Position, t.Rotation, metres) : null; }
+            catch (Exception ex) { Say("a caster's way cannot be read", ex); return null; }
+        }
+
         // A question that cannot be answered ends the loop that asks (or leaves it to its status, or its time limit): never keeps it on.
         public bool Exists(EntityId thing)
         {

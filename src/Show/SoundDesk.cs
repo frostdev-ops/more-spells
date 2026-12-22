@@ -17,8 +17,9 @@ namespace MoreSpells;
 /// <paramref name="EndBy"/> ms after the cast at which its tail must be gone (0: it rings out).</summary>
 internal sealed record SoundLayer(Guid Cue, string Name, float Radius, int At, float[] Repeat, int EndBy, bool Loop);
 
-/// <summary>One moment of a spell (tools/spell-sounds.py says what each <paramref name="Play"/> means). Times in ms.</summary>
-internal sealed record SoundMoment(string Play, int Once, int Delay, int Every, int Max, int[] Stagger, int NotBefore, double Seconds,
+/// <summary>One moment of a spell (tools/spell-sounds.py says what each <paramref name="Play"/> means). Times in ms;
+/// <paramref name="Ahead"/> is metres in front of the caster.</summary>
+internal sealed record SoundMoment(string Play, int Once, int Delay, int Every, int Max, int[] Stagger, float Ahead, double Seconds,
     int Fade, string Status, int Merge, bool AtAim, SoundLayer[] Layers);
 
 /// <summary>Where a sound plays: a place, or with <paramref name="Follow"/> on that thing as it moves.</summary>
@@ -40,6 +41,8 @@ internal interface ISoundWorld
     (uint Sequence, long Started)? ActionOf(EntityId actor);
     /// <summary>Whether the status is on the thing, or null when that cannot be said.</summary>
     bool? HasStatus(EntityId thing, string status);
+    /// <summary>The place <paramref name="metres"/> in front of someone, or null when that cannot be said.</summary>
+    WorldPosition? Ahead(EntityId who, float metres);
 }
 
 /// <summary>The spells' moments, read from SpellSounds.json.</summary>
@@ -75,7 +78,8 @@ internal sealed class SoundTable
             l.TryGetProperty("endBy", out var end) ? end.GetInt32() : 0,
             l.TryGetProperty("loop", out var loop) && loop.GetBoolean())).ToArray();
         return new SoundMoment(m.GetProperty("play").GetString()!, Int("once"), Int("delay"), Int("every"), Int("max"), stagger,
-            Int("notBefore"), m.TryGetProperty("seconds", out var seconds) ? seconds.GetDouble() : 0, Int("fade"),
+            m.TryGetProperty("ahead", out var ahead) ? ahead.GetSingle() : 0,
+            m.TryGetProperty("seconds", out var seconds) ? seconds.GetDouble() : 0, Int("fade"),
             m.TryGetProperty("status", out var status) ? status.GetString()! : "", Int("merge"),
             m.TryGetProperty("spot", out var spot) && spot.GetString() == "aim", layers);
     }
@@ -98,12 +102,17 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     internal const int HeardMs = 5000;
     /// <summary>The shortest a layer with an end time plays, however late it starts.</summary>
     internal const int ShortestCutMs = 2000;
+    /// <summary>When a loop that has ended is told to stop again, in ms: a player whose connection hung for a while loses messages, and
+    /// for a loop nothing else would ever end it there. A game that has stopped it already ignores the repeat.</summary>
+    internal static readonly int[] StopAgainMs = [3000, 10_000, 30_000];
 
     private sealed class Cast
     {
         internal required EntityId Caster { get; init; }
         internal required string Spell { get; init; }
         internal required long At { get; init; }
+        /// <summary>A release made it. One that a late hit made (its cast is forgotten) holds back no new cast.</summary>
+        internal bool Released { get; init; }
         internal int Heard;
         internal readonly HashSet<EntityId> Struck = [];
         internal long? LastHeard;
@@ -132,10 +141,12 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     /// <summary>Deliveries already heard, with when.</summary>
     private readonly Dictionary<(string Spell, EntityId Delivery), long> _heard = [];
     private readonly Dictionary<(string Spell, string Moment, EntityId Thing), long> _last = [];
-    private long _checked;
+    private long _checked, _now;
 
     internal int Loops => _loops.Count;
     internal int Pending => timeline.Count;
+    /// <summary>What it remembers, all in all: this must not grow with the time a server runs.</summary>
+    internal int Remembered => _casts.Count + _owners.Count + _heard.Count + _last.Count;
 
     // ------------------------------------------------------------------------------------------------------ what happens -----
 
@@ -145,15 +156,18 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         if (!table.Spells.TryGetValue(spell, out var moments)) return;
         var release = moments.GetValueOrDefault("cast");
         var once = release is { Once: > 0 } ? release.Once : OnceMs;
-        if (!_casts.TryGetValue((caster, spell), out var before) || now - before.At >= once)
+        if (!_casts.TryGetValue((caster, spell), out var before) || !before.Released || now - before.At >= once)
         {
-            var cast = _casts[(caster, spell)] = new Cast { Caster = caster, Spell = spell, At = now };
+            var cast = _casts[(caster, spell)] = new Cast { Caster = caster, Spell = spell, At = now, Released = true };
             var owner = Owner(caster);
             if (release is { Play: "release" })
                 Layers(now, release, new SoundSpot(casterAt, caster), 0, cast, owner);
             foreach (var moment in moments.Values)
                 if (moment.Play == "after")
-                    Later(now, moment, new SoundSpot(casterAt), cast, owner);
+                {
+                    var place = moment.Ahead > 0 ? world.Ahead(caster, moment.Ahead) : null;
+                    Later(now, moment, new SoundSpot(place ?? casterAt), cast, owner);
+                }
                 else if (moment.AtAim && aim() is { } spot)
                     Later(now, moment, new SoundSpot(spot), cast, owner);
         }
@@ -250,8 +264,7 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
             rep = cast.Reps.GetValueOrDefault(name);
             cast.Reps[name] = rep + 1;
         }
-        var due = Math.Max(now + moment.Delay, cast.At + moment.NotBefore);
-        Layers(due, moment, new SoundSpot(at, follow), rep, cast, this, now);
+        Layers(now + moment.Delay, moment, new SoundSpot(at, follow), rep, cast, this, now);
     }
 
     /// <summary>A status of the mod went on <paramref name="target"/> for <paramref name="remaining"/>.</summary>
@@ -291,6 +304,7 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     /// <summary>Runs what is due, and every <see cref="CheckEveryMs"/> ends the loops the world no longer has a reason for.</summary>
     internal void Tick(long now)
     {
+        _now = now;
         timeline.Run(now, failed);
         if (now - _checked < CheckEveryMs) return;
         _checked = now;
@@ -335,6 +349,7 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
 
     private void Start(long now, Loop loop, SoundMoment moment, SoundSpot spot)
     {
+        _now = now;
         _loops.Add(loop);
         void Play()
         {
@@ -349,7 +364,12 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     {
         if (!_loops.Remove(loop)) return;
         timeline.Cancel(loop);
-        foreach (var sound in loop.Sounds) speakers.Stop(sound, TimeSpan.FromMilliseconds(fade));
+        var length = TimeSpan.FromMilliseconds(fade);
+        foreach (var sound in loop.Sounds)
+        {
+            speakers.Stop(sound, length);
+            foreach (var again in StopAgainMs) timeline.At(_now + again, () => speakers.Stop(sound, length), this);
+        }
         loop.Sounds.Clear();
     }
 
@@ -408,6 +428,9 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
     {
         if (_casts.Count > 0)
             foreach (var key in _casts.Where(c => now - c.Value.At > CastLifeMs).Select(c => c.Key).ToList()) _casts.Remove(key);
+        // Whoever has no cast left has no late sound waiting either.
+        if (_owners.Count > 0)
+            foreach (var who in _owners.Keys.Except(_casts.Keys.Select(k => k.Caster)).ToList()) _owners.Remove(who);
         if (_heard.Count > 0)
             foreach (var key in _heard.Where(h => now - h.Value > CastLifeMs).Select(h => h.Key).ToList()) _heard.Remove(key);
         if (_last.Count > 0)

@@ -390,7 +390,7 @@
     },
     "burning-hands": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.cast_spell_fireball_whoosh.p80.1"}]},
-      "hit": {"play": "after", "delay": 150, "layers": [{"cue": "gs.enemy_scavenger_flamethrower_start.p75.1"}, {"cue": "gs.enemy_scavenger_flamethrower_end.p75.1", "at": 350}, {"cue": "gs.totem_fire_despawn.p80.1"}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.enemy_scavenger_flamethrower_start.p75.1"}, {"cue": "gs.enemy_scavenger_flamethrower_end.p75.1", "at": 350}, {"cue": "gs.totem_fire_despawn.p80.1"}]}
     },
     "scorching-ray": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.cast_spell_fireshot.p80.2"}, {"cue": "gs.cast_spell_firebolt_charge.p90.1"}]},
@@ -464,11 +464,11 @@
     },
     "thunderclap": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_mana_beam_charge.p80.1"}]},
-      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.enemy_heavy_attack_shockwave.p80.1"}, {"cue": "gs.cast_spell_electric.p75.2"}, {"cue": "gs.IO_tnt_explosion.p75.3"}, {"cue": "gs.amb_thunder_distant.p80.4", "at": 30}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.enemy_heavy_attack_shockwave.p80.1"}, {"cue": "gs.cast_spell_electric.p75.2"}, {"cue": "gs.IO_tnt_explosion.p75.3"}, {"cue": "gs.amb_thunder_distant.p80.4", "at": 30}]}
     },
     "thunderwave": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.wand_charge_generic.p80.1"}]},
-      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.enemy_skeleton_elite_shockwave.p70.1"}, {"cue": "gs.player_skill_shockwave.p75.1"}, {"cue": "gs.whoosh_axe_large1.p70.1", "at": 40}, {"cue": "gs.amb_thunder_distant.p80.5", "at": 60}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.enemy_skeleton_elite_shockwave.p70.1"}, {"cue": "gs.player_skill_shockwave.p75.1"}, {"cue": "gs.whoosh_axe_large1.p70.1", "at": 40}, {"cue": "gs.amb_thunder_distant.p80.5", "at": 60}]}
     },
     "thunder-strike": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.cast_spell_chainlightning_charge.p80.1"}, {"cue": "gs.weapon_blade_rapier_tone.p70.1", "at": 200}]},
@@ -476,7 +476,7 @@
     },
     "shatter": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_bone_charge_t7_long.p80.1"}]},
-      "hit": {"play": "zone", "delay": 600, "layers": [{"cue": "gs.impact_glass_bottle.p70.1"}, {"cue": "gs.player_shield_mage_hit.p75.1"}, {"cue": "gs.blink_explosion.p75.1"}, {"cue": "gs.midboss_01_jump_impact.p75.1"}, {"cue": "gs.prop_metal_destruction_large.p70.1"}]}
+      "hit": {"play": "zone", "delay": 110, "layers": [{"cue": "gs.impact_glass_bottle.p70.1"}, {"cue": "gs.player_shield_mage_hit.p75.1"}, {"cue": "gs.blink_explosion.p75.1"}, {"cue": "gs.midboss_01_jump_impact.p75.1"}, {"cue": "gs.prop_metal_destruction_large.p70.1"}]}
     },
     "earthquake": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.spell_bone_charge_t7_long.p70.1"}, {"cue": "gs.cast_spell_charge_rumble_only.p70.3"}]},
@@ -505,7 +505,7 @@
     },
     "goodberry": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.terrain_block_talltree_mushroom_place.p80.1"}, {"cue": "gs.loot_item_fog_liquid.p80.1", "at": 120}]},
-      "place": {"play": "after", "delay": 500, "layers": [{"cue": "gs.player_pickup_orb_health.p80.1"}, {"cue": "gs.terrain_block_talltree_foliage_place.p75.1"}, {"cue": "gs.cast_spell_magic_shield.p75.1"}]}
+      "place": {"play": "after", "layers": [{"cue": "gs.player_pickup_orb_health.p80.1"}, {"cue": "gs.terrain_block_talltree_foliage_place.p75.1"}, {"cue": "gs.cast_spell_magic_shield.p75.1"}]}
     },
     "venom-darts": {
       "cast": {"play": "release", "once": 100, "layers": [{"cue": "gs.cast_staff_acid.p80.1"}]},
@@ -546,12 +546,12 @@
     },
     "circle-of-death": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.spell_bone_charge_t7_long.p70.3"}, {"cue": "gs.IO_fog_enemy_summoning_stone.p70.1"}]},
-      "hit": {"play": "after", "delay": 900, "layers": [{"cue": "gs.Enemy_boss_vorgoth_shroud_bombardement_start.p75.1"}, {"cue": "gs.Enemy_boss_vorgoth_mutation_slam_layer_nobuildup.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.1"}, {"cue": "gs.amb_thunder_distant.p80.6", "at": 150}, {"cue": "gs.blink_explosion.p80.2"}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.Enemy_boss_vorgoth_shroud_bombardement_start.p75.1"}, {"cue": "gs.Enemy_boss_vorgoth_mutation_slam_layer_nobuildup.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.1"}, {"cue": "gs.amb_thunder_distant.p80.6", "at": 150}, {"cue": "gs.blink_explosion.p80.2"}]}
     },
     "sunburst": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_eternal_lightburst_charge.p75.1"}]},
-      "hit": {"play": "after", "delay": 600, "layers": [{"cue": "gs.spell_lightburst_explosion.p75.1"}, {"cue": "gs.IO_scavenger_gong.p75.1"}, {"cue": "gs.player_mage_shield_activate_T5.p70.1"}, {"cue": "gs.IO_tnt_explosion.p70.3"}]},
-      "loop": {"play": "status", "status": "sunburst-aura", "delay": 1300, "fade": 1200, "layers": [{"cue": "gs.spell_lightburst_charged_loop.p75.1"}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.spell_lightburst_explosion.p75.1"}, {"cue": "gs.IO_scavenger_gong.p75.1"}, {"cue": "gs.player_mage_shield_activate_T5.p70.1"}, {"cue": "gs.IO_tnt_explosion.p70.3"}]},
+      "loop": {"play": "status", "status": "sunburst-aura", "delay": 700, "fade": 1200, "layers": [{"cue": "gs.spell_lightburst_charged_loop.p75.1"}]}
     },
     "moonbeam": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.activate_light_wisp.p75.1"}]},
@@ -579,15 +579,15 @@
     },
     "healing-word": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.cast_spell_healing.p80.1"}]},
-      "hit": {"play": "impact", "delay": 600, "layers": [{"cue": "gs.cast_spell_heal_projectile.p80.1"}, {"cue": "gs.player_pickup_orb_health.p80.2", "at": 100}]}
+      "hit": {"play": "impact", "layers": [{"cue": "gs.cast_spell_heal_projectile.p80.1"}, {"cue": "gs.player_pickup_orb_health.p80.2", "at": 100}]}
     },
     "mass-healing-word": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_heal_channel_charge.p80.1"}]},
-      "hit": {"play": "after", "delay": 700, "layers": [{"cue": "gs.player_buff_health_potion_improved_HoT.p80.1"}, {"cue": "gs.cast_spell_heal_projectile.p75.1"}, {"cue": "gs.amb_wetland_wood_chimes.p75.1", "at": 200}]}
+      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.player_buff_health_potion_improved_HoT.p80.1"}, {"cue": "gs.cast_spell_heal_projectile.p75.1"}, {"cue": "gs.amb_wetland_wood_chimes.p75.1", "at": 200}]}
     },
     "mass-cure-wounds": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_heal_t7_eternal_long_charge.p75.1"}]},
-      "hit": {"play": "after", "delay": 1300, "layers": [{"cue": "gs.player_buff_health_potion_improved_HoT.p70.1"}, {"cue": "gs.IO_scavenger_gong.p80.1"}, {"cue": "gs.cast_spell_healing.p75.1"}, {"cue": "gs.spell_healbeam_impact.p80.1"}]}
+      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.player_buff_health_potion_improved_HoT.p70.1"}, {"cue": "gs.IO_scavenger_gong.p80.1"}, {"cue": "gs.cast_spell_healing.p75.1"}, {"cue": "gs.spell_healbeam_impact.p80.1"}]}
     },
     "healing-grove": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.spell_root_charge.p75.1"}, {"cue": "gs.cast_spell_healing.p80.2"}]},
@@ -597,18 +597,18 @@
     },
     "resurrection": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.IO_ancients_altar_activate.p70.1"}]},
-      "hit": {"play": "event", "every": 500, "notBefore": 1500, "layers": [{"cue": "gs.cast_spell_heal_projectile.p70.1"}, {"cue": "gs.spell_lightburst_explosion.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.2"}, {"cue": "gs.player_respawn_fire.p80.1"}, {"cue": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1"}]}
+      "hit": {"play": "event", "every": 500, "delay": 1900, "layers": [{"cue": "gs.cast_spell_heal_projectile.p70.1"}, {"cue": "gs.spell_lightburst_explosion.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.2"}, {"cue": "gs.player_respawn_fire.p80.1"}, {"cue": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1"}]}
     },
     "lesser-restoration": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_heal_eternal_channel_charge.p85.1"}]},
-      "hit": {"play": "after", "delay": 600, "layers": [{"cue": "gs.player_pickup_orb_mana.p80.1"}, {"cue": "gs.cast_spell_healing.p90.1"}, {"cue": "gs.spell_healbeam_impact.p85.1"}]}
+      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.player_pickup_orb_mana.p80.1"}, {"cue": "gs.cast_spell_healing.p90.1"}, {"cue": "gs.spell_healbeam_impact.p85.1"}]}
     },
     "false-life": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.loot_item_material_bones_01_new.p75.1"}, {"cue": "gs.player_gem_soul_reap_vial_explode.p80.1"}, {"cue": "gs.player_skill_warden.p80.1", "at": 150}]}
     },
     "bless": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.IO_scavenger_gong.p90.1"}, {"cue": "gs.spell_eternal_lightburst_charge.p85.1"}]},
-      "hit": {"play": "after", "delay": 200, "layers": [{"cue": "gs.player_buff_vukah_shrine.p85.1"}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.player_buff_vukah_shrine.p85.1"}]}
     },
     "mage-armor": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.cast_spell_magic_shield.p75.3"}, {"cue": "gs.player_mage_shield_activate_T5.p80.1"}]}
@@ -625,7 +625,7 @@
     },
     "prismatic-spray": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_mana_beam_charge.p80.2"}]},
-      "hit": {"play": "after", "delay": 400, "layers": [{"cue": "gs.player_skill_attack_wand_bone_explode.p75.1"}, {"cue": "gs.spell_lightburst_explosion.p80.1", "at": 60}, {"cue": "gs.cast_spell_frost_impact.p75.2", "at": 130}, {"cue": "gs.cast_spell_acid_big_impact.p75.1", "at": 200}, {"cue": "gs.player_skill_attack_wand_electric_explode.p80.2", "at": 270}, {"cue": "gs.spell_firebolt_impact.p75.1", "at": 340}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.player_skill_attack_wand_bone_explode.p75.1"}, {"cue": "gs.spell_lightburst_explosion.p80.1", "at": 60}, {"cue": "gs.cast_spell_frost_impact.p75.2", "at": 130}, {"cue": "gs.cast_spell_acid_big_impact.p75.1", "at": 200}, {"cue": "gs.player_skill_attack_wand_electric_explode.p80.2", "at": 270}, {"cue": "gs.spell_firebolt_impact.p75.1", "at": 340}]}
     },
     "blade-barrier": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.weapon_blade_whoosh_long.p70.1"}, {"cue": "gs.whoosh_axe_large1.p75.1", "at": 120}, {"cue": "gs.prop_metal_destruction_large.p75.1", "at": 200}]},
@@ -664,7 +664,7 @@
     },
     "gust-of-wind": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.enemy_fog_dragon_flap.p80.1"}]},
-      "hit": {"play": "after", "delay": 200, "layers": [{"cue": "gs.enemy_fog_dragon_mighty_wings_flyby.p80.1"}, {"cue": "gs.whoosh_large.p75.1"}, {"cue": "gs.enemy_fog_dragon_mighty_wings_attack.p75.1"}]}
+      "hit": {"play": "after", "layers": [{"cue": "gs.enemy_fog_dragon_mighty_wings_flyby.p80.1"}, {"cue": "gs.whoosh_large.p75.1"}, {"cue": "gs.enemy_fog_dragon_mighty_wings_attack.p75.1"}]}
     },
     "longstrider": {
       "cast": {"play": "release", "once": 600, "layers": [{"cue": "gs.whoosh_large.p80.1"}, {"cue": "gs.player_skill_updraft.p90.1"}]}

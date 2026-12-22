@@ -2,6 +2,7 @@
 // The other spells' sounds (Orbital Strike's are OrbitalAudio): the approved data is what ships, every moment plays it, and no loop
 // outlives its spell. The sound rules run here against a made-up world and made-up speakers.
 using System.Diagnostics;
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -11,8 +12,9 @@ using MoreSpells;
 internal static class SpellSoundChecks
 {
     /// <summary>The digest of the approved sound of the 73 spells (tools/spell-sounds.json). Change it only with a change the owner
-    /// has heard.</summary>
-    private const string Approved = "497581F06A44B457";
+    /// has heard. Since the approval only delays changed (from 497581F06A44B457): the page counts from the cast's sound, which the game
+    /// plays at the release, as the burst is seen; a burst's sound now starts with its look. No cue, layer, volume or pitch did.</summary>
+    private const string Approved = "E723AADE600C59CB";
 
     /// <summary>Orbital Strike's cue volumes, a quarter down from the first build of them ("you can lower it's volume a little").</summary>
     private static readonly (string Cue, double Was)[] Orbital =
@@ -222,6 +224,7 @@ internal static class SpellSoundChecks
         public required float Volume { get; init; }
         public required long When { get; init; }
         public long? Stopped;
+        public int Stops;
     }
 
     private sealed class Rig : ISoundOut, ISoundWorld
@@ -246,7 +249,14 @@ internal static class SpellSoundChecks
             Log.Add(played);
             return played;
         }
-        public void Stop(object sound, TimeSpan fade) => ((Played)sound).Stopped ??= Now;
+        public void Stop(object sound, TimeSpan fade)
+        {
+            var played = (Played)sound;
+            played.Stopped ??= Now;
+            played.Stops++;
+        }
+        public WorldPosition? Ahead(EntityId who, float metres) => Facing is { } way ? SpellSounds.InFront(Here, way, metres) : null;
+        public Quaternion? Facing = Quaternion.Identity;
         public bool Exists(EntityId thing) => !Gone.Contains(thing);
         public (uint Sequence, long Started)? ActionOf(EntityId actor) => Actions.TryGetValue(actor, out var a) ? a : null;
         public bool? HasStatus(EntityId thing, string status) => StatusesUnreadable ? null : Statuses.Contains((thing, status));
@@ -279,7 +289,7 @@ internal static class SpellSoundChecks
             case "event" when m.AtAim: rig.Release(spell); return m.Delay;
             case "event" or "launch":
                 rig.Desk.Event(rig.Now, spell, name, Caster, There);
-                return Math.Max(m.Delay, m.NotBefore);
+                return m.Delay;
             case "impact": rig.Desk.Impact(rig.Now, spell, Caster, Shot, Foe, SpellImpactKind.Hit, There); return m.Delay + first;
             case "struck": rig.Desk.Impact(rig.Now, spell, Caster, Shot, Foe, SpellImpactKind.Hit, There); return first;
             case "tick": rig.Desk.Impact(rig.Now, spell, Caster, Zone, Foe, SpellImpactKind.Hit, There); return 0;
@@ -496,20 +506,115 @@ internal static class SpellSoundChecks
             Check(rig.Log.Where(p => p.Cue == layer.Cue && p.When - 1000 < layer.EndBy - 2000)
                 .All(p => p.Stopped != null && p.Stopped - 1000 <= layer.EndBy - 600), $"{layer.Name}: its tail is not faded out in time");
 
-        // A raise sounds when it has happened, never sooner than the cast's own sound has had its say.
+        // A raise is heard with the burst of light on the one who gets up, not over the cast's own sound.
         rig = new Rig(table);
         rig.Release("resurrection");
         var before = rig.Log.Count;
-        rig.Desk.Event(rig.Now + 100, "resurrection", "hit", Caster, There);
-        rig.Run(1400);
+        rig.Desk.Event(rig.Now, "resurrection", "hit", Caster, There);
+        rig.Run(1800);
         Check(rig.Log.Count == before, "Resurrection's return comes over its cast");
-        rig.Run(1500);
+        rig.Run(200);
         Check(rig.Log.Count > before, "Resurrection's return is lost");
 
         // Where they are heard: a cast on its caster, a hit where it hit.
         rig = new Rig(table);
         rig.Release("fly");
         Check(rig.Log.All(p => p.At.Follow == Caster), "a cast sound that stays behind");
+    }
+
+    /// <summary>The burst of a spell that happens at its release is heard as it is seen, not when the approval page's film had it.</summary>
+    public static void ABurstIsHeardAsItIsSeen()
+    {
+        var table = Table();
+        foreach (var spell in new[] { "thunderclap", "thunderwave", "sunburst", "circle-of-death", "prismatic-spray", "burning-hands",
+                     "gust-of-wind", "bless" })
+        {
+            var rig = new Rig(table);
+            rig.Release(spell);
+            var first = table.Moment(spell, "hit")!.Layers.First(l => l.At == 0).Cue;
+            Check(rig.Log.Any(p => p.Cue == first), $"{spell}: its burst is heard after it is seen");
+        }
+        Check(table.Moment("sunburst", "loop")!.Delay == 700, "Sunburst's glow no longer follows its burst by 0.7 s");
+    }
+
+    /// <summary>A summon is heard where it appears, as far ahead of its caster as its block puts it.</summary>
+    public static void ASummonIsHeardWhereItStands()
+    {
+        var table = Table();
+        foreach (var (spell, metres) in new[] { ("spiritual-weapon", 2), ("conjure-animals", 3) })
+        {
+            var cues = table.Moment(spell, "place")!.Layers.Select(l => l.Cue).ToHashSet();
+            // turned a quarter to +x, and looking down: the summon stands on the caster's level
+            var rig = new Rig(table) { Facing = Quaternion.CreateFromYawPitchRoll(MathF.PI / 2, 0.7f, 0) };
+            rig.Release(spell);
+            rig.Run(200);
+            var at = rig.Log.Where(p => cues.Contains(p.Cue)).Select(p => p.At).ToList();
+            Check(at.Count == cues.Count && at.All(a => a.Follow.IsNone && Math.Abs(a.At.X - Here.X - metres) < 0.01 &&
+                a.At.Y == Here.Y && Math.Abs(a.At.Z - Here.Z) < 0.01), $"{spell}: heard at {at.FirstOrDefault().At}, not {metres} m ahead");
+            rig = new Rig(table) { Facing = null };
+            rig.Release(spell);
+            rig.Run(200);
+            Check(rig.Log.Where(p => cues.Contains(p.Cue)).All(p => p.At.At == Here), $"{spell}: unheard when its caster's way cannot be read");
+        }
+        Check(SpellSounds.InFront(Here, Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI / 2), 3) == Here, "straight down has no way ahead");
+    }
+
+    /// <summary>An ice ward that is struck minutes after its cast (long forgotten): the hit is heard, and so is a new cast right after.</summary>
+    public static void AHitLongAfterItsCastHoldsNoNewCastBack()
+    {
+        var table = Table();
+        var cast = table.Moment("armor-of-agathys", "cast")!.Layers[0].Cue;
+        var hit = table.Moment("armor-of-agathys", "hit")!.Layers[0].Cue;
+        var rig = new Rig(table);
+        rig.Release("armor-of-agathys");
+        rig.Run(SoundDesk.CastLifeMs + 1000);
+        rig.Desk.Event(rig.Now, "armor-of-agathys", "hit", Caster, There);
+        rig.Run(100);
+        rig.Release("armor-of-agathys");
+        Check(rig.Log.Count(p => p.Cue == hit) == 1, "the late hit is unheard");
+        Check(rig.Log.Count(p => p.Cue == cast) == 2, "a late hit swallows the next cast");
+    }
+
+    /// <summary>A player whose connection hung misses the message that ends a loop: it is said again, and never after the desk is reset.</summary>
+    public static void ALoopIsToldToStopMoreThanOnce()
+    {
+        var table = Table();
+        var rig = new Rig(table);
+        rig.Desk.Zone(rig.Now, "healing-grove", Caster, Zone, There);
+        rig.Run(1000);
+        var loops = rig.Log.Where(p => table.Moment("healing-grove", "loop")!.Layers.Any(l => l.Cue == p.Cue)).ToList();
+        rig.Gone.Add(Zone);
+        rig.Run(300);
+        Check(loops.Count > 0 && loops.All(p => p.Stops == 1), "the loop is not stopped once at once");
+        rig.Run(31_000);
+        Check(loops.All(p => p.Stops == 1 + SoundDesk.StopAgainMs.Length), $"the loop is told to stop {loops[0].Stops} times");
+        Check(rig.Desk.Pending == 0, "something waits for ever");
+
+        rig = new Rig(table);
+        rig.Desk.Zone(rig.Now, "healing-grove", Caster, Zone, There);
+        rig.Run(1000);
+        rig.Desk.Gone(Caster);
+        rig.Desk.Reset();
+        Check(rig.Desk.Pending == 0, "a stopped world still has sounds waiting");
+    }
+
+    /// <summary>A server that runs for days remembers nothing of a caster who has long stopped casting.</summary>
+    public static void NothingIsRememberedForEver()
+    {
+        var table = Table();
+        var rig = new Rig(table);
+        for (uint who = 1; who <= 50; who++)
+            foreach (var spell in new[] { "sunburst", "blade-barrier", "chill-touch", "flaming-sphere", "resurrection" })
+            {
+                var caster = new EntityId(1000 + who);
+                rig.Desk.Released(rig.Now, spell, caster, Here, Sequence, () => There);
+                rig.Desk.Zone(rig.Now, spell, caster, new(2000 + who), There);
+                rig.Desk.Impact(rig.Now, spell, caster, new(3000 + who), Foe, SpellImpactKind.Hit, There);
+                rig.Desk.Event(rig.Now, spell, "hit", caster, There);
+            }
+        Check(rig.Desk.Remembered > 200, "nothing was cast");
+        rig.Run(SoundDesk.CastLifeMs + 1000);
+        Check(rig.Desk is { Remembered: 0, Loops: 0, Pending: 0 }, $"{rig.Desk.Remembered} things, {rig.Desk.Loops} loops and {rig.Desk.Pending} late sounds are kept");
     }
 
     private static Guid Guid5(string space, string name)
