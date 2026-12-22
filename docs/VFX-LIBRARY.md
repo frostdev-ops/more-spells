@@ -46,35 +46,45 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 | `kick` | Earth thrown up by a blow, from the side: jets, gaps, thin veils. 64 pictures of 256 pixels | |
 | `flame`, `burst` | A tongue of black fire; a small ball of gas. Older, for the shroud pieces only | |
 | `wisp` | A thread of smoke that curls and thins | `orbital-cloud`, `orbital-corona`, `orbital-void` |
-| `splash` | A crown of liquid that rises, draws out into threads, tears and falls | `orbital-stroke` (drawn lines) |
+| `spray` | Water struck in the air, from fifty thousand drops with the light from above: threads leave, tear into drops, slow down and fall. 64 pictures of 256 | `orbital-stroke` (drawn lines) |
+| `gust` | Fine dust in a gust, streaming up the picture, looping: for sprites stretched along their way. 8 columns, 4 rows | |
 | `drop` | A wobbling ball of liquid | `orbital-shale` |
 | `crystal` | A tumbling splinter of ice or glass | `glow`, `sparkle` |
 | `sun` | A ball with a boiling crust | |
 | `fork` | Sixteen different forks of lightning | |
 | `shell` | A shield that lights up from where it was struck | |
 | `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
-| `beam`, `bolt` | A whole beam from end to end; eight whole bolts of lightning. Flat | |
+| `flare` | Light that breaks out of a point: a hot heart and hundreds of hair-fine rays of uneven length. Two of them turning against each other shimmer | |
+| `veil` (`kit-more-veil`) | Four soft curtains of light, brighter in the middle, without an edge: many faint ones make a shaft | |
+| `beam`, `ray`, `bolt` | An even beam from end to end; a thread of heat in eight moments, from the flare until it falls to pieces; eight whole bolts of lightning. Flat | |
 | `ring`, `sigil`, `star`, `swirl` | The front of a wave from above; the outer and inner half of a sign; a ring of wind that turns for ever. Flat | |
-| `cracks`, `ash`, `rime`, `pool`, `gleam` | Torn ground, burnt ground, a crust of frost, a puddle and the light that plays on it. Flat | |
+| `cracks`, `heat`, `ash`, `embers`, `rime`, `pool`, `gleam` | Torn ground and what glows deep in it, burnt ground and the coals in it, a crust of frost, a puddle and the light that plays on it. Flat | |
 
 `glow` and `sparkle` have no alpha channel: use them with `"blend": "additive"` only.
 
 ## Motions
 
-Twenty: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+Twenty-two: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
 braided · `orbit` · `beam` strands along a line · `sheet` a flat picture along a whole line, a new one with every strike · `cone` · `front` a ring
 that runs out along the ground · `tail` a chain that hangs behind a flight · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash ·
 `rise` · `stroke` circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to
 another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand ·
-`low` dust that stands on the ground and is dragged outwards
+`low` dust that stands on the ground and is dragged outwards · `shed` torn off a flight and left on its way ·
+`crown` flames that stand up behind a round body, never in front of it (for an eye that looks down, however little; from exactly level they don't show)
 
 What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Seven things to know before you write a piece:
 
 - **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
+  They hang on the flight like a towed rope, so they bend with its way. A body of fire is `shed` instead: many round,
+  ragged flames that stay on the way and shorten by themselves when it leads away from the eye. Never align those: where the way leads straight off,
+  the smallest bend throws a long flame to the other side, and from the one angle a hook gets it can't tell that from a view from the side. The motion
+  test measures the whole burning shape from the caster's place, picture by picture.
+  A `tail` can also be a stiff body (its sixth constant 2): round sprites close behind each other that make a splinter with a point at both ends, whole from the first
+  moment, right from everywhere. One long sprite along the flight isn't: it shows its full length even when it points at the eye.
   Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
 - **Stretched sprites are drawn as if the eye were endlessly far away.** Kiln turns a sprite with `"align": "velocity"` towards its way but gives it no
   perspective and its full length, even when it points at the eye. `seen()` in the shader puts that right for lines that are drawn. A hook can't ask
-  where the camera is, so it assumes one: it looks down 22 degrees (8 for what goes round a body) from about 6 m, more for what is large. From above or
+  where the camera is, so it assumes one: it looks down 22 degrees (8 for what flies or goes round a body) from about 6 m, more for what is large. From above or
   below it is off. That is why whole lines are flat pictures.
 - **A flat picture can't be turned about its own upright axis.** Its rotation is the effect's, times `roll` about the way ahead. `roll` tilts it; a
   random turn each time has to come from the caller. Whether the game draws its back is not known yet, so nothing depends on it: of the three sheets
@@ -84,6 +94,7 @@ What the eight constants of each mean is written beside it in `shaders/kit.hlsl`
 - **Flipbooks start at their first picture.** The flag `+0.125` starts them anywhere, which a crowd of flames needs. Then `size`, `alpha`
   and `color` are plain numbers and the fade comes from the shader.
 - **Fire is a pair of layers**: `+0.0625` on the one with the real colours, then the same layer with the `-pale` picture and `+0.03125`. The motion test checks that they match.
+  Fire that thins out has to cool, or it turns into pale petals: a `color` list through orange to dark red, and as many greys for its twin.
 - **Smoke and dust are `"lit": true`**, or they glow at night.
 
 ## Pieces
@@ -93,16 +104,16 @@ Metres at `size` 1.
 | Family | Pieces |
 |---|---|
 | Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
-| Flights, body, trail and light | `bolt-flame` · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
-| Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
+| Flights, body, trail and light | `bolt-flame` a ball that sheds flames and lets them burn out on its way · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way · `bolt-shard` a long splinter, point first, that turns slowly |
+| Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` water bursts, tears into drops and falls · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
-| Beams and cones | `beam-ray` a blade of light that dims in the air · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` · `beam-stream` · `cone-flame` 8 m · `cone-breath` 10 m |
-| Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` |
-| Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` · `ground-crack` · `ground-bloom` · `ground-thorns` |
+| Beams and cones | `beam-ray` a white-hot thread that throws licks and sparks, then breaks into pieces · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` leaves its channel glowing, then a little smoke · `beam-stream` · `beam-thread` one line of light flies over and is drawn in · `cone-flame` 8 m · `cone-breath` 10 m |
+| Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` soft veils of light come down and turn past each other |
+| Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` · `ground-thorns` |
 | Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
-| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` · `aura-veil` · `aura-drip` · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
-| Things | `orb-sun` · `slash` an arc that hangs in the air |
+| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
+| Things | `orb-sun` · `lamp` a small steady light · `slash` an arc that hangs in the air |
 
 ## More pieces
 

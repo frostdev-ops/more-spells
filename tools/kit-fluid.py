@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-"""Bakes the library's moving materials on the GPU: two small gas simulations and seven ray-marched things, all neutral white and grey.
+"""Bakes the library's moving materials on the GPU: two small gas simulations and six ray-marched things, all neutral white and grey.
 
-  python3 -I tools/kit-fluid.py [vfx folder] [name ...]      -> kit-flame, -burst, -wisp, -splash, -drop, -crystal, -sun, -shell, -leaf .png
+  python3 -I tools/kit-fluid.py [vfx folder] [name ...]      -> kit-flame, -burst, -wisp, -drop, -crystal, -sun, -shell, -leaf .png
 
-Every picture is a flipbook (8 x 8, the leaf 4 x 4). flame, drop, crystal, sun and leaf loop; burst, wisp, splash and shell play once.
+Every picture is a flipbook (8 x 8, the leaf 4 x 4). flame, drop, crystal, sun and leaf loop; burst, wisp and shell play once.
 The flame's picture is half as wide as it is high. The gas is Orbital Strike's (tools/orbital-fluid.py). Needs PyOpenGL, NumPy, Pillow and an OpenGL 4.6 GPU.
 """
 import importlib.util
@@ -140,8 +140,8 @@ void main() { ivec2 c = ivec2(gl_GlobalInvocationID.xy); vec2 uv = ((vec2(c) + 0
   if (kind == 3 || kind == 4) x = liquid(uv); else if (kind == 5) x = crystal(uv); else if (kind == 6) x = sun(uv); else if (kind == 7) x = shell(uv); else if (kind == 9) x = flame(uv); else x = leaf(uv);
   imageStore(o, c, vec4(x.rgb * x.a, x.a)); }"""
 
-BOOKS = dict(flame=(2048, 8), burst=(1024, 8), wisp=(1024, 8), splash=(1024, 8), drop=(512, 8), crystal=(1024, 8), sun=(2048, 8), shell=(1024, 8), leaf=(512, 4))
-SOLIDS = dict(splash=3, drop=4, crystal=5, sun=6, shell=7, leaf=8, flame=9)
+BOOKS = dict(flame=(2048, 8), burst=(1024, 8), wisp=(1024, 8), drop=(512, 8), crystal=(1024, 8), sun=(2048, 8), shell=(1024, 8), leaf=(512, 4))
+SOLIDS = dict(drop=4, crystal=5, sun=6, shell=7, leaf=8, flame=9)
 
 
 class Camera:
