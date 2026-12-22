@@ -205,7 +205,7 @@ and nothing in a block can wait. So:
 ## Budgets
 
 An everyday spell has at most 400 sprites at any moment (`tools/looks.py` checks it). All mods together have 473 effects: the
-mod takes 240 while it still carries the looks of 0.3.0, half of them the library's. Its pictures take about 134 MB on the graphics card, the package is about 65 MB: when
+mod takes 230 while it still carries the looks of 0.3.0, half of them the library's. Its pictures take about 132 MB on the graphics card, the package is about 64 MB: when
 something is added, something should go.
 
 Add a piece only when two spells need it and no tint, size or mix of what is here does it.
