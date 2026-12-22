@@ -463,6 +463,17 @@ public sealed class GreaterEvocationTests
         Assert.True(Math.Sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2)) > 2 * GreaterEvocation.MeteorRadius, "the ring's blasts do not overlap");
     }
 
+    /// <summary>A meteor hits as in 0.3.0: with the game's own Fireball explosion, of which only the picture and the sound are gone.</summary>
+    [KilnTest]
+    public void A_meteors_blast_is_the_games_Fireball_without_its_look_and_sound()
+    {
+        var game = Assert.NotNull(Content.Templates.Get(Explosions.CarrierFor(ExplosionLook.Fireball, GreaterEvocation.MeteorRadius)!.Value.Template));
+        var own = Assert.NotNull(Content.Templates.Get(GreaterEvocation.MeteorBlast), "the mod's copy");
+        Assert.True(own.Guid != game.Guid, "a copy, the game's keeps its look");
+        Assert.Equal(Guid.Empty, own.Get("VfxComponentResource.vfx").Guid, "nothing to see");
+        Assert.Equal(Guid.Empty, own.Get("OnDestroy.sfx").Guid, "nothing to hear");
+    }
+
     /// <summary>The meteors apply the game's Burning: the GUID the code gives is the buff 0x25e2886a, which the game has.</summary>
     [KilnTest]
     public void The_meteors_burn_with_the_games_Burning()

@@ -16,7 +16,7 @@
 // around it, launched a quarter second apart. Each is this mod's own meteor (the "meteor-fall" and "meteor-impact" VFX of
 // blocks/greater-evocation.json: the game's only meteor look is the Shroud Meteor's purple, and no explosion look takes a colour): it
 // appears 32 m up and 12 m off to one side (the same side for the whole swarm, across the caster's view), falls to its spot in 0.7 s
-// (Vfx.Move each tick), and lands with Explosions.Explode (under our impact and the Fireball's burst). Each lands on the highest surface
+// (Vfx.Move each tick), and lands with the game's Fireball blast (this mod's silent copy of it, under our impact). Each lands on the highest surface
 // under the sky at its spot (a roof, not the room below it), deals fire and the game's Burning to the caster's foes only (the game's friend
 // rules: no players, no allies), and digs and breaks nothing (no crater asked for; the carrier's own crater is off). The looks are only that:
 // with no Kiln VFX (no kiln.vfx, no Kiln client near, no move) the meteors land the same, 0.7 s after their launch. The swarm stops when its
@@ -57,8 +57,10 @@ public static class GreaterEvocation
     /// <summary>Meteor Swarm: the meteors, their hits and where they fall (metres from the aim point).</summary>
     internal const int Meteors = 4, EternalMeteors = 5;
     internal const float MeteorDamage = 95f, EternalMeteorDamage = 140f, MeteorRadius = 3f;
-    /// <summary>How far a meteor's blast reaches: what it reached while it borrowed the Fireball's explosion (its 3.2 m size).</summary>
-    internal const float MeteorBlast = 3.2f;
+    /// <summary>A meteor's blast: this mod's copy of the Fireball explosion nearest to <see cref="MeteorRadius"/> (content/core.json) with
+    /// nothing to see or hear, so that a meteor hits as the Fireball does: magic, everybody its 3.2 m sphere touches, past any shield.
+    /// Explosions.Explode without a look is another blast (ranged, measured to a foe's own point, blockable).</summary>
+    internal const string MeteorBlast = "more-spells.meteor-swarm.blast";
     /// <summary>The Fireball explosion's picture, without its sound: a meteor's sound is its own.</summary>
     private static readonly VfxId FireballBurst = VfxId.Of(new Guid("b0b78a7d-6ccf-4382-a2b1-2929a5505583"));
     internal const double MeteorRing = 4.5, AimReach = 40;
@@ -112,6 +114,9 @@ public static class GreaterEvocation
     private static readonly Dictionary<uint, (EntityId Caster, long At)> ZoneSignatures = new();
     private static readonly Dictionary<uint, Storm> Storms = new();
     private static bool _skyOffSaid, _meteorFailSaid, _meteorLookSaid;
+    /// <summary>The blasts of the last moment and whose they are, by the blast's entity: whom they hurt gets the look's "hit". Tick thread.</summary>
+    private static readonly Dictionary<EntityId, (EntityId Caster, long Until)> Blasts = new();
+    private const long BlastMs = 500;
 
     /// <summary>One Call Lightning zone: who cast it, its tick, the foes the tick reached, and whom this tick's bolt and fork go to.</summary>
     private sealed class Storm(EntityId caster, bool fork, long now)
@@ -144,6 +149,7 @@ public static class GreaterEvocation
             Storms.Clear();
             _skyOffSaid = _meteorFailSaid = _meteorLookSaid = false;
         }
+        Blasts.Clear();
         // The items' ids follow from the block names (BlockIds), so they are known before the blocks compile and on every thread.
         var ids = new Dictionary<string, (ItemId, ItemId)>();
         foreach (var spell in Spells) ids[spell] = (ItemOf(spell), ItemOf(spell + "-eternal"));
@@ -165,6 +171,7 @@ public static class GreaterEvocation
             Subscribe(() => SpellEvents.OnCast(OnCast), "the Eternals' volleys will not fire");
         });
         Subscribe(() => Events.On<PlayerLeftEvent>(OnLeft), "players leaving are not reported");
+        Subscribe(() => Events.On<EntityDamagedEvent>(OnDamaged), "Meteor Swarm shows nothing on the foes it hits");
     }
 
     internal static string SignatureName(string spell) => spell switch
@@ -562,30 +569,64 @@ public static class GreaterEvocation
                 Look(() => (VfxHandle?)Vfx.PlayAt(FireballBurst, spot, lifetime: TimeSpan.FromSeconds(3)));
             }
             SpellSounds.Moment("meteor-swarm", "landing", caster, spot, number);
-            var result = await Explosions.Explode(spot, new ExplosionSpec
-            {
-                Radius = MeteorBlast,
-                Damage = DamageSetup.FireOnly(damage),
-                Owner = caster,
-                Targets = ExplosionTargets.NotFriends,
-                Look = ExplosionLook.None,
-                PushBack = PushBack.Small,
-                // No shield stops a meteor. The blast without a look can be blocked unless told so, the Fireball's never could; where
-                // the game cannot be told, asking would call the blast off, so then it isn't asked.
-                Blockable = Capabilities.Is(Explosions.GuardExactCapability) ? false : null,
-                Debuff = Burning,
-                DebuffDuration = MeteorBurn,
-            });
-            if (!result.Exploded && !_meteorFailSaid)
-            {
-                _meteorFailSaid = true;
-                _log?.Warn($"more-spells: a meteor of Meteor Swarm did not fall: {result.Reason}");
-            }
+            await BlastAsync(caster, spot, damage);
         }
         finally
         {
             Out(now: true);
         }
+    }
+
+    /// <summary>Tick thread. What a meteor does where it lands.</summary>
+    private static async Task BlastAsync(EntityId caster, WorldPosition spot, float damage)
+    {
+        EntityId blast;
+        var failure = MeteorBlast + " did not start";
+        if (Spawn.Lookup(MeteorBlast) is { } own)
+            blast = await Abilities.RunImpact(own.Id, spot, new ImpactOptions { Root = caster, Configs = BlastConfigs(damage), Tag = "more-spells" });
+        else
+        {
+            // without the copy (its data file is missing): the game's own, whose burst and sound then come on top
+            var result = await Explosions.Explode(spot, new ExplosionSpec
+            {
+                Radius = MeteorRadius,
+                Damage = DamageSetup.FireOnly(damage),
+                Owner = caster,
+                Targets = ExplosionTargets.NotFriends,
+                Look = ExplosionLook.Fireball,
+                PushBack = PushBack.Small,
+                Debuff = Burning,
+                DebuffDuration = MeteorBurn,
+            });
+            (blast, failure) = (result.Entity, result.Reason);
+        }
+        if (blast.IsNone)
+        {
+            if (!_meteorFailSaid) _log?.Warn($"more-spells: a meteor of Meteor Swarm did not fall: {failure}");
+            _meteorFailSaid = true;
+            return;
+        }
+        var now = Environment.TickCount64;
+        foreach (var old in Blasts.Where(b => b.Value.Until < now).Select(b => b.Key).ToList()) Blasts.Remove(old);
+        Blasts[blast] = (caster, now + BlastMs);
+    }
+
+    /// <summary>What Explosions.Explode writes into the Fireball's explosion for the blast above; the rest is the game's own (its friend
+    /// rules, no blocking, its attack kind). The two numbers are the game's PushBackForce Small and HitReactionType Medium.</summary>
+    internal static ImpactConfigs BlastConfigs(float damage) => new()
+    {
+        ["Damage1"] = DamageSetup.FireOnly(damage),
+        ["NoiseRange"] = 35f,
+        ["PushBackStrength"] = 1,
+        ["hitReactionType"] = 3,
+        ["DebuffType"] = Burning,
+        ["DebuffDuration"] = MeteorBurn,
+    };
+
+    private static void OnDamaged(EntityDamagedEvent e)
+    {
+        if (Blasts.Count == 0 || e.Amount <= 0 || e.Target != e.RootTarget) return;
+        if (Blasts.TryGetValue(e.Source, out var blast) && Environment.TickCount64 <= blast.Until) LookGame.Strike("meteor-swarm", blast.Caster, e.Target);
     }
 
     /// <summary>What falls as meteor <paramref name="blow"/> (0 the first): the recipe's pieces where the spell wears the new look, else
