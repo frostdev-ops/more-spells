@@ -280,8 +280,8 @@ public sealed class CoreTests
         Assert.Equal(slipstream.Guid, data.Get("perkReferences[4]").Guid, "the signature perk last");
     }
 
-    /// <summary>Every zone spell and its eternal twin is held where it is cast, by the cast itself: More Spells writes nothing to their items (a
-    /// launch speed there cost every one of them its ground ring in 0.3.1-vfx.7).</summary>
+    /// <summary>Every zone spell and its eternal twin is held where it is cast, by the cast itself: More Spells writes nothing to their
+    /// items.</summary>
     [KilnTest]
     public void Zones_are_held_by_the_cast_and_not_by_their_items()
     {

@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.33.23">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.27">
   <!-- More Spells: new staff spells for Enshrouded, from Kiln building blocks (blocks/*.json) plus a little C# (src/).
        The 73 progression spells are staff ammunition. Orbital Strike is exclusive to creative mode.
          dotnet build -m:2 -nodeReuse:false
@@ -39,6 +39,6 @@
     <EmbeddedResource Include="looks/show.json" LogicalName="looks/show.json" />
     <None Update="looks/show.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="src/Show/SpellSounds.json" LogicalName="SpellSounds.json" />
-    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.23" />
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.27" />
   </ItemGroup>
 </Project>

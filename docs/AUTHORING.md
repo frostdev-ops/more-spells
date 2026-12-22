@@ -4,7 +4,7 @@ More Spells has 73 pairs of charge and Eternal staff spells plus one creative-on
 and the recording order in `docs/PLAYTEST.md` current. Orbital Strike uses a single Eternal starter. Keep it out of
 crafting, drops and the tier guide. Never trigger its terrain jobs in the shipped in-world test suite.
 
-**Needs Kiln 0.2.0-dev.33.23 or later.** Read these files in the Kiln 33.23 source tree:
+**Needs Kiln 0.2.0-dev.33.27 or later.** Read these files in the Kiln 33.23 source tree:
 `docs/kiln/modding/spells.md` (the spell builder, `like`, `eternal`, events, limits), `docs/kiln/modding/blocks.md` (effects,
 statuses, deliveries; "Walls: across, level and on the ground" and the share of maximum health), `docs/kiln/release-notes/0.2.0-dev.33.23.md`,
 and the schema `schema/kiln-blocks.schema.json`. Samples:

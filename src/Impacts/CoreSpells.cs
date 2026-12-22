@@ -343,9 +343,9 @@ public static class CoreSpells
     }
 
     /// <summary>A release (job thread). A zone is dropped where it is cast: the game takes a spell's own launch speed only where that is not 0,
-    /// else the staff's 20 m a second, and Kiln before 0.2.0-dev.33.27 writes 0 for a zone, so it flew off along the aim. Never through the
-    /// item's speed: with a launch speed written there, no ground ring was drawn for the spell (0.3.1-vfx.7). A jump spell: which one and which
-    /// version, for the jump that follows.</summary>
+    /// else the staff's 20 m a second, and Kiln before 0.2.0-dev.33.27 wrote 0 for a zone, so it flew off along the aim. Kiln now writes a
+    /// millimetre a second itself; holding the cast gives exactly 0, whatever the item says. A jump spell: which one and which version, for
+    /// the jump that follows.</summary>
     private static void OnCast(ref SpellCastEvent e)
     {
         if (e.IsCanceled || e.IsNpc) return;

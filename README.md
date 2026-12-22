@@ -8,7 +8,7 @@ exploring, make more at the Alchemist and turn your favourites into Eternal spel
 
 Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short retest route.
 
-**Needs Kiln 0.2.0-dev.33.23 or later**, on the server and on every player's game.
+**Needs Kiln 0.2.0-dev.33.27 or later**, on the server and on every player's game.
 
 More Spells uses its own particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the mod's own sounds and effects on
@@ -16,7 +16,7 @@ each client before play. Orbital Strike has its own recordings; the other spells
 
 ## What changed in 0.3.0
 
-Update Kiln to 0.2.0-dev.33.23 or later first, then replace More Spells on the host and every player's game. The spells you have keep
+Update Kiln to 0.2.0-dev.33.27 or later first, then replace More Spells on the host and every player's game. The spells you have keep
 their item IDs and recipes.
 
 - **Seven new spells**, thanks to sailia for the ideas. Each has an Eternal version with a signature perk of its own, drops from
