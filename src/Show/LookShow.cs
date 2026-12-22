@@ -70,6 +70,10 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private const float CatchUp = 1.1f, LeapMetres = 3;
     /// <summary>A carried piece that cannot be moved is played again no more often than this.</summary>
     private const int ReplayMs = 250;
+    /// <summary>How many pieces on struck foes may be showing at once, over all casts: the only part of a look that grows with the number
+    /// of foes. The game has room for only so many effects and gives a new one none when it is out, so past this a further foe gets no
+    /// piece of the show's. What a spell places, throws or draws is never held back.</summary>
+    internal const int MostOnFoes = 96;
 
     private readonly Timeline _timeline = timeline ?? new Timeline();
     private readonly Action<Exception> _failed = failed ?? (ex => System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex).Throw());
@@ -77,6 +81,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private readonly Dictionary<(string Moment, string Spell, int Part, EntityId A, EntityId B), long> _last = [];
     private readonly Dictionary<EntityId, Bolt> _bolts = [];
     private readonly List<(string Piece, WorldPosition At, long Until)> _marks = [];
+    private readonly List<long> _onFoes = [];   // when each piece on a struck foe is over
     private long _tidied;
     // what stays only while something else does (a zone's looping pieces, a beam's line): each step it follows, or it is over
     private readonly List<Staying> _staying = [];
@@ -163,6 +168,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         _last.Clear();
         _bolts.Clear();
         _marks.Clear();
+        _onFoes.Clear();
     }
 
     private void Tidy()
@@ -464,6 +470,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         {
             var part = spell.Hit[i];
             if (!Fresh(("hit", spell.Name, i, delivery, target), part.Every > 0 ? part.Every - 1 : DedupMs)) continue;
+            if (!Room(part, spell, part.At + waited)) continue;
             var on = part.Low || part.Flat ? struck : Plus(struck, new Vector3(0, Body, 0));
             After(part.At + waited, caster, () => Stand(spell, caster, part, on, yaw));
         }
@@ -472,8 +479,17 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         {
             var part = spell.Wear[i];
             if (!Fresh(("wear", spell.Name, i, target, EntityId.None), Held(part, spell).TotalMilliseconds - DedupMs)) continue;
-            Worn(spell, caster, target, part);
+            if (Room(part, spell, part.At)) Worn(spell, caster, target, part);
         }
+    }
+
+    /// <summary>Whether one more piece may go on a struck foe; it is counted until it is over.</summary>
+    private bool Room(LookPart part, LookSpell spell, int wait)
+    {
+        _onFoes.RemoveAll(end => end <= Now);
+        if (_onFoes.Count >= MostOnFoes) return false;
+        _onFoes.Add(Now + wait + (long)Held(part, spell).TotalMilliseconds);
+        return true;
     }
 
     /// <summary>Marks a zone leaves along its way (Flaming Sphere's fire). The game tells a mod of the zone only as it strikes, so the trail

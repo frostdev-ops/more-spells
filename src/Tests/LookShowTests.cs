@@ -112,14 +112,18 @@ internal sealed class LookShowTests
         Run(show, world, 1000);
         var spikes = world.Plays.Where(p => p.Piece == "ground-spikes").ToList();
         Assert.Equal(3, spikes.Count, "three rows of spikes");
-        foreach (var (row, at, ahead) in new[] { (spikes[0], 90, 2.0), (spikes[1], 190, 4.6), (spikes[2], 310, 8.0) })
+        // the designers tune the rows: where and when each one is comes from the spell's own data. Facing +x, a part's "side" is toward -z.
+        var rows = Spell("cone-of-cold").Place.Where(p => p.Piece == "ground-spikes").OrderBy(p => p.At).ToList();
+        foreach (var (row, part) in spikes.Zip(rows))
         {
-            Assert.True(row.At >= at && row.At <= at + 20, $"at {at} ms, not {row.At}");
-            Assert.True(Near(row.Where, 100 + ahead, 0, 100), $"{ahead} m ahead toward +x, on the ground: {row.Where}");
+            Assert.True(row.At >= part.At && row.At <= part.At + 20, $"at {part.At} ms, not {row.At}");
+            Assert.True(Near(row.Where, 100 + part.Ahead, 0, 100 - part.Side), $"{part.Ahead} m ahead toward +x, on the ground: {row.Where}");
             Assert.True(Vector3.Transform(Vector3.UnitZ, row.Turn).X > 0.99f, "turned with the caster");
         }
+        Assert.True(rows[0].Ahead < rows[1].Ahead && rows[1].Ahead < rows[2].Ahead, "one row behind the other");
         var frost = world.Plays.Single(p => p.Piece == "ground-frost");
-        Assert.True(frost.At >= 160 && Near(frost.Where, 105, 0, 100), "the frost 5 m ahead at 160 ms");
+        var rime = Spell("cone-of-cold").Place.Single(p => p.Piece == "ground-frost");
+        Assert.True(frost.At >= rime.At && Near(frost.Where, 100 + rime.Ahead, 0, 100 - rime.Side), "the frost on the ground, ahead, when its time comes");
         Assert.True(world.Plays.All(p => p.Piece is "ground-spikes" or "ground-frost"), "the breath, the cast and the hit are the blocks'");
         Assert.Equal(1, world.Kicks.Count, "one kick, at the cast");
     }
@@ -562,6 +566,29 @@ internal sealed class LookShowTests
         Run(stuck, there, 600);
         Assert.True(there.Holds.Count >= 2 && there.Holds[^1].Play.Where.X > 100.5 && there.Holds.Take(there.Holds.Count - 1).All(h => h.Stopped != null),
             "where an effect cannot be moved it is played again where the zone is, one at a time");
+    }
+
+    [KilnTest]
+    public void Pieces_on_struck_foes_have_a_ceiling_and_room_again_after()
+    {
+        var (show, world) = Stage();
+        var spell = Words.Spells["resurrection"] with { Name = "crowd", Delivery = "around", Land = [] };
+        var next = 1000;
+        void Strike(int foes)
+        {
+            for (var i = 0; i < foes; i++)
+            {
+                var foe = new EntityId((uint)next++);
+                world.Bodies[foe] = new WorldPosition(105, 0, 100 + i * 0.1);
+                show.Impact(spell, LookImpact.Hit, Caster, Bolt, foe, default);
+            }
+            Run(show, world, 2500);
+        }
+        Strike(150);
+        Assert.Equal(LookShow.MostOnFoes, world.Plays.Count, "no more pieces on foes than the ceiling");
+        Run(show, world, 1000);
+        Strike(10);
+        Assert.Equal(LookShow.MostOnFoes + 10, world.Plays.Count, "and room again once those are over");
     }
 
     [KilnTest]
