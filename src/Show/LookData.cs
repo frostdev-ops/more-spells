@@ -15,24 +15,28 @@ internal sealed record LookClass(float Kick, float Lens, float KickSeconds, floa
 }
 
 /// <summary>One line of a recipe the show plays. At, Every and For are milliseconds; Seconds is how long one play is seen (0: the piece
-/// loops); Low: it stands on the ground under the place.</summary>
+/// loops); Low: it stands on the ground under the place. Side: metres to the right of the way the spell looks. Nth: only for that blow of
+/// several (a meteor), 0 for all. Moves: it travels with a zone that travels, from <c>Ahead</c> metres in front at <c>Speed</c> m/s.</summary>
 internal sealed record LookPart(string Piece, string? Tint = null, float? Size = null, float? Speed = null, float? Brightness = null, float? Count = null,
     float Up = 0, float Ahead = 0, int At = 0, int Every = 0, int For = 0, float Yaw = 0, float Pitch = 0, float Long = 0, float Seconds = 0,
-    float Radius = 0, bool Low = false)
+    float Radius = 0, bool Low = false, float Side = 0, int Nth = 0, (float Speed, float Ahead)? Moves = null)
 {
     /// <summary>A mark that lies flat on the ground: a second one on the same spot adds nothing.</summary>
     internal bool Flat => Piece.StartsWith("ground-", StringComparison.Ordinal);
     /// <summary>A line piece: it is 10 m long at scale 1, and its size is its thickness.</summary>
     internal bool Line => Piece.StartsWith("beam-", StringComparison.Ordinal);
     /// <summary>Nothing about it says where it stands: a piece in the hand follows the hand.</summary>
-    internal bool Unmoved => Up == 0 && Ahead == 0 && Yaw == 0 && Pitch == 0;
+    internal bool Unmoved => Up == 0 && Ahead == 0 && Side == 0 && Yaw == 0 && Pitch == 0;
 }
 
 /// <summary>A spell that wears the library's look.</summary>
 internal sealed record LookSpell(string Name, string Class, string Tint, string Delivery)
 {
     internal string? Kick { get; init; }
-    internal int Blow { get; init; }
+    /// <summary>When the kick comes, milliseconds after the release: each of them (Earthquake's three shocks).</summary>
+    internal IReadOnlyList<int> Blows { get; init; } = [0];
+    /// <summary>Today's looks that stay beside the new ones, by VFX block name.</summary>
+    internal IReadOnlyList<string> Keep { get; init; } = [];
     internal float Seconds { get; init; }
     internal float Aim { get; init; }
     internal float Ahead { get; init; }
@@ -110,7 +114,10 @@ internal sealed class LookData
             spells[entry.Name] = new LookSpell(entry.Name, s.GetProperty("class").GetString()!, S(s, "tint") ?? "#ffffff", S(s, "delivery") ?? "self")
             {
                 Kick = S(s, "kick"),
-                Blow = (int)F(s, "blow"),
+                Blows = s.TryGetProperty("blow", out var blow)
+                    ? blow.ValueKind == JsonValueKind.Array ? [.. blow.EnumerateArray().Select(b => (int)b.GetSingle())] : [(int)blow.GetSingle()]
+                    : [0],
+                Keep = s.TryGetProperty("keep", out var keep) ? [.. keep.EnumerateArray().Select(k => k.GetString()!)] : [],
                 Seconds = F(s, "seconds"),
                 Aim = F(s, "aim"),
                 Ahead = F(s, "ahead"),
@@ -131,7 +138,8 @@ internal sealed class LookData
 
     private static LookPart Part(JsonElement p) => new(p.GetProperty("piece").GetString()!, S(p, "tint"), N(p, "size"), N(p, "speed"), N(p, "brightness"),
         N(p, "count"), F(p, "up"), F(p, "ahead"), (int)F(p, "at"), (int)F(p, "every"), (int)F(p, "for"), F(p, "yaw"), F(p, "pitch"), F(p, "long"),
-        F(p, "seconds"), F(p, "radius"), p.TryGetProperty("low", out var low) && low.GetBoolean());
+        F(p, "seconds"), F(p, "radius"), p.TryGetProperty("low", out var low) && low.GetBoolean(), F(p, "side"), (int)F(p, "nth"),
+        p.TryGetProperty("moves", out var moves) ? (F(moves, "speed"), F(moves, "ahead")) : null);
 
     private static float F(JsonElement e, string name, float missing = 0) => e.TryGetProperty(name, out var v) ? v.GetSingle() : missing;
     private static float? N(JsonElement e, string name) => e.TryGetProperty(name, out var v) ? v.GetSingle() : null;

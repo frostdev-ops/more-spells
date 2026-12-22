@@ -142,6 +142,7 @@ public static class DamageSpells
     /// <summary>Tick thread: the ray's pieces, from the caster's staff height to <paramref name="end"/>; once a cast.</summary>
     private static void DrawRay(EntityId caster, Vector3 end)
     {
+        if (Traced(LookData.Mine, "disintegrate", "disintegrate-ray")) return;
         try
         {
             var now = Now;
@@ -167,15 +168,19 @@ public static class DamageSpells
     [ImpactNative("ThornTether")]
     public static bool ThornTether(EntityId caster, EntityId target)
     {
-        if (!caster.IsNone && !target.IsNone)
+        if (!caster.IsNone && !target.IsNone && !Traced(LookData.Mine, "thorn-lash", "thorn-tether"))
             _scheduler?.Post(() => DrawContact(caster, Vine, target, default, 20));
         return true;
     }
 
+    /// <summary>A spell whose new look draws its own line is left to it (src/Show); today's trail would be a second one.</summary>
+    internal static bool Traced(LookData looks, string spell, string today) =>
+        looks.Spells.TryGetValue(spell, out var look) && look.Trace.Count > 0 && !look.Keep.Contains(today);
+
     [ImpactNative("LightningTrace")]
     public static bool LightningTrace(EntityId caster, Vector3 position)
     {
-        if (!caster.IsNone)
+        if (!caster.IsNone && !Traced(LookData.Mine, "lightning-bolt", "lightning-trace"))
             _scheduler?.Post(() => DrawContact(caster, Arc, default, position, 30));
         return true;
     }
@@ -185,7 +190,7 @@ public static class DamageSpells
     [ImpactNative("FrostTrace")]
     public static bool FrostTrace(EntityId caster, Vector3 position)
     {
-        if (!caster.IsNone)
+        if (!caster.IsNone && !Traced(LookData.Mine, "ray-of-frost", "ray-of-frost-trace"))
             _scheduler?.Post(() => DrawContact(caster, FrostRay, default, position, 47));
         return true;
     }

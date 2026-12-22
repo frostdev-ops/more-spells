@@ -73,8 +73,12 @@ internal static class SpellVisuals
         var files = Directory.EnumerateFiles("blocks", "*.json").Select(Read).ToArray();
         var spells = files.SelectMany(f => Entries(f, "spells")).ToDictionary(e => e.Name, e => e.Value.GetProperty("delivery"));
         var fx = files.SelectMany(f => Entries(f, "vfx")).ToDictionary(e => e.Name, e => e.Value.GetProperty("particles"));
+        // a spell that wears the library's look (looks/on.json) is checked against its recipe by tools/looks-blocks.py instead
+        var library = JsonSerializer.Deserialize<JsonElement>(File.ReadAllText("looks/on.json")).GetProperty("spells")
+            .EnumerateArray().Select(s => s.GetString()).ToHashSet();
         foreach (var name in new[] { "burning-hands", "gust-of-wind", "prismatic-spray", "ice-storm", "void-hunger", "spike-growth" })
         {
+            if (library.Contains(name)) continue;
             var spell = spells[name];
             var vfx = spell.GetProperty("vfx");
             var look = fx[(vfx.ValueKind == JsonValueKind.String ? vfx : vfx.GetProperty("name")).GetString()];

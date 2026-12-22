@@ -241,4 +241,143 @@ internal sealed class LookShowTests
         var hand = LookShow.Hand(default, 0);
         Assert.True(Near(hand, 0.38, 1.25, 0.45), $"the caster's hand: {hand}");
     }
+
+    // ------------------------------------------------------------------------------------------------ made-up recipes -----
+    // Each new word of a recipe on a small made-up show.json, so these hold whatever the designers change.
+
+    private static readonly LookData Words = LookData.Parse("""
+    { "classes": { "event": { "kick": 0.16, "lens": 6, "kickSeconds": 0.6, "tint": 0.3, "tintSeconds": 0.9, "near": 15, "far": 70 } },
+      "spells": {
+        "meteor-swarm": { "class": "event", "delivery": "self", "kick": "cast",
+          "fly": [ { "piece": "orb-sun", "size": 1.6 }, { "piece": "blast-fire", "nth": 2 } ],
+          "land": [ { "piece": "blast-fire", "seconds": 1, "low": true }, { "piece": "ground-scorch", "nth": 2, "seconds": 6, "low": true } ] },
+        "earthquake": { "class": "event", "delivery": "around", "kick": "cast", "blow": [0, 400, 800] },
+        "cloudkill": { "class": "event", "delivery": "zone", "seconds": 6,
+          "place": [ { "piece": "volume-gas", "seconds": 2, "moves": { "speed": 1, "ahead": 4 } } ] },
+        "wall-of-fire": { "class": "event", "delivery": "zone", "seconds": 2,
+          "place": [ { "piece": "volume-flame", "side": -3, "ahead": 5, "seconds": 1 } ] },
+        "resurrection": { "class": "event", "delivery": "self", "kick": "cast", "blow": 1900,
+          "place": [ { "piece": "sigil", "seconds": 3, "low": true }, { "piece": "wave-light", "at": 1900, "seconds": 1, "low": true } ],
+          "hit": [ { "piece": "heal-bloom", "at": 1900, "seconds": 1 } ] },
+        "thunder-strike": { "class": "event", "delivery": "self",
+          "hit": [ { "piece": "beam-bolt", "pitch": 78, "long": 3.4, "up": -0.9, "seconds": 0.5 } ] },
+        "mage-armor": { "class": "event", "worn": { "mage-armor-ward": [ { "piece": "shell-ward", "tint": "#88aaff" } ] } },
+        "spirit-guardians": { "class": "event", "keep": [ "spirit-halo" ], "worn": { "spirit-guardians-aura": [ { "piece": "aura-motes" } ] } },
+        "haste": { "class": "event", "worn": { "haste-quickened": [ { "piece": "aura-wind" }, { "piece": "aura-motes" } ] } },
+        "light": { "class": "event", "worn": { "light-orb": [ { "piece": "orb-sun", "size": 0.2 } ] } },
+        "ray-of-frost": { "class": "event", "delivery": "projectile", "trace": [ { "piece": "beam-lattice" } ] },
+        "thorn-lash": { "class": "event", "delivery": "projectile" },
+        "hold-person": { "class": "event", "delivery": "projectile" }
+      } }
+    """);
+
+    [KilnTest]
+    public void A_swarm_kicks_and_lands_each_meteor_with_that_blows_own_pieces()
+    {
+        var (show, world) = Stage();
+        var swarm = Words.Spells["meteor-swarm"];
+        world.AimAt = new WorldPosition(120, 0, 100);
+        show.Cast(swarm, Caster, Vector3.UnitX);
+        show.Impact(swarm, LookImpact.Hit, Caster, Zone, Foe, default);   // its own code says where it lands, not the game
+        Run(show, world, 500);
+        Assert.Equal(0, world.Kicks.Count, "no kick as it is cast");
+        Assert.Equal(0, world.Plays.Count);
+
+        show.Landed(swarm, Caster, new WorldPosition(120, 0, 100), 0);
+        Run(show, world, 100);
+        Assert.Equal(1, world.Plays.Count, "the first meteor: the blast alone");
+        show.Landed(swarm, Caster, new WorldPosition(124, 0, 100), 1);
+        Run(show, world, 100);
+        Assert.Equal(1, world.Plays.Count(p => p.Piece == "ground-scorch"), "the second has its mark too");
+        Assert.Equal(2, world.Kicks.Count, "a kick each landing");
+
+        Assert.Equal(1, GreaterEvocation.MeteorHeads(swarm, 0).Length);
+        Assert.Equal(2, GreaterEvocation.MeteorHeads(swarm, 1).Length);
+        Assert.Equal(1, GreaterEvocation.MeteorHeads(swarm, 2).Length, "after the highest number named, from the first again");
+        Assert.Equal(GreaterEvocation.MeteorFall, GreaterEvocation.MeteorHeads(null, 0)[0].Id, "off the list: today's");
+    }
+
+    [KilnTest]
+    public void A_quake_kicks_at_each_of_its_blows()
+    {
+        var (show, world) = Stage();
+        show.Cast(Words.Spells["earthquake"], Caster, Vector3.UnitX);
+        Run(show, world, 1000);
+        Assert.Equal(3, world.Kicks.Count);
+        Assert.True(world.Kicks[1].At is >= 400 and <= 420 && world.Kicks[2].At is >= 800 and <= 820, "at 0, 400 and 800 ms");
+    }
+
+    [KilnTest]
+    public void A_cloud_that_travels_is_played_again_where_it_has_got_to_and_a_piece_to_the_side_stands_there()
+    {
+        var (show, world) = Stage();
+        show.Cast(Words.Spells["cloudkill"], Caster, Vector3.UnitX);
+        Run(show, world, 8000);
+        Assert.Equal(5, world.Plays.Count, "every 1.4 s while the cloud lasts");
+        foreach (var play in world.Plays)
+            Assert.True(Math.Abs(play.Where.X - (104 + play.At / 1000.0)) < 0.1 && play.Where.Y == 0, $"4 m ahead and 1 m/s on: {play.Where} at {play.At}");
+
+        world.Plays.Clear();
+        show.Cast(Words.Spells["wall-of-fire"], Caster, Vector3.UnitX);
+        Run(show, world, 100);
+        var wall = world.Plays.Single();
+        Assert.True(Near(wall.Where, 105, 0, 103), $"5 m ahead and 3 to the left: {wall.Where}");
+        Assert.True(Vector3.Transform(Vector3.UnitZ, wall.Turn).X > 0.99f, "not turned by being to a side");
+    }
+
+    [KilnTest]
+    public void Resurrections_look_is_where_the_ally_gets_up()
+    {
+        var (show, world) = Stage();
+        var spell = Words.Spells["resurrection"];
+        show.Cast(spell, Caster, Vector3.UnitX);
+        Run(show, world, 2500);
+        Assert.Equal(0, world.Plays.Count, "nothing at the caster; a spell that finds nobody shows nothing");
+        Assert.Equal(0, world.Kicks.Count);
+
+        world.Now = 0;
+        show.Raised(spell, Caster, Foe);
+        Run(show, world, 2500);
+        Assert.True(world.Plays.All(p => Math.Abs(p.Where.X - 110) < 0.01), "all of it at the ally");
+        var bloom = world.Plays.Single(p => p.Piece == "heal-bloom");
+        Assert.True(bloom.At >= 1900 && Math.Abs(bloom.Where.Y - LookShow.Body) < 0.01, "on them as they return");
+        Assert.Equal(1, world.Kicks.Count);
+        Assert.True(world.Kicks[0].At is >= 1900 and <= 1920);
+    }
+
+    [KilnTest]
+    public void A_blow_struck_with_the_status_on_brings_the_pieces_no_block_can()
+    {
+        var (show, world) = Stage();
+        var spell = Words.Spells["thunder-strike"];
+        show.Struck(spell, Caster, Foe);
+        show.Struck(spell, Caster, Foe);
+        Run(show, world, 100);
+        var bolt = world.Plays.Single();
+        Assert.True(Near(bolt.Where, 110, 0.15, 100), $"rising from the foe's feet: {bolt.Where}");
+        Assert.True(Math.Abs(bolt.Scale - 0.34f) < 0.001f);
+    }
+
+    [KilnTest]
+    public void What_the_code_draws_today_gives_way_spell_by_spell()
+    {
+        var worn = CharacterEffects.Worn(Words);
+        var mage = worn.Single(l => l.Status == "mage-armor-ward");
+        Assert.True(mage.Fx == "kit-shell-ward" && mage.Height == LookShow.WornHeight && mage.Params != null, "the recipe's piece in place of the ward");
+        Assert.Equal("ward-mage", mage.Today);
+        var spirits = worn.Where(l => l.Status == "spirit-guardians-aura").Select(l => l.Fx).ToList();
+        Assert.True(spirits.SequenceEqual(new[] { "spirit-halo", "kit-aura-motes" }), "what the recipe keeps, and what it adds");
+        var haste = worn.Where(l => l.Status == "haste-quickened").ToList();
+        Assert.True(haste.Count == 2 && haste.All(l => CharacterEffects.MovementPriority(l.Today) == 2), "both ranked as today's boots");
+        var light = worn.Single(l => l.Status == "light-orb");
+        Assert.True(light.Anchor == Slot.Head && light.At.Local.X > 0.4f, "a light stays beside the head");
+        Assert.Equal("ward-flight", worn.Single(l => l.Status == "fly-flight").Fx, "a spell off the list keeps today's");
+        Assert.Equal(CharacterEffects.Looks.Length, CharacterEffects.Worn(LookData.None).Count);
+
+        Assert.True(DamageSpells.Traced(Words, "ray-of-frost", "ray-of-frost-trace"));
+        Assert.True(!DamageSpells.Traced(Words, "thorn-lash", "thorn-tether"), "a recipe with no line of its own keeps the tether");
+        Assert.True(!DamageSpells.Traced(Words, "lightning-bolt", "lightning-trace"), "off the list");
+        Assert.True(HoldBindings.Worn(Words));
+        Assert.True(!HoldBindings.Worn(LookData.None));
+    }
 }

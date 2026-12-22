@@ -73,13 +73,13 @@ public sealed class WardHudTests
             await Abilities.ApplyBuff(target, armor.Guid, null, target);
             await Abilities.ApplyBuff(target, ward.Guid, null, target);
             await Abilities.ApplyBuff(target, armor.Guid, null, target);
-            await t.Until(() => looks.VisibleOn(target).Select(l => l.Fx).Order()
+            await t.Until(() => looks.VisibleOn(target).Select(l => l.Today).Distinct().Order()
                 .SequenceEqual(new[] { "ward-elements", "ward-mage" }), TimeSpan.FromSeconds(3), "two distinct ward attachments");
             await Abilities.ApplyBuff(target, veil.Guid, null, target);
             await t.Until(() => !looks.VisibleOn(target).Any(), TimeSpan.FromSeconds(2), "veil suppresses other attachments");
             Assert.True((await Abilities.RemoveBuff(target, ward.Guid)).Ok);
             Assert.True((await Abilities.RemoveBuff(target, veil.Guid)).Ok);
-            await t.Until(() => looks.VisibleOn(target).Select(l => l.Fx).SequenceEqual(new[] { "ward-mage" }),
+            await t.Until(() => looks.VisibleOn(target).Select(l => l.Today).Distinct().SequenceEqual(new[] { "ward-mage" }),
                 TimeSpan.FromSeconds(2), "only active armor returns");
         }
         finally { Spawn.Destroy(target); }
@@ -103,7 +103,7 @@ public sealed class WardHudTests
             Assert.True(Ui.ShieldBars.TryGet(target, out var pool, out var tint) && pool == 30 && WardHud.IsWard(tint.Rgba),
                 "the HUD gets the real pool and recognizes its tint");
             var looks = new CharacterEffects.Bindings();
-            Assert.True(looks.VisibleOn(target).Any(l => l.Fx == "ward-life"), "a live shield displays its aura");
+            Assert.True(looks.VisibleOn(target).Any(l => l.Today == "ward-life"), "a live shield displays its aura");
             Assert.InRange(Combat.HealingReceivedOf(target), baseline - 0.501, baseline - 0.499, "Withered halves ordinary healing");
             _ = await Abilities.RemoveBuff(target, shield.Guid);
             _ = await Abilities.RemoveBuff(target, cold.Guid);

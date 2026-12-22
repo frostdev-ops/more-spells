@@ -80,8 +80,12 @@ public static class HoldBindings
         }
     }
 
+    /// <summary>Hold Person with its new look: the status block carries what is worn, so nothing is tied on from here.</summary>
+    internal static bool Worn(LookData looks) => looks.Spells.TryGetValue("hold-person", out var look) && !look.Keep.Contains("hold-bonds");
+
     private static void Encase(EntityId who)
     {
+        if (Worn(LookData.Mine)) return;
         var now = Environment.TickCount64;
         if (Active.TryGetValue(who, out var play))
         {

@@ -88,7 +88,7 @@ public sealed class SpiritGuardianTests
                 "first spirit pulse places Hindered on a nearby enemy");
             await t.Ticks(4);
             var looks = new CharacterEffects.Bindings();
-            Assert.True(looks.VisibleOn(holder).Any(l => l.Fx == "spirit-halo"), "the cast starts the orbit");
+            Assert.True(looks.VisibleOn(holder).Any(l => l.Today == "spirit-halo"), "the cast starts the orbit");
             var first = Assert.NotNull(enemy.Inspect()).Health;
             Assert.True(first < before, "the pulse reduced enemy health");
             Assert.Equal(own, Assert.NotNull(caster.Inspect()).Health);

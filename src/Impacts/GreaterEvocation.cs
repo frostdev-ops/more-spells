@@ -474,7 +474,7 @@ public static class GreaterEvocation
                     if (!Here(caster)) break;
                 }
                 var (dx, dz) = RingSpot(i, count, turn);
-                falling.Add(MeteorAsync(caster, Landing(centre, dx, dz), side, damage));
+                falling.Add(MeteorAsync(caster, Landing(centre, dx, dz), side, damage, i));
             }
             await Task.WhenAll(falling);
         }
@@ -494,15 +494,27 @@ public static class GreaterEvocation
 
     /// <summary>Tick thread. One meteor: it falls for <see cref="MeteorFallMs"/>, then lands on <paramref name="spot"/> (its blast and
     /// Burning) if its caster is still here. The looks never stop the meteor: a VFX that can't play leaves it to land unseen.</summary>
-    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage)
+    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage, int blow)
     {
+        var look = LookGame.Spell("meteor-swarm");
         var start = new WorldPosition(spot.X + side.X * FallSide, spot.Y + FallHeight, spot.Z + side.Z * FallSide);
         var back = Vector3.Normalize(new Vector3((float)(start.X - spot.X), (float)(start.Y - spot.Y), (float)(start.Z - spot.Z)));
         var turned = UpTo(back);
-        VfxHandle? fall = null;
+        var heads = MeteorHeads(look, blow);
+        var fall = new List<VfxHandle>();
+        void Throw(WorldPosition from, TimeSpan lifetime)
+        {
+            foreach (var (id, parameters) in heads)
+                if (Look(() => (VfxHandle?)Vfx.PlayAt(id, from, turned, parameters: parameters, lifetime: lifetime)) is { } thrown) fall.Add(thrown);
+        }
+        void Out(bool now)
+        {
+            foreach (var head in fall) Look(() => { Vfx.Stop(head, immediate: now); return true; });
+            fall.Clear();
+        }
         var moves = Look(() => Vfx.Available && Vfx.MoveAvailable);
         var streak = !moves && Look(() => Vfx.Available);
-        if (moves) fall = Look(() => (VfxHandle?)Vfx.PlayAt(MeteorFall, start, turned, lifetime: TimeSpan.FromSeconds(3)));
+        if (moves) Throw(start, TimeSpan.FromSeconds(3));
         try
         {
             var scheduler = _scheduler ?? throw new OperationCanceledException();
@@ -513,24 +525,26 @@ public static class GreaterEvocation
                 if (!Here(caster)) return;   // a meteor in the air goes out with its caster (finally stops it)
                 var t = (Environment.TickCount64 - t0) / (double)MeteorFallMs;
                 if (t >= 1) break;
-                if (moves && fall is { } h)
+                if (moves && fall.Count > 0)
                 {
                     var f = t * t * 0.4 + t * 0.6;   // a little faster as it comes down
                     var at = new WorldPosition(start.X + (spot.X - start.X) * f, start.Y + (spot.Y - start.Y) * f, start.Z + (spot.Z - start.Z) * f);
                     // a move refused (the effect gone, moves switched off) leaves the head where it is; it goes out at the landing
-                    if (Look(() => Vfx.Move(h, at)) is VfxMoveResult.NotFound or VfxMoveResult.Unavailable or VfxMoveResult.Invalid) moves = false;
+                    foreach (var h in fall)
+                        if (Look(() => Vfx.Move(h, at)) is VfxMoveResult.NotFound or VfxMoveResult.Unavailable or VfxMoveResult.Invalid) moves = false;
                 }
                 else if (streak && Environment.TickCount64 - t0 >= MeteorFallMs - StreakMs)
                 {
                     // no moves: the head and its trail flash in, just above the spot, for the last moments of the fall
                     streak = false;
                     var above = new WorldPosition(spot.X + back.X * StreakHeight, spot.Y + back.Y * StreakHeight, spot.Z + back.Z * StreakHeight);
-                    fall = Look(() => (VfxHandle?)Vfx.PlayAt(MeteorFall, above, turned, lifetime: TimeSpan.FromSeconds(1)));
+                    Throw(above, TimeSpan.FromSeconds(1));
                 }
             }
             // it lands: the head goes out, the impact plays, and the blast (with the Fireball's burst and sound) hits the same step
-            if (fall is { } landed) { Look(() => { Vfx.Stop(landed); return true; }); fall = null; }
-            if (Look(() => Vfx.Available))
+            Out(now: false);
+            if (look is { Land.Count: > 0 } && LookGame.Show is { } show) show.Landed(look, caster, spot, blow);
+            else if (Look(() => Vfx.Available))
                 Look(() => (VfxHandle?)Vfx.PlayAt(MeteorImpact, new WorldPosition(spot.X, spot.Y + ImpactLift, spot.Z), lifetime: TimeSpan.FromSeconds(4)));
             var result = await Explosions.Explode(spot, new ExplosionSpec
             {
@@ -552,9 +566,15 @@ public static class GreaterEvocation
         }
         finally
         {
-            if (fall is { } left) Look(() => { Vfx.Stop(left, immediate: true); return true; });
+            Out(now: true);
         }
     }
+
+    /// <summary>What falls as meteor <paramref name="blow"/> (0 the first): the recipe's pieces where the spell wears the new look, else
+    /// today's.</summary>
+    internal static (VfxId Id, VfxParams? Params)[] MeteorHeads(LookSpell? look, int blow) => look is { Fly.Count: > 0 }
+        ? [.. LookShow.Nth(look.Fly, blow).Select(part => (GameLookWorld.Id(part.Piece), GameLookWorld.Params(part)))]
+        : [(MeteorFall, null)];
 
     /// <summary>Tick thread. The side a swarm's meteors come from (a level unit vector): across the caster's view of the aim point, a third
     /// of a turn from straight behind them, so the meteors cross the screen instead of coming over their head or from behind the target.</summary>

@@ -128,6 +128,12 @@ internal sealed class LookShow(ILookWorld world)
                     return true;
                 });
 
+        if (Raises(spell)) return;   // where the allies get up, not here (Raised)
+
+        // a spell on the caster alone: what it leaves worn (and no block or code of a status attaches) is on them
+        if (spell.Delivery == "self" && !stream)
+            foreach (var part in spell.Wear) Worn(spell, caster, caster, part);
+
         // where the spell happens: the aimed place, else at the caster
         WorldPosition? there = spell.Aim > 0 ? world.Aim(caster, spell.Aim) : feet;
         if (there is not { } anchor) return;
@@ -139,9 +145,90 @@ internal sealed class LookShow(ILookWorld world)
             if (!Fresh(("place", spell.Name, i, caster, EntityId.None), stream ? 800 * Math.Max(part.Seconds, 1) : 0)) continue;
             // out of a cone comes from the hand; what stands on the ground stands at the feet
             var from = spell.Delivery == "cone" && !part.Low && !part.Flat ? Hand(feet, yaw) : anchor;
-            foreach (var at in Times(part, spell.Seconds)) After(at, caster, () => Stand(spell, caster, part, from, yaw));
+            if (part.Moves is { } moves) Travel(spell, caster, part, moves, anchor, yaw);
+            else
+                foreach (var at in Times(part, spell.Seconds)) After(at, caster, () => Stand(spell, caster, part, from, yaw));
         }
-        if (spell.Kick == "cast" && !stream) After(spell.Blow, caster, () => { world.Kick(spell, anchor); return true; });
+        // a copy of the game's spell reports no landing to kick at, so its kick is the cast's
+        if (spell.Kick != null && (spell.Kick == "cast" || spell.Delivery == "copy") && !Drives(spell) && !stream)
+            foreach (var blow in spell.Blows) After(blow, caster, () => { world.Kick(spell, anchor); return true; });
+    }
+
+    /// <summary>A piece that goes along with a zone that travels: played again where the zone is by then, each play as the last one fades.</summary>
+    private void Travel(LookSpell spell, EntityId caster, LookPart part, (float Speed, float Ahead) moves, WorldPosition from, float yaw)
+    {
+        var step = part.Every > 0 ? part.Every : part.Seconds > 0 ? Math.Max((int)(part.Seconds * 700), 250) : 1000;
+        // a piece that loops has to be told when to stop, or every step would add one more for the whole zone
+        var one = part.Seconds > 0 ? part : part with { For = step + 250 };
+        for (var at = part.At; at < Math.Max(spell.Seconds * 1000, part.At + 1); at += step)
+        {
+            var spot = Plus(from, Forward(yaw) * (moves.Ahead + moves.Speed * at / 1000f));
+            After(at, caster, () => Stand(spell, caster, one, spot, yaw, ground: true));
+        }
+    }
+
+    // ------------------------------------------------------------------------------------ what the spells' own code flies -----
+
+    /// <summary>The spell's own code throws it from the sky (Meteor Swarm): it says when each one lands (<see cref="Landed"/>).</summary>
+    internal static bool Drives(LookSpell spell) => spell.Fly.Count > 0 && spell.Delivery != "projectile";
+    /// <summary>The spell's own code says whom it raised (<see cref="Raised"/>): its look is there, not at the caster.</summary>
+    internal static bool Raises(LookSpell spell) => spell.Name == "resurrection";
+
+    /// <summary>The parts of one blow of several: "nth" names a blow, and after the highest number named they start again from the first.</summary>
+    internal static IEnumerable<LookPart> Nth(IReadOnlyList<LookPart> parts, int i)
+    {
+        var most = 0;
+        foreach (var part in parts) most = Math.Max(most, part.Nth);
+        return parts.Where(p => p.Nth == 0 || (most > 0 && p.Nth == i % most + 1));
+    }
+
+    /// <summary>Blow <paramref name="i"/> (0 the first) of a spell its own code flies came down at <paramref name="spot"/>.</summary>
+    internal void Landed(LookSpell spell, EntityId caster, WorldPosition spot, int i)
+    {
+        var yaw = world.Feet(caster) is { } feet ? Heading(Minus(spot, feet)) ?? 0 : 0;
+        if (spell.Kick != null) After(0, caster, () => { world.Kick(spell, spot); return true; });
+        foreach (var part in Nth(spell.Land, i))
+            foreach (var at in Times(part, 0))
+                After(at, caster, () => Stand(spell, caster, part, spot, yaw));
+    }
+
+    /// <summary><paramref name="ally"/> gets up by <paramref name="caster"/>'s spell: what the recipe places and what it does to them, there.</summary>
+    internal void Raised(LookSpell spell, EntityId caster, EntityId ally)
+    {
+        if (world.Feet(ally) is not { } feet) return;
+        var yaw = world.Facing(ally) ?? 0;
+        foreach (var part in spell.Place.Concat(spell.Land))
+            After(part.At, caster, () => Stand(spell, caster, part, feet, yaw));
+        foreach (var part in spell.Hit)
+            After(part.At, caster, () => Stand(spell, caster, part, part.Low || part.Flat ? feet : Plus(feet, new Vector3(0, Body, 0)), yaw));
+        foreach (var part in spell.Wear) Worn(spell, caster, ally, part);
+        if (spell.Kick != null)
+            foreach (var blow in spell.Blows) After(blow, caster, () => { world.Kick(spell, feet); return true; });
+    }
+
+    /// <summary>A blow of <paramref name="caster"/>'s own landed on <paramref name="target"/> while a status of the spell was on: the game
+    /// reports no spell impact for it, so the status's effect says so.</summary>
+    internal void Struck(LookSpell spell, EntityId caster, EntityId target)
+    {
+        if (world.Feet(caster) is not { } feet || world.Feet(target) is not { } struck) return;
+        var yaw = Heading(Minus(struck, feet)) ?? world.Facing(caster) ?? 0;
+        for (var i = 0; i < spell.Hit.Count; i++)
+        {
+            var part = spell.Hit[i];
+            if (!Fresh(("strike", spell.Name, i, caster, target), DedupMs)) continue;
+            var on = part.Low || part.Flat ? struck : Plus(struck, new Vector3(0, Body, 0));
+            After(part.At, caster, () => Stand(spell, caster, part, on, yaw));
+        }
+    }
+
+    private void Worn(LookSpell spell, EntityId caster, EntityId wearer, LookPart part)
+    {
+        var life = Held(part, spell);
+        After(part.At, caster, () =>
+        {
+            if (world.Feet(wearer) != null) world.PlayOn(part, wearer, Slot.Root, WornHeight + part.Up, life);
+            return true;
+        });
     }
 
     /// <summary>When a part plays, in milliseconds after its moment: once, or with "every" again and again while its place lasts.</summary>
@@ -158,6 +245,7 @@ internal sealed class LookShow(ILookWorld world)
     /// <paramref name="delivery"/> is the bolt, beam or zone that did.</summary>
     internal void Impact(LookSpell spell, LookImpact kind, EntityId caster, EntityId delivery, EntityId target, WorldPosition position)
     {
+        if (Drives(spell)) return;   // its own code says where it lands
         if (world.Feet(caster) is not { } feet) return;
         WorldPosition struck = kind == LookImpact.Landed ? position
             : target.IsNone ? position : world.Feet(target) ?? position;
@@ -171,10 +259,11 @@ internal sealed class LookShow(ILookWorld world)
             else Draw(spell, caster, delivery, target, end);
         }
 
-        if ((spell.Land.Count > 0 || spell.Kick == "land") && kind is LookImpact.Landed or LookImpact.Hit
+        var shakes = spell.Kick == "land" && spell.Delivery != "copy";
+        if ((spell.Land.Count > 0 || shakes) && kind is LookImpact.Landed or LookImpact.Hit
             && Fresh(("land", spell.Name, 0, delivery, bolt ? EntityId.None : target), bolt ? BoltLandsMs : DedupMs))
         {
-            if (spell.Kick == "land") After(0, caster, () => { world.Kick(spell, struck); return true; });
+            if (shakes) After(0, caster, () => { world.Kick(spell, struck); return true; });
             foreach (var part in spell.Land)
                 foreach (var at in Times(part, 0))
                     After(at, caster, () => Stand(spell, caster, part, struck, yaw));
@@ -194,13 +283,8 @@ internal sealed class LookShow(ILookWorld world)
         for (var i = 0; i < spell.Wear.Count; i++)
         {
             var part = spell.Wear[i];
-            var life = Held(part, spell);
-            if (!Fresh(("wear", spell.Name, i, target, EntityId.None), life.TotalMilliseconds - DedupMs)) continue;
-            After(part.At, caster, () =>
-            {
-                if (world.Feet(target) != null) world.PlayOn(part, target, Slot.Root, WornHeight + part.Up, life);
-                return true;
-            });
+            if (!Fresh(("wear", spell.Name, i, target, EntityId.None), Held(part, spell).TotalMilliseconds - DedupMs)) continue;
+            Worn(spell, caster, target, part);
         }
     }
 
@@ -248,14 +332,15 @@ internal sealed class LookShow(ILookWorld world)
     // ------------------------------------------------------------------------------------------------------ playing -----
 
     /// <summary>A part at <paramref name="origin"/>, set ahead and up as it says and turned with the caster.</summary>
-    private bool Stand(LookSpell spell, EntityId caster, LookPart part, WorldPosition origin, float yaw)
+    private bool Stand(LookSpell spell, EntityId caster, LookPart part, WorldPosition origin, float yaw, bool ground = false)
     {
         var turned = yaw + part.Yaw * Degrees;
-        var at = Plus(origin, Forward(turned) * part.Ahead);
-        if (part.Low || part.Flat)
+        var at = Plus(origin, Forward(turned) * part.Ahead + Right(yaw) * part.Side);
+        // a piece set to a side has a spot of its own, on its own ground
+        if (part.Low || part.Flat || part.Side != 0 || ground)
         {
-            if (!world.Ground(Plus(at, new Vector3(0, 1.5f, 0)), GroundDown, out var ground)) return false;
-            if (ground is { } floor) at = new WorldPosition(at.X, floor.Y, at.Z);
+            if (!world.Ground(Plus(at, new Vector3(0, 1.5f, 0)), GroundDown, out var under)) return false;
+            if (under is { } floor) at = new WorldPosition(at.X, floor.Y, at.Z);
             else if (part.Flat) return true;   // a mark with no ground to lie on
         }
         at = Plus(at, new Vector3(0, part.Up, 0));
@@ -304,10 +389,11 @@ internal sealed class LookShow(ILookWorld world)
 
     internal static float? Heading(Vector3? way) => way is { } v && v.X * v.X + v.Z * v.Z > 1e-6f ? MathF.Atan2(v.X, v.Z) : null;
     internal static Vector3 Forward(float yaw) => new(MathF.Sin(yaw), 0, MathF.Cos(yaw));
+    internal static Vector3 Right(float yaw) => new(MathF.Cos(yaw), 0, -MathF.Sin(yaw));
     /// <summary>Yaw about +y, then tilted up by <paramref name="pitch"/> (radians), as tools/looks.py turns a piece.</summary>
     internal static Quaternion Turn(float yaw, float pitch) => Quaternion.CreateFromYawPitchRoll(yaw, -pitch, 0);
     internal static WorldPosition Hand(WorldPosition feet, float yaw) =>
-        Plus(feet, new Vector3(MathF.Cos(yaw), 0, -MathF.Sin(yaw)) * HandRight + new Vector3(0, HandUp, 0) + Forward(yaw) * HandAhead);
+        Plus(feet, Right(yaw) * HandRight + new Vector3(0, HandUp, 0) + Forward(yaw) * HandAhead);
     internal static WorldPosition Plus(WorldPosition p, Vector3 v) => new(p.X + v.X, p.Y + v.Y, p.Z + v.Z);
     internal static Vector3 Minus(WorldPosition a, WorldPosition b) => new((float)(a.X - b.X), (float)(a.Y - b.Y), (float)(a.Z - b.Z));
 }

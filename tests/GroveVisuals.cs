@@ -14,8 +14,11 @@ internal static class GroveVisuals
         var seconds = zone.GetProperty("seconds").GetDouble();
         var radius = zone.GetProperty("radius").GetDouble();
         var light = grove.GetProperty("light");
+        // the zone wears today's grove unless the spell is on the library's list (looks/on.json), whose pieces tools/looks-blocks.py checks
+        var library = JsonSerializer.Deserialize<JsonElement>(File.ReadAllText("looks/on.json")).GetProperty("spells")
+            .EnumerateArray().Any(s => s.GetString() == "healing-grove");
         if (light.GetProperty("lifetime").GetDouble() != seconds || light.GetProperty("radius").GetDouble() < radius ||
-            zone.GetProperty("vfx").GetProperty("name").GetString() != "mending-grove")
+            (!library && zone.GetProperty("vfx").GetProperty("name").GetString() != "mending-grove"))
             throw new InvalidDataException("Grove light must cover the zone for its whole lifetime.");
 
         // The three plant layers share a curve. An unequal wind, branch count or

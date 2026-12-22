@@ -143,6 +143,8 @@ public static class LookGame
 
     /// <summary>The running show, for code that moves its own pieces (the meteors) or ends a spell itself (Resurrection).</summary>
     internal static LookShow? Show => _show;
+    /// <summary>The look <paramref name="spell"/> wears now; null: it is off the list and keeps today's.</summary>
+    internal static LookSpell? Spell(string spell) => LookData.Mine.Spells.GetValueOrDefault(spell);
 
     /// <summary>Call once from the mod's OnLoad (both sides): <c>LookGame.Register(this);</c> A second call replaces the first.</summary>
     public static void Register(Mod mod)
@@ -194,6 +196,17 @@ public static class LookGame
             _log?.Warn($"more-spells: a spell's show stopped: {ex.Message}");
             _show?.Clear();
         }
+    }
+
+    /// <summary>The "thunder-strike-ready" statuses' effect on each blow (their onHitDealt, "run"). Always true: the blow goes on.</summary>
+    [ImpactNative("ThunderStrikeLook")]
+    public static bool ThunderStrikeLook(EntityId caster, EntityId target) => Strike("thunder-strike", caster, target);
+
+    private static bool Strike(string name, EntityId caster, EntityId target)
+    {
+        if (!caster.IsNone && !target.IsNone && Spell(name) is { Hit.Count: > 0 } spell)
+            _scheduler?.Post(() => _show?.Struck(spell, caster, target));
+        return true;
     }
 
     // ------------------------------------------------------------------------------------- job threads: read and post -----
