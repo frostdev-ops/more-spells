@@ -184,6 +184,16 @@
         }
       },
       {
+        "guid": "932c17a3-25ff-5dd4-8aee-f9875e3897d4",
+        "name": "more-spells.meteor-swarm.blast",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none"
+        }
+      },
+      {
         "guid": "1b9ad88d-5295-578a-bc7e-43df4887c396",
         "name": "more-spells.fire-breath.beam",
         "base": "Attack_Player_ShroudBeam_Follow"
