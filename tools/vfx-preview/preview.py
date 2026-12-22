@@ -2,10 +2,12 @@
 """Plays a score (which effects start when, what the camera and the screen do) and films it: see README.md in this folder.
 
   KILN_SRC=<Kiln checkout> KILN_OUT=<folder with libvfxgpu.so> python3 -I tools/vfx-preview/preview.py COOKED SCORE.json --out DIR
-      [--view NAME] [--sky day|night] [--size 1280x720] [--from S] [--to S] [--stills 0.5,1,...] [--video [--poster]] [--sheet]
+      [--view NAME[,NAME]] [--sky day|night|day,night] [--size 1280x720] [--from S] [--to S] [--stills 0.5,1,...] [--video [--poster]] [--sheet]
+      [--then SCORE.json... [options]]...
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -24,10 +26,13 @@ from stage import Stage  # noqa: E402
 
 def label(image, text):
     d = ImageDraw.Draw(image)
-    try:
-        font = ImageFont.truetype("DejaVuSansMono.ttf", max(12, image.height // 30))
-    except OSError:
-        font = ImageFont.load_default()
+    size = max(12, image.height // 30)
+    for name in ("DejaVuSansMono.ttf", "Menlo.ttc"):    # Linux, macOS
+        try:
+            font = ImageFont.truetype(name, size)
+            break
+        except OSError:
+            font = ImageFont.load_default(size)
     d.text((9, 7), text, fill=(0, 0, 0), font=font)
     d.text((8, 6), text, fill=(255, 255, 255), font=font)
     return image
@@ -42,7 +47,7 @@ def options(args=None):
     a.add_argument("cooked")
     a.add_argument("score", nargs="+", help="one score, or many: then the effects are loaded once")
     a.add_argument("--out", required=True)
-    a.add_argument("--view", default="caster")
+    a.add_argument("--view", default="caster", help="one of the score's views, or several as caster,side")
     a.add_argument("--sky", default="day", help="day, night, or both as day,night")
     a.add_argument("--size", default="1280x720")
     a.add_argument("--from", dest="first", type=float, default=0)
@@ -122,7 +127,8 @@ def film(bank, stage, name, sky, score, o):
         frame += 1
     if reel:
         reel.stdin.close()
-        reel.wait()
+        if reel.wait():
+            raise SystemExit(f"ffmpeg failed: {out / name}.mp4")
     if o.sheet and cells:
         rows = (len(cells) + o.columns - 1) // o.columns
         sheet = Image.new("RGB", (width * o.columns, height * rows))
@@ -138,22 +144,66 @@ def wanted_plays(score, o, sky=None):
     return sorted((p for p in score["plays"] if o.only in p["vfx"] and (sky is None or p.get("view") in (None, o.view, sky))), key=lambda p: p["at"])
 
 
+def rounds(argv):
+    """The options of each round of one call. `--then` starts another round on the same effects, with scores and options of its own
+    and the same COOKED folder and --out (both given in the first round)."""
+    parts = [[]]
+    for word in argv:
+        if word == "--then":
+            parts.append([])
+        else:
+            parts[-1].append(word)
+    first = options(parts[0])
+    return [first] + [options([first.cooked, *part, "--out", first.out]) for part in parts[1:]]
+
+
+def title(name, view, sky, score):
+    """What a film's files are called."""
+    return f"{name}-{view}" + ("-night" if sky == "night" else "") if view in score["views"] else f"{name}-{sky}"
+
+
+def clashes(todo):
+    """File names that two films of one call would both write: the later one would silently replace the earlier."""
+    seen, twice = set(), set()
+    for o, scores in todo:
+        kinds = [k for k, made in (("-sheet.png", o.sheet), (".mp4", o.video), (f" stills {o.stills}", not o.sheet and (o.stills or not o.video))) if made]
+        for sky in o.sky.split(","):
+            for name, score in scores.items():
+                for view in o.view.split(","):
+                    for kind in kinds:
+                        file = title(name, view, sky, score) + kind
+                        (twice if file in seen else seen).add(file)
+    return sorted(twice)
+
+
 def main():
-    o = options()
-    scores = {Path(p).stem: json.loads(Path(p).read_text()) for p in o.score}
-    Path(o.out).mkdir(parents=True, exist_ok=True)
-    bank = sim.Bank(o.cooked)
-    bank.start(sorted({p["vfx"] for s in scores.values() for p in wanted_plays(s, o)}))
-    stage = None
-    for sky in o.sky.split(","):
-        for name, score in scores.items():
-            people = [p for v in score["views"].values() for p in ([v["person"]] if v.get("person") else []) + v.get("people", [])]
-            if stage is None:
-                stage = Stage(*map(int, o.size.split("x")), sky, score.get("centre", [0, 0, 0]), people)
-                stage.textures(bank)
-            else:
-                stage.set(sky, score.get("centre", [0, 0, 0]), people)
-            film(bank, stage, f"{name}-{o.view}" + ("-night" if sky == "night" else "") if o.view in score["views"] else f"{name}-{sky}", sky, score, o)
+    todo = [(o, {Path(p).stem: json.loads(Path(p).read_text()) for p in o.score}) for o in rounds(sys.argv[1:])]
+    if twice := clashes(todo):
+        raise SystemExit(f"two films would write the same file: {', '.join(twice[:8])}. Give them calls with their own --out.")
+    first = todo[0][0]
+    Path(first.out).mkdir(parents=True, exist_ok=True)
+    bank = sim.Bank(first.cooked)
+    bank.start(sorted({p["vfx"] for o, scores in todo for s in scores.values() for p in wanted_plays(s, o)}))
+    stages = {}     # one per picture size
+    for o, scores in todo:
+        views = o.view.split(",")
+        for sky in o.sky.split(","):
+            for name, score in scores.items():
+                people = [p for v in score["views"].values() for p in ([v["person"]] if v.get("person") else []) + v.get("people", [])]
+                stage = stages.get(o.size)
+                if stage is None:
+                    stage = stages[o.size] = Stage(*map(int, o.size.split("x")), sky, score.get("centre", [0, 0, 0]), people)
+                    stage.textures(bank)
+                else:
+                    stage.set(sky, score.get("centre", [0, 0, 0]), people)
+                for view in views:
+                    o.view = view
+                    film(bank, stage, title(name, view, sky, score), sky, score, o)
+    if os.environ.get("KILN_VFX_VALIDATE"):     # the Khronos layer's findings (1: with synchronization checks)
+        found = bank.gpu.validation()
+        print(f"validation findings: {len(found)}")
+        for f in found:
+            print(f"  {f['severity']} x{f['count']} {f['id']}: {f['message'][:900]}")
 
 
 if __name__ == "__main__":

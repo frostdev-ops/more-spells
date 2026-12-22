@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: MIT
-"""GLSL of the preview stage: a stand-in landscape, the game's particle records, bloom, and kiln.screen's own maths."""
+"""Vulkan GLSL of the preview stage: a stand-in landscape, the game's particle records, bloom, and kiln.screen's own maths.
+
+Set 0 holds everything; a program's bindings are numbered in the order stage.py lays them out. The viewport is upside down, so clip
+space has y up; row 0 of every target is the top of the picture, and a screen pass's uv starts there too."""
 
 COMMON = """#version 460
-#extension GL_ARB_bindless_texture : require
-layout(std140, binding = 0) uniform Frame {
+layout(std140, set = 0, binding = 0) uniform Frame {
     vec4 eye;          // xyz, w seconds
     vec4 axisX, axisY, axisZ;
     vec4 lens;         // f/aspect, f, near, aspect
@@ -60,17 +62,18 @@ vec3 lights(vec3 p, vec3 n) {
 """
 
 GROUND_VS = COMMON + """
-layout(location = 0) in vec2 grid;
-out vec3 world;
+layout(std430, set = 0, binding = 1) readonly buffer Grid { vec2 grids[]; };
+layout(location = 0) out vec3 world;
 void main() {
+    vec2 grid = grids[gl_VertexIndex];
     vec2 p = crater.xz + sign(grid) * pow(abs(grid), vec2(2.4)) * 1400.0;
     world = vec3(p.x, ground(p), p.y);
     gl_Position = project(world);
 }"""
 
 GROUND_FS = COMMON + """
-in vec3 world;
-out vec4 color;
+layout(location = 0) in vec3 world;
+layout(location = 0) out vec4 color;
 void main() {
     float e = 0.35;
     float h = ground(world.xz);
@@ -90,12 +93,14 @@ void main() {
 
 # Boxes and cones: the caster, bystanders, a hut and trees, so that size and speed can be read.
 PROP_VS = COMMON + """
-layout(location = 0) in vec3 at;
-layout(location = 1) in vec3 normal;
-layout(location = 2) in vec4 place;   // xz, yaw, on the ground (1) or absolute y
-layout(location = 3) in vec4 size;    // xyz, material
-out vec3 world; out vec3 n; flat out float material;
+layout(std430, set = 0, binding = 1) readonly buffer Mesh { float mesh[]; };     // position, normal
+layout(std430, set = 0, binding = 2) readonly buffer Places { float places[]; };
+layout(location = 0) out vec3 world; layout(location = 1) out vec3 n; layout(location = 2) flat out float material;
 void main() {
+    int v = gl_VertexIndex * 6, i = gl_InstanceIndex * 8;
+    vec3 at = vec3(mesh[v], mesh[v + 1], mesh[v + 2]), normal = vec3(mesh[v + 3], mesh[v + 4], mesh[v + 5]);
+    vec4 place = vec4(places[i], places[i + 1], places[i + 2], places[i + 3]);       // xz, yaw, on the ground (1) or absolute y
+    vec4 size = vec4(places[i + 4], places[i + 5], places[i + 6], places[i + 7]);    // xyz, material
     float c = cos(place.z), s = sin(place.z);
     vec3 p = at * size.xyz;
     p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
@@ -107,8 +112,8 @@ void main() {
 }"""
 
 PROP_FS = COMMON + """
-in vec3 world; in vec3 n; flat in float material;
-out vec4 color;
+layout(location = 0) in vec3 world; layout(location = 1) in vec3 n; layout(location = 2) flat in float material;
+layout(location = 0) out vec4 color;
 void main() {
     vec3 a = material < 0.5 ? vec3(0.03, 0.055, 0.022) : material < 1.5 ? vec3(0.07, 0.05, 0.035) : material < 2.5 ? vec3(0.32, 0.10, 0.07) : vec3(0.2, 0.17, 0.13);
     a *= 0.75 + 0.5 * fbm(world.xz * 2.0 + world.y);
@@ -118,21 +123,21 @@ void main() {
 }"""
 
 SKY_VS = COMMON + """
-out vec2 ndc;
-void main() { ndc = vec2((gl_VertexID & 1) * 4 - 1, (gl_VertexID >> 1) * 4 - 1); gl_Position = vec4(ndc, 0, 1); }"""
+layout(location = 0) out vec2 ndc;
+void main() { ndc = vec2((gl_VertexIndex & 1) * 4 - 1, (gl_VertexIndex >> 1) * 4 - 1); gl_Position = vec4(ndc, 0, 1); }"""
 SKY_FS = COMMON + """
-in vec2 ndc; out vec4 color;
+layout(location = 0) in vec2 ndc; layout(location = 0) out vec4 color;
 void main() { color = vec4(skyAt(normalize(axisX.xyz * ndc.x / lens.x + axisY.xyz * ndc.y / lens.y + axisZ.xyz)), 1); }"""
 
 # TransparentInstanceData, 176 bytes: the fields Kiln's module writes, decoded as the game's Transparent_Forward does.
 SPRITE_VS = COMMON + """
-layout(std430, binding = 1) readonly buffer Records { uint rec[]; };
-out vec2 uv; flat out int id; out float depth; out vec3 rel;
+layout(std430, set = 0, binding = 1) readonly buffer Records { uint rec[]; };
+layout(location = 0) out vec2 uv; layout(location = 1) flat out int id; layout(location = 2) out float depth; layout(location = 3) out vec3 rel;
 vec3 rot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 float f(int i) { return uintBitsToFloat(rec[id * 44 + i]); }
 void main() {
-    id = gl_InstanceID;
-    vec2 c = vec2[4](vec2(0, 0), vec2(0, 1), vec2(1, 1), vec2(1, 0))[int[6](0, 1, 2, 2, 3, 0)[gl_VertexID]];
+    id = gl_InstanceIndex;
+    vec2 c = vec2[4](vec2(0, 0), vec2(0, 1), vec2(1, 1), vec2(1, 0))[int[6](0, 1, 2, 2, 3, 0)[gl_VertexIndex]];
     vec3 local = vec3(c.x - 0.5, 0.5 - c.y, 0);
     rel = rot(vec4(f(15), f(16), f(17), f(18)), local * vec3(f(19), f(20), f(21))) + vec3(f(11), f(12), f(13));
     uv = c;
@@ -140,11 +145,13 @@ void main() {
     depth = gl_Position.w;
 }"""
 SPRITE_FS = COMMON + """
-layout(std430, binding = 1) readonly buffer Records { uint rec[]; };
-layout(std430, binding = 2) readonly buffer Handles { uvec2 handle[]; };
-layout(binding = 0) uniform sampler2D sceneDepth;
-in vec2 uv; flat in int id; in float depth; in vec3 rel;
-out vec4 color;
+#extension GL_EXT_nonuniform_qualifier : require
+layout(std430, set = 0, binding = 1) readonly buffer Records { uint rec[]; };
+layout(set = 0, binding = 2) uniform texture2D sceneDepth;
+layout(set = 0, binding = 3) uniform sampler smooth_;
+layout(set = 0, binding = 4) uniform texture2D textures[TEXTURES];
+layout(location = 0) in vec2 uv; layout(location = 1) flat in int id; layout(location = 2) in float depth; layout(location = 3) in vec3 rel;
+layout(location = 0) out vec4 color;
 float f(int i) { return uintBitsToFloat(rec[id * 44 + i]); }
 void main() {
     vec2 st = uv;
@@ -154,9 +161,9 @@ void main() {
         st = (vec2(frame % cols, frame / cols) + uv) / vec2(cols, rows);
     }
     uint image = rec[id * 44 + 6];
-    vec4 tex = image != 0u ? texture(sampler2D(handle[image]), st) : vec4(1);
+    vec4 tex = image != 0u ? texture(sampler2D(textures[nonuniformEXT(image)], smooth_), st) : vec4(1);
     float a = f(25) * tex.a;
-    float z = lens.z / max(texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).r, 1e-7);
+    float z = lens.z / max(texelFetch(sampler2D(sceneDepth, smooth_), ivec2(gl_FragCoord.xy), 0).r, 1e-7);
     if (depth > z) discard;
     if (f(14) > 0.001) a *= clamp((z - depth) / f(14), 0.0, 1.0);
     vec3 c = vec3(f(22), f(23), f(24)) * tex.rgb;
@@ -174,27 +181,32 @@ void main() {
 }"""
 
 SCREEN_VS = """#version 460
-out vec2 uv;
-void main() { uv = vec2((gl_VertexID & 1) * 2, (gl_VertexID >> 1) * 2); gl_Position = vec4(uv * 2 - 1, 0, 1); }"""
+layout(location = 0) out vec2 uv;
+void main() { uv = vec2((gl_VertexIndex & 1) * 2, (gl_VertexIndex >> 1) * 2); gl_Position = vec4(uv.x * 2 - 1, 1 - uv.y * 2, 0, 1); }"""
 DOWN_FS = """#version 460
-in vec2 uv; out vec4 color; layout(binding = 0) uniform sampler2D image; uniform vec2 texel;
+layout(location = 0) in vec2 uv; layout(location = 0) out vec4 color;
+layout(set = 0, binding = 0) uniform texture2D picture; layout(set = 0, binding = 1) uniform sampler smooth_;
+layout(push_constant) uniform Push { vec2 texel; };
 void main() {
-    vec3 s = texture(image, uv).rgb * 4.0;
-    for (int i = 0; i < 4; i++) s += texture(image, uv + texel * vec2((i & 1) * 2 - 1, (i >> 1) * 2 - 1)).rgb;
+    vec3 s = texture(sampler2D(picture, smooth_), uv).rgb * 4.0;
+    for (int i = 0; i < 4; i++) s += texture(sampler2D(picture, smooth_), uv + texel * vec2((i & 1) * 2 - 1, (i >> 1) * 2 - 1)).rgb;
     color = vec4(min(s / 8.0, vec3(60.0)), 1);
 }"""
 UP_FS = """#version 460
-in vec2 uv; out vec4 color; layout(binding = 0) uniform sampler2D image; uniform vec2 texel;
+layout(location = 0) in vec2 uv; layout(location = 0) out vec4 color;
+layout(set = 0, binding = 0) uniform texture2D picture; layout(set = 0, binding = 1) uniform sampler smooth_;
+layout(push_constant) uniform Push { vec2 texel; };
 void main() {
     vec3 s = vec3(0);
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(image, uv + texel * vec2(x, y)).rgb * float((2 - abs(x)) * (2 - abs(y)));
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) s += texture(sampler2D(picture, smooth_), uv + texel * vec2(x, y)).rgb * float((2 - abs(x)) * (2 - abs(y)));
     color = vec4(s / 16.0, 1);
 }"""
 # Tone curve: a common filmic fit, not the game's (unknown here). Then kiln.screen's effects exactly as native/services/screen does them.
 FINAL_FS = """#version 460
-in vec2 uv; out vec4 color;
-layout(binding = 0) uniform sampler2D image; layout(binding = 1) uniform sampler2D bloom;
-uniform vec2 resolution; uniform float bloomAmount; uniform int count; uniform vec4 fx[48];
+layout(location = 0) in vec2 uv; layout(location = 0) out vec4 color;
+layout(set = 0, binding = 0) uniform texture2D picture; layout(set = 0, binding = 1) uniform texture2D bloom;
+layout(set = 0, binding = 2) uniform sampler smooth_;
+layout(std140, set = 0, binding = 3) uniform Final { vec2 resolution; float bloomAmount; int count; vec4 fx[48]; };
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
 vec3 spow(vec3 v, float k) { return sign(v) * pow(abs(v), vec3(k)); }
 vec3 apply(int i, vec3 src, float edge) {
@@ -209,8 +221,8 @@ vec3 apply(int i, vec3 src, float edge) {
     return mix(src, c, shape.w);
 }
 void main() {
-    vec3 c = texture(image, uv).rgb;
-    c = mix(c, texture(bloom, uv).rgb, bloomAmount);
+    vec3 c = texture(sampler2D(picture, smooth_), uv).rgb;
+    c = mix(c, texture(sampler2D(bloom, smooth_), uv).rgb, bloomAmount);
     c = clamp(c * (2.51 * c + 0.03) / (c * (2.43 * c + 0.59) + 0.14), 0.0, 1.0);
     float aspect = resolution.x / resolution.y;
     float edge = length((uv - 0.5) * vec2(aspect, 1.0)) / (0.5 * sqrt(aspect * aspect + 1.0));

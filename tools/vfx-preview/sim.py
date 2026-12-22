@@ -3,7 +3,7 @@
 
 Kiln's own test harness does the work (native/services/vfx/shaders/test in a Kiln checkout): the real cooked modules, with this mod's
 hook shaders linked in, on real dispatches. Nothing here re-implements a particle. KILN_SRC names the checkout and KILN_OUT the folder
-with libvfxgpu.so. KILN_GAME stays unset: no game file is read.
+with libvfxgpu (build.sh beside this file). KILN_GAME stays unset: no game file is read.
 """
 import os
 import struct
@@ -17,6 +17,9 @@ SRC = Path(os.environ["KILN_SRC"])
 sys.path.insert(0, str(SRC / "native/services/vfx/shaders/test"))
 sys.path.insert(0, str(SRC / "tools/vfxcook"))
 sys.path.insert(0, str(SRC / "tools/kfc"))
+# Until Kiln's own Vulkan runner can draw and runs on macOS, the copies in kiln-patched/ stand in (build.sh picks the same way).
+if "vg_cmd_pass_begin" not in (SRC / "native/services/vfx/shaders/gpu/vfxgpu.cpp").read_text():
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "kiln-patched"))
 
 import gpu  # noqa: E402
 import harness  # noqa: E402
@@ -46,7 +49,7 @@ KU_CAMERA_POS = 0x294
 class Bank:
     """A cooked mod: its effects by name and its textures by slot (slot 0 is plain white)."""
 
-    def __init__(self, folder, device="NVIDIA"):
+    def __init__(self, folder, device=None):
         self.cooked = Cooked(folder)
         # the report writes a hash's words without leading zeros, the harness looks them up with them
         self.cooked.blobs = {"-".join([k.split("-")[0], *(w.zfill(8) for w in k.split("-")[1:])]): v for k, v in self.cooked.blobs.items()}
@@ -59,7 +62,8 @@ class Bank:
         for meta, _, v in self.cooked.by_type("keen::VfxResource"):
             info = self.cooked.names[meta["guid"]]
             self.effects[info["name"]] = v
-        self.device = device
+        # part of the Vulkan device's name
+        self.device = device or os.environ.get("KILN_VFX_DEVICE") or ("Apple" if sys.platform == "darwin" else "NVIDIA")
 
     def start(self, names):
         """Pipelines for the effects a score plays: the harness wants every module up front."""
@@ -67,7 +71,7 @@ class Bank:
         for n in names:
             for e in self.cooked.entries(self.effects[n])[0]:
                 codes[bytes(e.code)] = True
-        self.gpu = gpu.start(self.device, list(codes), 0)
+        self.gpu = gpu.start(self.device, list(codes), int(os.environ.get("KILN_VFX_VALIDATE") or 0))
 
     def play(self, name, position, rotation=(0, 0, 0, 1), scale=1.0, params=None, seed=1):
         return Play(self, name, position, rotation, scale, params or {}, seed)
