@@ -63,6 +63,7 @@ Part read(KilnSprite s, KilnContext c)
     k.w = frac(k.u * 2309.43f);
     k.x = frac(k.u * 41.17f + k.v * 3.1f);
     k.head = k.loop ? HEAD * k.w : 0.0f;
+    if (k.loop && k.mode == 9.0f && k.p.z < 0.0f) k.head = 40.0f * floor(4.0f * frac(k.w * 57.0f));     // one of four pictures for all its life, at 0.025 a second
     if (k.mode == 5.0f && k.p.z > 0.0f) k.head = floor(k.head * k.p.z) / k.p.z;     // whole pictures: a strike begins with a new one
     k.age = max((s.age - k.head) * quick(c), 0.0f);
     k.life = max((s.life - k.head) * quick(c), 0.001f);
@@ -140,9 +141,14 @@ float3 spot(Part k, float later, float further)
         return float3(r * sin(yaw) * cos(pitch), y, r * cos(yaw) * cos(pitch));
     }
     if (mode < 7.5f) {
-        // FRONT: speed, reach, height | start, depth (share), roll (rad/s)
+        // FRONT: speed, reach, height | start, depth (share), roll (rad/s), above 0: flames that stand on it and run with it, and how far they lean
+        // back (share of their height; with "align": "velocity", the size is their width and "stretch" 0.5 their height)
         float lag = k.w * k.w;
         r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + 0.04f * p.z * sin(7.0f * a) * t;
+        if (q.w > 0.0f) {
+            float up = p.w * (0.40f + 0.60f * k.x) * soft(age * 8.0f + 0.2f) * (1.0f - 0.5f * t * t) * (0.46f + further);
+            return float3((r - q.w * up) * cos(a), up, (r - q.w * up) * sin(a));
+        }
         float lift = soft(age * 3.0f) * (0.35f + 0.65f * lag), b = TAU * k.v + q.z * age;
         y = p.w * lift * (0.55f + 0.45f * sin(b)) + 0.10f * p.w;
         r += cos(b) * p.w * 0.40f * lift;
@@ -150,7 +156,8 @@ float3 spot(Part k, float later, float further)
     }
     if (mode < 9.5f) {
         // PATCH: radius, speed of the front that wakes it, height | lean, depth if it is a wall along x (0: round), hollow (below 0: a disc
-        // of sprites pressed flat by that much; in a wall, how wide a sprite is as a share of its height), sway
+        // of sprites pressed flat by that much; in a wall, how wide a sprite is as a share of its height), sway. A speed below 0: veils of light
+        // instead, which come down from above in that many seconds and turn past each other
         float tall = p.w * (0.40f + 0.60f * k.x), open;
         float3 at;
         if (q.y > 0.0f) {
@@ -161,6 +168,11 @@ float3 spot(Part k, float later, float further)
             at = float3(r * cos(a), 0.0f, r * sin(a));
             open = age - r / p.z;
             tall *= 1.0f - 0.45f * k.v * (1.0f - max(q.z, 0.0f));
+        }
+        if (p.z < 0.0f) {
+            float d = 1.0f - saturate(age / -p.z - 0.6f * k.v);
+            a += (k.x < 0.5f ? -0.45f : 0.45f) * (0.6f + 0.8f * k.v) * age;
+            return float3(r * cos(a), p.w * (0.88f + 0.12f * k.x) * (0.5f + 0.9f * d * d + further), r * sin(a));
         }
         float o = saturate(open * 7.0f), grow = 1.0f - (1.0f - o) * (1.0f - o) * cos(o * 5.0f);
         float2 lean = q.x * float2(cos(a), sin(a)) * (0.4f + 0.9f * k.w) + q.w * float2(sin(age * 2.1f + 9.0f * k.u), cos(age * 1.7f + 5.0f * k.v));
@@ -315,7 +327,8 @@ void seed(inout KilnSprite s, KilnContext c)
         s.life += s.age;
     }
     if (k.mode == 2.0f) {
-        // TRAIL: the flight's speed, radius, braid (turns a metre; without strands: how much higher it is left, metres, so a mark can lie on the ground) | strands, wander, how fast it is left behind, metres behind
+        // TRAIL: the flight's speed, radius, braid (turns a metre) | strands, wander, how fast it is left behind, metres behind. Without strands the
+        // braid is how much higher it is left, metres: below 0 a mark lies on the ground under what flies
         float size = c.scale * c.play.size, back = k.v * k.p.y / 60.0f;
         float3 ahead = kiln_rotate(c.rotation, float3(0, 0, 1));
         float a = TAU * (floor(k.u * k.q.x) / max(k.q.x, 1.0f) + (dot(c.origin, ahead) - back) * k.p.w) + (k.q.x < 0.5f ? TAU * k.u : 0.0f);
@@ -360,7 +373,7 @@ void travel(inout KilnSprite s, KilnContext c)
         return;
     }
     float3 here = spot(k, 0.0f, 0.0f), way;
-    bool drawn = k.mode == 4.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 21.0f || k.mode == 3.0f && k.q.y > 0.5f;
+    bool drawn = k.mode == 4.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 21.0f || k.mode == 3.0f && k.q.y > 0.5f || k.mode == 7.0f && k.q.w > 0.0f;
     float step_ = drawn ? 0.01f : 0.008f;
     way = (spot(k, drawn ? 0.0f : step_, drawn ? step_ : 0.0f) - here) / step_;
     // a body carried by a flight goes out when the flight ends: spin counts how long it has stood still. It only hides at first, so a

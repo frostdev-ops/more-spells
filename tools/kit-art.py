@@ -5,8 +5,9 @@
 And its sheets, for quads that lie still in the world instead of facing the eye: kit-ring (the front of a wave, seen from above), kit-sigil and
 kit-star (the outer and the inner half of a sign), kit-swirl (a third of a turn of wind in sixteen pictures, which goes on for ever), kit-beam
 (a beam from end to end, running up the picture), kit-bolt (eight bolts of lightning side by side), and those that lie on the ground:
-kit-cracks, kit-ash, kit-rime, and kit-pool with kit-gleam, the light that plays on it (sixteen pictures, for ever). And kit-clod, a lump of
-earth that tumbles, and kit-kick, the earth a blow throws up: grains in jets that the air stops, tears and carries off.
+kit-cracks with kit-heat, the glow in them, kit-ash with kit-embers, kit-rime, and kit-pool with kit-gleam, the light that plays on it (sixteen
+pictures, for ever). And kit-clod, a lump of earth that tumbles, and kit-kick, the earth a blow throws up: grains in jets that the air stops,
+tears and carries off.
 
   python3 -I tools/kit-art.py [vfx folder [names without "kit-"]]
 """
@@ -318,6 +319,51 @@ def cracks(n=1024):
     pen.done("kit-cracks.png", (0.12, 0.10))
 
 
+def lumps(n, size, rng, octaves=5):
+    """Uneven clouds that don't repeat, about -1 to 1; size: of the largest lump, in pixels."""
+    fy, fx = np.fft.fftfreq(n)[:, None], np.fft.rfftfreq(n)[None]
+    out = np.zeros((n, n))
+    for i in range(octaves):
+        s = 0.35 * size / 2 ** i
+        a = np.fft.irfft2(np.fft.rfft2(rng.normal(size=(n, n))) * np.exp(-2 * (np.pi * s) ** 2 * (fx * fx + fy * fy)), (n, n))
+        out += a / (2 * a.std()) * 0.58 ** i
+    return out
+
+
+def step(x, a, b):
+    x = np.clip((x - a) / (b - a), 0, 1)
+    return x * x * (3 - 2 * x)
+
+
+def heat(n=1024):
+    """What still glows in the cracks of kit-cracks.png (which has to be there): only where they are wide, here more, there less, with a little
+    light on their sides."""
+    x, y = grid(n)
+    deep = Image.open(OUT / "kit-cracks.png").getchannel("A").resize((n, n))
+    soft = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)), float) / 255
+    core = step(soft(np.asarray(deep, float) / 255, 3), 0.38, 0.90)
+    core *= step(lumps(n, 110, np.random.default_rng(31)), -0.85, 0.35) * (1 - 0.9 * step(np.hypot(x, y), 0.30, 0.98))
+    a = np.clip(core + 0.55 * soft(core, 7) + 0.35 * soft(core, 24), 0, 1)
+    save(OUT / "kit-heat.png", a, a)
+
+
+def embers(n=1024):
+    """A bed of coals: the gaps between them glow, but only in patches, most of them near the middle."""
+    rng, (x, y) = np.random.default_rng(12), grid(n)
+    wx, wy, a = x + 0.035 * lumps(n, 150, rng), y + 0.035 * lumps(n, 150, rng), np.zeros((n, n))
+    warm = step(0.60 * lumps(n, 125, rng) + 0.90 - 0.95 * np.hypot(x, y) ** 1.6, 0.30, 1.10)
+    for count, wide, much in ((560, 0.011, 1.0), (1500, 0.006, 0.45)):
+        first, second, mine = np.full((n, n), 9.0), np.full((n, n), 9.0), np.zeros((n, n))
+        for px, py, light in zip(rng.uniform(-1.1, 1.1, count), rng.uniform(-1.1, 1.1, count), rng.random(count)):
+            d = np.hypot(wx - px, wy - py)
+            nearer = d < first
+            second = np.where(nearer, first, np.minimum(second, d))
+            first, mine = np.where(nearer, d, first), np.where(nearer, light, mine)
+        a += much * (1.5 * np.exp(-((second - first) / wide) ** 1.2) * warm ** 1.3 + 0.20 * mine * np.exp(-(second - first) / 0.05) * warm ** 3)
+    a = 1 - np.exp(-1.4 * (a + 0.10 * warm ** 4) * step(1 - np.hypot(x, y), 0, 0.12))
+    save(OUT / "kit-embers.png", a, a)
+
+
 def rime(n=1024):
     """Frost on the ground: a crust of small ice flowers that grow into one another, lone at the rim, on an uneven white bloom."""
     rng, pen = np.random.default_rng(23), Pen(n)
@@ -513,7 +559,7 @@ def kick(cell=256, cells=8, grains=1_100_000):
 
 
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "vfx")
-ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, rime=rime, ash=ash,
+ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, heat=heat, embers=embers, rime=rime, ash=ash,
            pool=pool, gleam=gleam, clod=clod, kick=kick)
 
 if __name__ == "__main__":

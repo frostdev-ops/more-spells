@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Water, wind and the ray of the library of looks, all in neutral grey: python3 -I tools/kit-water.py <folder> [spray pool gleam gust ray]
+"""Water, wind, the ray and the flare of the library of looks, all in neutral grey: python3 -I tools/kit-water.py <folder> [spray pool gleam gust ray flare]
 
   spray  vfx/kit-spray.png  8 x 8, plays once, 0.9 s, 3.4 m wide: water struck in the air. Some fifty thousand drops leave in threads, are slowed by the air and
          fall; every picture is what a camera with a 60th of a second would have seen of them, with the light from above
@@ -7,6 +7,7 @@
   gleam  vfx/kit-gleam.png  4 x 4, loops: the light on the rings that drops leave on that very puddle
   gust   vfx/kit-gust.png   8 columns, 4 rows, loops: fine dust in a gust, streaming up the picture, the way a stretched sprite flies
   ray    vfx/kit-ray.png    8 beside each other, plays once: a thread of heat from the bottom to the top that flares, thins and falls to pieces
+  flare  vfx/kit-flare.png  one picture: light that breaks out of a point, hundreds of fine rays of uneven length, nothing with an edge
 
 Needs only NumPy, so it runs in Blender's Python too.
 """
@@ -271,9 +272,25 @@ def ray(out, w=128, h=1024, pictures=8):
     save(out / "kit-ray.png", sheet(shots, 8))
 
 
+def flare(out, n=1024, seed=4):
+    """Light that breaks out of a point: a hot heart, a few broad soft beams, and hundreds of hair-thin rays, most of them short"""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:n, 0:n].astype(F)
+    x, y = (x + .5) / n * 2 - 1, 1 - (y + .5) / n * 2
+    r, a = np.hypot(x, y) * .86 + 1e-4, np.arctan2(y, x)
+    light = np.exp(-(r / .035) ** 2) * 2.5 + np.exp(-r / .070) * 1.1 + np.exp(-r / .20) * .22
+    for count, wide, spread, bright, long in ((20, .010, .075, .30, (.45, 1.0)), (120, .0024, .015, .70, (.30, 1.0)), (320, .0014, .007, .50, (.12, .75))):
+        for _ in range(count):
+            at, reach = rng.uniform(-np.pi, np.pi), long[0] + (long[1] - long[0]) * rng.random() ** 1.6
+            off = np.abs((a - at + np.pi) % (2 * np.pi) - np.pi)
+            w = wide + spread * r * rng.uniform(.5, 1.5)
+            light += bright * rng.random() ** 1.6 * np.exp(-(off * r / w) ** 2) * np.exp(-r / (.95 * reach)) * soft(1 - r / reach, 0, .8) * (off < 1)
+    save(out / "kit-flare.png", (1 - np.exp(-1.5 * light)) * soft(1 - np.hypot(x, y), 0, .15))
+
+
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     folder = Path(args[0])
     folder.mkdir(parents=True, exist_ok=True)
-    for name in args[1:] or ["spray", "pool", "gleam", "gust", "ray"]:
+    for name in args[1:] or ["spray", "pool", "gleam", "gust", "ray", "flare"]:
         globals()[name](folder)

@@ -13,7 +13,7 @@ from the previewer, not the game.
 | Materials | `vfx/kit-*.png`, baked by `tools/kit-*.py` | Neutral white and grey, so one picture serves every tint. Fire comes twice: in its real colours, and in grey |
 | Motions | `shaders/kit.hlsl`, one module, a mode each | A particle's place is a function of its number and its age. Nothing drifts, nothing has to be sent |
 | Pieces | `blocks/kit.json`, one VFX each | Kiln's five factors tweak them per play: `color`, `size`, `speed`, `brightness`, `count`. `size` scales the whole piece |
-| Recipes | `looks/recipes.json` | Data. At least two spells use a piece, or it is no library piece |
+| Recipes | `looks/recipes.json` | Data. A piece that only one spell can use stays out of `blocks/kit.json`; it goes into a `blocks/kit-*.json` of its own |
 
 **Why the colour works.** A tint multiplies, and one colour times a picture stays one colour. Real fire doesn't: it is yellow-white where one looks
 through much of it, orange, then dark red where it is thin or nearly out, with soot in the gaps. So fire is two pictures with the same shapes. The **real** one has
@@ -54,9 +54,11 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 | `fork` | Sixteen different forks of lightning | |
 | `shell` | A shield that lights up from where it was struck | |
 | `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
+| `flare` | Light that breaks out of a point: a hot heart and hundreds of hair-fine rays of uneven length. Two of them turning against each other shimmer | |
+| `veil` (`kit-more-veil`) | Four soft curtains of light, brighter in the middle, without an edge: many faint ones make a shaft | |
 | `beam`, `ray`, `bolt` | An even beam from end to end; a thread of heat in eight moments, from the flare until it falls to pieces; eight whole bolts of lightning. Flat | |
 | `ring`, `sigil`, `star`, `swirl` | The front of a wave from above; the outer and inner half of a sign; a ring of wind that turns for ever. Flat | |
-| `cracks`, `ash`, `rime`, `pool`, `gleam` | Torn ground, burnt ground, a crust of frost, a puddle and the light that plays on it. Flat | |
+| `cracks`, `heat`, `ash`, `embers`, `rime`, `pool`, `gleam` | Torn ground and what glows deep in it, burnt ground and the coals in it, a crust of frost, a puddle and the light that plays on it. Flat | |
 
 `glow` and `sparkle` have no alpha channel: use them with `"blend": "additive"` only.
 
@@ -107,7 +109,7 @@ Metres at `size` 1.
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
 | Beams and cones | `beam-ray` a white-hot thread that throws licks and sparks, then breaks into pieces · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` leaves its channel glowing, then a little smoke · `beam-stream` · `beam-thread` one line of light flies over and is drawn in · `cone-flame` 8 m · `cone-breath` 10 m |
-| Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` |
+| Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` soft veils of light come down and turn past each other |
 | Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` · `ground-thorns` |
 | Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
 | On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
