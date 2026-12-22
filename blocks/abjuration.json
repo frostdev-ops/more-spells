@@ -440,7 +440,7 @@
       },
       "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "kit-cast-rune", "tint": "#ffd27a" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
-        "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 3.05, "parameters": { "speed": 0.21, "brightness": 0.5 }, "loop": true, "seconds": 3.9 },
+        "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 3.05, "parameters": { "speed": 0.21, "brightness": 0.5 } },
         "effects": [ { "applies": "warding-circle-ward" } ] },
       "level": 31,
       "recipe": { "station": "0xc86873f9", "makes": 20,

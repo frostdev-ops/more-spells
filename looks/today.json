@@ -2125,6 +2125,16 @@
           "vfx": { "name": "mending-sear", "slot": "chest" },
           "applies": "searing-strike-burn" } ] }
     },
+    "searing-strike-spread-ready": {
+      "name": "Spreading Flame", "description": "Your melee and ranged hits also set every foe within 3 m of the target alight.",
+      "texts": {
+        "fr": { "name": "Flamme propagée", "description": "Vos coups de mêlée et à distance embrasent aussi chaque ennemi à moins de 3 m de la cible." },
+        "de": { "name": "Übergreifende Flamme", "description": "Deine Nahkampf- und Fernkampftreffer setzen außerdem jeden Gegner im Umkreis von 3 m um das Ziel in Brand." }
+      },
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
+    },
     "thunder-strike-ready": {
       "name": "Thunder Strike", "description": "Your melee and ranged hits thunder: extra lightning damage, and they push the target back.",
       "texts": {

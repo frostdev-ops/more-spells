@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """tools/looks-blocks.py on a copy of the mod: the committed blocks are what the recipes give, a second run changes nothing, a spell
 switched off gets today's blocks back byte for byte, only looks ever change (and the one native that only shows), every line of a recipe is in a block or in looks/show.json
-and not in both, and a change from a merge is taken over with --resync.
+and not in both, a change from a merge is taken over with --resync (the sounds branch's blocks too), and a piece slowed by
+"speed" counts as long as it is then seen.
 
     python3 -I tests/looks_blocks.py
 """
 import collections
+import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -22,6 +25,39 @@ import translations  # noqa: E402
 TOOL = ROOT / "tools/looks-blocks.py"
 NEVER = ("blink", "dimension-door", "orbital-strike")
 MOMENTS = ("cast", "place", "trace", "hit", "land", "fly", "wear")
+SHOWN = ("more-spells.ThunderStrikeLook", "more-spells.SearingStrikeLook")      # the natives that only show
+SOUNDS = "vfx/sounds"
+
+_spec = importlib.util.spec_from_file_location("looks_blocks_tool", TOOL)
+tool = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(tool)
+
+
+def git(*args):
+    done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else None
+
+
+def every(x, key):
+    """Every value of `key` anywhere in a block."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == key:
+                yield v
+            if k != "texts":
+                yield from every(v, key)
+    elif isinstance(x, list):
+        for v in x:
+            yield from every(v, key)
+
+
+def sounds(block):
+    """The sound natives a block runs."""
+    return collections.Counter(r for r in every(block, "run") if re.fullmatch(r"more-spells\.\w*Sound\w*", str(r)))
+
+
+def looks_in(block):
+    return sorted(json.dumps([k, v], sort_keys=True) for k in ("vfx", "vfxAhead", "vfxSpacing") for v in every(block, k))
 
 
 def plain(text):
@@ -43,7 +79,7 @@ def only_looks_apart(x):
     if isinstance(x, list):
         return [only_looks_apart(v) for v in x
                 if not (isinstance(v, dict) and "vfx" in v and set(v) <= {"vfx", "on", "at", "aimRange", "onFail"} and not v.get("onFail"))
-                and v != {"run": "more-spells.ThunderStrikeLook"}]
+                and not (isinstance(v, dict) and set(v) == {"run"} and v["run"] in SHOWN)]
     return x
 
 
@@ -196,6 +232,56 @@ class LooksBlocks(unittest.TestCase):
         expected = plain(today)
         expected["cast"]["releaseAt"] = 0.65
         self.assertEqual(plain(back), expected)
+
+    @unittest.skipIf(git("rev-parse", "--verify", "-q", SOUNDS) is None, "no sounds branch here")
+    def test_the_sounds_branchs_blocks_take_the_looks(self):
+        """Merging vfx/sounds: take its version of each block file, then --resync. Every block has that branch's sound natives and
+        release times, and the looks it has now."""
+        names = [n.split("/")[-1] for n in git("ls-tree", "--name-only", SOUNDS, "blocks/").split()]
+        names = [n for n in names if not n.startswith("kit")]
+        now, theirs, mod = Copy(self), Copy(self), Copy(self)
+        for name in names:
+            for copy in (theirs, mod):
+                (copy.root / "blocks" / name).write_text(git("show", f"{SOUNDS}:blocks/{name}"), encoding="utf-8")
+        mod.run("--resync")
+        mod.run()
+        merged_here = any(sounds(plain(text)) for s in ("spells", "statuses") for _, text in now.blocks(s).values())
+        heard = 0
+        for section in ("spells", "statuses"):
+            result, current = mod.blocks(section), now.blocks(section)
+            for name, (file, text) in theirs.blocks(section).items():
+                said, got = plain(text), plain(result[name][1])
+                self.assertEqual(sounds(said) - sounds(got), collections.Counter(), f"{file} {name}")
+                self.assertEqual(list(every(said, "releaseAt")), list(every(got, "releaseAt")), f"{file} {name}")
+                self.assertEqual(only_looks_apart(said), only_looks_apart(got), f"{file} {name}")
+                self.assertEqual(looks_in(got), looks_in(plain(current[name][1])), f"{file} {name}")
+                if merged_here:         # and in this checkout itself, once the branches are one
+                    self.assertEqual(sounds(said) - sounds(plain(current[name][1])), collections.Counter(), f"{file} {name}")
+                heard += sum(sounds(got).values())
+        self.assertGreater(heard, 10)
+        mod.on([])                      # switched off, the files are the sounds branch's, byte for byte
+        mod.run("--write")
+        for name in names:
+            self.assertEqual((mod.root / "blocks" / name).read_bytes(), (theirs.root / "blocks" / name).read_bytes(), name)
+
+    def test_a_piece_slowed_by_speed_lasts_longer_and_is_not_laid_on_itself(self):
+        """The kit's spawn hook divides a particle's life by "speed", so a slowed piece may fill its zone by itself."""
+        for shader in tool.STRETCHED:
+            source = ROOT / "shaders" / (Path(shader).stem + ".hlsl")
+            self.assertIn("s.life /= quick(c);", source.read_text(encoding="utf-8"), shader)
+        particle = {"burst": 1, "lifetime": [2, 4], "delay": 0.5}
+        kit = {"particles": [particle | {"shader": {"file": tool.STRETCHED[0]}}]}
+        self.assertEqual((tool.span(kit), tool.span(kit, 0.5), tool.span(kit, 0)), (4.5, 8.5, 80.5))
+        self.assertEqual(tool.span({"particles": [particle]}, 0.5), 4.5)
+        mod, pieces = Copy(self), looks.kit()
+        for name, (_, text) in mod.blocks("spells").items():
+            zone = plain(text).get("delivery") or {}
+            look = zone.get("vfx")
+            if isinstance(look, dict) and look.get("loop"):
+                length = tool.span(pieces[look["name"][4:]], (look.get("parameters") or {}).get("speed", 1))
+                self.assertLess(length, zone["seconds"] - 0.5, name)
+        circle = plain(mod.blocks("spells")["warding-circle"][1])["delivery"]["vfx"]
+        self.assertNotIn("loop", circle)
 
 
 if __name__ == "__main__":

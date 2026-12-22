@@ -254,7 +254,7 @@
       },
       "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "kit-cast-leaf", "tint": "#7df0b4" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
-        "vfx": { "name": "kit-ground-bloom", "tint": "#7df0b4", "size": 1.6, "parameters": { "speed": 0.6, "brightness": 1.9, "count": 0.2 }, "loop": true, "seconds": 5.9 },
+        "vfx": { "name": "kit-ground-bloom", "tint": "#7df0b4", "size": 1.6, "parameters": { "speed": 0.6, "brightness": 1.9, "count": 0.2 } },
         "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "kit-heal-bloom", "tint": "#7df0b4", "size": 0.9, "parameters": { "brightness": 0.5, "count": 0.4 }, "slot": "chest" } } ] },
       "level": 23,
       "recipe": { "station": "0xc86873f9", "makes": 20,

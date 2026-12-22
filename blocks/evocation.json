@@ -517,7 +517,7 @@
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
-        "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.7, "parameters": { "speed": 0.45, "brightness": 2, "count": 0.2 }, "loop": true, "seconds": 6.9 },
+        "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.7, "parameters": { "speed": 0.45, "brightness": 2, "count": 0.2 }, "loop": true, "seconds": 9.9 },
         "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
       },
       "recipe": {

@@ -83,7 +83,7 @@
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
           "vfx": { "name": "kit-slash", "tint": "#ff4a26", "size": 1.15, "slot": "chest" },
-          "applies": "searing-strike-burn" } ] }
+          "applies": "searing-strike-burn" }, { "run": "more-spells.SearingStrikeLook" } ] }
     },
     // What it puts on its target: 4 fire a second for 4 s (16 in all; 4.5 s so the fourth tick lands before it ends). Dealt as the one who
     // struck. Each new hit starts it over (a status applied again restarts its timer). It is a fire debuff, so Lesser Restoration and any
@@ -106,7 +106,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
+        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } }, { "run": "more-spells.SearingStrikeLook" } ] }
     },
 
     // Thunder Strike: the same 12 s, every hit with 15 lightning and a small knockback (a big one on every hit would push a melee

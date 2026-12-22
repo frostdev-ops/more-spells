@@ -42,6 +42,7 @@ LOOK_ONLY = {"vfx", "on", "at", "aimRange", "onFail"}                 # an effec
 ACTS = ("damage", "heal", "applies", "run", "dig", "cleanses")        # the effect of a list that carries its hit look
 MOVED = ("at", "every", "yaw", "pitch", "long", "up", "ahead", "side", "nth")   # what no block can say: late, repeated, turned, set aside
 PERSISTENT = ("volume-", "sky-", "ground-", "sigil", "column-")       # pieces that are a place: a zone that outlasts one plays it again
+STRETCHED = ("shaders/build/kit.spv", "shaders/build/kit-more.spv")    # their spawn hook divides a particle's life by the play's "speed"
 WEAR_HEIGHT = 1.0                                                     # over the feet: where tools/looks.py plays what somebody wears
 BALL_HEIGHT = 0.8                                                     # over the ground: where a rolling thing that stays rides
 WEAR_FIELDS = ("onHit", "onStart", "onImpact", "effects", "onCast")
@@ -77,7 +78,8 @@ OWN = {
 
 # a blow struck while a status is on is reported to nobody: what no block can carry of its hit, these natives play (src/Show), run by the status.
 # A native that only shows is as much a look as "vfx".
-BLOW_RUNS = {"thunder-strike": ("more-spells.ThunderStrikeLook", ("thunder-strike-ready", "thunder-strike-arc-ready"))}
+BLOW_RUNS = {"thunder-strike": ("more-spells.ThunderStrikeLook", ("thunder-strike-ready", "thunder-strike-arc-ready")),
+             "searing-strike": ("more-spells.SearingStrikeLook", ("searing-strike-ready", "searing-strike-spread-ready"))}
 SHOW_RUNS = tuple(run for run, _ in BLOW_RUNS.values())
 
 # prismatic spray picks an element per foe, and the burst says which: the hit piece keeps the element's colour
@@ -96,14 +98,16 @@ def number(v):
     return int(v) if isinstance(v, float) and v.is_integer() else v
 
 
-def span(piece):
-    """How long one play of a piece is seen, seconds; None: it loops."""
+def span(piece, speed=1):
+    """How long one play of a piece is seen at this "speed", seconds; None: it loops."""
     longest = 0.0
     for p in piece.get("particles", []):
         if p.get("loop") or (not p.get("duration") and p.get("rate", 0) > 0):
             return None
         life = p.get("lifetime", 1)
         life = max(life) if isinstance(life, list) else life.get("max", 1) if isinstance(life, dict) else life
+        if p.get("shader", {}).get("file", "").endswith(STRETCHED):
+            life /= min(max(speed, 0.05), 16)           # the hook's own floor, Kiln's own ceiling for a factor
         longest = max(longest, p.get("delay", 0) + p.get("duration", 0) + life)
     return round(longest, 2)
 
@@ -148,6 +152,33 @@ def ordered(x):
     return x
 
 
+def looks_of(x):
+    """The looks a block has, in no particular order."""
+    out = []
+
+    def seek(v):
+        if isinstance(v, dict):
+            for k, w in v.items():
+                if k in LOOKS:
+                    out.append(json.dumps([k, w], sort_keys=True))
+                else:
+                    seek(w)
+        elif isinstance(v, list):
+            for w in v:
+                if look_only(w):
+                    out.append(json.dumps(w, sort_keys=True))
+                else:
+                    seek(w)
+    seek(x)
+    return sorted(out)
+
+
+def shared(a, b):
+    """How much two effects have in common, looks aside."""
+    a, b = bare(a), bare(b)
+    return sum(1 for k, v in a.items() if k in b and b[k] == v) if isinstance(a, dict) and isinstance(b, dict) else 0
+
+
 def relook(now, old):
     """`now`'s block with `old`'s looks."""
     if isinstance(now, dict) and isinstance(old, dict):
@@ -156,14 +187,20 @@ def relook(now, old):
         out.update({k: v for k, v in old.items() if k not in now and isinstance(v, list) and v and all(look_only(i) for i in v)})
         return out
     if isinstance(now, list) and isinstance(old, list):
-        real = [v for v in now if not look_only(v)]
-        out = []
-        for item in old:
-            if look_only(item):
-                out.append(item)
-            elif real:
-                out.append(relook(real.pop(0), item))
-        return out + real
+        real, olds = [v for v in now if not look_only(v)], [v for v in old if not look_only(v)]
+        mate = {}                       # each effect's own old self: the same without looks, else the one it shares the most with
+        for i, v in enumerate(real):
+            for j, o in enumerate(olds):
+                if j not in mate.values() and bare(o) == bare(v):
+                    mate[i] = j
+                    break
+        for i, v in enumerate(real):
+            free = [j for j in range(len(olds)) if j not in mate.values()]
+            if i not in mate and free:
+                best = max(free, key=lambda j: shared(olds[j], v))
+                if shared(olds[best], v) or len(real) == len(olds) == 1:
+                    mate[i] = best
+        return [relook(v, olds[mate[i]]) if i in mate else v for i, v in enumerate(real)] + [v for v in old if look_only(v)]
     return now
 
 
@@ -293,7 +330,7 @@ class Recipe:
                 raise Problem(f"{name}: no piece {p['piece']} in blocks/kit*.json")
 
     def span(self, p):
-        return span(self.pieces[p["piece"]])
+        return span(self.pieces[p["piece"]], p.get("speed", 1))
 
     def plain(self, p):
         return not any(k in p for k in MOVED)
@@ -331,7 +368,7 @@ class Recipe:
         for k in ("tint", "size", "speed", "brightness", "count", "for") + MOVED:
             if p.get(k) is not None:
                 out[k] = number(p[k])
-        seconds = span(piece)
+        seconds = self.span(p)
         if seconds is not None:
             out["seconds"] = seconds
         cull = piece.get("cullDistance")
@@ -487,7 +524,8 @@ def place_timing(r, p, d):
             plays = math.ceil(zone / longest - 1e-6)
             each = math.ceil(zone / plays / tick - 1e-6) * tick
             return {"loop": True, "seconds": number(round(each - 0.1, 2))}
-    if seconds > zone:                                  # a short zone must not cut its look off
+    slowed = persistent and span(r.pieces[p["piece"]]) < zone       # longer than the zone only by its "speed": it ends with the zone
+    if seconds > zone and not slowed:                   # a short zone must not cut its look off
         return {"seconds": number(seconds)}
     return {}
 
@@ -760,7 +798,8 @@ def build(root, book, on, resync=False):
             now = tree.current(key)
             was, has = translations.plain(translations.parse(old)), translations.plain(translations.parse(now))
             if bare(was) != bare(has):
-                tree.store[key] = rewrite(now, relook(has, was), key[1])
+                # a block with today's looks (another branch's version of the file) is the new text for today, word for word
+                tree.store[key] = now if looks_of(has) == looks_of(was) else rewrite(now, relook(has, was), key[1])
     for key, old in tree.store.items():
         if key not in tree.where:
             raise Problem(f"{key[1]}: looks/today.json holds a block that is gone")

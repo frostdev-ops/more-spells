@@ -758,7 +758,7 @@
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
-        "vfx": { "name": "kit-column-light", "tint": "#dfe4ff", "size": 1.9, "parameters": { "speed": 0.165, "brightness": 0.18 }, "loop": true, "seconds": 1.9 },
+        "vfx": { "name": "kit-column-light", "tint": "#dfe4ff", "size": 1.9, "parameters": { "speed": 0.165, "brightness": 0.18 } },
         "effects": [
           { "damage": { "fire": 20, "flat": true }, "flinch": "none" }
         ]
