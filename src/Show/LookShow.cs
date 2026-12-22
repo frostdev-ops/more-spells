@@ -40,6 +40,8 @@ internal interface ILookWorld
     ILookPiece? Hold(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan lifetime);
     /// <summary>The action somebody is in and when it started, when the game can tell: a beam lasts as long as it does.</summary>
     (uint Sequence, long Started)? ActionOf(EntityId who);
+    /// <summary>What <paramref name="caster"/> has called with <paramref name="spell"/> and is there, the newest last.</summary>
+    IReadOnlyList<EntityId> Called(EntityId caster, string spell);
 }
 
 /// <summary>A piece that is playing and can still be told something.</summary>
@@ -77,6 +79,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private const int EarlyMs = 100;
     /// <summary>How often a held beam's piece arrives in the hand (Drain Life's drops start 0.6 s apart).</summary>
     private const int GiftMs = 600;
+    /// <summary>What a cast calls is there within this long, or not at all.</summary>
+    internal const int CalledMs = 2000;
     /// <summary>A held line the game had no room for is tried again this much later.</summary>
     private const int BeamRetryMs = 500;
     /// <summary>A piece on a foe that shows longer than this is not laid on them again while it does.</summary>
@@ -116,6 +120,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private sealed class Staying(ILookPiece piece)
     {
         internal ILookPiece Piece = piece;
+        /// <summary>What was called and has this look (<see cref="Called"/>).</summary>
+        internal (EntityId Of, string Piece) On;
         /// <summary>False: it is over.</summary>
         internal Func<Staying, bool> Follow = _ => false;
     }
@@ -255,8 +261,28 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         if (spell.Ahead != 0) anchor = Plus(anchor, Forward(yaw) * spell.Ahead);
         // what is called to stand there wears it (Spiritual Weapon's totem, which never walks)
         if (spell.Delivery == "summon" && !stream)
-            foreach (var part in spell.Wear) After(part.At, caster, () => Stand(spell, caster, part with { Up = part.Up + WornHeight }, anchor, yaw, ground: true));
+            foreach (var part in spell.Wear)
+                if (part.Seconds <= 0) Called(spell, caster, part with { Up = part.Up + WornHeight }, anchor, yaw);
+                else After(part.At, caster, () => Stand(spell, caster, part with { Up = part.Up + WornHeight }, anchor, yaw, ground: true));
         Places(spell, caster, anchor, Hand(feet, yaw), yaw, stream, zone: null);
+    }
+
+    /// <summary>A look that stays with what was called (Spiritual Weapon's blade on its totem) for as long as that is there. It stands upright over
+    /// the ground ahead of the caster: Kiln puts the called thing itself along the caster's view, so it hangs higher or lower and leans as they
+    /// look up or down, and a look on it would too.</summary>
+    private void Called(LookSpell spell, EntityId caster, LookPart part, WorldPosition anchor, float yaw)
+    {
+        var late = Now + part.At + CalledMs;
+        After(part.At, caster, () =>
+        {
+            var its = world.Called(caster, spell.Name).LastOrDefault(c => !_staying.Exists(s => s.On == (c, part.Piece)));
+            if (its.IsNone) return Now >= late;
+            if (!Spot(part, anchor, yaw, ground: true, out var spot, out var turned)) return false;
+            if (spot is not { } at || world.Hold(part, at, Turn(turned, part.Pitch * Degrees), 1, Held(part, spell)) is not { } piece) return true;
+            // the look ends by itself when its time is up; until the called thing goes too, no later cast may take it for its own
+            _staying.Add(new Staying(piece) { On = (its, part.Piece), Follow = _ => world.Feet(its) != null });
+            return true;
+        });
     }
 
     /// <summary>The bolts that are there at once, as they are let go, from the hand to where they end, whether they strike or not: how far

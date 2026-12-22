@@ -46,6 +46,12 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { return null; }
     }
 
+    public IReadOnlyList<EntityId> Called(EntityId caster, string spell)
+    {
+        try { return Summons.Of(caster, $"more-spells:{spell}"); }
+        catch (Exception ex) when (Expected(ex)) { return []; }
+    }
+
     public (WorldPosition From, Vector3 Way)? View(EntityId caster)
     {
         try { return LongAim.ViewOf(caster); }

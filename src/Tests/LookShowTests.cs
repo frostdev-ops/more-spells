@@ -30,6 +30,8 @@ internal sealed class RecordingWorld : ILookWorld
     public float? Facing(EntityId who) => 0;
     public WorldPosition? Aim(EntityId caster, float range, bool through) => AimAt;
     public (WorldPosition From, Vector3 Way)? View(EntityId caster) => ViewAt;
+    internal readonly List<EntityId> Summoned = [];
+    public IReadOnlyList<EntityId> Called(EntityId caster, string spell) => Summoned.Where(Bodies.ContainsKey).ToList();
 
     public bool Ground(WorldPosition from, float down, out WorldPosition? ground)
     {
@@ -410,13 +412,6 @@ internal sealed class LookShowTests
         Assert.True(Near(bolt.Where, 110, 0.15, 100), $"rising from the foe's feet: {bolt.Where}");
         Assert.True(Math.Abs(bolt.Scale - 0.34f) < 0.001f);
 
-        // Spiritual Weapon's motes are round the totem, on its own ground, and end
-        (show, world) = Stage();
-        var totem = Spell("spiritual-weapon");
-        show.Cast(totem, Caster, Vector3.UnitX);
-        Run(show, world, 500);
-        var motes = world.Plays.Single(p => p.Piece == "aura-motes");
-        Assert.True(Near(motes.Where, 100 + totem.Ahead, 1, 100) && motes.Life == TimeSpan.FromMilliseconds(totem.Wear[0].For), $"the motes: {motes}");
         // Armor of Agathys lights up on its wearer, and Shape Earth's crumbs fly from the hand to where it dug
         (show, world) = Stage();
         show.Struck(Spell("armor-of-agathys"), Caster, Caster);
@@ -424,6 +419,44 @@ internal sealed class LookShowTests
         Run(show, world, 500);
         Assert.True(world.Plays.Count(p => p.Piece == "shell-plates" && p.Where.DistanceTo(new WorldPosition(100, 1, 100)) < 0.1) == 1, "the plates");
         Assert.True(world.Plays.Count(p => p.Piece == "beam-crumbs" && p.Where.DistanceTo(new WorldPosition(100, 1.25, 100)) < 1) == 1, "the crumbs");
+    }
+
+    /// <summary>Spiritual Weapon's blade stands upright over the ground ahead of its caster from when its totem is there, as long as that is,
+    /// however high or low Kiln has put the totem (it goes with the caster's view). A second one has a blade of its own.</summary>
+    [KilnTest]
+    public void Spiritual_Weapons_blade_stands_there_as_long_as_its_totem()
+    {
+        EntityId first = new(501), second = new(502);
+        var (show, world) = Stage();
+        var spell = Spell("spiritual-weapon");
+        show.Cast(spell, Caster, Vector3.UnitX);
+        Run(show, world, 600);
+        Assert.Equal(0, world.Holds.Count, "nothing is there yet");
+        world.Bodies[first] = new WorldPosition(101.4, 0.25, 100);   // the caster looked down
+        world.Summoned.Add(first);
+        Run(show, world, 50);
+        var blade = world.Holds.Single();
+        Assert.Equal("spirit-blade", blade.Play.Piece);
+        Assert.True(Near(blade.Play.Where, 100 + spell.Ahead, 1.57, 100), $"ahead, its middle 1.57 m up: {blade.Play.Where}");
+        Assert.Equal(TimeSpan.FromSeconds(30), blade.Play.Life);
+        Run(show, world, 5000);
+        show.Cast(spell, Caster, Vector3.UnitX);
+        world.Bodies[second] = new WorldPosition(102, 1.57, 100);
+        world.Summoned.Add(second);
+        Run(show, world, 500);
+        Assert.Equal(2, world.Holds.Count, "one for each");
+        Assert.True(blade.Stopped == null, "the first one still stands");
+        world.Bodies.Remove(first);
+        Run(show, world, 50);
+        Assert.True(blade.Stopped != null && world.Holds[1].Stopped == null, "gone with its own totem");
+        // a cast that calls nothing (its totem was refused) has no blade, not an old one's whose time is up, and is not waited for
+        Run(show, world, 31000);
+        var before = world.Holds.Count;
+        show.Cast(spell, Caster, Vector3.UnitX);
+        Run(show, world, LookShow.CalledMs + 1000);
+        world.Bodies[first] = new WorldPosition(102, 1.57, 100);
+        Run(show, world, 1000);
+        Assert.Equal(before, world.Holds.Count);
     }
 
     /// <summary>The ground a show lays for a zone reaches the edge where the zone hurts, and not much past it. Offline:

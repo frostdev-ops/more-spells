@@ -726,9 +726,9 @@ def dress(r, spell, statuses):
             status = wearers[0]
             for p in r.take("wear", lambda p: "for" not in p, many=False):
                 statuses[status]["vfx"] = r.ref(p, offset=[0, WEAR_HEIGHT, 0])
-        if r.left["wear"]:                              # the show holds these: a looping one as long as the status, or till the next hit
+        if r.left["wear"]:                              # the show holds these: a looping one as long as the status or what was called, or till the next hit
             lasts = statuses[wearers[0]].get("duration", statuses[wearers[0]].get("seconds")) if wearers else None
-            lasts = lasts or d.get("tickEvery", 1) + 0.5
+            lasts = lasts or (d.get("seconds") if kind == "summon" else None) or d.get("tickEvery", 1) + 0.5
             show_wear = [r.shown(p, **({"for": int(lasts * 1000)} if r.span(p) is None else {})) for p in r.left["wear"]]
             r.left["wear"] = []
 

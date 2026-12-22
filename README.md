@@ -224,7 +224,7 @@ Tiers follow the game's (T1 to T7). The Eternal's signature is its fifth perk.
 | Web | T3 | Sticky strands where you aim slow foes by 70%. | Sticky Hide: whoever hits you is slowed. |
 | Spike Growth | T3 | Thorns where you aim hurt and slow foes. | Thornmail: whoever hits you takes pierce damage and is slowed. |
 | Stinking Cloud | T4 | A foul cloud at the cursor poisons and staggers foes. | Foul Breath: whoever hits you is poisoned and slowed. |
-| Spiritual Weapon | T4 | A spirit totem ahead shoots lightning at foes for 30 seconds. | Guardian Spirit: you heal 6 health each time you are hit. |
+| Spiritual Weapon | T4 | A spirit blade ahead shoots lightning at foes for 30 seconds. | Guardian Spirit: you heal 6 health each time you are hit. |
 | Word of Recall | T4 | After 5 seconds, you are carried home to where you respawn. | Traveller's Stride: you move 10% faster. |
 
 ### Greater Conjuration

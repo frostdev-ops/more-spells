@@ -246,23 +246,24 @@
     },
     "spiritual-weapon": {
       "name": "Spiritual Weapon", "level": 24,
-      "description": "A spirit totem descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds.",
+      "description": "A spirit blade descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds.",
       "texts": {
-        "fr": { "name": "Arme spirituelle", "description": "Un totem spirituel apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes." },
-        "de": { "name": "Spirituelle Waffe", "description": "Ein Geistertotem erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner." }
+        "fr": { "name": "Arme spirituelle", "description": "Une lame spirituelle apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes." },
+        "de": { "name": "Spirituelle Waffe", "description": "Eine Geisterklinge erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner." }
       },
       "cast": { "manaCost": 75, "vfx": { "name": "cast-filament", "tint": "#ffd881" } },
       "delivery": { "type": "summon", "template": "Prop_Player_Ally_Totem_Projectile_Lightning_2", "count": 1, "ahead": 2, "seconds": 30,
-        "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] } },
+        "vfx": { "name": "field-totem", "offset": [0, 0.17, 0] },
+        "style": { "tweak": { "LifeTime.lifeTime": 31 } } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Iron_Bar": 1, "Material_T4_FellMist": 1 } },
       "eternal": {
         "damage": {},
         "name": "Eternal Spiritual Weapon", "level": 34, "manaCost": 90,
-        "description": "A spirit totem descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
+        "description": "A spirit blade descends ahead in a shaft of golden light and shoots lightning at your enemies for 30 seconds. It never runs out. Its last enhancement, Guardian Spirit, mends you when you are hit.",
         "texts": {
-          "fr": { "name": "Arme spirituelle éternelle", "description": "Un totem spirituel apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes. Il ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." },
-          "de": { "name": "Ewige Spirituelle Waffe", "description": "Ein Geistertotem erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner. Er verbraucht sich nie. Seine letzte Aufwertung, Schutzgeist, heilt dich, wenn du getroffen wirst." }
+          "fr": { "name": "Arme spirituelle éternelle", "description": "Une lame spirituelle apparaît devant vous dans une colonne de lumière dorée et lance des éclairs sur vos ennemis pendant 30 secondes. Elle ne s'épuise jamais. Sa dernière amélioration, Esprit gardien, vous soigne quand vous êtes touché." },
+          "de": { "name": "Ewige Spirituelle Waffe", "description": "Eine Geisterklinge erscheint vor dir in einem goldenen Lichtschein und schießt 30 Sekunden lang Blitze auf deine Gegner. Sie verbraucht sich nie. Ihre letzte Aufwertung, Schutzgeist, heilt dich, wenn du getroffen wirst." }
         },
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "spiritual-weapon-guardian-spirit" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,

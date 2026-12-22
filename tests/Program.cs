@@ -100,6 +100,7 @@ Action[] tests =
     looks.A_held_beam_is_seen_also_where_it_meets_nobody,
     looks.Fire_Breath_burns_on_until_it_is_let_go_wherever_its_caster_looks,
     looks.A_cloud_that_travels_keeps_to_the_ground,
+    looks.Spiritual_Weapons_blade_stands_there_as_long_as_its_totem,
     looks.Blade_Barriers_swords_are_the_casters_not_the_foes,
     looks.A_late_blow_is_left_out_when_the_caster_fell_also_if_they_are_back,
     looks.What_a_moving_zone_carries_rolls_with_it_and_never_drifts_off,

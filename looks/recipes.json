@@ -20,7 +20,7 @@
     "web": {"class": "everyday", "tint": "bone", "cast": ["cast-gale tint=moon size=0.8"], "place": ["ground-web", "ground-silk"], "hit": ["ground-snare"]},
     "spike-growth": {"class": "everyday", "tint": "leaf", "cast": ["cast-leaf"], "place": ["ground-briar"], "hit": ["hit-grit size=0.5 tint=earth", "ground-sap tint=#a5bb5e"]},
     "stinking-cloud": {"class": "everyday", "tint": "mire", "cast": ["cast-veil"], "place": ["volume-creep size=1.4 count=0.85"]},
-    "spiritual-weapon": {"class": "everyday", "tint": "holy", "cast": ["cast-dawn"], "place": ["beam-shaft pitch=-90 up=12 long=12", "column-light size=0.6 at=80", "hit-star size=1.8 up=1.2 at=120", "wave-dust size=0.4 at=120 count=0.6", "sigil size=0.5 at=60"], "wear": ["aura-motes"]},
+    "spiritual-weapon": {"class": "everyday", "tint": "holy", "cast": ["cast-dawn"], "place": ["beam-shaft pitch=-90 up=12 long=12", "column-light size=0.6 at=80", "hit-star size=1.8 up=1.2 at=120", "wave-dust size=0.4 at=120 count=0.6", "sigil size=0.5 at=60"], "wear": ["spirit-blade up=0.57 at=250"]},
     "goodberry": {"class": "everyday", "tint": "leaf", "cast": ["cast-leaf size=1.2 tint=#8fa668"], "hit": ["cast-berries size=1.25 up=0.3 ahead=0.5 side=0.45 tint=#cfc6a8"]},
     "word-of-recall": {"class": "everyday", "tint": "holy", "cast": ["cast-dawn"], "place": ["sigil size=0.8 speed=1.9 brightness=0.45", "sigil size=0.55 speed=1.9 at=1600 brightness=0.7", "sigil size=0.32 speed=1.9 at=3200", "column-light size=0.35 speed=1.9 at=4100 brightness=0.8", "hit-star up=1 size=1.3 at=4950"], "wear": ["aura-motes count=0.3 for=4600", "aura-motes count=0.6 at=2000 for=2600", "aura-motes count=1 at=3400 for=1200"]},
     "blink": { "class": "strong", "tint": "arcane", "own": "stays as it is" },
