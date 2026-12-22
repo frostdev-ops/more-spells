@@ -103,16 +103,16 @@ Metres at `size` 1.
 
 | Family | Pieces |
 |---|---|
-| Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
+| Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` torn bands of dust whirl round the arm |
 | Flights, body, trail and light | `bolt-flame` a ball that sheds flames and lets them burn out on its way · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way · `bolt-shard` a long splinter, point first, that turns slowly |
 | Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` water bursts, tears into drops and falls · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
-| Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
+| Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` streaks of light race out and drag the dust off the ground, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
 | Beams and cones | `beam-ray` a white-hot thread that throws licks and sparks, then breaks into pieces · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` leaves its channel glowing, then a little smoke · `beam-stream` · `beam-thread` one line of light flies over and is drawn in · `cone-flame` 8 m · `cone-breath` 10 m |
 | Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` soft veils of light come down and turn past each other |
-| Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` · `ground-thorns` |
+| Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` stalks come up in a breath of light and open points of light · `ground-thorns` |
 | Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
-| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
+| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `heal-bloom` · `mark` |
 | Things | `orb-sun` · `lamp` a small steady light · `slash` an arc that hangs in the air |
 
 ## More pieces
