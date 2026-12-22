@@ -311,8 +311,10 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
 
     private bool Over(long now, Loop loop)
     {
-        if (now >= loop.Until - loop.Fade || !world.Exists(loop.On) || !world.Exists(loop.Caster)) return true;
-        if (loop.Play == "status") return world.HasStatus(loop.On, loop.Status) == false;
+        if (!world.Exists(loop.On) || !world.Exists(loop.Caster)) return true;
+        // A status that is still on keeps its loop, renewed or not; its time only counts when the status cannot be read.
+        if (loop.Play == "status" && world.HasStatus(loop.On, loop.Status) is { } on) return !on;
+        if (now >= loop.Until - loop.Fade) return true;
         if (loop.Play != "beam") return false;
         // Held for as long as the caster is in the sequence that released it. When that cannot be read the channel counts as let
         // go: a short loop is a small fault, one left on is the worst.

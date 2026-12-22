@@ -230,6 +230,7 @@ internal static class SpellSoundChecks
         public readonly HashSet<EntityId> Gone = [];
         public readonly Dictionary<EntityId, (uint, long)> Actions = [];
         public readonly HashSet<(EntityId, string)> Statuses = [];
+        public bool StatusesUnreadable;
         public readonly Timeline Timeline = new();
         public readonly SoundDesk Desk;
         public long Now = 1000;
@@ -245,7 +246,7 @@ internal static class SpellSoundChecks
         public void Stop(object sound, TimeSpan fade) => ((Played)sound).Stopped ??= Now;
         public bool Exists(EntityId thing) => !Gone.Contains(thing);
         public (uint Sequence, long Started)? ActionOf(EntityId actor) => Actions.TryGetValue(actor, out var a) ? a : null;
-        public bool? HasStatus(EntityId thing, string status) => Statuses.Contains((thing, status));
+        public bool? HasStatus(EntityId thing, string status) => StatusesUnreadable ? null : Statuses.Contains((thing, status));
 
         public void Run(long ms)
         {
@@ -337,7 +338,7 @@ internal static class SpellSoundChecks
                 [
                     ("its status is taken off", r => { r.Statuses.Clear(); r.Desk.StatusOff(moment.Status, Caster); }),
                     ("its status ends unreported", r => r.Statuses.Clear()),
-                    ("its status's time passes unreported", r => r.Run(32_000)),
+                    ("its status's time passes, unreadable", r => { r.StatusesUnreadable = true; r.Run(32_000); }),
                 ],
                 "beam" =>
                 [
@@ -363,6 +364,13 @@ internal static class SpellSoundChecks
                 rig.Run(3000);
                 Check(rig.Log.Count(p => looping.Contains(p.Cue)) == count, $"{spell}: its loop starts after {how}");
                 if (after == 0 && moment.Delay > 20) Check(count == 0 || ended - 1000 >= moment.Delay, $"{spell}: it started though {how}");
+            }
+            if (moment.Play == "status")
+            {
+                var renewed = new Rig(table);
+                Trigger(renewed, spell, name, moment);
+                renewed.Run(45_000);
+                Check(renewed.Desk.Loops == 1, $"{spell}: its loop ends while its status, renewed, is still on");
             }
             // A second cast takes the first one's loop over: never two.
             var again = new Rig(table);
