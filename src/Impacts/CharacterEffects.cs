@@ -48,8 +48,10 @@ internal sealed class CharacterEffects(Logger log)
                     Ahead = part.Ahead,
                     Turned = part.Yaw != 0 || part.Pitch != 0 ? LookShow.Turn(part.Yaw * MathF.PI / 180, part.Pitch * MathF.PI / 180) : null,
                     Start = part.At,
-                    For = part.For,
-                    Every = part.Every,
+                    // a piece with an end of its own (Mage Armor's plates) plays once, as filmed; one that outlasts a renewal
+                    // (the guardians' circle) comes again only as it ends, for a status that is refreshed
+                    For = part.For > 0 ? part.For : (int)(part.Seconds * 1000),
+                    Every = part.Every > 0 || part.For > 0 || part.Seconds * 1000 < RenewMs ? part.Every : (int)(part.Seconds * 1000),
                     Params = GameLookWorld.Params(part),
                     Variant = FormattableString.Invariant(
                         $"{part.Tint}/{part.Size}/{part.Speed}/{part.Brightness}/{part.Count}/{part.At}/{part.For}/{part.Every}/{part.Up}/{part.Ahead}/{part.Side}"),

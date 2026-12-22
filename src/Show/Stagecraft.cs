@@ -56,6 +56,8 @@ internal sealed class Stagecraft : IStage
     private readonly Logger _log;
     private readonly Func<ClientSettings> _settings;
     private readonly CameraHold _camera;
+    // Kiln plays eight at a time, and nothing says when one is over: the last few are all that can still be stopped
+    private const int MostScreens = 16;
     private readonly List<ScreenHandle> _screens = [];
     private readonly List<SoundHandle> _sounds = [];
     private bool _cameraSaid, _screenSaid, _soundSaid;
@@ -80,6 +82,7 @@ internal sealed class Stagecraft : IStage
             if (!ScreenEffects.Available) { SayScreen("Kiln's screen effects are off"); return ScreenHandle.None; }
             var h = ScreenEffects.Play(effect);   // none when eight are playing already
             if (h != ScreenHandle.None) _screens.Add(h);
+            if (_screens.Count > MostScreens) _screens.RemoveAt(0);   // long over
             return h;
         }
         catch (Exception ex) when (Expected(ex)) { SayScreen(ex.Message); return ScreenHandle.None; }
