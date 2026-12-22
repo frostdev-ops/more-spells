@@ -1,0 +1,19 @@
+{
+  "beam-hold": {"what": "A beam that is held: ice, life, fire", "stage": "line", "seconds": 2.4, "stills": [0.3, 0.8, 1.4, 2.0]},
+  "beam-shaft": {"what": "Soft light, as through coloured glass", "stage": "line", "seconds": 1.3, "stills": [0.08, 0.25, 0.5, 0.75]},
+  "beam-vine": {"what": "A thorny vine is thrown and cracks like a whip", "stage": "line", "seconds": 1.7, "stills": [0.08, 0.2, 0.45, 0.8]},
+  "sky-hail": {"what": "Hail driven by the wind; with a tint of fire, cinders", "stage": "sky", "seconds": 5.2, "stills": [0.6, 1.2, 2.6, 4.4], "distance": 14, "height": 2.5},
+  "ground-smoke": {"what": "Something hot was here", "stage": "ground", "seconds": 4.4, "stills": [0.5, 1.2, 2.2, 3.4], "height": 1.0},
+  "beam-draw": {"what": "Threads drawn out of somebody: Drain Life", "stage": "line", "seconds": 2.4, "stills": [0.3, 0.8, 1.4, 2.0]},
+  "ground-web": {"what": "A web across the ground", "stage": "ground", "seconds": 13.2, "stills": [0.3, 1.0, 6.0, 12.6], "distance": 12, "height": 0.4},
+  "bind-chain": {"what": "A chain snaps shut round a body", "stage": "body", "seconds": 2.4, "stills": [0.06, 0.15, 0.6, 1.8]},
+  "ground-dial": {"what": "A clock whose hands slow down", "stage": "ground", "seconds": 4.2, "stills": [0.3, 0.8, 1.8, 3.2], "distance": 13, "height": 0.2},
+  "cast-berries": {"what": "Berries in the palm", "stage": "hand", "seconds": 1.6, "stills": [0.2, 0.5, 0.8, 1.1]},
+  "aura-feathers": {"what": "Feathers sink round somebody", "stage": "body", "seconds": 4.0, "stills": [0.6, 1.6, 2.6, 3.6]},
+  "shell-plates": {"what": "Splinters of light close round a body", "stage": "body", "seconds": 1.7, "stills": [0.15, 0.35, 0.55, 0.9]},
+  "hit-grasp": {"what": "A hand of bones closes: Chill Touch", "stage": "hit", "seconds": 1.3, "stills": [0.1, 0.3, 0.5, 0.8]},
+  "aura-guardians": {"what": "Three guardians stand round somebody", "stage": "body", "seconds": 5.0, "stills": [0.6, 1.6, 2.8, 4.2], "distance": 9},
+  "ring-swords": {"what": "Two rings of swords: Blade Barrier", "stage": "body", "seconds": 3.4, "stills": [0.4, 0.9, 1.5, 2.4], "distance": 8},
+  "column-shaft": {"what": "A soft shaft of light that stays: Moonbeam", "stage": "ground", "seconds": 4.2, "stills": [0.4, 1.0, 2.0, 3.2], "distance": 12, "height": 3.0},
+  "ground-rim": {"what": "The edge of a zone", "stage": "ground", "seconds": 3.6, "stills": [0.4, 1.0, 1.8, 2.6], "distance": 7, "height": 0.2}
+}
