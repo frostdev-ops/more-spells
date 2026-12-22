@@ -20,66 +20,37 @@
     // The clone in content/core.json plays this on creation. Each stone has its
     // own clock and landing point. Counts and light strength are per volley member.
     "meteor-descent": {
+      // A stone in real fire: a white core, bursts of flame round a dark rock, a wake of torn flames and smoke that marks the way it came.
+      // Contact at the native explosion program's WaitTime (0.5 s), including misses: a flash, a ball of fire, burning pieces and sparks.
       "cullDistance": [85, 120],
       "particles": [
-        // A hot core, rotating basalt crust and molten seams at different depths.
-        { "burst": 9, "maxCount": 9, "lifetime": 0.52, "speed": 0, "size": [0.62, 0.84, 0.83, 1.04],
-          "alpha": [0.21, 0.94, 0.95, 0.92, 1], "color": ["#ff6729", "#ffb650", "#fff8c7"],
-          "intensity": 2.1, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.22, 24, 0.5, 0, 0, 0, 0] } },
-        { "burst": 32, "maxCount": 32, "lifetime": 0.5, "speed": 0, "size": [0.28, 0.39, 0.42, 0.36],
-          "alpha": [0.6, 1, 1, 1], "spin": [-410, 410], "color": ["#5c2620", "#3e2926", "#a2421c"],
-          "intensity": 0.83, "emissive": 0.56, "blend": "alpha", "texture": "vfx/hold-shard.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.45, 24, 0.5, 0, 0, 0, 0] } },
-        { "burst": 22, "maxCount": 22, "lifetime": 0.51, "speed": 0, "size": [0.13, 0.22, 0.22, 0.38],
-          "alpha": [0.36, 1, 0.77, 1], "color": ["#ff4816", "#ff7828", "#ffce5c"],
-          "intensity": 2.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [0, 0.52, 24, 0.5, 0, 0, 0, 0] } },
-        // The wake is sampled from earlier points on the accelerating trajectory.
-        { "burst": 40, "maxCount": 40, "lifetime": 0.63, "speed": 0, "size": 0.48,
-          "align": "velocity", "stretch": 1.68, "alpha": [0.4, 0.82, 0.84, 0.86, 0.89, 0.6, 0],
-          "color": "#ff9d47", "intensity": 1.55, "emissive": 1, "blend": "additive", "texture": "vfx/flame.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 0.83, 24, 0.5, 0.13, 0, 0, 0] } },
-        { "burst": 19, "maxCount": 19, "lifetime": 0.65, "speed": 0, "size": 0.083,
-          "align": "velocity", "stretch": 1.32, "alpha": [0.57, 1, 1, 0.8, 0.5, 0],
-          "color": "#ffe59c", "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 1.52, 24, 0.5, 0.15, 0, 0, 0] } },
-        { "burst": 13, "maxCount": 13, "lifetime": 0.65, "speed": 0, "size": 1.1,
-          "spin": [-105, 115], "alpha": [0.12, 0.33, 0.33, 0.27, 0.22, 0],
-          "color": "#996a53", "intensity": 0.9, "emissive": 0.28, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [1, 1.3, 24, 0.5, 0.15, 0, 0, 0] } },
-        // Contact at the native explosion program's WaitTime, including misses.
-        { "burst": 17, "maxCount": 17, "delay": 0.5, "lifetime": 0.38, "speed": 0,
-          "size": [0.78, 1.65, 1.01, 0.3], "alpha": [1, 0.9, 0.5, 0], "color": ["#ffffdb", "#ff8821", "#f63714"],
-          "intensity": 2.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 2.37, 1.6, 0, 0, 0, 0, 0] } }
+        {"burst": 1, "maxCount": 1, "lifetime": 0.51, "speed": 0, "size": [3.0, 4.2, 4.8], "alpha": [0.4, 0.9, 1], "color": "#ff9a4a", "intensity": 2.6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "shader": {"file": "shaders/build/meteor.spv", "constants": [0, 0.02, 24, 0.5, 0, 0, 0, 0]}},
+        {"burst": 64, "maxCount": 64, "lifetime": 0.68, "speed": 0, "size": 2.5, "roll": [-22, 22], "alpha": 0.95, "intensity": 6, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fire.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp", "shader": {"file": "shaders/build/meteor.spv", "constants": [1.125, 0.8, 24, 0.5, 0.22, 0, 0, 0]}},
+        {"burst": 26, "maxCount": 26, "lifetime": 0.7, "speed": 0, "size": [1.0, 2.4, 3.4], "roll": [-180, 180], "alpha": [0.2, 0.5, 0.5, 0.35, 0], "color": "#4a423e", "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "shader": {"file": "shaders/build/meteor.spv", "constants": [1, 0.8, 24, 0.5, 0.26, 0, 0, 0]}, "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp"},
+        {"burst": 7, "maxCount": 7, "lifetime": 0.5, "speed": 0, "size": [1.8, 2.5, 2.9], "roll": [-180, 180], "alpha": 1, "intensity": 7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fireball.png", "flipbook": {"columns": 8, "rows": 8, "fps": 30}, "sampler": "clamp", "shader": {"file": "shaders/build/meteor.spv", "constants": [0, 0.3, 24, 0.5, 0, 0, 0, 0]}},
+        {"burst": 3, "maxCount": 3, "lifetime": 0.5, "speed": 0, "size": [0.7, 0.85, 0.9], "spin": [-300, 300], "roll": [-180, 180], "color": "#8a3a1c", "intensity": 2.2, "emissive": 0.6, "blend": "alpha", "texture": "vfx/kit-clod.png", "shader": {"file": "shaders/build/meteor.spv", "constants": [0, 0.24, 24, 0.5, 0, 0, 0, 0]}, "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp"},
+        {"burst": 22, "maxCount": 22, "lifetime": 0.66, "speed": 0, "size": 0.07, "align": "velocity", "stretch": 1.1, "alpha": [0.6, 1, 1, 0.8, 0.5, 0], "color": "#ffd890", "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "shader": {"file": "shaders/build/meteor.spv", "constants": [1, 1.1, 24, 0.5, 0.15, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "delay": 0.5, "lifetime": 0.14, "speed": 0, "size": [4, 9, 5], "alpha": [1, 0.6, 0], "color": "#ffc07a", "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit.spv", "constants": [17, -0.3, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "delay": 0.5, "lifetime": 0.62, "speed": 0, "size": [4.4, 6.2, 6.8, 7.0], "alpha": [1, 1, 1, 0.8, 0], "intensity": 6, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fireball.png", "flipbook": {"columns": 8, "rows": 8, "fps": 66}, "sampler": "clamp", "depthFade": 0.4, "shader": {"file": "shaders/build/kit.spv", "constants": [17, 1.0, 0, 0, 0, 0, 0, 0]}},
+        {"burst": 5, "maxCount": 5, "delay": 0.52, "lifetime": [0.35, 0.6], "speed": 0, "size": [0.8, 1.7, 2.1], "roll": [-180, 180], "alpha": [1, 1, 0.8, 0], "intensity": 6, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fireball.png", "sampler": "clamp", "flipbook": {"columns": 8, "rows": 8, "fps": 80}, "shader": {"file": "shaders/build/kit.spv", "constants": [1, 6, 0.05, -1, 3.6, 0.4, 0.7, 0]}},
+        {"burst": 24, "maxCount": 24, "delay": 0.5, "lifetime": [0.4, 1.0], "speed": 0, "size": [0.06, 0.05, 0.015], "alpha": [1, 1, 0.85, 0.5, 0], "color": "#ffc27a", "intensity": 7, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.03, "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit.spv", "constants": [1, 11, 0.1, 10, 1.2, 0.3, 1, 1.0]}}
       ],
-      "light": { "color": "#ff973b", "radius": 5.8, "brightness": 1.26, "lifetime": 0.65, "fadeIn": 0.5, "fadeOut": 0.15, "fog": 0.08 }
+      "light": {"color": "#ff8a3a", "radius": 11, "brightness": 9, "lifetime": 1.1, "fadeIn": 0.4, "fadeOut": 0.5, "fog": 0.3, "flicker": 0.2}
     },
     // Played at the actual entity's OnDestroy after its post-hit wait. Decay on a
     // separate effect so the dying carrier cannot cut off the cinders.
     "meteor-aftermath": {
+      // Burnt ground, small flames that go out one by one, cinders, clods and smoke. It works wherever between 0.1 and 0.4 s after the hit the carrier ends.
       "cullDistance": [75, 115],
       "particles": [
-        { "burst": 26, "maxCount": 26, "lifetime": [0.56, 1.22], "speed": 0, "size": [0.13, 0.1, 0.02],
-          "align": "velocity", "stretch": 0.085, "alpha": [1, 1, 0.82, 0.67, 0], "color": ["#fff1a2", "#ffb349", "#ef4514"],
-          "intensity": 2.5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 3.18, 2.93, 0, 0, 0, 0, 0] } },
-        { "burst": 11, "maxCount": 11, "lifetime": [0.64, 1.03], "speed": 0, "spin": [-570, 460],
-          "size": [0.24, 0.15, 0.085], "alpha": [1, 1, 1, 0], "color": ["#ffc782", "#733322", "#31201c"],
-          "intensity": 1.1, "emissive": 0.69, "blend": "alpha", "texture": "vfx/hold-shard.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [2, 2.75, 1.84, 0, 0, 0, 0, 0] } },
-        { "burst": 11, "maxCount": 11, "lifetime": [1.15, 2.56], "speed": 0, "spin": [-87, 78],
-          "size": [0.64, 1.13, 1.67, 1.92], "alpha": [0.13, 0.47, 0.26, 0.17, 0],
-          "color": ["#ff923d", "#a54d22", "#503b37", "#392c25"], "intensity": 0.96, "emissive": 0.42,
-          "blend": "alpha", "texture": "vfx/orbital-impact-billow.png", "depthFade": 0.12,
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [3, 1.73, 3.64, 0, 0, 0, 0, 0] } },
-        { "burst": 17, "maxCount": 17, "lifetime": [1.45, 2.87], "speed": 0, "size": [0.16, 0.078, 0.037],
-          "alpha": [0.9, 1, 0.67, 0.7, 0], "color": ["#ffef9d", "#ff7d2b", "#e8310f"],
-          "intensity": 1.8, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
-          "shader": { "file": "shaders/build/meteor.spv", "constants": [3, 1.93, 3.13, 0, 0, 0, 0, 0] } }
+        {"burst": 1, "maxCount": 1, "lifetime": 6.5, "speed": 0, "size": 3.4, "alpha": [1, 1, 1, 1, 1, 0.8, 0], "intensity": 1.3, "lit": true, "blend": "alpha", "texture": "vfx/kit-ash.png", "sampler": "clamp", "mesh": "quad-xz", "shader": {"file": "shaders/build/kit.spv", "constants": [17.25, -0.86, 0, 0.15, 0, 0, 0, 0]}},
+        {"burst": 1, "maxCount": 1, "lifetime": 3.6, "speed": 0, "size": 2.6, "alpha": [1, 0.8, 0.6, 0.4, 0.2, 0.1, 0], "color": "#ff7a2e", "intensity": 4, "emissive": 1, "blend": "additive", "texture": "vfx/kit-cracks.png", "sampler": "clamp", "mesh": "quad-xz", "shader": {"file": "shaders/build/kit.spv", "constants": [17, -0.84, 0, 0.12, 0, 0, 0, 0]}},
+        {"burst": 7, "maxCount": 7, "lifetime": [1.2, 2.6], "speed": 0, "size": 1.0, "roll": [-12, 12], "alpha": 1, "intensity": 6, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-fire.png", "flipbook": {"columns": 8, "rows": 8, "fps": 60}, "sampler": "clamp", "depthFade": 0.15, "shader": {"file": "shaders/build/kit.spv", "constants": [11.125, 1.1, 0.15, 0, 0, -0.62, 0, 0]}},
+        {"burst": 9, "maxCount": 9, "lifetime": [0.8, 1.3], "speed": 0, "size": 0.16, "color": "#5a4436", "intensity": 1, "lit": true, "blend": "alpha", "texture": "vfx/kit-clod.png", "shader": {"file": "shaders/build/kit.spv", "constants": [1.375, 6.5, 0.35, 13, 0.5, 0.3, 1, 0.9]}, "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp"},
+        {"burst": 26, "maxCount": 26, "lifetime": [0.7, 1.9], "speed": 0, "size": [0.05, 0.045, 0.015], "alpha": [1, 1, 0.8, 0.4, 0], "color": "#ffb060", "intensity": 6, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit.spv", "constants": [11, 1.2, 2.8, 0.3, -0.4, -0.7, 0, 0]}},
+        {"burst": 7, "maxCount": 7, "lifetime": [1.6, 2.8], "speed": 0, "size": [1.2, 2.4, 3.4], "roll": [-180, 180], "alpha": [0, 0.45, 0.3, 0.12, 0], "color": "#3a3532", "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "depthFade": 0.6, "shader": {"file": "shaders/build/kit.spv", "constants": [11.25, 0.9, 3.4, 0.1, -0.3, -0.3, 0, 0]}, "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp"}
       ],
-      "light": { "color": "#ff6a26", "radius": 4.4, "brightness": 0.81, "lifetime": 2.29, "fadeIn": 0.02, "fadeOut": 2.25, "flicker": 0.14, "fog": 0.08 }
+      "light": {"color": "#ff6a26", "radius": 6, "brightness": 2.4, "lifetime": 2.6, "fadeOut": 2.4, "flicker": 0.3, "fog": 0.1}
     }
   }
 }
