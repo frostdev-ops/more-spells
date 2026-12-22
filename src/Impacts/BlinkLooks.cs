@@ -37,8 +37,11 @@ namespace MoreSpells;
 /// <summary>Each player's own choices (<c>more-spells-client.json</c>, Kiln's settings).</summary>
 public sealed class ClientSettings
 {
-    [Comment("Blink, Eternal Blink and Dimension Door rush your view to where you land, with a short wide-angle stretch. Turn it off if fast camera moves bother you.")]
+    [Comment("Blink, Eternal Blink and Dimension Door rush your view to where you land, with a short wide-angle stretch. Your own Orbital Strike takes your view up into the sky and down with it, and a strike near you shakes it. Turn it off if fast camera moves bother you.")]
     public bool CameraRush { get; set; } = true;
+
+    [Comment("Orbital Strike lights up your whole screen when it hits. Turn it off if bright flashes bother you: the screen then only dims and clears slowly.")]
+    public bool ScreenFlashes { get; set; } = true;
 }
 
 /// <summary>Server to the caster's game: their jump from <see cref="From"/> to <see cref="To"/> (the server's feet positions) starts
@@ -93,6 +96,8 @@ public static class BlinkLooks
     private static Logger? _log;
     private static NetChannel? _channel;
     private static ModConfig<ClientSettings>? _settings;
+    /// <summary>This player's choices, also for the other spells' cameras and screens (Stagecraft).</summary>
+    internal static ClientSettings Settings => _settings?.Value ?? new ClientSettings();
     private static uint _seq;
     private static bool _sendOffSaid, _rushOffSaid, _lensOffSaid, _streakOffSaid;
 
