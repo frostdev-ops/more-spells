@@ -250,6 +250,19 @@ class LooksBlocks(unittest.TestCase):
         self.assertNotIn("kit-hit-flame", names(plain(spells["meteor-swarm"][1])))       # its code strikes: the show has the look
         self.assertEqual([p["piece"] for p in shows["meteor-swarm"]["hit"]], ["hit-flame"])
 
+    def test_what_repeats_at_its_place_says_until_when(self):
+        """Without "seconds" the show plays a line with "every" once. What is held (a copy of the game's spell) ends with the hand."""
+        shows = json.loads((ROOT / "looks/show.json").read_text())["spells"]
+        films, found = looks.films(), []
+        for name, show in shows.items():
+            again = [p for p in show.get("place", []) if "every" in p]
+            if again and show["delivery"] != "copy":
+                found.append(name)
+                self.assertGreaterEqual(show.get("seconds", 0), films.get(name, {}).get("lasts", 1), name)
+                for p in again:
+                    self.assertGreater(show["seconds"] * 1000, p.get("at", 0) + p["every"], f"{name}: {p['piece']} never comes again")
+        self.assertIn("sunburst", found)
+
     def test_a_merged_change_is_refused_until_resync_takes_it_over(self):
         mod = Copy(self)
         path = mod.root / "blocks/evocation.json"

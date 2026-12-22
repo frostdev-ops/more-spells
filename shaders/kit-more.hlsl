@@ -420,7 +420,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale.y *= lerp(1.0f, 0.16f, part * part);
         l.scale.x *= 1.0f + 0.25f * part;
         l.roll += 0.9f * (1.0f - come) * (k.w - 0.5f);
-        float seam = exp(-pow((h - (age - k.q.y) / 0.22f) * 5.0f, 2.0f)) * step(k.q.y * 0.9f, age);       // a line of light climbs along the seams
+        float off = (h - (age - k.q.y) / 0.22f) * 5.0f, seam = exp(-off * off) * step(k.q.y * 0.9f, age);       // a line of light climbs along the seams
         l.color *= 0.55f + 1.6f * exp(-max(since, 0.0f) * 10.0f) * step(0.0f, since) + 2.6f * seam;
         l.alpha *= come * come * (1.0f - soft((age - k.q.y - k.q.z * (0.35f + 1.5f * k.w)) / 0.22f));
     } else if (mode == GUARD) {

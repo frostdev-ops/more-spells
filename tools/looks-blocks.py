@@ -735,6 +735,10 @@ def dress(r, spell, statuses):
         show["seconds"] = d.get("seconds", 0)
         if r.left["hit"]:
             show["tick"] = d.get("tickEvery", 1)
+    elif kind != "copy" and any("every" in p for p in r.left["place"]):     # nothing in its block ends it: it repeats for as long as its film shows
+        show["seconds"] = looks.films().get(name, {}).get("lasts")
+        if not show["seconds"]:
+            raise Problem(f"{name}: a line of \"place\" has \"every\", and looks/film-*.json doesn't say how long it lasts (\"lasts\")")
     if kind == "summon":
         show["ahead"] = d.get("ahead", 0)
     if aim:
