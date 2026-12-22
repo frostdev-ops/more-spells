@@ -76,6 +76,7 @@ def descent(f):
 
 used, seen = set(), set()
 modules = {name: linked(name) for name in ('orbital', 'orbital-star')}
+STAR = 110                       # OrbitalStrike.Height: the gate is played up there, the rest at the target
 for name, effect in effects.items():
     if not name.startswith('orbital-'):
         continue
@@ -105,7 +106,8 @@ for name, effect in effects.items():
                 seen.add(mode)
                 assert all(map(math.isfinite, (*item['position'], *item['scale'], *item['color'], item['alpha'])))
                 x, y, z = item['position']
-                assert math.hypot(x, z) < 215 and -12 < y < 150, (mode, x, y, z)
+                y += STAR if name == 'orbital-gate' else 0
+                assert math.hypot(x, z) < 215 and -12 < y < 150, (name, mode, x, y, z)
             if mode == ('orbital', 5):
                 # The wall of dust: no part of it is ahead of the moment the screen and the camera answer it (FrontMs).
                 lead = 14 + args[2] * (1 - math.exp(-step * dt * args[1] / args[2])) + 2 + args[3] * .45
@@ -114,8 +116,8 @@ for name, effect in effects.items():
                 for item in draws:
                     assert abs(item['position'][1] - 4.905 * step * dt * (life - step * dt)) < .001
             if mode == ('orbital-star', 5) and args[5] > 0:
-                assert args[1:2] + args[5:6] == [110, 1.55]
-                assert all(abs(d['position'][1] - 110 * descent(step * dt / 1.55)) < .02 for d in draws)
+                assert args[1:2] + args[5:6] == [STAR, 1.55]
+                assert all(abs(d['position'][1] - STAR * descent(step * dt / 1.55)) < .02 for d in draws)
             if mode == ('orbital', 9) and args[1] < .1 and draws:
                 # A front rock stays near one predicted fan trajectory through the arc.
                 for item in draws:
