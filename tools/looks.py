@@ -21,7 +21,8 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 MOMENTS = ("cast", "fly", "trace", "place", "hit", "land", "wear")
 FACTORS = ("size", "speed", "brightness", "count")          # Kiln's per-play parameters: factors on what the piece says
-PLACES = ("up", "ahead", "at", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
+PLACES = ("up", "ahead", "at", "every", "for", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, milliseconds, milliseconds (then it lets go), degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
+LOW = ("ground-", "blast-", "wave-")                        # pieces that stand on the ground, wherever above it the spell struck
 SCALED = ("rate", "burst")
 
 
@@ -36,8 +37,16 @@ def recipes():
 
 
 def kit():
-    path = ROOT / "blocks/kit.json"
-    return {k[4:]: v for k, v in jsonc(path)["vfx"].items()} if path.exists() else {}
+    """The library's pieces: blocks/kit.json, and blocks/kit-*.json beside it."""
+    return {k[4:]: v for path in sorted((ROOT / "blocks").glob("kit*.json")) for k, v in jsonc(path)["vfx"].items()}
+
+
+def gallery():
+    """How the pieces are filmed: looks/gallery.json, and looks/pieces-*.json for those of blocks/kit-*.json (the same entries, piece by piece)."""
+    shown = dict(json.loads((ROOT / "looks/gallery.json").read_text())["pieces"])
+    for path in sorted((ROOT / "looks").glob("pieces-*.json")):
+        shown |= json.loads(path.read_text())
+    return shown
 
 
 def part(text, book, spell):
@@ -75,6 +84,17 @@ def users(book):
 def life(p):
     v = p.get("lifetime", 1)
     return max(v) if isinstance(v, list) else v
+
+
+def beats(p, lasts):
+    """When a line of a recipe is played, seconds after its moment: once, or with "every" again and again while the spell is held or its place lasts."""
+    every = p.get("every", 0) / 1000
+    return [i * every for i in range(max(math.ceil((lasts - p.get("at", 0) / 1000) / every), 1))] if every else [0.0]
+
+
+def span(effect):
+    """How long a piece is seen, seconds; what loops counts one second."""
+    return max((p.get("delay", 0) + min(p.get("duration", 0), 10) + min(life(p), 10) for p in effect.get("particles", [])), default=0)
 
 
 def sprites(effect):
@@ -120,7 +140,10 @@ def check(book, pieces):
             continue
         got = parts(name, book)
         # what one cast has on screen at once: the flight and then its hit, never both. A place with a long life counts whole.
-        most = max((sum(sprites(pieces[p["piece"]]) * p.get("count", 1) for p in got.get(m, []) if p["piece"] in pieces) for m in MOMENTS), default=0)
+        def many(p):
+            piece = pieces[p["piece"]]
+            return sprites(piece) * p.get("count", 1) * max(span(piece) / p.get("speed", 1) / (p["every"] / 1000) if p.get("every") else 1, 1)
+        most = max((sum(many(p) for p in got.get(m, []) if p["piece"] in pieces) for m in MOMENTS), default=0)
         if most > 400:
             problems.append(f"{name}: {most:.0f} sprites at one moment, an everyday spell has 400")
     return problems
@@ -162,6 +185,8 @@ def play(p, at, pos, yaw=0.0, line=None, **more):
                rot=turn(yaw, p.get("pitch", 0)), params=param(p), **more)
     if p["piece"].startswith("beam-"):
         out["scale"] = (p.get("long") or line or 10) / 10       # a line's scale is its length, its size only the thickness
+    if "for" in p:
+        out["stop"] = min(out.get("stop") or 1e9, round(out["at"] + p["for"] / 1000, 3))
     return out
 
 
@@ -287,7 +312,8 @@ def spell_score(book, name, d, today=False):
     def moment(key, at, pos, yaw=0.0, line=None):
         for p in got.get(key, []):
             body = key == "hit"
-            plays.append(play(p, at, [pos[0], pos[1] + 1.05, pos[2]] if body else pos, yaw, line))
+            for later in beats(p, d.get("lasts", 0)):
+                plays.append(play(p, at + later, [pos[0], pos[1] + (0 if p["piece"].startswith(LOW) else 1.05), pos[2]] if body else pos, yaw, line))
     if d["delivery"] == "projectile":
         for i in range(d["shots"]):
             at, side = go + i * d["every"], d["wander"] * (-1) ** i * (1 + .3 * i)
@@ -301,9 +327,8 @@ def spell_score(book, name, d, today=False):
                 plays.append(play(p, at, hand, path=path, stop=there))
             for p in got.get("land", []):
                 # what stays on the ground is played once, under the foe; a stream of darts doesn't stack it
-                low = p["piece"].startswith("ground-")
-                if not low or i == 0:
-                    plays.append(play(p, there, [0, .03, reach - .2] if low else end))
+                if not p["piece"].startswith("ground-") or i == 0:
+                    plays.append(play(p, there, [0, .03, reach - .2] if p["piece"].startswith(LOW) else end))
             for p in got.get("hit", []):
                 plays.append(play(p, there, end))
         for p in got.get("wear", []):
@@ -318,7 +343,7 @@ def spell_score(book, name, d, today=False):
             moment("hit", go + z / 24, (x, 0, z))
         kicks.append((go, 1.0))
     elif d["delivery"] in stages():
-        at = SimpleNamespace(d=d, spell=spell, parts=got, today=today, go=go, reach=reach, hand=hand, plays=plays, kicks=kicks, moment=moment, play=play)
+        at = SimpleNamespace(d=d, spell=spell, parts=got, today=today, go=go, reach=reach, hand=hand, plays=plays, kicks=kicks, moment=moment, play=play, beats=beats, low=LOW)
         shown = stages()[d["delivery"]](at) or {}
         foes = shown.get("foes", foes)
     else:
@@ -342,12 +367,12 @@ def spell_score(book, name, d, today=False):
 
 
 def write_scores(book, pieces, out):
-    shown = json.loads((ROOT / "looks/gallery.json").read_text())
-    missing = set(pieces) ^ set(shown["pieces"])
+    shown = gallery()
+    missing = set(pieces) ^ set(shown)
     if missing:
-        raise SystemExit(f"looks/gallery.json and blocks/kit.json differ: {sorted(missing)}")
+        raise SystemExit(f"looks/gallery.json (or looks/pieces-*.json) and blocks/kit*.json differ: {sorted(missing)}")
     out.mkdir(parents=True, exist_ok=True)
-    for name, g in shown["pieces"].items():
+    for name, g in shown.items():
         (out / f"{name}.json").write_text(json.dumps(piece_score(book, name, g)))
         (out / f"seen-{name}.json").write_text(json.dumps(seen_score(book, name, g)))
     for name, d in films().items():
