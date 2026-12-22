@@ -218,7 +218,7 @@ internal sealed class LookShowTests
         Assert.Equal(4, world.Plays.Count, "every mark arrives, some a step late");
     }
 
-    [KilnTest]
+    /// <summary>Offline: it reads the pieces from the block files, which a game doesn't have.</summary>
     public void Every_piece_of_the_show_exists_and_what_loops_has_a_length()
     {
         var data = LookData.Embedded(out var failure);
