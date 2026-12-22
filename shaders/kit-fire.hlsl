@@ -111,7 +111,7 @@ void travel(inout KilnSprite s, KilnContext c)
     if (k.mode == 5.0f) {
         float3 at = stream(k, k.t);
         s.position = c.origin + kiln_rotate(c.rotation, at) * size;
-        s.velocity = normalize(kiln_rotate(c.rotation, stream(k, k.t + 0.03f) - at));
+        s.velocity = normalize(kiln_rotate(c.rotation, at - stream(k, k.t - 0.03f)));   // from where it was: ahead of its end lies nothing
         return;
     }
     // PLATE, one of sixteen pictures that lies on a body: its radius, foot, height | how white it gets, or 0 and the seconds one of four films lasts
