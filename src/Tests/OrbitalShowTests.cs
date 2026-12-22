@@ -234,6 +234,26 @@ public sealed class OrbitalShowTests
     }
 
     [KilnTest]
+    public void Everyone_hears_the_blow_at_contact_and_the_front_as_it_arrives()
+    {
+        foreach (var rides in new[] { true, false })
+        foreach (var metres in new[] { 20, 75, 150 })
+        {
+            var stage = Stage(metres);
+            Play(stage, rides);
+            Assert.Equal(rides ? "orbital-ride orbital-blow orbital-front" : "orbital-blow orbital-front", string.Join(' ', stage.Sounds.Select(s => s.Cue)));
+            var (blow, front) = (stage.Sounds[^2], stage.Sounds[^1]);
+            Assert.InRange(blow.At, OrbitalStrike.ImpactMs, OrbitalStrike.ImpactMs + Frame);
+            var arrives = OrbitalStrike.ImpactMs + Math.Max((rides ? OrbitalShow.BlackAfterMs : 0) + 60, OrbitalShow.FrontMs(metres) - OrbitalShow.FrontSwellMs);
+            Assert.InRange(front.At, (long)arrives - 1, (long)arrives + 2 * Frame);
+            Assert.True(blow.Volume == front.Volume && Math.Abs(blow.Volume - OrbitalShow.Share(metres)) < 1e-9, "both fade with the distance");
+        }
+        var stopped = Stage(75);
+        Play(stopped, rides: true, offAt: 4000);
+        Assert.True(stopped.Sounds.Count == 1, "no blow without an impact");
+    }
+
+    [KilnTest]
     public void A_strike_that_stops_gives_the_view_back_at_once()
     {
         for (var off = 0; off < OrbitalStrike.ImpactMs + 3000; off += 160)

@@ -183,6 +183,24 @@
       "side": "client"
     },
     {
+      "kind": "resource",
+      "guid": "7c7b634c-a146-5e6c-bdc6-39b6cccdd524",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-blow.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fca8b3fb-2626-5fb5-b86e-f74f14ede015",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-blow.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
       "kind": "blob",
       "file": "cooked/sound/orbital-front.qoa",
       "side": "client"
@@ -208,6 +226,69 @@
       "type": "keen::SoundContainerResource",
       "part": 0,
       "file": "cooked/sound/orbital-front.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "186b798c-a383-53ea-80f9-34a5d9509fdd",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-1.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4d75ebcf-4f0f-538d-8f73-562d1f4c74d1",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-2.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "eaf1a27b-54cb-5937-9ba0-813ae568f579",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-3.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "838e28db-2e12-59ba-b640-a6baff07a36c",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-4.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "23b5e50c-5458-59d3-a1e4-c5f610280234",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-5.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "58f569bb-c9a8-5093-86d6-6b51cc45908e",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone-6.sound.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1d095236-bb0a-575e-b7a0-4694743ab31d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-stone.cue.bin",
       "mode": "new",
       "side": "client"
     },

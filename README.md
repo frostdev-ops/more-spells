@@ -334,3 +334,11 @@ the spell even if you still have the item.
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at
 https://dnd.wizards.com/resources/systems-reference-document, licensed under CC-BY-4.0
 (https://creativecommons.org/licenses/by/4.0/legalcode).
+
+Orbital Strike's sounds are made from recordings of real things, all in the public domain:
+
+- **NASA**: [Artemis II launch, pad camera site 2](https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_Pad_CS2); [Artemis II launch, South Beach](https://images.nasa.gov/details/KSC-20260401-AU-LMM01-0001-Artemis_II_Live_Launch_Coverage_South_Beach); [SpaceX Crew-13 launch, pad UCS-3 microphone](https://images.nasa.gov/details/KSC-20261001-AU-LMM01-0001-SpaceX_Crew_13_Live_Launch_Coverage_Pad_UCS3_Landing-M26153); [Falcon Heavy launch of the Roman Space Telescope: causeway and Landing Zone 2](https://images.nasa.gov/details/KSC-20260830-AU-RTD01-0001-Roman_Space_Telescope_Live_Launch_Coverage_CH1_Causeway_CH2_Landing_Zone_2-M26246); [NASA Marshall implodes historic test stands (video with sound)](https://images.nasa.gov/details/MSFC_Demolition_T_Stand_Dynamic_Test_Stand_Broll_wsound).
+- **National Park Service**: [Dragon's Mouth Spring](https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm) (David Restivo, 2013); [Hurricane Vent, binaural](https://www.nps.gov/yell/learn/photosmultimedia/sounds-hurricanevent.htm) (Peter Comley, 2015); [Maple Fire, 1](https://www.nps.gov/yell/learn/photosmultimedia/sounds-fire.htm) (Jennifer Jerrett, 2016); [Maple Fire, 2](https://www.nps.gov/yell/learn/photosmultimedia/sounds-fire.htm) (Jennifer Jerrett, 2016).
+- **PDSounds.org**, through Wikimedia Commons: [Storm, Thunderbolts](https://commons.wikimedia.org/wiki/File:Storm_thunderbolts.ogg) (stephan); [Thunderstorm after hot Summer Day, 02 of 04](https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_02_of_04.ogg) (stephan); [Thunderstorm after hot Summer Day, 03 of 04](https://commons.wikimedia.org/wiki/File:Thunderstorm_after_hot_summer_day_17_minutes_03_of_04.ogg) (stephan); [Grinding and tapping Rocks](https://commons.wikimedia.org/wiki/File:Grinding_and_tapping_ro.ogg) (stilgar).
+
+NASA and the National Park Service do not endorse this mod.

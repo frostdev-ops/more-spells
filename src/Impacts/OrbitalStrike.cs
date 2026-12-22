@@ -12,6 +12,11 @@ public sealed class OrbitalStrike
     /// <summary>The beats: the eclipse opens, the lance strikes, everything holds still, the star falls, it lands.</summary>
     internal const int GateMs = 250, BeamMs = 2500, HushMs = 3850, PulseMs = 4250, ImpactMs = 5800;
     private const float RelayRange = 220;
+    /// <summary>How far its sounds carry: the largest distance of each cue in assets/cook.json. A server has no cooked cues to read it from.</summary>
+    internal const float SoundRange = 330, StoneRange = 170;
+    /// <summary>The sounds of the sky come from this high over the target, so the caster hears them equally well from the ground and from
+    /// the view on its perch.</summary>
+    internal const double SkySound = 74;
     private const int RecoveryMs = 16000;
     private readonly Logger _log;
     private readonly Scheduler _scheduler;
@@ -195,22 +200,27 @@ public sealed class OrbitalStrike
         s.Job?.Cancel();
         foreach (var handle in s.Windup) Stop(handle, true);
         s.Windup.Clear();
-        foreach (var h in s.Charging)
-        {
-            try { Sound.Stop(h, TimeSpan.FromMilliseconds(75)); }
-            catch (Exception e) { Warn(e); }
-        }
-        s.Charging.Clear();
+        Quiet(s, 75);
         OrbitalShow.Tell(s.Audience, ShowCue.Off);   // nothing once the impact was told
     }
 
+    private void Quiet(Strike s, int fadeMs)
+    {
+        foreach (var h in s.Charging)
+        {
+            try { Sound.Stop(h, TimeSpan.FromMilliseconds(fadeMs)); }
+            catch (Exception e) { Warn(e); }
+        }
+        s.Charging.Clear();
+    }
+
     // Each cue starts at its server beat. A canceled cast never gets as far as the blast mix.
-    private void Cue(string name, WorldPosition at, Strike? windup = null)
+    private void Cue(string name, WorldPosition at, Strike? windup = null, float range = SoundRange)
     {
         try
         {
             if (!Sound.Available) return;
-            var h = Sound.PlayAt(SoundId.Named("more-spells", "orbital-" + name), at, radius: RelayRange);
+            var h = Sound.PlayAt(SoundId.Named("more-spells", "orbital-" + name), at, radius: range);
             if (!h.IsNone) windup?.Charging.Add(h);
         }
         catch (Exception e) { Warn(e); }
@@ -220,8 +230,8 @@ public sealed class OrbitalStrike
     {
         Play("orbital-column", s.Center, s);
         Play("orbital-scorch", Above(s.Center, 0.3), s);
-        Cue("fire", Above(s.Center, 8), s);
-        Cue("lance", Above(s.Center, 31), s);
+        Cue("fire", Above(s.Center, SkySound), s);
+        Cue("lance", Above(s.Center, SkySound), s);
     }
 
     private async Task Contact(Strike s, bool final)
@@ -258,9 +268,10 @@ public sealed class OrbitalStrike
     {
         try
         {
-            if (!Vfx.Available || !Capabilities.Is("queries.ground")) return;
-            if (GroundRim.Surface(Queries.GroundBelow(Above(point, 10), 20)) is { } floor)
-                Play("orbital-rockfall", floor);
+            if (!Capabilities.Is("queries.ground")) return;
+            if (GroundRim.Surface(Queries.GroundBelow(Above(point, 10), 20)) is not { } floor) return;
+            Play("orbital-rockfall", floor);
+            Cue("stone", floor, range: StoneRange);
         }
         catch (Exception e) { Warn(e); }
     }
@@ -279,7 +290,7 @@ public sealed class OrbitalStrike
         var opening = new Beats().At(GateMs, () =>
         {
             Play("orbital-gate", Above(s.Center, Height), s);
-            Cue("focus", Above(s.Center, 50), s);
+            Cue("focus", Above(s.Center, SkySound), s);
         });
         var after = new Beats().At(0, () => { Cue("break", at); Cue("rolling", Above(s.Center, 6)); });
         foreach (var (ms, name, up) in Blast) after.At(ms, () => Play("orbital-" + name, Above(s.Center, up)));
@@ -347,7 +358,7 @@ public sealed class OrbitalStrike
                         // small pool of moving light needs positions from here.
                         Play("orbital-pulse", s.Center, s);
                         light = Play("orbital-wake", point, s);
-                        Cue("fall", Above(s.Center, 36), s);
+                        Cue("fall", Above(s.Center, SkySound), s);
                     }
                     if (!light.IsNone && elapsed >= nextLight)
                     {
@@ -356,6 +367,8 @@ public sealed class OrbitalStrike
                         catch (Exception e) { Warn(e); light = default; }
                     }
                 }
+                // The dark before contact is silent, also for a sound that started late.
+                if (!exploded && elapsed >= ImpactMs - OrbitalShow.BlackBeforeMs) Quiet(s, 20);
                 if (!exploded && elapsed >= ImpactMs && s.Job == null)
                 {
                     if (!OrbitalCrater.TryStart(s.Caster, s.Center, true, out s.Job, out var reason))

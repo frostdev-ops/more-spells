@@ -53,6 +53,8 @@ internal sealed class OrbitalShow
     internal const double StrayMetres = 12;
     /// <summary>The shock front (orbital.hlsl FRONT): where it starts, its first speed and how far it runs, in metres.</summary>
     internal const double FrontStart = 14, FrontSpeed = 110, FrontReach = 190;
+    /// <summary>The front's sound swells for this long, so that its peak and the dust arrive together.</summary>
+    internal const int FrontSwellMs = 67;
     /// <summary>Full effect up to Near metres from the target, none from Far.</summary>
     internal const double Near = 60, Far = 260;
     /// <summary>How much wider the lens is thrown when the front arrives (degrees), and how far it shakes the view (metres).</summary>
@@ -389,6 +391,8 @@ internal sealed class OrbitalShow
         var k = Share(metres);
         CameraPose? hold = null;
         _beats = new Beats()
+            .At(0, () => _stage.Hear("orbital-blow", k))   // under the dark, together with the world's own blow
+            .At((int)Math.Max(cut + 60, Math.Round(FrontMs(metres)) - FrontSwellMs), () => _stage.Hear("orbital-front", k))
             .At(cut, () =>
             {
                 // the flash covers the cut and the end of the dark; without flashes they fade
@@ -405,7 +409,6 @@ internal sealed class OrbitalShow
             .At((int)Math.Max(cut + 60, Math.Round(FrontMs(metres))), () =>
             {
                 _stage.Screen(Dust(k), flash: true);
-                _stage.Hear("orbital-front", k);
                 if (_fov > 0 && AfterShot(metres, _fov, true, hold) is { } shot) _stage.Shoot(shot);
             });
         _beats.Play(0);
