@@ -59,8 +59,18 @@ internal sealed class LookData
     internal static readonly LookData None = new(new Dictionary<string, LookSpell>(), new Dictionary<string, LookClass>());
 
     private static LookData? _mine;
-    /// <summary>The mod's own, read once. A file that can't be read leaves every spell with no show (its blocks still have their looks).</summary>
+    /// <summary>The mod's own, as <see cref="Load"/> read it; the built-in copy where nothing loaded (the offline tests).</summary>
     internal static LookData Mine => _mine ??= Embedded(out _);
+    /// <summary>Why <see cref="Load"/> got nothing: every spell then has no show (its blocks still have their looks).</summary>
+    internal static string? Failure { get; private set; }
+
+    /// <summary>Reads looks/show.json among the mod's files, so that switching a spell off changes files and no code. A mod without that file
+    /// gets the copy built into it. Call before anything reads <see cref="Mine"/>.</summary>
+    internal static void Load(ModFiles files)
+    {
+        _mine = files.Exists(Resource) ? Read(() => files.Open(Resource), out var failure) : Embedded(out failure);
+        Failure = failure;
+    }
 
     internal IReadOnlyDictionary<string, LookSpell> Spells { get; }
     internal IReadOnlyDictionary<string, LookClass> Classes { get; }
@@ -86,16 +96,18 @@ internal sealed class LookData
         return _byItem.GetValueOrDefault(item);
     }
 
-    internal static LookData Embedded(out string? failure)
+    internal static LookData Embedded(out string? failure) =>
+        Read(() => typeof(LookData).Assembly.GetManifestResourceStream(Resource) ?? throw new FileNotFoundException($"{Resource} is not in the assembly"), out failure);
+
+    private static LookData Read(Func<Stream> open, out string? failure)
     {
         failure = null;
         try
         {
-            using var file = typeof(LookData).Assembly.GetManifestResourceStream(Resource) ?? throw new FileNotFoundException($"{Resource} is not in the assembly");
-            using var reader = new StreamReader(file);
+            using var reader = new StreamReader(open());
             return Parse(reader.ReadToEnd());
         }
-        catch (Exception ex) when (ex is IOException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
             failure = ex.Message;
             return None;

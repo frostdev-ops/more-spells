@@ -155,8 +155,8 @@ public static class LookGame
         foreach (var s in Subscriptions) s.Dispose();
         Subscriptions.Clear();
         _show?.Clear();
-        _data = LookData.Embedded(out var failure);
-        if (failure != null) _log.Warn($"more-spells: the spells' shows are left out: {failure}");
+        _data = LookData.Mine;
+        if (LookData.Failure is { } failure) _log.Warn($"more-spells: the spells' shows are left out: {failure}");
         try { _channel?.Dispose(); }
         catch (Exception ex) { _log.Info($"more-spells: the old looks channel: {ex.Message}"); }
         _channel = null;

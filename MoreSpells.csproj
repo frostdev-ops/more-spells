@@ -35,6 +35,7 @@
     <None Remove="i18n/**" />
     <EmbeddedResource Include="i18n/*.json" LogicalName="i18n/%(Filename)%(Extension)" />
     <EmbeddedResource Include="looks/show.json" LogicalName="looks/show.json" />
+    <None Update="looks/show.json" CopyToOutputDirectory="PreserveNewest" />
     <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.23" />
   </ItemGroup>
 </Project>

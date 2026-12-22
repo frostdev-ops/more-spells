@@ -11,6 +11,7 @@ public sealed class MoreSpellsMod : Mod
         // Kiln 32.38 shares one projected floor between hits, visuals and the opening effects.
         // Automatic JSON can compile on first lookup, so opt in before any registration touches it.
         GroundRim.SelectGroundZones(this);
+        LookData.Load(Context.Files); // before anything asks which spells wear the library's look
         SpellLoot.Register(this);
         GroundRim.Register(this);
         SpellGuide.Register(this);
