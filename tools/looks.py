@@ -3,7 +3,7 @@
 
   python3 -I tools/looks.py                 checks the recipes and says what each piece costs
   python3 -I tools/looks.py --table         the table of docs/VFX-LIBRARY.md (--write puts it there)
-  python3 -I tools/looks.py --score SPELL   a score of that spell for tools/vfx-preview
+  python3 -I tools/looks.py --scores DIR    scores for tools/vfx-preview: every piece (looks/gallery.json), and the demo spells new and as they are today
 """
 import argparse
 import collections
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MOMENTS = ("cast", "fly", "trace", "place", "hit", "land", "wear")
 FACTORS = ("size", "speed", "brightness", "count")          # Kiln's per-play parameters: factors on what the piece says
-PLACES = ("up", "ahead", "at", "yaw", "tint")               # metres, metres, milliseconds, degrees, a tint's name or #rrggbb
+PLACES = ("up", "ahead", "at", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
 SCALED = ("rate", "burst")
 
 
@@ -131,11 +131,172 @@ def table(book):
     return "\n".join(rows)
 
 
+# ---- scores for the previewer ----------------------------------------------------------------------------------------------------
+
+def turn(yaw=0.0, pitch=0.0):
+    """Degrees; +z is ahead, yaw turns it to +x, pitch lifts it."""
+    y, p = math.radians(yaw) / 2, math.radians(-pitch) / 2
+    return [math.cos(y) * math.sin(p), math.sin(y) * math.cos(p), -math.sin(y) * math.sin(p), math.cos(y) * math.cos(p)]
+
+
+def param(p):
+    out = {k: p[k] for k in FACTORS if k in p}
+    if p.get("tint"):
+        out["color"] = [int(p["tint"][i:i + 2], 16) for i in (1, 3, 5)] + [255]
+    return out
+
+
+def play(p, at, pos, yaw=0.0, line=None, **more):
+    """One line of a recipe, played at a place. line: metres from here to there, for the pieces that are lines."""
+    ahead, yaw = p.get("ahead", 0), yaw + p.get("yaw", 0)
+    x, y, z = pos
+    a = math.radians(yaw)
+    out = dict(vfx="kit-" + p["piece"], at=round(at + p.get("at", 0) / 1000, 3), pos=[x + ahead * math.sin(a), y + p.get("up", 0), z + ahead * math.cos(a)],
+               rot=turn(yaw, p.get("pitch", 0)), params=param(p), **more)
+    if p["piece"].startswith("beam-"):
+        out["scale"] = (p.get("long") or line or 10) / 10       # a line's scale is its length, its size only the thickness
+    return out
+
+
+def two_tints(book, piece):
+    """The first two different colours its spells give it, so the gallery shows what a tint does."""
+    seen = []
+    for name in users(book)[piece]:
+        for ps in parts(name, book).values():
+            seen += [p["tint"] for p in ps if p["piece"] == piece and p["tint"] not in seen]
+    return (seen + [t for t in ("#a58bff", "#ffd27a") if t not in seen])[:2]
+
+
+# How a piece stands: camera distance and height of what it looks at, where the two tints go. One tint at a time where two don't fit.
+STAGES = dict(hand=(2.5, 1.25), flight=(4.8, 1.7), hit=(4.6, 1.1), blast=(14, 1.5), wave=(22, .6), line=(8.0, 1.5), cone=(9, 1.4), sky=(30, 7), place=(12, 1.4), ground=(5.6, .3), body=(3.9, 1.0), thing=(4.8, 1.2))
+
+
+def piece_score(book, name, g):
+    kind = g["stage"]
+    distance, height = g.get("distance", STAGES[kind][0]), g.get("height", STAGES[kind][1])
+    tints, plays, people = two_tints(book, name), [], []
+    def add(i, pos, yaw=0.0, **more):
+        plays.append(play(dict(piece=name, tint=tints[i]), .02, pos, yaw, seed=3 + i, **more))
+    rising = dict(ground=2.9, wave=7.5, blast=4.0, place=3.4, cone=2.2, sky=3.0, line=1.2, hand=.5).get(kind, .7)
+    if kind == "hand":
+        for i, x in enumerate((-.75, .75)):
+            people.append([x - .28, .25, 0])
+            add(i, [x + .12, 1.2, -.15])
+    elif kind == "flight":
+        people.append([0, 1.2, 0])
+        for i, (y, z) in enumerate(((1.25, 0), (2.35, .8))):
+            add(i, [-9, y, z], 90, path=[[.02, -9, y, z], [.92, 9, y, z]], stop=.92)
+    elif kind in ("hit", "thing"):
+        people.append([0, .5, 0])
+        for i, x in enumerate((-1.55, 1.55)):
+            add(i, [x, 1.05, 0], 180 if name == "slash" else 0)
+    elif kind == "blast":
+        people.append([0, .5, 0])
+        for i, x in enumerate((-5.4, 5.4)):
+            add(i, [x, .05, 0])
+    elif kind == "line":
+        for i, (x, y, z) in enumerate(((-5, 1.25, 0), (-5, 1.25, 3.2))):
+            people += [[x - .5, z + .1, 0], [-x + .4, z + .1, 0]]
+            add(i, [x, y, z], 90, line=10)
+    elif kind in ("place", "ground"):
+        gap = g.get("gap", 3)
+        people.append([0, .2, 0])
+        for i, x in enumerate((-gap, gap)):
+            add(i, [x, .03, 0])
+    elif kind == "body":
+        for i, x in enumerate((-1.3, 1.3)):
+            people.append([x, 0, 0])
+            add(i, [x, 1.0, 0])
+    views = {}
+    for sky, i in (("day", 0), ("night", 1)):
+        eye = dict(eye=[0, height + rising, -distance], target=[0, height, 0], fov=50, people=people)
+        if kind in ("wave", "sky", "cone"):       # too large for two: one tint by day, the other by night
+            eye["people"] = [[-5.4, 0, 0], [4.4, 2.5, 0]] if kind == "cone" else [[0, 0, 0], [6, -5, 0], [-9, 4, 0]]
+            add(i, [-4.8, 1.25, 0] if kind == "cone" else [0, .03, 0], 90 if kind == "cone" else 0, view=sky)
+        views[sky] = eye
+    return dict(seconds=g["seconds"], stills=g["stills"], crf=23, plays=plays, views=views)
+
+
+def spell_score(book, name, d, today=False):
+    """The caster stands at 0 and looks along +z. What the show would do (kick, breath of colour) comes from the spell's class."""
+    spell, got = book["spells"][name], {} if today else parts(name, book)
+    cls, go, reach = book["classes"][spell["class"]], d["release"], d["reach"]
+    hand, plays, kicks, foes = (.38, 1.25, .45), [], [], [[0, reach, 0]]
+    for p in got.get("cast", []):
+        plays.append(play(p, .05, hand))
+    def moment(key, at, pos, yaw=0.0, line=None):
+        if today and key in d["today"]:
+            plays.append(dict(vfx=d["today"][key], at=round(at, 3), pos=list(pos)))
+        for p in got.get(key, []):
+            body = key == "hit"
+            plays.append(play(p, at, [pos[0], pos[1] + 1.05, pos[2]] if body else pos, yaw, line))
+    if d["delivery"] == "projectile":
+        for i in range(d["shots"]):
+            at, side = go + i * d["every"], d["wander"] * (-1) ** i * (1 + .3 * i)
+            end = (.10 * (-1) ** i, 1.15 + .12 * (i % 3), reach - .3)
+            n, path = 12, []
+            for k in range(n + 1):
+                f = k / n
+                path.append([round(at + f * reach / d["speed"], 4), hand[0] + (end[0] - hand[0]) * f + side * math.sin(math.pi * f) * .6, hand[1] + (end[1] - hand[1]) * f + .5 * math.sin(math.pi * f), hand[2] + (end[2] - hand[2]) * f])
+            there = path[-1][0]
+            if today and "fly" in d["today"]:
+                plays.append(dict(vfx=d["today"]["fly"], at=at, pos=list(hand), path=path, stop=there))
+            for p in got.get("fly", []):
+                plays.append(play(p, at, hand, path=path, stop=there))
+            for p in got.get("land", []):
+                # what stays on the ground is played once, under the foe; a stream of darts doesn't stack it
+                low = p["piece"].startswith("ground-")
+                if not low or i == 0:
+                    plays.append(play(p, there, [0, .03, reach - .2] if low else end))
+            if today and "land" in d["today"]:
+                plays.append(dict(vfx=d["today"]["land"], at=there, pos=list(end)))
+    elif d["delivery"] == "cone":
+        for p in got.get("place", []):
+            low = p["piece"].startswith("ground-")
+            plays.append(play(p, go, [0, .03, .6] if low else [.1, 1.2, .6]))
+        foes = [[-1.6, 5.5, 0], [1.2, 7.5, 0], [-.4, 10.0, 0]]
+        for x, z, _ in foes:
+            moment("hit", go + z / 24, (x, 0, z))
+        kicks.append((go, 1.0))
+    else:
+        moment("place", go + .1, (0, .03, reach))
+        foes = [[x, reach + z, 0] for _, x, z in d["strikes"]] + [[2.6, reach + 2.4, 0]]
+        for at, x, z in d["strikes"]:
+            moment("land", at, (x, .03, reach + z))
+            kicks.append((at, reach))
+    views = {}
+    for view, eye, target, far in (("caster", [1.5, 2.3, -3.9], [.1, 1.5, reach], 4), ("side", [reach * .62 + 2.2, 2.3, reach * .34], [0, 1.6 if d["delivery"] != "strikes" else 5.5, reach * .62], reach)):
+        camera, screen = [], []
+        if not today and "kick" in cls:
+            for at, away in kicks:
+                near = 1 - min(max(((away if view == "caster" else far) - cls["near"]) / (cls["far"] - cls["near"]), 0), 1)
+                ms = cls["kickSeconds"] * 1000
+                camera.append(dict(at=at * 1000, op="set", request=dict(duration=ms, blendOut=ms * .5, lens=58 + cls["lens"] * near, shake=dict(metres=cls["kick"] * near, hz=17, falloff=ms, seed=7))))
+                tint = [int(book["tints"][spell["tint"]][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+                screen.append(dict(at=at * 1000, effect=dict(fadeIn=.0, seconds=.03, fadeOut=cls["tintSeconds"], strength=near, exposure=.35 * near, fill=[*tint, cls["tint"] * .5])))
+        views[view] = dict(eye=eye, target=target, fov=58, people=[[0, 0, 0], *foes], camera=camera, screen=screen)
+    return dict(seconds=d["seconds"], stills=[], stillsBy=d["stills"], centre=[0, 0, reach * .5], plays=sorted(plays, key=lambda p: p["at"]), views=views)
+
+
+def write_scores(book, pieces, out):
+    shown = json.loads((ROOT / "looks/gallery.json").read_text())
+    missing = set(pieces) ^ set(shown["pieces"])
+    if missing:
+        raise SystemExit(f"looks/gallery.json and blocks/kit.json differ: {sorted(missing)}")
+    out.mkdir(parents=True, exist_ok=True)
+    for name, g in shown["pieces"].items():
+        (out / f"{name}.json").write_text(json.dumps(piece_score(book, name, g)))
+    for name, d in shown["spells"].items():
+        (out / f"spell-{name}.json").write_text(json.dumps(spell_score(book, name, d)))
+        if "none" not in d["today"]:
+            (out / f"today-{name}.json").write_text(json.dumps(spell_score(book, name, d, today=True)))
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--table", action="store_true")
     a.add_argument("--write", action="store_true")
-    a.add_argument("--score")
+    a.add_argument("--scores", metavar="DIR")
     o = a.parse_args()
     book, pieces = recipes(), kit()
     if o.table:
@@ -146,6 +307,9 @@ def main():
         doc = ROOT / "docs/VFX-LIBRARY.md"
         head, rest = doc.read_text().split("<!-- recipes -->\n", 1)
         doc.write_text(head + "<!-- recipes -->\n" + text + "\n<!-- /recipes -->" + rest.split("<!-- /recipes -->", 1)[1])
+        return
+    if o.scores:
+        write_scores(book, pieces, Path(o.scores))
         return
     problems = check(book, pieces)
     for p in problems:

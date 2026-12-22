@@ -71,6 +71,13 @@ class Stage:
         self._props(people, seed)
         self.ubo, self.records, self.handles = GL.glGenBuffers(3)
 
+    def set(self, sky, centre, people=(), seed=5):
+        """Another score on the same stage."""
+        self.sky, self.centre = SKIES[sky], centre
+        for v, _, _ in self.props:
+            GL.glDeleteVertexArrays(1, [v])
+        self._props(people, seed)
+
     def _tex(self, w, h, fmt, filt=GL.GL_LINEAR):
         t = GL.glGenTextures(1)
         GL.glBindTexture(GL.GL_TEXTURE_2D, t)

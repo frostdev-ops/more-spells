@@ -153,13 +153,13 @@ Made from `recipes.json` by `tools/looks.py --table --write`. Factors are left o
 | scorching-ray | everyday | cast-ember | bolt-flame, beam-ray |  | hit-flame | ground-scorch |  |  |
 | moonbeam | strong | cast-dawn |  | column-light, ground-bloom |  |  | aura-motes |  |
 | flaming-sphere | everyday | cast-ember |  | orb-sun | hit-flame | volume-flame, ground-scorch |  |  |
-| call-lightning | event | cast-spark |  | sky-storm, sky-rain |  | beam-bolt, hit-spark, blast-thunder, wave-dust, ground-scorch |  |  |
+| call-lightning | event | cast-spark |  | sky-storm, sky-rain |  | beam-bolt pitch=90 long=22, hit-spark, blast-thunder, wave-dust, ground-scorch |  |  |
 | wall-of-fire | strong | cast-ember |  | volume-flame, ground-scorch |  |  |  |  |
 | meteor-swarm | event | cast-ember | orb-sun | sky-storm |  | blast-fire, wave-dust, ground-crack, ground-scorch |  |  |
 | healing-word | everyday | cast-dew | beam-stream |  | heal-bloom |  |  |  |
 | mass-healing-word | everyday | cast-dew |  | wave-light | heal-bloom |  |  |  |
 | mass-cure-wounds | strong | cast-dew | beam-stream | wave-light | heal-bloom |  |  |  |
-| healing-grove | everyday | cast-leaf |  | ground-bloom, sigil | heal-bloom |  |  |  |
+| healing-grove | everyday | cast-leaf |  | ground-bloom | heal-bloom |  |  |  |
 | resurrection | event | cast-dawn |  | sigil, column-light, wave-light | heal-bloom |  |  |  |
 | bless | everyday | cast-dawn |  | wave-light |  |  | aura-motes, mark |  |
 | hunters-mark | everyday | cast-leaf | bolt-star |  | mark |  |  |  |

@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: MIT
+"""The library of looks (blocks/kit.json, shaders/kit.hlsl) in Kiln's CPU simulator. Run from the mod root, like particle_motion.py:
+
+  python3 -B tests/kit_motion.py <kiln checkout> <kiln-vfxcook>
+"""
+import json
+import math
+import re
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+kiln, cook = sys.argv[1:3]
+shaders = Path(kiln).resolve() / 'native/services/vfx/shaders'
+sys.path.insert(0, str(shaders / 'test'))
+from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # noqa: E402
+from spvsim import Sim  # noqa: E402
+
+pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
+MOTIONS = 20
+ANY, STROKE, HOLD, TAIL = .125, 12, 17, 19
+
+with TemporaryDirectory() as temp:
+    out = Path(temp) / 'kit.spv'
+    subprocess.run([cook, 'shader', 'link', 'shaders/build/kit.spv', '--out', str(out)], check=True, stdout=subprocess.DEVNULL)
+    kit = Sim(out.read_bytes())
+emitter = Sim((shaders / 'build/kiln_emitter.spv').read_bytes())
+
+
+def pair(v):
+    return tuple(v) if isinstance(v, list) else (v, v)
+
+
+def curve(v, n=P['KS_CURVE_SAMPLES']):
+    v = v if isinstance(v, list) else [v, v]
+    at = [i / (n - 1) * (len(v) - 1) for i in range(n)]
+    return [v[int(x)] + (v[min(int(x) + 1, len(v) - 1)] - v[int(x)]) * (x - int(x)) for x in at]
+
+
+def world(p, dt, burst=0, rate=0., top=64, **more):
+    flags = P['KS_FLAG_FACE_CAMERA'] | (P['KS_FLAG_ALIGN_VELOCITY'] if p.get('align') == 'velocity' else 0)
+    roll = tuple(math.radians(x) for x in pair(p.get('roll', 0)))
+    return World([
+        Entry(emitter, depth=0, child=1, state_size=P['KE_STATE_SIZE'], params=emitter_block(duration=0. if rate else .001, burst=burst, rate=rate)),
+        Entry(kit, depth=1, parent=0, max_count=top, state_size=P['KS_STATE_SIZE'],
+              params=sprite_block(life=pair(p['lifetime']), speed=(0, 0), size=curve(p['size']), alpha=curve(p.get('alpha', 1)), flags=flags, roll=roll,
+                                  stretch=p.get('stretch', 0), accel=(0, -p.get('gravity', 0), 0), drag=p.get('drag', 0), user=p['shader']['constants']))
+    ], dt=dt, cap=top, **{'position': (0, 0, 0), **more})
+
+
+# ---- every layer of every piece, alone
+used = set()
+for name, piece in pieces.items():
+    assert name.startswith('kit-') and piece.get('light', {'radius': 1})['radius'] <= 64, name
+    for i, p in enumerate(piece['particles']):
+        where, c = (name, i), p['shader']['constants']
+        assert p['shader']['file'] == 'shaders/build/kit.spv' and len(c) == 8, where
+        assert 'mesh' not in p and Path(p['texture']).exists(), where
+        assert 0 <= c[0] < MOTIONS, where
+        used.add(int(c[0]))
+        if c[0] % .25 == ANY:       # the flipbook starts anywhere, so what is read off the age has to be flat
+            assert not any(isinstance(p.get(k, 1), list) for k in ('size', 'alpha', 'color')) and p['flipbook'].get('fps'), where
+        life = pair(p['lifetime'])[1]
+        dt, shown = min(life, 3.) / 10, 0
+        carried = int(c[0]) == TAIL or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
+        w = world(p, dt, burst=4)
+        for step in range(1, 13):
+            if carried:
+                w.set_instance(position=(0, 0, 2 * step * dt))
+            w.tick(shuffle=False)
+            w.check()
+            draws = w.draws()
+            assert not (step * dt > life + .001 and draws), (where, step, 'outlives its life')
+            for d in draws:
+                assert all(map(math.isfinite, (*d['position'], *d['scale'], *d['color'], d['alpha']))), where
+                assert max(map(abs, d['position'])) < 45 and max(d['scale'][:2]) < 26, (where, d['position'], d['scale'])
+                shown += d['alpha'] > .01
+        assert shown, (where, 'is never seen')
+assert used == set(range(MOTIONS)), set(range(MOTIONS)) - used
+print(f'Library: {len(pieces)} pieces, {sum(len(p["particles"]) for p in pieces.values())} layers, all {MOTIONS} motions: finite, in bounds, gone in time')
+
+# ---- a tail hangs behind the flight whatever the effect's own rotation says, has no gaps, and goes when the flight ends
+way = (.60, .24, -.763)
+SPEED, DT = 26., 1 / 60
+tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL]
+for name, i, p in tails:
+    _, long, end, _, _, _, start, rise = p['shader']['constants']
+    life = p['lifetime']
+    assert not isinstance(life, list), (name, i, 'an even tail needs one lifetime')
+    w = world(p, DT, rate=p['rate'], top=p['maxCount'] + 2)
+    for tick in range(math.ceil(life / DT) + 12):
+        head = [x * SPEED * DT * tick for x in way]
+        w.set_instance(position=head)
+        w.tick(shuffle=False)
+    along = []
+    for d in w.draws():
+        rel = [a - b for a, b in zip(d['position'], head)]
+        back = -sum(a * b for a, b in zip(rel, way))
+        off = math.dist(rel, [-x * back for x in way])
+        assert -.02 - rise <= back <= long + abs(rise) + .02 and off <= max(start, end) + abs(rise) + .03, (name, i, back, off)
+        along.append((back, max(d['scale'][0], d['scale'][1] - p.get('stretch', 0) * .3)))
+    along.sort()
+    gap = max(b[0] - a[0] for a, b in zip(along, along[1:]))
+    assert along[0][0] < .05 + 2 * long * DT / life and along[-1][0] > long * .85 and gap < .30, (name, i, along[0], along[-1], gap)
+    for tick in range(9):
+        w.tick(shuffle=False)
+    assert not w.draws(), (name, i, 'hangs in the air after the flight')
+print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under 0.30 m, gone 0.15 s after it ends')
+
+# ---- a line on the ground keeps its true length on the screen, seen from any side by a camera that looks down 22 degrees
+tilt, worst = math.atan2(.375, .927), 0.
+line = {'lifetime': 1., 'size': .01, 'align': 'velocity', 'stretch': 1., 'shader': {'constants': [STROKE, 2., 0, 24, 0, 0, 0, 0]}}
+for turn in (0., .7, 1.9, 3.6):
+    w = world(line, 1 / 60, burst=24)
+    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(-tilt / 2), 0, 0, math.cos(-tilt / 2))
+    q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
+    for k, v in enumerate(q):
+        w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
+    w.tick(shuffle=False)
+    for d in w.draws():
+        px, _, pz = d['position']
+        r = math.hypot(px, pz)
+        vx, vz = -pz / r, px / r                       # along the ring
+        across = vx * math.cos(turn) - vz * math.sin(turn)
+        away = vx * math.sin(turn) + vz * math.cos(turn)
+        true = 2 * math.tau * math.hypot(across, away * math.sin(tilt))
+        worst = max(worst, abs((d['scale'][1] - .01) / true - 1))
+assert worst < .05, worst              # a strand's way is taken over a hundredth of it, so a ring's is a chord
+print(f'Lines on the ground: drawn as long as the eye sees them, worst error {worst:.1%}')
