@@ -95,7 +95,11 @@ What the eight constants of each mean is written beside it in `shaders/kit.hlsl`
   and `color` are plain numbers and the fade comes from the shader.
 - **Fire is a pair of layers**: `+0.0625` on the one with the real colours, then the same layer with the `-pale` picture and `+0.03125`. The motion test checks that they match.
   Fire that thins out has to cool, or it turns into pale petals: a `color` list through orange to dark red, and as many greys for its twin.
-- **Smoke and dust are `"lit": true`**, or they glow at night.
+- **Smoke, dust, breath and frost are `"lit": true`**, or they glow at night.
+- **What only glows shares its light between colour and `alpha`** (`shine()` in `tools/kit-art.py`). White with the glow in `alpha` alone has 255 even steps; times an
+  `intensity` of 10 the first of them draws lines round the glow at night. Both at the square root of it give the same light and fine steps in the dark. Not for a
+  picture that some layer uses with `"blend": "alpha"`.
+- **The `light` of a piece that loops needs a `fadeOut`**: it counts from the stop. Without it the ground goes dark from one picture to the next.
 
 ## Pieces
 
@@ -104,15 +108,15 @@ Metres at `size` 1.
 | Family | Pieces |
 |---|---|
 | Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` torn bands of dust whirl round the arm |
-| Flights, body, trail and light | `bolt-flame` a ball that sheds flames and lets them burn out on its way · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way · `bolt-shard` a long splinter, point first, that turns slowly |
-| Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` water bursts, tears into drops and falls · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
+| Flights, body, trail and light | `bolt-flame` a ball that sheds flames and lets them burn out on its way · `bolt-frost` · `bolt-spark` jumps · `bolt-star` two threads of light wound round its way · `bolt-shard` a long splinter, point first, that turns slowly |
+| Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` streaks of light race out and drag the dust off the ground, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
-| Beams and cones | `beam-ray` a white-hot thread that throws licks and sparks, then breaks into pieces · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` leaves its channel glowing, then a little smoke · `beam-stream` · `beam-thread` one line of light flies over and is drawn in · `cone-flame` 8 m · `cone-breath` 10 m |
+| Beams and cones | `beam-ray` a white-hot thread that throws licks and sparks, then breaks into pieces · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` leaves its channel glowing, then a little smoke · `beam-thread` one line of light flies over and is drawn in · `cone-flame` 8 m · `cone-breath` 10 m |
 | Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` soft veils of light come down and turn past each other |
 | Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` a dark puddle, drops leave rings of light · `ground-crack` · `ground-bloom` stalks come up in a breath of light and open points of light · `ground-thorns` |
-| Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
-| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `shell-ward` · `heal-bloom` · `mark` |
+| Places | `sigil` 5 m · `volume-flame` · `volume-void` |
+| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` bands of dust and bright threads run round · `aura-veil` · `aura-drip` runs down in threads, splashes at the feet · `heal-bloom` · `mark` |
 | Things | `orb-sun` · `lamp` a small steady light · `slash` an arc that hangs in the air |
 
 ## More pieces
@@ -125,21 +129,20 @@ with the same five factors. A piece here may serve a single spell. How each is f
 | `beam-hold` | A beam that is held: it streams, loose strands wind about it, mist sinks from it, it is thrown back at the end | until stopped, then 0.3 s |
 | `beam-shaft` | Soft light as through coloured glass, 1.6 m wide at the end | 0.9 s |
 | `beam-vine` | A thorny vine is thrown, cracks, stands taut, sags and breaks | 1.5 s |
-| `beam-draw` | Threads drawn from the far end to the start: something is taken from somebody | until stopped, then 0.4 s |
 | `sky-hail` | Hail driven by the wind, 6 m round, two gusts. With a tint of fire: cinders | 4 s |
 | `ground-smoke` | Smoke stands up where something hot was | 4 s |
 | `ground-web` | A web of 4 m radius with a second one over it, spun from the middle, goes from its edge | 12 s |
 | `ground-dial` | A clock face of 5 m radius whose hands tick later and later. **Play it with `pitch=-90`** | 4 s |
-| `ground-rim` | The edge of a zone: `size` is its radius in metres, the seam keeps its width. **Play it with `pitch=-90`** | until stopped, then 1.5 s |
 | `bind-chain` | One chain snaps shut round a body. Three with other `yaw` and `pitch`, 200 ms apart, cross | until stopped, then 0.9 s |
 | `cast-berries` | Berries and leaves in the palm, in their own colours | 1.3 s |
-| `aura-silk` | Torn threads of a web from somebody's shins to the ground; its middle is at the feet | until stopped, then up to 3 s |
 | `aura-feathers` | Slender feathers rock as they sink | until stopped, then up to 4 s |
 | `aura-guardians` | Three hooded guardians of light walk round somebody at 4.5 m, 9 s a round | until stopped, then up to 3.5 s |
 | `ring-swords` | Two rings of swords against each other, at chest and head height, 2.05 and 1.45 m; they come and go one after the other; faint behind the one who wears them, where the player's eye is | until stopped, then 1.1 s |
 | `shell-plates` | Splinters of light close round a body and go one after another | 1.5 s |
 | `hit-grasp` | A hand of bones closes | 1 s |
-| `column-shaft` | A soft shaft of light, 9 m high, that stays | until stopped, then 1.9 s |
+
+**Spare pieces.** `beam-draw`, `column-shaft`, `ground-rim`, `aura-silk`, `bolt-drop`, `bolt-shroud`, `hit-splash`, `beam-stream`, `volume-gas`, `shell-ward`: no spell uses them, so they are neither cooked nor packed. They wait in `looks/spare/` (`kit-spare.json`, how each is filmed
+in `pieces-spare.json`, a picture of their own in `vfx/`) for the public effects library; their motions stay in the shaders, and the motion tests still play them.
 
 What to know before changing one:
 
@@ -255,7 +258,7 @@ Made from `recipes.json` by `tools/looks.py --table --write`. Factors are left o
 | ice-storm | strong | cast-frost |  | blast-frost, ground-frost, ground-spikes ×4, sky-hail, sky-rain, cone-breath ×2 | hit-frost |  |  |  |
 | cone-of-cold | strong | cast-frost |  | cone-breath, ground-frost, ground-spikes ×3 | hit-frost |  |  |  |
 | prismatic-spray | strong | cast-dawn, cast-rune |  | hit-star, beam-shaft ×7, column-light ×7 | hit-star |  |  |  |
-| sunburst | event | cast-dawn, aura-motes |  | hit-star, wave-light ×2, column-light ×7 | hit-star, hit-flame |  | aura-motes ×2 |  |
+| sunburst | event | cast-dawn, aura-motes |  | hit-star, wave-light ×2, column-light, beam-shaft ×9 | hit-star, hit-flame |  | aura-motes ×2 |  |
 | false-life | everyday | cast-veil |  |  | heal-bloom, hit-shroud |  | aura-veil, aura-motes |  |
 | armor-of-agathys | everyday | cast-frost |  | cast-frost, ground-frost, ground-spikes | hit-frost, shell-plates, ground-spikes |  | shell-plates ×2, aura-motes |  |
 | cloudkill | strong | cast-veil |  | volume-creep, volume-front |  |  |  |  |

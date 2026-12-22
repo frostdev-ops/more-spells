@@ -31,7 +31,7 @@
         {"rate": 110, "maxCount": 90, "lifetime": [0.3, 0.8], "speed": 0, "size": [0.075, 0.06, 0.015], "alpha": [1, 1, 0.85, 0.5, 0], "intensity": 13, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.04, "texture": "vfx/glow.png", "gravity": -7, "drag": 1.0, "shader": {"file": "shaders/build/kit.spv", "constants": [2, 34, 0.06, 0, 0, 2.6, 2.0, 0]}},
         {"rate": 22, "maxCount": 20, "lifetime": [0.5, 0.9], "speed": 0, "size": [0.2, 0.5, 0.8], "roll": [-180, 180], "alpha": [0, 0.4, 0.2, 0], "color": "#3a3532", "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [2.25, 34, 0.03, 0, 0, 0.3, 0, 0.2]}}
       ],
-      "light": {"color": "#ffffff", "radius": 6, "brightness": 5, "fog": 0.4, "flicker": 0.3}
+      "light": {"color": "#ffffff", "radius": 6, "brightness": 5, "fog": 0.4, "flicker": 0.3, "fadeOut": 0.15}
     },
     // A hammer blow on hot iron: a white point, a shower of sparks that falls and bounces.
     "kit-hit-forge": {
@@ -56,7 +56,7 @@
         {"rate": 5, "maxCount": 12, "alpha": 0.22, "intensity": 3.5, "emissive": 1, "blend": "additive", "lifetime": [1.3, 2.2], "speed": 0, "size": 0.8, "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit-fire.spv", "constants": [1.125, 0.32, -0.75, 1.4, 0.4, 0, 0, 0]}},
         {"rate": 52, "maxCount": 54, "lifetime": [0.45, 1.0], "speed": 0, "size": [0.1, 0.08, 0.02], "alpha": [1, 1, 0.9, 0.5, 0], "intensity": 14, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.05, "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit.spv", "constants": [1, 5.6, 0.0, 9, 1.0, 0.38, 1, 0.95]}}
       ],
-      "light": {"color": "#ffffff", "radius": 8, "brightness": 8, "fog": 0.35, "flicker": 0.25}
+      "light": {"color": "#ffffff", "radius": 8, "brightness": 8, "fog": 0.35, "flicker": 0.25, "fadeIn": 0.25, "fadeOut": 1.1}
     },
     // The sky opens and glows: a storm of ash with a hot middle, cinders fall out of it. kit-sky-storm without its lightning.
     "kit-sky-fire": {
@@ -90,7 +90,7 @@
         {"rate": 34, "maxCount": 20, "lifetime": [0.2, 0.55], "speed": 0, "size": [0.026, 0.01], "alpha": [1, 1, 0.85, 0.5, 0], "intensity": 7, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.04, "texture": "vfx/glow.png", "gravity": -3, "drag": 1.2, "shader": {"file": "shaders/build/kit.spv", "constants": [2, 26, 0.05, 0, 0, 1.7, 1.5, 0]}},
         {"burst": 1, "maxCount": 1, "lifetime": 30, "speed": 0, "size": 1.7, "alpha": 0.5, "intensity": 3.0, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "shader": {"file": "shaders/build/kit-fire.spv", "constants": [2, 0, 1, 0.1, 0, 0, 0, 0]}}
       ],
-      "light": {"color": "#ffffff", "radius": 7, "brightness": 4.5, "fog": 0.4, "flicker": 0.3}
+      "light": {"color": "#ffffff", "radius": 7, "brightness": 4.5, "fog": 0.4, "flicker": 0.3, "fadeOut": 0.15}
     },
     // A heavy, glossy drop that pulls a thread behind it and drips: venom. Its pictures are drawn by tools/kit-liquid.py.
     "kit-bolt-gob": {
@@ -101,7 +101,7 @@
         {"rate": 16, "maxCount": 14, "alpha": 1, "intensity": 1.5, "emissive": 0.35, "gravity": -9, "drag": 0.3, "flipbook": {"columns": 8, "rows": 8, "fps": 40}, "lifetime": [0.45, 0.8], "speed": 0, "size": 0.17, "texture": "vfx/kit-gob.png", "blend": "alpha", "shader": {"file": "shaders/build/kit.spv", "constants": [2.375, 30, 0.03, 0, 0, 0.35, 0.8, 0.5]}, "sampler": "clamp"},
         {"burst": 1, "maxCount": 1, "alpha": 1, "intensity": 1.6, "emissive": 0.38, "align": "velocity", "stretch": 0.5, "flipbook": {"columns": 8, "rows": 8, "fps": 44}, "lifetime": 30, "speed": 0, "size": 0.92, "texture": "vfx/kit-gob.png", "blend": "alpha", "shader": {"file": "shaders/build/kit-fire.spv", "constants": [3.375, 0.12, 1, 0.05, 0.46, 0, 0, 0]}, "sampler": "clamp"}
       ],
-      "light": {"color": "#ffffff", "radius": 4, "brightness": 1.6, "fog": 0.2}
+      "light": {"color": "#ffffff", "radius": 4, "brightness": 1.6, "fog": 0.2, "fadeOut": 0.15}
     },
     // A thick drop bursts: a low crown, strings, drops, a hiss of vapour.
     "kit-hit-gob": {
@@ -128,7 +128,7 @@
         {"rate": 60, "maxCount": 30, "lifetime": [0.25, 0.5], "speed": 0, "size": [0.035, 0.015], "alpha": [1, 0.8, 0], "intensity": 3.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.03, "texture": "vfx/glow.png", "gravity": -6, "shader": {"file": "shaders/build/kit.spv", "constants": [2.5, 34, 0.16, 0, 0, 1.4, 1.0, 0]}},
         {"rate": 16, "maxCount": 14, "lifetime": [0.5, 0.9], "speed": 0, "size": [0.35, 0.8, 1.0], "roll": [-180, 180], "alpha": [0, 0.18, 0.08, 0], "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [2.5, 34, 0.06, 0, 0, 0.3, 0, 0.3]}}
       ],
-      "light": {"color": "#ffffff", "radius": 5, "brightness": 2.2, "fog": 0.4}
+      "light": {"color": "#ffffff", "radius": 5, "brightness": 2.2, "fog": 0.4, "fadeOut": 0.2}
     },
     // A body of water bursts: a crown opens, tears into drops that fall in arcs, and leaves the ground wet. The wet ground stays for 6.5 s.
     "kit-blast-water": {
@@ -147,14 +147,12 @@
     "kit-cone-gust": {
       "cullDistance": [90, 120],
       "particles": [
-        {"burst": 2, "rate": 15, "duration": 0.62, "maxCount": 12, "lifetime": [0.45, 0.8], "speed": 0, "size": 1.05, "alpha": [0, 0.6, 0.5, 0.24, 0.07, 0], "intensity": 2.0, "blend": "alpha", "align": "velocity", "stretch": 0.13, "texture": "vfx/kit-gust.png", "flipbook": {"columns": 8, "rows": 4}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [6.5, 14.5, 0.42, 0.1, 0.3, 0.4, 0.36, 1.0]}, "lit": true},
-        {"burst": 2, "rate": 24, "duration": 0.62, "maxCount": 17, "lifetime": [0.35, 0.65], "speed": 0, "size": 0.95, "alpha": [0, 0.6, 0.5, 0.24, 0.07, 0], "intensity": 2.0, "blend": "alpha", "align": "velocity", "stretch": 0.13, "texture": "vfx/kit-gust.png", "flipbook": {"columns": 8, "rows": 4}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [6.5, 10, 0.42, 0.1, 0.3, 0.4, 0.36, 1.0]}, "lit": true},
-        {"burst": 2, "rate": 22, "duration": 0.62, "maxCount": 16, "lifetime": [0.3, 0.6], "speed": 0, "size": 0.8, "alpha": [0, 0.6, 0.5, 0.24, 0.07, 0], "intensity": 2.0, "blend": "alpha", "align": "velocity", "stretch": 0.13, "texture": "vfx/kit-gust.png", "flipbook": {"columns": 8, "rows": 4}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [6.5, 6.5, 0.42, 0.1, 0.3, 0.4, 0.36, 1.0]}, "lit": true},
+        {"burst": 2, "rate": 56, "duration": 0.62, "maxCount": 38, "lifetime": [0.4, 0.75], "speed": 0, "size": 0.5, "alpha": [0, 0.62, 0.55, 0.3, 0.1, 0], "intensity": 2.4, "blend": "alpha", "align": "velocity", "stretch": 0.01, "texture": "vfx/kit-gust.png", "flipbook": {"columns": 8, "rows": 4}, "sampler": "clamp", "shader": {"file": "shaders/build/kit-fire.spv", "constants": [5.5, 12.5, 0.35, 0.85, -0.12, 0.72, 0.22, 3.4]}, "lit": true},
         {"burst": 3, "rate": 56, "duration": 0.62, "maxCount": 40, "lifetime": [0.9, 1.7], "speed": 0, "size": 0.32, "roll": [-180, 180], "spin": [-420, 420], "alpha": 1, "color": "#93803a", "intensity": 1.5, "lit": true, "blend": "alpha", "texture": "vfx/kit-leaf.png", "flipbook": {"columns": 4, "rows": 4, "fps": 15}, "sampler": "clamp", "shader": {"file": "shaders/build/kit.spv", "constants": [6.375, 10.5, 0.5, 0.55, 1.4, 0.5, 0.42, 1.0]}},
-        {"burst": 8, "rate": 70, "duration": 0.7, "maxCount": 70, "lifetime": [0.8, 1.5], "speed": 0, "size": [0.5, 1.9, 3.0, 3.4], "roll": [-180, 180], "alpha": [0, 0.72, 0.5, 0.2, 0], "color": "#b59d72", "intensity": 1.0, "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp", "depthFade": 0.4, "shader": {"file": "shaders/build/kit.spv", "constants": [6.25, 10, 0.52, 0.12, -3.0, 0.8, 0.06, 1.0]}},
+        {"burst": 8, "rate": 70, "duration": 0.7, "maxCount": 70, "lifetime": [0.8, 1.5], "speed": 0, "size": [0.5, 1.9, 3.0, 3.4], "roll": [-180, 180], "alpha": [0, 0.72, 0.5, 0.2, 0], "color": "#b59d72", "intensity": 1.0, "lit": true, "blend": "alpha", "texture": "vfx/kit-wisp.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp", "depthFade": 0.4, "shader": {"file": "shaders/build/kit.spv", "constants": [6.25, 10, 0.52, 0.12, -1.3, 0.8, 0.06, 1.0]}},
         {"rate": 26, "duration": 0.6, "maxCount": 20, "lifetime": [0.5, 0.95], "speed": 0, "size": [0.5, 1.7, 2.7], "roll": [-180, 180], "spin": [-40, 40], "alpha": [0, 0.3, 0.18, 0], "intensity": 1.3, "blend": "alpha", "texture": "vfx/orbital-cloud.png", "sampler": "clamp", "depthFade": 0.5, "shader": {"file": "shaders/build/kit.spv", "constants": [6.5, 10, 0.46, 0.1, 0.5, 0.4, 0.3, 1.0]}, "lit": true}
       ],
-      "light": {"color": "#ffffff", "radius": 9, "brightness": 3.5, "fog": 0.2, "lifetime": 0.8, "fadeOut": 0.5}
+      "light": {"color": "#ffffff", "radius": 9, "brightness": 3, "fog": 0.2, "lifetime": 0.8, "fadeOut": 0.5}
     }
   }
 }

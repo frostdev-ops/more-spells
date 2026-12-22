@@ -288,7 +288,7 @@
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
         // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
-        "vfx": { "name": "kit-ground-pack", "tint": "#cfe08a" }
+        "vfx": { "name": "kit-ground-pack", "tint": "#dfd986" }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
@@ -305,7 +305,7 @@
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
       },
-      "onCast": [ { "vfx": { "name": "kit-ground-pack", "tint": "#cfe08a", "offset": [0.75, 0, 3] } } ]
+      "onCast": [ { "vfx": { "name": "kit-ground-pack", "tint": "#dfd986", "offset": [0.75, 0, 3] } } ]
     },
 
     // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.
