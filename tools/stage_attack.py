@@ -40,7 +40,7 @@ def line(s):
         go = go if d.get("instant") else there
     for p in s.parts.get("trace", []):
         for later in s.beats(p, hold):
-            lay(s, p, go + later, hand, end)
+            lay(s, p, go + later, hand, end, **(dict(stop=go + hold) if hold and "every" not in p else {}))      # a piece that loops is held as long
     for x, z, _ in foes:
         reached = go + (z / d["speed"] if d.get("instant") else 0)
         for p in s.parts.get("hit", []):
@@ -59,17 +59,23 @@ def line(s):
 
 
 def burst(s):
-    """Something at the aim point: "place" there, "hit" on each foe ("foes": x and z from the middle) and "land" at the middle, both "late" seconds later."""
-    d = s.d
+    """Something at the aim point: "place" there, "hit" on each foe ("foes": x and z from the middle) and "land" at the middle, both "late" seconds later.
+    A reach of 0 is a spell around the caster, who then is the one that wears something. "views": what is different in a view. The kicks come at the
+    recipe's "blow", milliseconds after the release, one or a list."""
+    d, blows = s.d, s.spell.get("blow", 0)
+    for p in s.parts.get("wear", []) if not s.reach else []:
+        for later in s.beats(p, d.get("lasts", 2)):
+            s.plays.append(s.play(p, s.go + later, [0, 1.0, 0], stop=s.go + d.get("lasts", 2)))
     foes = [[x, s.reach + z, 0] for x, z in d.get("foes", [[0, 0], [-1.8, 1.1], [2.1, -.6]])]
     s.moment("place", s.go, (0, .03, s.reach))
     s.moment("land", s.go + d.get("late", 0), (0, .03, s.reach))
     for x, z, _ in foes:
         s.moment("hit", s.go + d.get("late", 0), (x, 0, z))
-        for p in s.parts.get("wear", []):
+        for p in s.parts.get("wear", []) if s.reach else []:
             s.plays.append(s.play(p, s.go + d.get("late", 0), [x, 1.0, z], stop=s.go + d.get("late", 0) + d.get("worn", 2.0)))
-    s.kicks.append((s.go + d.get("late", 0), s.reach))
-    return dict(foes=foes)
+    for blow in blows if isinstance(blows, list) else [blows]:
+        s.kicks.append((s.go + d.get("late", 0) + blow / 1000, s.reach))
+    return dict(foes=foes, views=d.get("views", {}))
 
 
 def swing(at, t):
