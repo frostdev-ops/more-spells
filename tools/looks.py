@@ -3,7 +3,8 @@
 
   python3 -I tools/looks.py                 checks the recipes and says what each piece costs
   python3 -I tools/looks.py --table         the table of docs/VFX-LIBRARY.md (--write puts it there)
-  python3 -I tools/looks.py --scores DIR    scores for tools/vfx-preview: every piece (looks/gallery.json), and the demo spells new and as they are today
+  python3 -I tools/looks.py --scores DIR    scores for tools/vfx-preview: every piece (looks/gallery.json), alone and as its caster sees it, and
+                                            the demo spells new and as they are today
 """
 import argparse
 import collections
@@ -217,6 +218,25 @@ def piece_score(book, name, g):
     return dict(seconds=g["seconds"], stills=g["stills"], crf=23, plays=plays, views=views)
 
 
+def seen_score(book, name, g):
+    """The same piece as the one who casts it sees it: from behind the right shoulder, at the place a spell would put it."""
+    kind, hand, more, yaw = g["stage"], [.38, 1.25, .45], {}, 0
+    reach = dict(hand=7, flight=14, hit=4.5, blast=9, wave=12, line=14, cone=8, sky=16, place=7, ground=5, body=8, thing=5)[kind]
+    pos = dict(hand=hand, flight=hand, hit=[0, 1.05, reach], blast=[0, .05, reach], wave=[0, .03, 0], line=hand, cone=hand, sky=[0, .03, reach], place=[0, .03, reach],
+               ground=[0, .03, reach], body=[0, 1.0, 0], thing=[0, 1.1, .6])[kind]
+    if name == "sigil":
+        pos = [0, .03, 0]
+    if name.startswith("orb-"):
+        pos = [.75, 1.75, .3]
+    if kind == "flight":
+        more = dict(path=[[.02, *hand], [.62, 0, 1.2, reach]], stop=.62)
+    if kind == "line":
+        more = dict(line=reach)
+    tint = two_tints(book, name)[0]
+    view = dict(eye=[1.5, 2.3, -3.9], target=[.1, 3.5 if kind == "sky" else 1.5, reach], fov=58, people=[[0, 0, 0], [0, reach, 0]])
+    return dict(seconds=g["seconds"], stills=g["stills"], crf=23, plays=[play(dict(piece=name, tint=tint), .02, pos, yaw, seed=3, **more)], views=dict(caster=view))
+
+
 def spell_score(book, name, d, today=False):
     """The caster stands at 0 and looks along +z. What the show would do (kick, breath of colour) comes from the spell's class."""
     spell, got = book["spells"][name], {} if today else parts(name, book)
@@ -286,6 +306,7 @@ def write_scores(book, pieces, out):
     out.mkdir(parents=True, exist_ok=True)
     for name, g in shown["pieces"].items():
         (out / f"{name}.json").write_text(json.dumps(piece_score(book, name, g)))
+        (out / f"seen-{name}.json").write_text(json.dumps(seen_score(book, name, g)))
     for name, d in shown["spells"].items():
         (out / f"spell-{name}.json").write_text(json.dumps(spell_score(book, name, d)))
         if "none" not in d["today"]:

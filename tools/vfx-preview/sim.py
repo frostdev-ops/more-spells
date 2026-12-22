@@ -26,6 +26,10 @@ import harness  # noqa: E402
 from cooked import Cooked, blob_name  # noqa: E402
 from harness import KU  # noqa: E402
 
+# Kiln's two meshes at the places its harness leaves for them: 1 faces the eye, 2 lies flat. The renderer knows both by these numbers.
+MESH = {"quad": 1, "quad-xz": 2}
+MESHES = [(0, 0, 0, 0, 0.0)] + [(0, 0, 6, 4, 0.7071)] * 2
+
 # A module is parsed once, not once per particle block.
 _sims = {}
 _Sim = harness.Sim
@@ -58,6 +62,7 @@ class Bank:
             data = self.cooked.blobs[blob_name(t["content"]["hash"])]
             self.cooked.slots[meta["guid"]] = len(self.textures) + 1
             self.textures.append(dict(width=t["width"], height=t["height"], levels=t["levelCount"], format=t["format"], data=data))
+        self.meshes = {r["guid"]: MESH[r["what"].split()[-1]] for r, _, _ in self.cooked.by_type("keen::VfxMeshResource")}
         self.effects = {}
         for meta, _, v in self.cooked.by_type("keen::VfxResource"):
             info = self.cooked.names[meta["guid"]]
@@ -81,12 +86,14 @@ class Play:
     def __init__(self, bank, name, position, rotation, scale, params, seed):
         v = bank.effects[name]
         entries, data = bank.cooked.entries(v)
+        data = bytearray(data)
+        for x in v["meshes"]:
+            struct.pack_into("<I", data, x["patchPoint"]["resourceDataRange"]["start"], bank.meshes[x["mesh"]])
         self.name = name
-        self.w = gpu.GpuWorld(entries, resource=data, cap=CAP, light_cap=8, position=tuple(position), seed=seed)
+        self.w = gpu.GpuWorld(entries, resource=bytes(data), meshes=MESHES, cap=CAP, light_cap=8, position=tuple(position), seed=seed)
         self.w.set_instance(position=tuple(position), flags=1, scale=(scale,) * 3, orientation=tuple(rotation))
         if params:
             self.w.set_play(**params)
-        # entry 1 of the mesh table: the cooked quad, whose vertices the renderer knows. quad-xz is entry 2 when an effect uses it.
         self.position, self.rotation, self.scale = tuple(position), tuple(rotation), scale
         self.age = 0.0
         self.kill = v["killTimeInSeconds"]

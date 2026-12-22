@@ -3,8 +3,8 @@
 
   python3 -I tools/gallery.py DIR
 
-DIR/index.html needs no server. It shows what is in DIR/loops (from tools/vfx-preview, NAME-day.mp4, NAME-night.mp4, spell-NAME-caster.mp4,
-today-NAME-side.mp4, ... with a .jpg each) and DIR/sound (NAME-1.wav, .ogg, .flac or .mp3; a name that is no piece gets a place at the end).
+DIR/index.html needs no server. It shows what is in DIR/loops (from tools/vfx-preview, NAME-day.mp4, NAME-night.mp4, seen-NAME-caster.mp4,
+spell-NAME-caster.mp4, today-NAME-side.mp4, ... with a .jpg each) and DIR/sound (NAME-1.wav, .ogg, .flac or .mp3; a name that is no piece gets a place at the end).
 What is missing is said so on the page. Run it again after adding files.
 """
 import html
@@ -47,8 +47,8 @@ def clip(out, name, note="Not filmed yet"):
     return f'<video src="loops/{name}.mp4"{poster} muted loop playsinline preload="none"></video>'
 
 
-def both(out, name):
-    return "".join(f'<div class="sky {sky}">{clip(out, f"{name}-{sky}")}</div>' for sky in ("day", "night"))
+def three(out, name):
+    return "".join(f'<div class="{view}">{clip(out, file)}</div>' for view, file in (("day", f"{name}-day"), ("night", f"{name}-night"), ("seen", f"seen-{name}-caster")))
 
 
 def players(files):
@@ -63,12 +63,14 @@ def materials(out, names):
     cells = []
     for name in names:
         im = Image.open(ROOT / "vfx" / f"{name}.png").convert("RGBA")
-        n = next((p["flipbook"]["columns"] for x in looks.kit().values() for p in x["particles"] if p["texture"] == f"vfx/{name}.png" and "flipbook" in p), 1)
-        w, frames = im.width // n, [0] if n == 1 else [int(n * n * f) for f in (.06, .28, .52, .80)]
+        book = next((p["flipbook"] for x in looks.kit().values() for p in x["particles"] if p["texture"] == f"vfx/{name}.png" and "flipbook" in p), dict(columns=1, rows=1))
+        across, n = book["columns"], book["columns"] * book["rows"]
+        w, h, frames = im.width // across, im.height // book["rows"], [0] if n == 1 else [int(n * f) for f in (.06, .28, .52, .80)]
         strip = Image.new("RGB", (128 * len(frames), 128), (38, 41, 48))
         for i, f in enumerate(frames):
-            c = im.crop((f % n * w, f // n * w, (f % n + 1) * w, (f // n + 1) * w)).resize((128, 128), Image.LANCZOS)
-            strip.paste(c, (128 * i, 0), c)
+            c = im.crop((f % across * w, f // across * h, (f % across + 1) * w, (f // across + 1) * h))
+            c = c.resize((128 * w // max(w, h), 128 * h // max(w, h)), Image.LANCZOS)
+            strip.paste(c, (128 * i + (128 - c.width) // 2, 0), c)
         strip.save(out / "materials" / f"{name}.jpg", quality=88)
         cells.append(f'<figure><img src="materials/{name}.jpg" alt="" loading="lazy"><figcaption>{title(name[4:])} <span>{looks.texture(f"vfx/{name}.png") / 1e6:.1f} MB</span></figcaption></figure>')
     return "".join(cells)
@@ -111,7 +113,7 @@ def main():
             files = sorted({p["texture"] for p in effect["particles"]})
             spells = ", ".join(title(s) for s in use[name])
             groups[family][1].append(
-                f'<article class="piece" id="{name}"><div class="film">{both(out, name)}</div><h3>{title(name)}</h3><p>{e(shown["pieces"][name]["what"])}</p>{players(heard(name))}'
+                f'<article class="piece" id="{name}"><div class="film">{three(out, name)}</div><h3>{title(name)}</h3><p>{e(shown["pieces"][name]["what"])}</p>{players(heard(name))}'
                 f'<dl><div><dt>Sprites, at most</dt><dd>{looks.sprites(effect)}</dd></div><div><dt>Effect slots</dt><dd>1</dd></div><div><dt>Textures, shared</dt><dd>{megabytes(files):.1f} MB</dd></div></dl>'
                 f'<details><summary>{len(use[name])} spells</summary><p>{e(spells)}</p></details></article>')
     if sum(len(g[1]) for g in groups.values()) != len(kit):
@@ -125,7 +127,7 @@ def main():
     facts = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in facts)
     page = PAGE.replace("{{facts}}", facts).replace("{{demos}}", "".join(demos)).replace("{{links}}", links).replace("{{sections}}", sections + more).replace("{{materials}}", materials(out, new))
     (out / "index.html").write_text(page)
-    want = [f"{n}-{s}" for n in kit for s in ("day", "night")] + [f"{k}-{n}-{v}" for n, d in shown["spells"].items() for k in (("spell",) if "none" in d["today"] else ("spell", "today")) for v in ("caster", "side")]
+    want = [f"{n}-{s}" for n in kit for s in ("day", "night")] + [f"seen-{n}-caster" for n in kit] + [f"{k}-{n}-{v}" for n, d in shown["spells"].items() for k in (("spell",) if "none" in d["today"] else ("spell", "today")) for v in ("caster", "side")]
     gone = [n for n in want if not (out / "loops" / f"{n}.mp4").exists()]
     print(f"{out / 'index.html'}: {len(kit)} pieces, {len(want) - len(gone)} of {len(want)} loops, {len(sound)} sounds")
     if gone:
@@ -154,7 +156,7 @@ button { font: inherit; color: var(--text); background: var(--card); border: 1px
 .piece { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; } .piece > :not(.film) { margin-left: 1rem; margin-right: 1rem; } .piece > p { color: var(--soft); }
 video, .none { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0c0d10; } video { cursor: zoom-in; object-fit: cover; }
 .none { display: grid; place-items: center; text-align: center; color: var(--soft); padding: 1rem 2rem; font-size: .92rem; }
-.night { display: none; } body.dark .night { display: block; } body.dark .day { display: none; }
+.piece .day, .piece .night, .piece .seen { display: none; } [data-view=day] .day, [data-view=night] .night, [data-view=seen] .seen { display: block; }
 dl { display: flex; gap: 1.4rem; margin: .6rem 0; } dt { font-size: .78rem; color: var(--soft); } dd { margin: 0; font-variant-numeric: tabular-nums; }
 details { margin: 0 0 .9rem; font-size: .92rem; } summary { cursor: pointer; color: var(--soft); } details p, details ul { margin: .4rem 0 0; } details ul { padding-left: 1.1rem; } details b { color: var(--soft); font-weight: 600; }
 .demo { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .4rem 1.2rem .2rem; margin: 1rem 0; } .demo h3 { font-size: 1.2rem; } .demo h3 span { font-size: .85rem; font-weight: 400; color: var(--soft); margin-left: .5rem; }
@@ -165,11 +167,11 @@ dialog { border: 0; padding: 0; background: #000; width: min(96vw, 1400px); max-
 footer { height: 4rem; }
 @media (max-width: 800px) { .pair { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-</style></head><body>
+</style></head><body data-view="day">
 <header><h1>More Spells: the library of looks</h1>
-<p>Every piece is filmed alone, at its true size, beside a person who is 1.8 m tall. Each comes in two of the colours its spells give it. Filmed in the previewer, not in the game: judge shape, size and timing here, brightness in the game.</p>
+<p>Every piece is filmed alone, at its true size, beside a person who is 1.8 m tall. Each comes in two of the colours its spells give it, by day and by night, and once more as the one who casts it sees it. Filmed in the previewer, not in the game: judge shape, size and timing here, brightness in the game.</p>
 <div class="facts">{{facts}}</div></header>
-<nav><div><span class="switch" role="group" aria-label="Light"><button type="button" data-sky="day" aria-pressed="true">Day</button><button type="button" data-sky="night" aria-pressed="false">Night</button></span><a href="#spells">Three spells</a>{{links}}<a href="#materials">Materials</a></div></nav>
+<nav><div><span class="switch" role="group" aria-label="How the pieces are shown"><button type="button" data-show="day" aria-pressed="true">Day</button><button type="button" data-show="night" aria-pressed="false">Night</button><button type="button" data-show="seen" aria-pressed="false">As its caster sees it</button></span><a href="#spells">Three spells</a>{{links}}<a href="#materials">Materials</a></div></nav>
 <main><section id="spells"><h2>Three spells made from pieces alone</h2><p class="about">One of each class. Nothing of this is in the mod yet; the spells you play look like the left side.</p>{{demos}}</section>
 {{sections}}
 <section id="materials"><h2>Materials</h2><p class="about">The new pictures the pieces are drawn with, neutral grey so that one flame serves every colour.</p><div class="strip">{{materials}}</div></section><footer></footer></main>
@@ -183,8 +185,8 @@ all.forEach(v => { eye.observe(v); v.tabIndex = 0; v.onclick = () => { big.src =
 // the two sides of a pair keep together
 document.querySelectorAll(".pair").forEach(p => { const [a, b] = p.querySelectorAll("video"); if (b) a.addEventListener("timeupdate", () => { if (Math.abs(a.currentTime - b.currentTime) > .15) b.currentTime = a.currentTime; }); });
 box.onclick = k => { if (k.target === box) box.close(); }; box.onclose = () => { big.pause(); big.removeAttribute("src"); };
-document.querySelectorAll("[data-sky]").forEach(b => b.onclick = () => { document.body.classList.toggle("dark", b.dataset.sky === "night");
-  document.querySelectorAll("[data-sky]").forEach(x => x.setAttribute("aria-pressed", x === b)); requestAnimationFrame(() => all.forEach(run)); });
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => { document.body.dataset.view = b.dataset.show;
+  document.querySelectorAll("[data-show]").forEach(x => x.setAttribute("aria-pressed", x === b)); requestAnimationFrame(() => all.forEach(run)); });
 let sound; document.querySelectorAll("[data-sound]").forEach(b => b.onclick = () => { sound?.pause(); sound = new Audio(b.dataset.sound); sound.play(); });
 </script></body></html>
 """

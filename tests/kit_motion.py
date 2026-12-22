@@ -21,8 +21,8 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
-MOTIONS = 20
-ANY, STROKE, HOLD, TAIL = .125, 12, 17, 19
+MOTIONS = 19
+ANY, SHEET, TAIL, STROKE, HOLD = .125, 5, 8, 12, 17
 
 with TemporaryDirectory() as temp:
     out = Path(temp) / 'kit.spv'
@@ -42,7 +42,7 @@ def curve(v, n=P['KS_CURVE_SAMPLES']):
 
 
 def world(p, dt, burst=0, rate=0., top=64, **more):
-    flags = P['KS_FLAG_FACE_CAMERA'] | (P['KS_FLAG_ALIGN_VELOCITY'] if p.get('align') == 'velocity' else 0)
+    flags = 0 if 'mesh' in p else P['KS_FLAG_FACE_CAMERA'] | (P['KS_FLAG_ALIGN_VELOCITY'] if p.get('align') == 'velocity' else 0)
     roll = tuple(math.radians(x) for x in pair(p.get('roll', 0)))
     return World([
         Entry(emitter, depth=0, child=1, state_size=P['KE_STATE_SIZE'], params=emitter_block(duration=0. if rate else .001, burst=burst, rate=rate)),
@@ -63,7 +63,8 @@ for name, piece in mine.items():
     for i, p in enumerate(piece['particles']):
         where, c = (name, i), p['shader']['constants']
         assert p['shader']['file'] == 'shaders/build/kit.spv' and len(c) == 8, where
-        assert 'mesh' not in p and Path(p['texture']).exists(), where
+        assert Path(p['texture']).exists(), where
+        assert p.get('mesh') == 'quad-xz' if int(c[0]) == SHEET else 'mesh' not in p or int(c[0]) == HOLD and c[4] == 0, (where, 'a flat picture')
         with open(p['texture'], 'rb') as picture:       # a PNG's colour type: a picture without alpha shows as a square unless it only adds light
             assert p['blend'] == 'additive' or picture.read(26)[25] in (3, 4, 6), (where, 'has no alpha')
         layers += 1
@@ -82,7 +83,7 @@ for name, piece in mine.items():
             assert not (step * dt > life + .001 and draws), (where, step, 'outlives its life')
             for d in draws:
                 assert all(map(math.isfinite, (*d['position'], *d['scale'], *d['color'], d['alpha']))), where
-                assert max(map(abs, d['position'])) < 45 and max(d['scale'][:2]) < 26, (where, d['position'], d['scale'])
+                assert max(map(abs, d['position'])) < 45 and max(d['scale']) < 26, (where, d['position'], d['scale'])
                 shown += d['alpha'] > .01
         assert shown, (where, 'is never seen')
 print(f'Library: {len(mine)} of {len(pieces)} pieces, {layers} layers, {MOTIONS} motions in use: finite, in bounds, gone in time')
@@ -117,6 +118,21 @@ print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under
 
 if part > 1:
     sys.exit()
+
+# ---- a sheet lies along the line and is as long; three a third of a turn apart stay so through every strike
+line, turns = {'lifetime': 1., 'size': 2., 'mesh': 'quad-xz', 'fps': 7}, []
+for i in range(3):
+    w, seen = world(line | {'shader': {'constants': [SHEET + ANY, i / 3, 7, .1, 0, .3, 0, 0]}}, 1 / 60, burst=1), []
+    w.set_instance(position=(0, 0, 0), scale=(1.4,) * 3)
+    for tick in range(40):
+        w.tick(shuffle=False)
+        (d,), long = w.draws(), 14 * min((tick + 1) / 6, 1)
+        assert math.dist(d['position'], (0, .42, long / 2)) < .01 and abs(d['scale'][2] - long) < .01 and abs(d['scale'][0] - 2) < .01, (i, tick, d)
+        seen.append(2 * math.atan2(d['rotation'][2], d['rotation'][3]))
+    turns.append(seen)
+assert all(abs((b - a) % math.tau - math.tau / 3) < .01 for x in (0, 1) for a, b in zip(turns[x], turns[x + 1]))
+assert len({round(math.cos(a), 2) for a in turns[0]}) == 5, turns[0]
+print('Sheets: along the line from end to end, a third of a turn apart, at a new angle with every strike')
 
 # ---- a line on the ground lies on the screen as the eye sees it, from any side, for a camera that looks down 22 degrees from 8.4 m away
 tilt, worst, raw = math.atan2(.375, .927), 0., 0.

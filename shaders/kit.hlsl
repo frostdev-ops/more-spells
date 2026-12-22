@@ -3,11 +3,11 @@
 // user0 = (motion + flags, a, b, c), user1 = (d, e, f, g). Metres and seconds from the effect's own place, +y up, +z ahead.
 //
 // A particle keeps one random number (aux) for life. Its place is a function of that number and its age, so nothing drifts and
-// nothing has to be sent. The play's "size" scales the whole piece and its "speed" the whole of its time. Along a line (beam, bolt,
+// nothing has to be sent. The play's "size" scales the whole piece and its "speed" the whole of its time. Along a line (beam, sheet,
 // stream) the effect's scale is the length, 10 m at 1, and "size" only the thickness.
 //
 // "align": "velocity" with "stretch" draws a particle along its way. Where something moves, the way is metres a second. Where a line
-// is drawn (beam, bolt, grow, stroke, slash) it is metres per whole strand, so "stretch" is 1.3 / particles in a strand. A tail's way
+// is drawn (beam, stroke, slash) it is metres per whole strand, so "stretch" is 1.3 / particles in a strand. A tail's way
 // is 1 m long. Kiln turns and stretches such a sprite as if the eye were endlessly far away; seen() puts that right.
 //
 // Flags, added to the motion's number: 0.125 the flipbook starts anywhere (then "size", "alpha" and "color" are plain numbers and the
@@ -26,6 +26,7 @@ struct Part
     float  mode, u, v, w, x;           // four random numbers out of one
     float  age, life, t;               // the piece's own time
     float  length;                     // metres
+    float  head;                       // the head start its flipbook has, seconds
     float4 p, q;
     bool   loop, dust, pale;
 };
@@ -53,37 +54,19 @@ Part read(KilnSprite s, KilnContext c)
     k.v = frac(k.u * 127.63f);
     k.w = frac(k.u * 2309.43f);
     k.x = frac(k.u * 41.17f + k.v * 3.1f);
-    float head = k.loop ? HEAD * k.w : 0.0f;
-    k.age = max((s.age - head) * quick(c), 0.0f);
-    k.life = max((s.life - head) * quick(c), 0.001f);
+    k.head = k.loop ? HEAD * k.w : 0.0f;
+    if (k.mode == 5.0f && k.p.z > 0.0f) k.head = floor(k.head * k.p.z) / k.p.z;     // whole pictures: a strike begins with a new one
+    k.age = max((s.age - k.head) * quick(c), 0.0f);
+    k.life = max((s.life - k.head) * quick(c), 0.001f);
     k.t = saturate(k.age / k.life);
     k.length = AHEAD * c.scale / max(c.scale * c.play.size, 0.001f);
     return k;
 }
 
-// Straight lines between random points, which is what lightning looks like.
-float2 zigzag(float x, float seed)
-{
-    float i = floor(x);
-    float4 h = frac(float4(i, i, i + 1.0f, i + 1.0f) * float4(0.7549f, 0.5698f, 0.7549f, 0.5698f) + seed * float4(0.3247f, 0.8191f, 0.3247f, 0.8191f));
-    h = frac(h * (h + 19.19f) * 7.13f) * 2.0f - 1.0f;
-    return lerp(h.xy, h.zw, x - i);
-}
-// Forked lightning: how far off the straight line it is at g, in shares of its length.
-float2 jag(float g, float2 id)
-{
-    float seed = id.x * 1.7f + id.y;
-    return (zigzag(g * 6.0f, seed) + 0.45f * zigzag(g * 17.0f, seed + 3.3f) + 0.12f * zigzag(g * 37.0f, seed + 7.7f)) * sqrt(saturate(4.0f * g * (1.0f - g)));
-}
-
-// GROW: which part of its vein a particle belongs to. Two of five are in the vein's fork, which leaves it at x; y: how far out
-float2 along(Part k, float g)
-{
-    float from = 0.18f + 0.34f * frac(floor(k.u * k.p.z) * 0.414f);
-    return float2(from, k.w < 0.4f ? from + g * 0.8f * (1.0f - from) : g);
-}
-// ... and how far beside the straight way it is there, in shares of the radius
-float torn(float g, float seed) { return (0.62f * zigzag(g * 5.0f, seed).x + 0.26f * zigzag(g * 13.0f, seed + 3.3f).x) * saturate(g * 4.0f); }
+// SHEET: how many strikes came before this moment (whole), and how far into the next it is
+float strike(Part k, KilnSprite s) { return max(s.age - k.head, 0.0f) * k.p.z + 0.001f; }
+// ... and how much of the line it has run out along
+float run(Part k) { return k.p.w > 0.0f ? saturate(k.age / k.p.w) : 1.0f; }
 
 // Where a particle is. later: seconds on; further: a share of its strand on.
 float3 spot(Part k, float later, float further)
@@ -134,14 +117,9 @@ float3 spot(Part k, float later, float further)
         return float3(off.x, y, g * k.length);
     }
     if (mode < 5.5f) {
-        // BOLT: how far it strays (share of its length), share of the particles in forks, strikes a second | forks, their length (share)
-        float2 id = float2(floor(age * p.w), 3.0f);
-        float g = k.v + further;
-        if (k.x > p.z) return float3(jag(g, id) * p.y, g) * k.length;
-        float f = floor(k.u * q.x), from = 0.12f + 0.70f * hash2(float2(f + 1.0f, id.x + 2.0f)), lie = TAU * hash2(float2(f + 5.0f, id.x + 9.0f));
-        float2 root = jag(from, id) * p.y, side = float2(cos(lie), sin(lie));
-        float2 wild = jag(0.5f * g, float2(id.x + f, f + 6.0f)) * p.y * 0.6f;
-        return float3(root + side * g * q.y * 0.62f + wild, from + g * q.y * 0.8f) * k.length;
+        // SHEET, on a "quad-xz" mesh: a picture that lies along the whole line. turned about it (turns), strikes a second (the block's fps), seconds
+        // to run out | turning (turns/s), height. Three of them a third of a turn apart have a body from wherever one looks
+        return float3(0.0f, q.y, 0.5f * run(k) * k.length);
     }
     if (mode < 6.5f) {
         // CONE: reach, half its angle, curl | lift, start, height share, floor below the hand
@@ -153,25 +131,13 @@ float3 spot(Part k, float later, float further)
         return float3(r * sin(yaw) * cos(pitch), y, r * cos(yaw) * cos(pitch));
     }
     if (mode < 7.5f) {
-        // FRONT: speed, reach, height | start, depth (share), roll (rad/s), 1 lies along the ring, 0 points out
+        // FRONT: speed, reach, height | start, depth (share), roll (rad/s)
         float lag = k.w * k.w;
-        r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + (q.w > 0.5f ? 0.015f : 0.04f) * p.z * sin(7.0f * a) * t;
+        r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + 0.04f * p.z * sin(7.0f * a) * t;
         float lift = soft(age * 3.0f) * (0.35f + 0.65f * lag), b = TAU * k.v + q.z * age;
         y = p.w * lift * (0.55f + 0.45f * sin(b)) + 0.10f * p.w;
         r += cos(b) * p.w * 0.40f * lift;
-        a += further * 0.35f;
         return float3(r * cos(a), y, r * sin(a));
-    }
-    if (mode < 8.5f) {
-        // GROW: radius, veins, how far forks open | wander, seconds to spread, height
-        float vein = floor(k.u * p.z), name = vein * 3.1f;
-        float2 g = along(k, k.v + further);
-        r = p.y * (0.72f + 0.28f * frac(vein * 0.414f));
-        y = q.x * torn(g.y, name);
-        if (k.w < 0.4f) y = q.x * (torn(g.x, name) + torn(g.y, name + 40.0f) - torn(g.x, name + 40.0f)) + (frac(vein * 0.382f) < 0.5f ? 1.0f : -1.0f) * p.w * (g.y - g.x);
-        a = (vein + 0.6f * frac(vein * 0.618f)) * TAU / p.z;
-        float2 to = float2(0.04f + 0.96f * g.y, y) * r;
-        return float3(to.x * cos(a) - to.y * sin(a), q.z * (0.6f + 0.8f * k.x), to.x * sin(a) + to.y * cos(a));
     }
     if (mode < 9.5f) {
         // PATCH: radius, speed of the front that wakes it, height | lean, depth if it is a wall along x (0: round), hollow (below 0: a disc
@@ -245,7 +211,7 @@ float3 spot(Part k, float later, float further)
         return float3(r * sin(a) * cos(q.x), r * sin(a) * sin(q.x), r * cos(a) - 0.35f * p.y);
     }
     if (mode < 17.5f) {
-        // HOLD: height, 1 goes out when what carries it stops | turning (rad/s). Stays with what carries it. Nothing says which of two sprites
+        // HOLD: height, 1 goes out when what carries it stops, seconds to open to its full size | turning (rad/s). Stays with what carries it. Nothing says which of two sprites
         // on the same spot is drawn last, so each sits a hair higher than the other; a black disc sits higher than its corona for the same reason
         return float3(0.0f, p.y + 0.01f * k.u, 0.0f);
     }
@@ -293,14 +259,14 @@ void seed(inout KilnSprite s, KilnContext c)
     s.aux = kiln_random(s);
     s.life /= quick(c);
     Part k = read(s, c);
-    if (k.mode == 17.0f || k.mode == 19.0f) s.spin = 0.0f;
-    if (k.mode == 19.0f) {
+    if (k.mode == 17.0f || k.mode == 8.0f) s.spin = 0.0f;
+    if (k.mode == 8.0f) {
         s.velocity = kiln_rotate(c.rotation, float3(0, 0, -1));
         s.position = c.origin + behind(k, -s.velocity, 0.0f) * c.scale * c.play.size;
         s.spin = 0.10f;                              // not seen before the flight has moved it once
     }
     if (k.loop) {
-        s.age = HEAD * k.w;
+        s.age = k.head;
         s.life += s.age;
     }
     if (k.mode == 2.0f) {
@@ -319,7 +285,7 @@ void travel(inout KilnSprite s, KilnContext c)
     Part k = read(s, c);
     if (k.mode == 2.0f) return;                      // stays where it was left; the block's drag and gravity move it
     float size = c.scale * c.play.size;
-    if (k.mode == 19.0f) {
+    if (k.mode == 8.0f) {
         // where the flight was a tick ago follows from where this particle was, so its direction needs nothing but the flight itself
         float3 dir = -normalize(s.velocity), moved = c.origin - (s.position - s.velocity * c.dt - behind(k, dir, max(k.age - c.dt * quick(c), 0.0f)) * size);
         float step_ = length(moved);
@@ -330,10 +296,9 @@ void travel(inout KilnSprite s, KilnContext c)
         return;
     }
     float3 here = spot(k, 0.0f, 0.0f), way;
-    bool drawn = k.mode == 4.0f || k.mode == 5.0f || k.mode == 8.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 3.0f && k.q.y > 0.5f || k.mode == 7.0f && k.q.w > 0.5f;
+    bool drawn = k.mode == 4.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 3.0f && k.q.y > 0.5f;
     float step_ = drawn ? 0.01f : 0.008f;
     way = (spot(k, drawn ? 0.0f : step_, drawn ? step_ : 0.0f) - here) / step_;
-    if (k.mode == 5.0f && k.x <= k.p.z) way *= 2.5f;     // a fork has far fewer particles than the trunk, so each draws more of it
     // a body carried by a flight goes out when the flight ends: spin counts how long it has stood still. It only hides at first, so a
     // hitch or a flight that is late doesn't cost it the rest of its way
     float3 at = c.origin + (k.mode == 3.0f || k.mode == 17.0f ? here : kiln_rotate(c.rotation, here)) * size;
@@ -350,14 +315,13 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     Part k = read(s, c);
     float4 p = k.p, q = k.q;
     float mode = k.mode, age = k.age;
-    if (mode == 19.0f || mode == 17.0f && p.z > 0.5f) l.visible = l.visible && s.spin < 0.10f;
+    if (mode == 8.0f || mode == 17.0f && p.z > 0.5f) l.visible = l.visible && s.spin < 0.10f;
     if (l.scale.y > l.scale.x * 1.001f) {
         float part = seen(s, c, (mode == 3.0f || mode == 12.0f) && p.y < 1.0f ? LEVEL : DOWN, l.roll);
         l.scale.y = l.scale.x + (l.scale.y - l.scale.x) * part;
         if (mode == 3.0f && q.y > 0.5f) l.scale *= lerp(0.45f, 1.0f, part);      // a thread turns its edge to the eye where it goes round
-        if (mode == 8.0f) l.scale.x *= clamp(DOWN.y / max(part, 0.01f), 0.5f, 1.0f);   // a crack lies flat
     }
-    if (k.loop) l.alpha *= saturate(k.t * 7.0f) * saturate((1.0f - k.t) * 3.5f);
+    if (k.loop) l.alpha *= (mode == 5.0f ? 1.0f : saturate(k.t * 7.0f)) * saturate((1.0f - k.t) * 3.5f);
     if (k.dust || k.pale) {
         float3 tint = max(c.play.tint, 0.02f);
         l.color *= lerp(1.0f, tint, k.dust ? 0.33f : 0.5f) / tint;
@@ -365,39 +329,36 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     if (mode < 1.5f) {
         l.scale *= 0.55f + 0.9f * k.x * k.x;
         l.color *= 0.8f + 0.4f * k.w;
-    } else if (mode == 2.0f || mode == 19.0f) {
+    } else if (mode == 2.0f || mode == 8.0f) {
         l.scale *= mode == 2.0f || q.y > 0.5f ? 0.7f + 0.6f * k.w : 1.0f;
     } else if (mode == 3.0f) {
         if (q.y > 0.5f) { l.alpha *= (1.0f - k.v) * saturate(k.v * 14.0f + 0.3f); l.scale.x *= 1.0f - 0.6f * k.v; }
         else { float f = frac(k.w + age * q.w / max(q.x, 0.01f)); l.alpha *= saturate(6.0f * min(f, 1.0f - f)) * (0.65f + 0.35f * sin(age * 5.0f + 40.0f * k.u)); l.scale *= 0.6f + 0.8f * k.x; }
-    } else if (mode == 4.0f || mode == 5.0f || mode == 15.0f) {
+    } else if (mode == 4.0f || mode == 15.0f) {
         l.scale /= max(c.scale, 0.001f);
         if (mode == 4.0f) {
             float g = frac(k.v + q.x * age);
             l.alpha *= saturate((age * 14.0f - g) * 8.0f + 0.5f) * saturate(12.0f * min(g + 0.02f, 1.02f - g));
             l.color *= 0.8f + 0.35f * sin(43.0f * g - 26.0f * age);
-        } else if (mode == 5.0f) {
-            float since = frac(age * p.w) / max(p.w, 0.01f);
-            bool fork = k.x <= p.z;
-            l.alpha *= saturate((age * 28.0f - k.v) * 6.0f + 0.4f) * (0.55f + 0.45f * sin(since * 110.0f + 1.5f)) * exp(-3.0f * since) * (fork ? 0.7f * (1.0f - 0.8f * k.v) : 1.0f);
-            l.scale.x *= fork ? 0.55f * (1.0f - 0.6f * k.v) : 1.0f;
         } else {
             float f = (k.t - q.x * k.v) / max(1.0f - q.x, 0.05f);
             l.visible = f > 0.0f && f < 1.0f;
             l.alpha *= saturate(9.0f * min(f, 1.0f - f));
             l.scale *= 0.5f + 0.9f * k.x;
         }
+    } else if (mode == 5.0f) {
+        float n = strike(k, s), since = frac(n) / max(p.z, 0.01f);
+        l.scale.x /= max(c.scale, 0.001f);
+        l.scale.z = AHEAD * c.scale * run(k);
+        // every strike comes at another angle, the same for all sheets of a bolt
+        l.roll = TAU * (p.y + q.x * age + (p.z > 0.0f ? hash2(float2(floor(n) + 1.0f, 3.0f)) : 0.0f));
+        if (p.z > 2.0f) l.alpha *= (0.55f + 0.45f * sin(since * 110.0f + 1.5f)) * exp(-3.0f * since);
     } else if (mode == 6.0f) {
         l.scale *= 0.6f + 0.8f * k.x;
         l.color *= 0.75f + 0.5f * k.v;
     } else if (mode == 7.0f) {
         l.scale *= 0.7f + 0.6f * k.v;
         l.color *= 0.8f + 0.4f * k.x;
-    } else if (mode == 8.0f) {
-        float g = along(k, k.v).y, since = age - g * q.y;
-        l.alpha *= saturate(since * 9.0f);
-        l.color *= (0.7f + 0.3f * sin(age * 2.3f + 9.0f * g + 20.0f * k.x)) * (1.0f + 3.0f * exp(-5.0f * max(since, 0.0f)));
-        l.scale.x *= (1.25f - g) * (k.w < 0.4f ? 0.7f : 1.15f);
     } else if (mode == 9.0f) {
         l.scale.x *= 0.6f + 0.8f * k.w;
         l.color *= 0.7f + 0.6f * k.v;
@@ -428,6 +389,8 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.color *= 1.0f + 3.0f * exp(-14.0f * max(since, 0.0f));
         l.scale.x *= 0.25f + 0.75f * sin(3.14159f * k.v);
     } else if (mode == 17.0f) {
+        float shut = 1.0f - (p.w > 0.0f ? saturate((age + 0.02f) / p.w) : 1.0f);
+        l.scale *= 1.0f - shut * shut * shut;
         l.roll += q.x * age;
     } else if (mode == 18.0f) {
         l.scale.x *= 0.6f + 0.8f * k.w;

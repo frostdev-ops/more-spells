@@ -139,6 +139,7 @@ void main() {
     id = gl_InstanceIndex;
     vec2 c = vec2[4](vec2(0, 0), vec2(0, 1), vec2(1, 1), vec2(1, 0))[int[6](0, 1, 2, 2, 3, 0)[gl_VertexIndex]];
     vec3 local = vec3(c.x - 0.5, 0.5 - c.y, 0);
+    if (rec[id * 44 + 5] == 2u) local = local.xzy;     // sim.MESH: quad-xz lies flat, the top of its picture ahead
     rel = rot(vec4(f(15), f(16), f(17), f(18)), local * vec3(f(19), f(20), f(21))) + vec3(f(11), f(12), f(13));
     uv = c;
     gl_Position = project(rel + eye.xyz);

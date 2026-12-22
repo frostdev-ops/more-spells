@@ -1,14 +1,20 @@
 # SPDX-License-Identifier: MIT
-"""Paints the library's drawn sprites, neutral white and grey: kit-spike (a thorn or an icicle), kit-ribbon (a streaked band), kit-crack (a
-jagged line) and kit-fork (sixteen forks of lightning, 4 x 4: played over a tenth of a second they flicker).
+"""Paints the library's drawn sprites, neutral white and grey: kit-spike (a thorn or an icicle), kit-ribbon (a streaked band) and kit-fork
+(sixteen forks of lightning, 4 x 4: played over a tenth of a second they flicker).
 
-  python3 -I tools/kit-art.py [vfx folder]
+And its sheets, for quads that lie still in the world instead of facing the eye: kit-ring (the front of a wave, seen from above), kit-sigil and
+kit-star (the outer and the inner half of a sign), kit-swirl (a third of a turn of wind in sixteen pictures, which goes on for ever), kit-beam
+(a beam from end to end, running up the picture), kit-bolt (eight bolts of lightning side by side), and three that lie on the ground: kit-cracks,
+kit-ash and kit-rime.
+
+  python3 -I tools/kit-art.py [vfx folder [names without "kit-"]]
 """
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 
 def noise(x, seed, period):
@@ -62,13 +68,14 @@ def ribbon(n=256):
 
 
 def crooked(rng, a, b, depth, sway):
-    """From a to b by halves, each half pushed aside: the points of a crooked line."""
+    """From a to b by halves, each half pushed aside by sway (one number, or one for every halving): the points of a crooked line."""
     line = [np.array(a, float), np.array(b, float)]
-    for _ in range(depth):
+    for k in range(depth):
+        much = sway[k] if isinstance(sway, tuple) else sway
         new = [line[0]]
         for p, q in zip(line, line[1:]):
             d = q - p
-            new += [(p + q) / 2 + np.array([-d[1], d[0]]) * rng.normal(0, sway), q]
+            new += [(p + q) / 2 + np.array([-d[1], d[0]]) * rng.normal(0, much), q]
         line = new
     return line
 
@@ -111,28 +118,258 @@ def fork(n=1024, cells=4):
     save(OUT / "kit-fork.png", np.ones((n, n)), book)
 
 
-def crack(n=256):
-    """One stretch of a crack along y: crooked, thick and thin, with splinters. Its ends run into the next stretch."""
+def ring(n=1024):
+    """The front of a wave from above: a thin bright edge, and behind it, towards the middle, what it drags along."""
     x, y = grid(n)
-    rng = np.random.default_rng(12)
-    a = np.zeros((n, n))
-    main = crooked(rng, (0, -1), (0, 1), 5, 0.20)
-    r, u = near(x, y, main)
-    a = np.clip((0.085 * (0.45 + 1.1 * noise(u * 9, 5, 9)) - r) / 0.05 + 0.5, 0, 1)
-    for k in range(5):
-        p = main[rng.integers(3, len(main) - 4)]
-        t = rng.choice((-1, 1)) * rng.uniform(0.5, 1.1)
-        r, u = near(x, y, crooked(rng, p, p + rng.uniform(0.25, 0.6) * np.array([np.sin(t), rng.choice((-1, 1)) * np.cos(t)]), 3, 0.2))
-        a = np.maximum(a, np.clip((0.05 * (1 - u) - r) / 0.04 + 0.5, 0, 1) * (1 - 0.5 * u))
-    r, _ = near(x, y, main)
-    a = np.maximum(a, 0.30 * np.exp(-r / 0.10))
-    ends = np.clip((1 - np.abs(y)) / 0.12, 0, 1) * np.clip((1 - np.abs(x)) / 0.15, 0, 1)
-    save(OUT / "kit-crack.png", np.ones((n, n)), a * ends)
+    r, a = np.hypot(x, y), np.arctan2(y, x) / (2 * np.pi) % 1
+    front = 0.90 + 0.006 * (noise(a * 9, 21, 9) - 0.5) + 0.004 * (noise(a * 31, 22, 31) - 0.5)
+    back = np.clip(front - r, 0, 1)
+    line = np.exp(-((r - front) / 0.0065) ** 2) * (0.65 + 0.35 * noise(a * 23, 23, 23))
+    halo = 0.30 * np.exp(-np.abs(r - front) / np.where(r > front, 0.014, 0.05))
+    hair = noise(a * 420 + 3 * back, 24, 420) ** 3 * noise(a * 60, 25, 60) + 0.5 * noise(a * 170, 26, 170) ** 4
+    drag = (r < front) * hair * np.exp(-back / (0.05 + 0.16 * noise(a * 47, 27, 47))) * 0.9
+    save(OUT / "kit-ring.png", np.ones((n, n)), np.clip(line + halo + drag, 0, 1) * np.clip((0.99 - r) / 0.05, 0, 1))
 
+
+class Pen:
+    """Draws thin lines four times too large, then makes them small and lets them glow."""
+
+    def __init__(self, n, scale=4):
+        self.n, self.k = n, n * scale
+        self.im = Image.new("L", (self.k, self.k))
+        self.d = ImageDraw.Draw(self.im)
+
+    def at(self, r, a):
+        return self.k / 2 * (1 + r * np.sin(a)), self.k / 2 * (1 - r * np.cos(a))
+
+    def line(self, points, thick, light=1.0):
+        w = max(round(thick * self.k / 2), 1)
+        self.d.line([tuple(p) for p in points], fill=round(255 * light), width=w, joint="curve")
+
+    def circle(self, r, thick, light=1.0, centre=(0, 0), filled=False):
+        c, w = self.k / 2, max(round(thick * self.k / 2), 1)
+        x, y, q = c * (1 + centre[0]), c * (1 - centre[1]), c * r
+        box = (x - q, y - q, x + q, y + q)
+        self.d.ellipse(box, fill=round(255 * light) if filled else None, outline=round(255 * light), width=w)
+
+    def done(self, name, glow=(0.35, 0.35), ground=0):
+        thin = self.im.resize((self.n, self.n), Image.LANCZOS)
+        a = np.asarray(thin, float) / 255
+        near_, far = (np.asarray(thin.filter(ImageFilter.GaussianBlur(b * self.n / 1024)), float) / 255 for b in (4, 16))
+        x, y = grid(self.n)
+        a = np.clip(a + glow[0] * near_ + glow[1] * far + ground, 0, 1) * np.clip((0.995 - np.hypot(x, y)) / 0.04, 0, 1)
+        save(OUT / name, np.ones((self.n, self.n)), a)
+
+
+def sigil(n=1024):
+    """The outer half of a sign: rings, a scale, and twenty-one letters that nobody can read."""
+    rng, pen = np.random.default_rng(7), Pen(n)
+    for r, thick, light in ((0.93, 0.010, 1), (0.895, 0.004, 0.7), (0.72, 0.007, 1), (0.695, 0.003, 0.6)):
+        pen.circle(r, thick, light)
+    for i in range(126):
+        a = 2 * np.pi * i / 126
+        pen.line([pen.at(0.895, a), pen.at(0.873 if i % 6 else 0.850, a)], 0.004, 0.8)
+    for i in range(21):
+        a = 2 * np.pi * (i + 0.5) / 21
+        put = lambda u, v: pen.at(0.785 + 0.044 * v, a + 0.052 * u)             # u across, v up; both from -1 to 1
+        stem = rng.choice((-0.6, 0.0, 0.6))
+        pen.line([put(stem, -1), put(stem, 1)], 0.0085)
+        for _ in range(rng.integers(2, 4)):
+            v = rng.choice((-1, -0.35, 0.35, 1))
+            side = -np.sign(stem) if stem else rng.choice((-1, 1))
+            to = (np.clip(stem + side * rng.uniform(0.7, 1.3), -1, 1), np.clip(v + rng.choice((-0.65, 0.65)), -1, 1))
+            pen.line([put(stem, v), put(*to)], 0.0085)
+            if rng.random() < 0.35:
+                pen.line([put(*to), put(to[0], np.clip(to[1] - 0.7, -1, 1))], 0.0085)
+        if rng.random() < 0.4:
+            q = put(-stem if stem else 0.8, 0.0)
+            pen.circle(0.008, 0.008, 1, (q[0] / (pen.k / 2) - 1, 1 - q[1] / (pen.k / 2)), True)
+    for i in range(7):                                                            # seven thorns that point out of it
+        a = 2 * np.pi * i / 7
+        pen.line([pen.at(0.93, a - 0.05), pen.at(0.985, a), pen.at(0.93, a + 0.05)], 0.007)
+    pen.done("kit-sigil.png")
+
+
+def star(n=1024):
+    """The inner half: a star with seven points, a circle on each, and an eye."""
+    pen = Pen(n)
+    out = [2 * np.pi * i / 7 for i in range(7)]
+    for skip, thick, light in ((3, 0.010, 1), (2, 0.005, 0.65)):
+        for i in range(7):
+            pen.line([pen.at(0.84, out[i]), pen.at(0.84, out[(i + skip) % 7])], thick, light)
+    for a in out:
+        c = (0.84 * np.sin(a), 0.84 * np.cos(a))
+        pen.circle(0.085, 0.009, 1, c)
+        pen.circle(0.052, 0.004, 0.7, c)
+        pen.circle(0.020, 0.02, 1, c, True)
+        b = a + np.pi / 7
+        pen.line([pen.at(0.50, b - 0.10), pen.at(0.58, b), pen.at(0.50, b + 0.10), pen.at(0.42, b), pen.at(0.50, b - 0.10)], 0.006, 0.9)
+    for r, thick, light in ((0.33, 0.009, 1), (0.30, 0.004, 0.7), (0.13, 0.006, 1)):
+        pen.circle(r, thick, light)
+    for i in range(28):
+        a = 2 * np.pi * i / 28
+        pen.line([pen.at(0.30, a), pen.at(0.27 if i % 4 else 0.17, a)], 0.004, 0.8)
+    pen.done("kit-star.png")
+
+
+def swirl(n=1024, cells=4):
+    """Three gusts that chase each other in a ring, sixteen pictures for a third of a turn: the last one leads into the first."""
+    c = n // cells
+    x, y = grid(c)
+    r, a0 = np.hypot(x, y), np.arctan2(y, x)
+    rng = np.random.default_rng(31)
+    threads = [(rng.uniform(0.56, 0.90), rng.uniform(0, 0.55), rng.uniform(1.1, 1.9), rng.uniform(0.25, 1.0), rng.uniform(0.008, 0.020), rng.uniform(-0.05, 0.05)) for _ in range(9)]
+    threads[0] = (0.80, 0.0, 1.9, 1.0, 0.026, 0.03)
+    book = np.zeros((n, n))
+    for k in range(cells * cells):
+        a = np.zeros((c, c))
+        for at, late, long_, light, thick, drift in threads:
+            back = (k / 16 * 2 * np.pi / 3 - late - a0) % (2 * np.pi / 3)             # how far behind its head, in radians
+            u = back / min(long_, 2.05)
+            way = at + drift * u + 0.012 * np.sin(5 * back + 9 * at)
+            shape = np.clip(1 - u, 0, 1) ** 1.3 * np.clip(back / 0.10, 0, 1)
+            a += light * shape * (np.exp(-((r - way) / (thick * (1 - 0.5 * np.clip(u, 0, 1)))) ** 2) + 0.16 * np.exp(-np.abs(r - way) / 0.05))
+        book[k // cells * c:k // cells * c + c, k % cells * c:k % cells * c + c] = np.clip(a, 0, 1) * np.clip((0.98 - r) / 0.06, 0, 1)
+    save(OUT / "kit-swirl.png", np.ones((n, n)), book)
+
+
+def beam(w=256, h=1024):
+    """A beam from the bottom to the top of its picture: a hard core, threads that wind about it, a soft edge."""
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w * 2 - 1, (np.arange(h) + 0.5) / h)
+    core = np.exp(-(x / (0.055 + 0.02 * noise(y * 23, 41, 23))) ** 2)
+    a = core + 0.30 * np.exp(-np.abs(x) / 0.12)
+    rng = np.random.default_rng(42)
+    for i in range(9):
+        turns, phase, far = rng.integers(2, 6), rng.uniform(0, 7), rng.uniform(0.16, 0.62)
+        way = far * np.sin(2 * np.pi * turns * y + phase) * (0.55 + 0.45 * noise(y * 7, 50 + i, 7))
+        depth = 0.5 + 0.5 * np.cos(2 * np.pi * turns * y + phase)
+        thin = 0.010 + 0.014 * noise(y * 11, 60 + i, 11)
+        a += (0.20 + 0.75 * depth) * noise(y * 9, 70 + i, 9) * np.exp(-((x - way) / thin) ** 2) * (1 - 0.5 * far)
+    streak = noise((x + 1) * 24, 80, 48) ** 3 * noise(y * 6 + 5 * x, 81, 32)
+    a += 0.45 * streak * np.exp(-(x / 0.42) ** 2)
+    ends = np.clip(y / 0.05, 0, 1) * np.clip((1 - y) / 0.03, 0, 1)
+    save(OUT / "kit-beam.png", np.ones((h, w)), np.clip(a, 0, 1) * ends * np.clip((1 - np.abs(x)) / 0.2, 0, 1))
+
+
+def bolt(cells=8, w=256, h=1024):
+    """Eight bolts from the bottom to the top, each with forks that leave it upwards. A picture is four times as high as wide."""
+    x, y = np.meshgrid((np.arange(w) + 0.5) / w * 2 - 1, 4 - (np.arange(h) + 0.5) / h * 8)
+    book = np.zeros((h, w * cells))
+    for k in range(cells):
+        rng = np.random.default_rng(300 + k)
+        while True:         # one that stays inside the picture
+            trunk = crooked(rng, (0, -3.96), (0, 3.96), 7, (0.045, 0.07, 0.10, 0.13, 0.15, 0.15, 0.15))
+            if max(abs(q[0]) for q in trunk) < 0.62:
+                break
+        lines = [(trunk, 1.0, 1.0)]
+        for _ in range(rng.integers(6, 9)):
+            at = trunk[rng.integers(8, len(trunk) - 16)]
+            turn, far = rng.choice((-1, 1)) * rng.uniform(0.25, 0.8), rng.uniform(0.5, 1.5)
+            to = np.clip(at + far * np.array([np.sin(turn), np.cos(turn)]), (-0.9, -3.9), (0.9, 3.9))
+            branch = crooked(rng, at, to, 4, 0.15)
+            lines.append((branch, rng.uniform(0.40, 0.70), 0.0))
+            if rng.random() < 0.6:
+                p = branch[rng.integers(4, 12)]
+                lines.append((crooked(rng, p, np.clip(p + far * 0.45 * np.array([-np.sin(turn), np.cos(turn)]), (-0.9, -3.9), (0.9, 3.9)), 3, 0.16), 0.32, 0.0))
+        a = np.zeros((h, w))
+        for line, strong, whole in lines:
+            r, u = near(x, y, line)
+            thick = 0.030 * strong * (1.0 if whole else 1.0 - 0.75 * u)
+            fade = 1.0 if whole else 1 - 0.8 * u
+            a = np.maximum(a, (np.exp(-(r / thick) ** 2) + 0.24 * np.exp(-r / 0.10)) * strong * fade)
+        book[:, k * w:k * w + w] = np.clip(a, 0, 1) * np.clip((1 - np.abs(x)) / 0.12, 0, 1) * np.clip((4 - np.abs(y)) / 0.10, 0, 1)
+    save(OUT / "kit-bolt.png", np.ones((h, w * cells)), book)
+
+
+def cracks(n=1024):
+    """The ground torn open from the middle: wide there, hair-thin at the rim, with forks and a few cracks that run across."""
+    rng, pen = np.random.default_rng(19), Pen(n)
+    at = lambda q: (pen.k / 2 * (1 + q[0]), pen.k / 2 * (1 - q[1]))
+
+    def tear(a, b, thick, end, depth, sway=(0.10, 0.11, 0.12, 0.13, 0.14)):
+        line = crooked(rng, a, b, depth, sway)
+        for i, (p, q) in enumerate(zip(line, line[1:])):
+            w = (thick + (end - thick) * i / (len(line) - 1)) * rng.uniform(0.65, 1.35)
+            pen.line([at(p), at(q)], w)
+            x, y = at(q)
+            pen.d.ellipse([x - w * pen.k / 4, y - w * pen.k / 4, x + w * pen.k / 4, y + w * pen.k / 4], fill=255)
+        return line
+
+    mains = []
+    for i in range(9):
+        a, far = 2 * np.pi * (i + rng.uniform(-0.28, 0.28)) / 9, rng.uniform(0.70, 0.95)
+        way = lambda t, r: np.array([np.sin(t), np.cos(t)]) * r
+        main = tear(way(a, 0.015), way(a + rng.uniform(-0.12, 0.12), far), 0.040, 0.004, 5)
+        mains.append(main)
+        for _ in range(rng.integers(3, 6)):
+            j = rng.integers(6, len(main) - 5)
+            p, r = main[j], np.hypot(*main[j])
+            t = np.arctan2(*p) + rng.choice((-1, 1)) * rng.uniform(0.35, 0.9)
+            to = p + way(t, rng.uniform(0.35, 0.75) * (1.05 - r))
+            fork_ = tear(p, to * min(1, 0.93 / max(np.hypot(*to), 0.01)), 0.020 * (1.1 - r), 0.003, 4)
+            if rng.random() < 0.7:
+                q = fork_[rng.integers(4, 12)]
+                tear(q, q + way(t + rng.choice((-1, 1)) * rng.uniform(0.6, 1.1), rng.uniform(0.06, 0.16)), 0.008, 0.002, 3)
+    for i in range(9):                                                             # from one to the next, a third to two thirds out
+        if rng.random() < 0.75:
+            j = rng.integers(8, 20)
+            tear(mains[i][j], mains[(i + 1) % 9][np.clip(j + rng.integers(-3, 4), 4, 28)], 0.012, 0.006, 4)
+    pen.done("kit-cracks.png", (0.12, 0.10))
+
+
+def rime(n=1024):
+    """Frost on the ground: a crust of small ice flowers that grow into one another, lone at the rim, on an uneven white bloom."""
+    rng, pen = np.random.default_rng(23), Pen(n)
+    way = lambda t: np.array([np.sin(t), np.cos(t)])
+    at = lambda q: (pen.k / 2 * (1 + q[0]), pen.k / 2 * (1 - q[1]))
+    there = []
+    for _ in range(4000):
+        r = 0.90 * rng.random() ** 0.62
+        q, size = way(rng.uniform(0, 2 * np.pi)) * r, rng.uniform(0.03, 0.115) * (1.15 - 0.55 * r)
+        if len(there) < 420 and all(np.hypot(*(q - p)) > 0.34 * (size + o) for p, o in there):
+            there.append((q, size))
+    for q, size in there:
+        lean, light = rng.uniform(0, np.pi / 3), rng.uniform(0.35, 0.95)
+        for i in range(6):
+            t, far = lean + i * np.pi / 3, size * rng.uniform(0.65, 1.25)
+            pen.line([at(q), at(q + way(t) * far)], 0.0036, light)
+            for k in range(2, int(far / 0.013)):
+                m, long_ = q + way(t) * 0.013 * k, (far - 0.013 * k) * rng.uniform(0.25, 0.60)
+                for side in (-1, 1):
+                    pen.line([at(m), at(m + way(t + side * np.pi / 3) * long_)], 0.0022, light * rng.uniform(0.3, 0.8))
+    x, y = grid(n)
+    m = clouds(x, y, 70, 6)
+    pen.done("kit-rime.png", (0.35, 1.0), 0.42 * np.clip((0.95 - np.hypot(x, y) - 0.9 * (m - 0.5)) * 1.5, 0, 1) * (0.5 + m))
+
+
+def clouds(x, y, seed, octaves):
+    s, much = 0, 0.5
+    for i in range(octaves):
+        r = np.random.default_rng(seed + i).random((64, 64))
+        f = 2.0 ** (i + 1)
+        u, v = (x + 1) * f, (y + 1) * f
+        a, b = np.floor(u).astype(int), np.floor(v).astype(int)
+        g, h = u - a, v - b
+        g, h = g * g * (3 - 2 * g), h * h * (3 - 2 * h)
+        q = lambda c, d: r[(a + c) % 64, (b + d) % 64]
+        s, much = s + much * ((q(0, 0) * (1 - g) + q(1, 0) * g) * (1 - h) + (q(0, 1) * (1 - g) + q(1, 1) * g) * h), much / 2
+    return s
+
+
+def ash(n=512):
+    """Burnt ground: black with a ragged rim, grey where the ash is thick, a little of the soil showing through."""
+    x, y = grid(n)
+    r, m = np.hypot(x, y), clouds(x, y, 30, 6)
+    edge = r + (m - 0.5) * 0.55
+    a = np.clip((0.74 - edge) / 0.22, 0, 1) * (0.80 + 0.20 * np.clip((clouds(x, y, 50, 6) - 0.38) * 6, 0, 1))
+    grey = np.clip((clouds(x * 1.7, y * 1.7, 40, 6) - 0.52) * 5, 0, 1) * np.clip(1.2 - 1.3 * r, 0, 1)
+    save(OUT / "kit-ash.png", 0.020 + 0.035 * m + 0.11 * grey, a * np.clip((0.98 - r) / 0.1, 0, 1))
+
+
+OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "vfx")
+ALL = dict(spike=spike, ribbon=ribbon, fork=fork, ring=ring, sigil=sigil, star=star, swirl=swirl, beam=beam, bolt=bolt, cracks=cracks, rime=rime, ash=ash)
 
 if __name__ == "__main__":
-    OUT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "vfx")
-    spike()
-    ribbon()
-    fork()
-    crack()
+    with ProcessPoolExecutor(4) as pool:
+        for done in [pool.submit(ALL[name]) for name in sys.argv[2:] or ALL]:
+            done.result()
