@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """The library of looks (blocks/kit.json, shaders/kit.hlsl) in Kiln's CPU simulator. Run from the mod root, like particle_motion.py:
 
-  python3 -B tests/kit_motion.py <kiln checkout> <kiln-vfxcook>
+  python3 -B tests/kit_motion.py <kiln checkout> <kiln-vfxcook> [part/parts]
+
+1/4 to 4/4 share the pieces between four processes; without it, one does them all.
 """
 import json
 import math
@@ -12,6 +14,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 kiln, cook = sys.argv[1:3]
+part, parts = map(int, (sys.argv[3] if len(sys.argv) > 3 else '1/1').split('/'))
 shaders = Path(kiln).resolve() / 'native/services/vfx/shaders'
 sys.path.insert(0, str(shaders / 'test'))
 from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # noqa: E402
@@ -50,15 +53,20 @@ def world(p, dt, burst=0, rate=0., top=64, **more):
 
 
 # ---- every layer of every piece, alone
-used = set()
+used, layers = set(), 0
 for name, piece in pieces.items():
+    used.update(int(p['shader']['constants'][0]) for p in piece['particles'])
+assert used == set(range(MOTIONS)), set(range(MOTIONS)) ^ used
+mine = dict(list(pieces.items())[part - 1::parts])
+for name, piece in mine.items():
     assert name.startswith('kit-') and piece.get('light', {'radius': 1})['radius'] <= 64, name
     for i, p in enumerate(piece['particles']):
         where, c = (name, i), p['shader']['constants']
         assert p['shader']['file'] == 'shaders/build/kit.spv' and len(c) == 8, where
         assert 'mesh' not in p and Path(p['texture']).exists(), where
-        assert 0 <= c[0] < MOTIONS, where
-        used.add(int(c[0]))
+        with open(p['texture'], 'rb') as picture:       # a PNG's colour type: a picture without alpha shows as a square unless it only adds light
+            assert p['blend'] == 'additive' or picture.read(26)[25] in (3, 4, 6), (where, 'has no alpha')
+        layers += 1
         if c[0] % .25 == ANY:       # the flipbook starts anywhere, so what is read off the age has to be flat
             assert not any(isinstance(p.get(k, 1), list) for k in ('size', 'alpha', 'color')) and p['flipbook'].get('fps'), where
         life = pair(p['lifetime'])[1]
@@ -77,13 +85,12 @@ for name, piece in pieces.items():
                 assert max(map(abs, d['position'])) < 45 and max(d['scale'][:2]) < 26, (where, d['position'], d['scale'])
                 shown += d['alpha'] > .01
         assert shown, (where, 'is never seen')
-assert used == set(range(MOTIONS)), set(range(MOTIONS)) - used
-print(f'Library: {len(pieces)} pieces, {sum(len(p["particles"]) for p in pieces.values())} layers, all {MOTIONS} motions: finite, in bounds, gone in time')
+print(f'Library: {len(mine)} of {len(pieces)} pieces, {layers} layers, {MOTIONS} motions in use: finite, in bounds, gone in time')
 
 # ---- a tail hangs behind the flight whatever the effect's own rotation says, has no gaps, and goes when the flight ends
 way = (.60, .24, -.763)
 SPEED, DT = 26., 1 / 60
-tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL]
+tails = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == TAIL][part - 1::parts]
 for name, i, p in tails:
     _, long, end, _, _, _, start, rise = p['shader']['constants']
     life = p['lifetime']
@@ -108,23 +115,33 @@ for name, i, p in tails:
     assert not w.draws(), (name, i, 'hangs in the air after the flight')
 print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under 0.30 m, gone 0.15 s after it ends')
 
-# ---- a line on the ground keeps its true length on the screen, seen from any side by a camera that looks down 22 degrees
-tilt, worst = math.atan2(.375, .927), 0.
+if part > 1:
+    sys.exit()
+
+# ---- a line on the ground lies on the screen as the eye sees it, from any side, for a camera that looks down 22 degrees from 8.4 m away
+tilt, worst, raw = math.atan2(.375, .927), 0., 0.
 line = {'lifetime': 1., 'size': .01, 'align': 'velocity', 'stretch': 1., 'shader': {'constants': [STROKE, 2., 0, 24, 0, 0, 0, 0]}}
 for turn in (0., .7, 1.9, 3.6):
     w = world(line, 1 / 60, burst=24)
-    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(-tilt / 2), 0, 0, math.cos(-tilt / 2))
+    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(tilt / 2), 0, 0, math.cos(tilt / 2))
     q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
     for k, v in enumerate(q):
         w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
     w.tick(shuffle=False)
+
+    def camera(v):                                      # right, up, away from the eye
+        across, away = v[0] * math.cos(turn) - v[2] * math.sin(turn), v[0] * math.sin(turn) + v[2] * math.cos(turn)
+        return across, v[1] * math.cos(tilt) + away * math.sin(tilt), away * math.cos(tilt) - v[1] * math.sin(tilt)
+
     for d in w.draws():
-        px, _, pz = d['position']
-        r = math.hypot(px, pz)
-        vx, vz = -pz / r, px / r                       # along the ring
-        across = vx * math.cos(turn) - vz * math.sin(turn)
-        away = vx * math.sin(turn) + vz * math.cos(turn)
-        true = 2 * math.tau * math.hypot(across, away * math.sin(tilt))
-        worst = max(worst, abs((d['scale'][1] - .01) / true - 1))
-assert worst < .05, worst              # a strand's way is taken over a hundredth of it, so a ring's is a chord
-print(f'Lines on the ground: drawn as long as the eye sees them, worst error {worst:.1%}')
+        at, r = d['position'], math.hypot(d['position'][0], d['position'][2])
+        x, up, far = camera(at)
+        a, b, c = camera((-at[2] / r, 0, at[0] / r))    # along the ring
+        far += 8.4
+        true = (a - x / far * c, b - up / far * c)
+        roll = 2 * math.atan2(sum(i * j for i, j in zip((q[1], -q[0], q[3], -q[2]), d['rotation'])), sum(i * j for i, j in zip(q, d['rotation'])))
+        long = (d['scale'][1] - .01) / (2 * math.tau)
+        worst = max(worst, math.dist((-math.sin(roll) * long, math.cos(roll) * long), true))
+        raw = max(raw, math.dist((a, b), true))
+assert worst < .06 < raw, (worst, raw)              # a strand's way is taken over a hundredth of it, so a ring's is a chord
+print(f'Lines on the ground: drawn as the eye sees them, off by {worst:.1%} of their length at most (without the correction {raw:.0%})')

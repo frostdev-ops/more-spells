@@ -8,7 +8,7 @@
 //
 // "align": "velocity" with "stretch" draws a particle along its way. Where something moves, the way is metres a second. Where a line
 // is drawn (beam, bolt, grow, stroke, slash) it is metres per whole strand, so "stretch" is 1.3 / particles in a strand. A tail's way
-// is 1 m long. Kiln draws the stretched part at its full length even when it points at the eye; seen() takes that back.
+// is 1 m long. Kiln turns and stretches such a sprite as if the eye were endlessly far away; seen() puts that right.
 //
 // Flags, added to the motion's number: 0.125 the flipbook starts anywhere (then "size", "alpha" and "color" are plain numbers and the
 // fade comes from here), 0.25 dust: takes a third of the play's tint, 0.5 pale: takes half of it.
@@ -17,7 +17,9 @@
 static const float TAU = 6.28318531f;
 static const float HEAD = 8.0f;        // seconds of head start a looping flipbook may have
 static const float AHEAD = 10.0f;      // metres along a line at scale 1
-static const float2 DOWN = float2(0.927f, 0.375f);   // cos and sin of how far the camera looks down, 22 degrees: a hook can't ask
+// cos and sin of how far the camera looks down, which a hook can't ask: 22 degrees on what lies on the ground ahead, 8 on a ring round a
+// body, which hangs near the height of the eye
+static const float2 DOWN = float2(0.927f, 0.375f), LEVEL = float2(0.990f, 0.139f);
 
 struct Part
 {
@@ -71,8 +73,17 @@ float2 zigzag(float x, float seed)
 float2 jag(float g, float2 id)
 {
     float seed = id.x * 1.7f + id.y;
-    return (zigzag(g * 6.0f, seed) + 0.45f * zigzag(g * 17.0f, seed + 3.3f) + 0.20f * zigzag(g * 43.0f, seed + 7.7f)) * sqrt(saturate(4.0f * g * (1.0f - g)));
+    return (zigzag(g * 6.0f, seed) + 0.45f * zigzag(g * 17.0f, seed + 3.3f) + 0.12f * zigzag(g * 37.0f, seed + 7.7f)) * sqrt(saturate(4.0f * g * (1.0f - g)));
 }
+
+// GROW: which part of its vein a particle belongs to. Two of five are in the vein's fork, which leaves it at x; y: how far out
+float2 along(Part k, float g)
+{
+    float from = 0.18f + 0.34f * frac(floor(k.u * k.p.z) * 0.414f);
+    return float2(from, k.w < 0.4f ? from + g * 0.8f * (1.0f - from) : g);
+}
+// ... and how far beside the straight way it is there, in shares of the radius
+float torn(float g, float seed) { return (0.62f * zigzag(g * 5.0f, seed).x + 0.26f * zigzag(g * 13.0f, seed + 3.3f).x) * saturate(g * 4.0f); }
 
 // Where a particle is. later: seconds on; further: a share of its strand on.
 float3 spot(Part k, float later, float further)
@@ -144,7 +155,7 @@ float3 spot(Part k, float later, float further)
     if (mode < 7.5f) {
         // FRONT: speed, reach, height | start, depth (share), roll (rad/s), 1 lies along the ring, 0 points out
         float lag = k.w * k.w;
-        r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + 0.04f * p.z * sin(7.0f * a) * t;
+        r = q.x + p.z * (1.0f - exp(-age * p.y / p.z)) * (1.0f - q.y * lag) + (q.w > 0.5f ? 0.015f : 0.04f) * p.z * sin(7.0f * a) * t;
         float lift = soft(age * 3.0f) * (0.35f + 0.65f * lag), b = TAU * k.v + q.z * age;
         y = p.w * lift * (0.55f + 0.45f * sin(b)) + 0.10f * p.w;
         r += cos(b) * p.w * 0.40f * lift;
@@ -153,11 +164,14 @@ float3 spot(Part k, float later, float further)
     }
     if (mode < 8.5f) {
         // GROW: radius, veins, how far forks open | wander, seconds to spread, height
-        float vein = floor(k.u * p.z), g = k.v + further, fork = floor(k.w * 3.0f) - 1.0f;
-        float3 h = float3(vein * 3.1f, g * 5.0f, fork * 7.7f);
-        a = (vein + 0.6f * frac(vein * 0.618f)) * TAU / p.z + fork * p.w * max(g - 0.30f, 0.0f) + q.x * (kiln_noise(h) + 0.45f * kiln_noise(h * 3.1f)) * (0.35f + g);
-        r = p.y * (0.04f + 0.96f * g) * (0.72f + 0.28f * frac(vein * 0.414f));
-        return float3(r * cos(a), q.z * (0.6f + 0.8f * k.x), r * sin(a));
+        float vein = floor(k.u * p.z), name = vein * 3.1f;
+        float2 g = along(k, k.v + further);
+        r = p.y * (0.72f + 0.28f * frac(vein * 0.414f));
+        y = q.x * torn(g.y, name);
+        if (k.w < 0.4f) y = q.x * (torn(g.x, name) + torn(g.y, name + 40.0f) - torn(g.x, name + 40.0f)) + (frac(vein * 0.382f) < 0.5f ? 1.0f : -1.0f) * p.w * (g.y - g.x);
+        a = (vein + 0.6f * frac(vein * 0.618f)) * TAU / p.z;
+        float2 to = float2(0.04f + 0.96f * g.y, y) * r;
+        return float3(to.x * cos(a) - to.y * sin(a), q.z * (0.6f + 0.8f * k.x), to.x * sin(a) + to.y * cos(a));
     }
     if (mode < 9.5f) {
         // PATCH: radius, speed of the front that wakes it, height | lean, depth if it is a wall along x (0: round), hollow (below 0: a disc
@@ -231,8 +245,9 @@ float3 spot(Part k, float later, float further)
         return float3(r * sin(a) * cos(q.x), r * sin(a) * sin(q.x), r * cos(a) - 0.35f * p.y);
     }
     if (mode < 17.5f) {
-        // HOLD: height, 1 goes out when what carries it stops | turning (rad/s). Stays with what carries it
-        return float3(0.0f, p.y, 0.0f);
+        // HOLD: height, 1 goes out when what carries it stops | turning (rad/s). Stays with what carries it. Nothing says which of two sprites
+        // on the same spot is drawn last, so each sits a hair higher than the other; a black disc sits higher than its corona for the same reason
+        return float3(0.0f, p.y + 0.01f * k.u, 0.0f);
     }
     // RAYS: length, lowest direction, seconds to shoot out | start, height share, seconds until they pull in
     y = lerp(p.z, 1.0f, k.v);
@@ -253,13 +268,24 @@ float3 behind(Part k, float3 dir, float age)
     return (side * cos(a) + cross(side, dir) * sin(a)) * r - dir * p.y * t + float3(0.0f, q.w * t * t, 0.0f);
 }
 
-// How much of a line's length the eye gets. The roll says which way it lies on the screen, its own direction how steep it is; with the
-// camera's tilt that leaves one answer.
-float seen(float3 way, float roll)
+// Turns a stretched sprite the way the eye sees its line, and returns how much of the line's length the eye gets. Kiln's roll and the line's own
+// direction, with the camera's tilt, leave one answer for where the camera looks. That gives the sprite's place in the picture, and there a line
+// that leads away from the eye leans towards the middle. How far off the eye is can only be guessed: 6 m, and more for what is large.
+float seen(KilnSprite s, KilnContext c, float2 tilt, inout float roll)
 {
-    float up = way.y / max(length(way), 0.0001f), cr = cos(roll), sr = sin(roll), b = up * DOWN.x;
-    float a = DOWN.y * DOWN.y * sr * sr + cr * cr, h = (1.0f - up * up) * DOWN.y * DOWN.y;
-    return saturate((cr * b + sqrt(max(cr * cr * b * b - a * (b * b - h), 0.0f))) / a);
+    float3 way = s.velocity / max(length(s.velocity), 0.0001f);
+    float cr = cos(roll), sr = sin(roll), b = way.y * tilt.x, level = 1.0f - way.y * way.y;
+    float a = tilt.y * tilt.y * sr * sr + cr * cr;
+    float part = (cr * b + sqrt(max(cr * cr * b * b - a * (b * b - level * tilt.y * tilt.y), 0.0f))) / a;
+    if (level < 0.02f || part < 0.0001f) return saturate(part);
+    float2 look = float2(-sr, cr) * part;                                                    // the line on the screen, from endlessly far
+    float on = (look.y - b) / tilt.y;                                                        // how much of it leads away along the ground
+    float2 right = float2(look.x * way.x + on * way.z, look.x * way.z - on * way.x) / level;
+    float3 at = s.position - c.origin;
+    float f = dot(at.xz, float2(-right.y, right.x)), far = max(6.0f + 1.2f * length(at) + f * tilt.x - at.y * tilt.y, 1.0f);
+    look -= float2(dot(at.xz, right), f * tilt.y + at.y * tilt.x) / far * (on * tilt.x - way.y * tilt.y);
+    roll = atan2(-look.x, look.y);
+    return min(length(look), 1.0f);
 }
 
 void seed(inout KilnSprite s, KilnContext c)
@@ -307,6 +333,7 @@ void travel(inout KilnSprite s, KilnContext c)
     bool drawn = k.mode == 4.0f || k.mode == 5.0f || k.mode == 8.0f || k.mode == 9.0f || k.mode == 12.0f || k.mode == 16.0f || k.mode == 18.0f || k.mode == 3.0f && k.q.y > 0.5f || k.mode == 7.0f && k.q.w > 0.5f;
     float step_ = drawn ? 0.01f : 0.008f;
     way = (spot(k, drawn ? 0.0f : step_, drawn ? step_ : 0.0f) - here) / step_;
+    if (k.mode == 5.0f && k.x <= k.p.z) way *= 2.5f;     // a fork has far fewer particles than the trunk, so each draws more of it
     // a body carried by a flight goes out when the flight ends: spin counts how long it has stood still. It only hides at first, so a
     // hitch or a flight that is late doesn't cost it the rest of its way
     float3 at = c.origin + (k.mode == 3.0f || k.mode == 17.0f ? here : kiln_rotate(c.rotation, here)) * size;
@@ -324,7 +351,12 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
     float4 p = k.p, q = k.q;
     float mode = k.mode, age = k.age;
     if (mode == 19.0f || mode == 17.0f && p.z > 0.5f) l.visible = l.visible && s.spin < 0.10f;
-    if (l.scale.y > l.scale.x * 1.001f) l.scale.y = l.scale.x + (l.scale.y - l.scale.x) * seen(s.velocity, l.roll);
+    if (l.scale.y > l.scale.x * 1.001f) {
+        float part = seen(s, c, (mode == 3.0f || mode == 12.0f) && p.y < 1.0f ? LEVEL : DOWN, l.roll);
+        l.scale.y = l.scale.x + (l.scale.y - l.scale.x) * part;
+        if (mode == 3.0f && q.y > 0.5f) l.scale *= lerp(0.45f, 1.0f, part);      // a thread turns its edge to the eye where it goes round
+        if (mode == 8.0f) l.scale.x *= clamp(DOWN.y / max(part, 0.01f), 0.5f, 1.0f);   // a crack lies flat
+    }
     if (k.loop) l.alpha *= saturate(k.t * 7.0f) * saturate((1.0f - k.t) * 3.5f);
     if (k.dust || k.pale) {
         float3 tint = max(c.play.tint, 0.02f);
@@ -362,10 +394,10 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale *= 0.7f + 0.6f * k.v;
         l.color *= 0.8f + 0.4f * k.x;
     } else if (mode == 8.0f) {
-        float since = age - k.v * q.y;
+        float g = along(k, k.v).y, since = age - g * q.y;
         l.alpha *= saturate(since * 9.0f);
-        l.color *= (0.7f + 0.3f * sin(age * 2.3f + 9.0f * k.v + 20.0f * k.w)) * (1.0f + 3.0f * exp(-5.0f * max(since, 0.0f)));
-        l.scale.x *= (1.25f - k.v) * (k.w < 0.34f ? 1.2f : 0.7f);
+        l.color *= (0.7f + 0.3f * sin(age * 2.3f + 9.0f * g + 20.0f * k.x)) * (1.0f + 3.0f * exp(-5.0f * max(since, 0.0f)));
+        l.scale.x *= (1.25f - g) * (k.w < 0.4f ? 0.7f : 1.15f);
     } else if (mode == 9.0f) {
         l.scale.x *= 0.6f + 0.8f * k.w;
         l.color *= 0.7f + 0.6f * k.v;
@@ -399,6 +431,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.roll += q.x * age;
     } else if (mode == 18.0f) {
         l.scale.x *= 0.6f + 0.8f * k.w;
+        l.alpha *= q.z > 0.0f ? 1.0f - 0.9f * soft((age - q.z) * 4.0f) : 1.0f;     // what is left of a ray that pulls in dies with it
     }
 }
 

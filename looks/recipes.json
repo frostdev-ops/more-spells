@@ -18,7 +18,7 @@
     "spirit-guardians": { "class": "strong", "tint": "holy", "cast": ["cast-dawn"], "place": ["sigil size=0.6", "column-light size=0.5"], "wear": ["aura-motes"], "own": "the guardian figures" },
     "warding-circle": { "class": "strong", "tint": "holy", "cast": ["cast-rune"], "place": ["sigil", "sigil size=0.8 up=2.2 at=300", "sigil size=0.45 up=3.6 at=600"], "wear": ["shell-ward"] },
     "web": { "class": "everyday", "tint": "moon", "cast": ["cast-veil"], "wear": ["shell-bands"], "own": "the strands, spun from the centre" },
-    "spike-growth": { "class": "everyday", "tint": "leaf", "cast": ["cast-leaf"], "place": ["ground-thorns size=2"], "hit": ["hit-grit size=0.6"] },
+    "spike-growth": { "class": "everyday", "tint": "leaf", "cast": ["cast-leaf"], "place": ["ground-thorns size=2"], "hit": ["hit-grit size=0.6 tint=earth"] },
     "stinking-cloud": { "class": "everyday", "tint": "venom", "cast": ["cast-veil"], "place": ["volume-gas size=1.4"], "wear": ["aura-drip"] },
     "spiritual-weapon": { "class": "everyday", "tint": "holy", "cast": ["cast-dawn"], "place": ["column-light size=0.4", "hit-star size=1.4"] },
     "goodberry": { "class": "everyday", "tint": "leaf", "cast": ["cast-leaf"], "place": ["ground-bloom size=0.3"], "own": "the berries" },
