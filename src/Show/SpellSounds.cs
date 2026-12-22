@@ -145,8 +145,18 @@ public static class SpellSounds
         if (_zoned.Contains(spell)) ZoneCasts[caster] = (spell, Environment.TickCount64);
         Later((d, now) =>
         {
-            if (World.Position(caster) is { } at) d.Released(now, spell, caster, at, sequence, () => Players.AimPoint(caster, 60)?.Position);
+            if (World.Position(caster) is { } at) d.Released(now, spell, caster, at, sequence, () => Aim(caster));
         });
+    }
+
+    private static WorldPosition? Aim(EntityId caster)
+    {
+        try { return Players.AimPoint(caster, 60)?.Position; }
+        catch (KilnUnavailableException ex)
+        {
+            Say("no aim point, so Meteor's burst is not heard", ex);
+            return null;
+        }
     }
 
     private static void OnImpact(ref SpellImpactEvent impact)
