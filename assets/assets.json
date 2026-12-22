@@ -293,6 +293,3264 @@
       "side": "client"
     },
     {
+      "kind": "resource",
+      "guid": "f03ed4e6-c4e9-5ac6-aff1-2405c93b69b6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_fire.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4152b863-a555-5133-909d-fdb25df41d31",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f0d91612-cab7-5b13-923d-b2a8479d9947",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_firebolt_impact.p72.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c4c6daa6-621c-57b4-a6d1-b414da8a2484",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot_impact.p72.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0699b827-c7a8-555a-9fbe-211f1100e5b5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.hit_spell_fireball.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0948eca8-f161-5f96-9085-18379225f433",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "167a07c2-e283-5ab8-9162-33adc8530347",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.skeleton_mage_icebolt_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "754153ad-bc41-56de-a582-14ba308f943d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_tear_down_-big.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "be297d94-1956-5da0-9e98-1cb1f73bc04c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_totem_ice_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9570c1f5-6c31-5647-a17d-1d1b771a6b42",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3ab3467a-1e03-5ebe-80bb-1a5854ee4ec8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_totem_lightning_cast.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ab22b1dd-034d-53c0-b12f-220266f798c0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "da4e5dc2-bf81-53a0-9aae-0a0965fd207b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_ancient_thunder_distant.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6d19270f-8b57-54ee-9f6a-d3dd4c5a5e26",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_electric_explode.p72.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "82e686aa-1b7d-5184-aa31-c31600db44a0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p72.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4b5108ed-bfa3-589a-bbbf-8c0733220f53",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_electric.p72.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "198e8030-52c0-5e44-baca-2de8f036a078",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_rain_thunder.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "57900555-f588-5fbd-8ec3-e047e7a33dda",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.ancient_projectile_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "cea697c7-ec7f-51c2-a808-2171673201ca",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4c5566c6-8ccd-5d8a-a014-eb7457256b1c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_charge_rumble_only.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4fe6a1db-fb37-5c31-8ada-7e9e729a67ce",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_meteor.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "87ef6e46-3181-5e02-86a3-0df5a080ca49",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.hit_spell_fireball.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b9c08b1a-3238-59f0-a8f0-6440d999d90c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "37e52a24-5c24-5f42-8de4-5593c8e32ed0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_meteor_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9925c19f-a6ef-521a-b3be-94c8c8206c8b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.ancient_projectile_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "dc41b610-eca5-5476-8173-18be7d3859bc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_electric_explode.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4d978d69-0b7f-5ad7-822d-4cf2338e392b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_electric.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "747fb0b6-56df-51c7-bb52-9ee6883cf102",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.hit_explosion_default.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5dd0e4a8-45c8-57dd-8e36-fa3c12958ba4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_rain_thunder.p95.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4c2a9771-a64c-5a3c-84ac-c8c20362a29e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a6e6a830-0a5d-510f-8f89-83f648af5d06",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireball_whoosh.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "07ff8f1d-1792-5c90-92db-82c1acfdb382",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_flamethrower_start.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d39c6f30-2fc3-5c51-9d5d-ba01f98830e9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_flamethrower_end.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c6861b9b-f38d-5c3a-b051-5cd25c246832",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.totem_fire_despawn.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "46bc88c6-42ce-5990-b96e-25335ef5dc41",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "27b8d9f8-fde2-5120-94b3-5763581e2928",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_firebolt_charge.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d830d5db-9177-5fe8-95a6-ad4feb830ee4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_firebolt_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c58aa1e4-7eef-58fa-b226-b204209109cd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot_impact.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "650bf8ad-844d-520d-a84d-b49b5ad41e46",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_fireball_activate.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e0330bb0-5d9a-5451-94ad-8558cd93fd8a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireball_whoosh.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "272f528a-e177-558e-a515-6b064b780c80",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_totem_fire_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9dccefb5-04be-5ea4-8f0f-031933f9aa9a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_fireball_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a9b041a1-cf7f-5f12-b371-0d7ef9559f7e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireball_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "dca90d74-64d4-53af-b6fb-143bb6907d8d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_fire_ball_roll_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "438ac3f2-93ce-5e1f-bf04-352b2ec7c6eb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_fireball_activate.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "82e0e101-5da1-5eef-a342-725a6d98e3ba",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.fire_whoosh_double3.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "14c956c9-dadf-5b9d-8a9d-1d3068d187c0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot_impact.p85.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fd37c79c-82f6-5cf2-9efe-f02329856b29",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fire_pillar.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c5343994-efb9-5f98-8ef1-db2903a755c0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fire_pillar.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "eb105e8e-b19b-57c5-a163-f4ddf0b4ffde",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_dragon_brazier_activate.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fbf8bfc2-c1cc-5680-8c59-afc0a8be16c5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.barrel_stack_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6daae361-b6d3-5855-9d9c-9b0cbedfaff7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.totem_fire_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9e9cc9b9-7bc0-5b62-bfdb-26e5966f5ea1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.fire_loop_medium.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e5394a81-471c-5479-bea5-46f95c494512",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_firebolt_charge.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e3e7a5ae-0205-5860-9c3b-679b141b3fe6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_hit_hard_on_armor_ancients.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d988dfda-c7f4-583d-8823-efe7d9d66874",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.arrow_fire_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d30dddc0-ece4-5249-aaa0-1f404a0050c7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_whip_ignite.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a6dd2639-bcfa-5e24-85bf-ac28999c91b1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_whip_ignite.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "56d8aa5e-edec-5bc9-8779-d677f40525da",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_rapier_tone.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c83a8e83-baf6-5a98-98af-c02cfd98aff5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.arrow_fire_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "74385393-9d4a-5d6d-bbef-ae16847130fd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blunt_finisher_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "21692cf9-9dd5-5e78-8cfd-9baf9f93701c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot_impact.p85.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d1e82fe4-833c-507d-a8b2-028b06c29bab",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_charge_rumble_only.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d7bde0b9-8677-5d53-83e8-25ddf3314cce",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_meteor.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9e356f45-8389-513e-b2c2-781fe2c446b2",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_meteor_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2501d071-21e7-514c-82d9-940918455e1f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Enemy_boss_vorgoth_shroud_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f210d0ac-fb10-5c37-a2d9-0a2624da4669",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c59e7db6-e874-5ddc-a149-616c596b6bde",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.ancient_projectile_explosion.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "931691ee-d940-53a8-950f-87209eb2e89e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0e0239be-bdfd-5c61-ac64-b8b0d56e6503",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_flamethrower_anticipation.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "74aa9c1c-362d-532c-bd07-b555e08647a0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_flamethrower_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9e7c8357-6e3b-5214-af1d-5a80324451ac",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireball_loop.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "758ccb78-ac22-5d4d-a034-669f7cede9e4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_fireshot_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ed40cd29-cb02-51e3-a50d-0fac7374eb89",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_ice.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1e3e373b-b7c2-526d-b277-7e5beea6e1f6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "deeb1519-14fd-5d30-b2bf-04adc5e77717",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost_fly.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6c5a2d0b-7f2e-549f-a7bb-c54a39bed47e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "497a0974-a21d-5c31-a48f-ed4a5114fe77",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.arrow_eternal_ice_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a84cd331-d450-5588-bf15-851a98002fd7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.skeleton_mage_icebolt_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "65dcb750-a61d-57f9-8c39-104c900dd58e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "176a5bbf-4b61-546b-bc62-d7277ee4a237",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost_fly.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "97ab72f9-5f4b-5180-be37-3193288be588",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_tear_down_-big.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "eab3eb67-9bc1-5473-a1e9-1aec8673aaa5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.buff_fog_gem_ice_block_explosion_activate.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "17fd5df9-5dd5-5796-b265-dd528beabc37",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.skeleton_mage_icebolt_impact.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a736e9c4-ddcf-5845-8243-273e195592d1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_ice.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6caa79a0-fbb7-52ce-bd0c-18e7181bfd99",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_teardown_single.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "78e5eab1-7866-5095-916b-31acaf336060",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.wand_ice_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2b306291-b8b5-5c43-a3c7-a534dbcc0b60",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "081a33b6-0b94-555e-a52e-63e774161a5e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.skeleton_mage_icebolt_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "869bbb6b-c38c-54dd-b435-973be7d0809b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_blizzard_charge_long.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d57cbdcc-5414-5247-97e4-13dfe672e687",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.totem_ice_despawn.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ca9e361e-6b0a-5fd4-b0a6-35c41d1b9b09",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3f782e3e-f961-5bda-9319-57e463a3bcce",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_blizzard_aoe_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "85f05789-aa44-5f19-b211-580d40f92e14",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "128f8d5e-ad68-5099-955b-8777209575dd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_tear_down_-big.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4f1bf2e4-b677-5e45-a411-6abd802bc00a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_cast.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0ad962e8-25b7-53de-9a15-fd8b03b2ab1c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_blizzard_aoe_loop_long.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b5469bc8-f609-524d-b622-51d72dab4bdf",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_charge_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9056c5e0-cb53-5609-b63c-74ee955013bb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_tear_down_-big.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "74b89bc3-e7f2-5ba3-9984-83bcef18c4f6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.buff_fog_gem_ice_block_explosion_activate.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2c72656c-b9e9-58f6-aa41-868624622d8c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cold_composure_primer_apply.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "43e38398-d4f5-5493-85c4-f57d16b999ba",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_ice_tear_down_-big.p75.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8f2ca4e9-80e3-5a90-b091-25555304c8f7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_totem_ice_cast.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d1bcb209-e277-5d23-813c-7a3c1d090f74",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.wand_ice_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b1847637-e4da-52da-b7b7-24a4e774a20a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_ice_impact.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "57d4db7a-16c2-51aa-8849-f4a7f6a14313",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_croc_attack_water_projectile_shoot.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "845a5e35-b14f-564c-8212-5901a5e692b1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_underwater_current_oneshot.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7024e5ac-6d66-53d9-985e-04f9e1c873a0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_croc_attack_water_projectile_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5d0232d0-94a6-52ea-9044-14edb13913f9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_waterbomb_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "abceaeb4-f685-5827-97bf-5915fb30e973",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.wildlife_crab_UW_projectile_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "06807830-2663-5742-8b5b-d27050b30f5c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_lightning.p78.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8656d6a8-dd1d-5ad5-884f-3e9f262da69d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_wand_lightning_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d190d428-06e9-5d25-87a1-22ee815c79a5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_electric_explode.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8585a795-bc27-58de-88d8-0795e85a6200",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_electric_trap_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e16c93b3-b59c-58e6-8ad0-6c4b08ec044c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.totem_shock_despawn.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e1307ce5-8de0-5799-8dcc-3bd49609039e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_mana_beam_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "cfc35d1e-5e5d-5a64-9426-7560c1099efa",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_heavy_attack_shockwave.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f22659d9-93ec-5bde-ab43-f394408b6ed4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_electric.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f18c01f7-a066-5bd2-ba45-2899e0d6350a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p75.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "586273d0-e35f-5710-a584-79c0d53fe383",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.4.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0ae03254-856a-51f0-894e-a686442202a5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.wand_charge_generic.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f3751692-a47c-53f7-b307-baa1e423e1dd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_skeleton_elite_shockwave.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f023dbe3-1e70-5934-b40e-87fa317eacc7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_shockwave.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "260704b3-1403-5092-9844-8194c8be2943",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.whoosh_axe_large1.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5ff222fb-3d6c-5700-918c-eaf1c70914ee",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.5.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fba0b49e-c5ea-5285-a2ef-7db53fe314cd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_chainlightning_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7cb255da-6f32-5dba-a913-52c435672b74",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_rapier_tone.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1b8e264d-86a1-5a83-bed1-bbb837db93b3",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_electric_explode.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "65d46fa5-fbc0-517c-a8c6-425520f05b5f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_ogre_slam_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c5d48c64-f4c5-528e-a3c1-5d15717009a7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blunt_finisher_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "13397225-0412-5a55-a42e-131afe9e9cc0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_bone_charge_t7_long.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4f953f7b-45c6-5493-a96a-d09b34d34963",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.impact_glass_bottle.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a7a8d724-7b24-5a17-8b36-b5a3c29de752",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_shield_mage_hit.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5de315ca-5d5a-5bfc-b2b2-f072e218c45f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.blink_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "106befb1-24bd-5305-8675-85f681305867",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.midboss_01_jump_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "665d1f9e-84d9-5af6-947c-e1475e60ed53",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.prop_metal_destruction_large.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "983e9533-aecb-5543-85de-04b58eb8564b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_bone_charge_t7_long.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1f0c77e5-a4b7-56dc-8b45-b579fff02e39",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_charge_rumble_only.p70.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "483c34db-9869-511f-a20f-af83d779d791",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scav_deepforest_earthcracker.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e157e0a3-2e40-5799-accc-cd9c810a4e12",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.midboss_01_jump_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "228114ba-3240-5c9a-949c-7848bc1a7ffd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e3981ded-9aea-53f3-985a-4247c5c76ac7",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Amb_Ancientlands_Rock_Slide.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "277e03f3-85c3-56bd-9405-ca47d05ba617",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_sphere_dark_rumble.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b77296eb-f6a9-5e4d-99d3-3f6fd34a3ffa",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_lizard_huge_bodyfall_sand.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3595daef-301b-545e-9d53-a00ce07ce4d5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.mine_stone_finish.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5c5cabe1-5b88-5c08-8d69-02df2a416885",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_build_stone.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "41d1e3c4-02fa-5ab0-996f-1c030ee0f1e8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.mine_stone_finish.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7b3737b9-f4de-5762-b35a-2ce352b14170",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_lizard_huge_bodyfall_sand.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1a888b0c-8c2f-5a6d-a0f0-eb038fe13b4a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_teardown_sand_big.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e32ec656-5802-560e-891d-07e2c5512695",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.bow02_shot1.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "11be6bfb-beb6-5230-8c42-c5532af878f4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.harvest_fog_sack.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3bca1678-7646-5061-9648-29dbf109317e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.prop_ectoplasm_destruction_small.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b1e6e43c-f228-551a-987a-c73cc1e7e31e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_spike_move_bamboo.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e5d2ca61-9d20-55f1-ae80-f7836218eee5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cage_rope_stress.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "dd4936ac-7bba-5737-ab67-2d06567ccc0b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cage_rope_stress.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4f60f542-4764-590c-a617-2ac6e46943bd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.harvest_fog_sack.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "141c97f5-ff1e-5619-b2c0-aace35605d15",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_lizard_huge_bodyfall_sand.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5392280e-6f17-54d9-b135-8ab502fe4c04",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_root_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8e3e9f90-b09e-551f-8186-f02f57459949",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_root_sprout_cast_heavy.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "56f9f29e-733d-520e-9ae1-aa444a347fc3",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_spike_activate.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "64f347dc-95c6-5f32-988c-d153ead550a8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_build_dirt.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "937cfc33-dcda-5209-b472-cb32d2c9af07",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.trap_spike_activate.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5e23b414-9582-5292-9979-cbbe1627b1a9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_build_dirt.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2ffe392a-17f3-506f-8024-94319eea070f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_equip_root.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "697362af-e230-55d8-b3a6-ecc1dde2d4af",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.bow_arrow_flyby.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d1d4e7c8-f84a-564b-bc83-ad5e9bd7cb20",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_root_sprout_proc_heavy.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "34855d93-29e1-5d17-bc3a-4828d8882e1c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_scavenger_whip_crack.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "89feafaf-9e24-5e38-ae8b-012e91d9c5dd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.impact_tree_finish_special.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1bca0ed9-fa7c-5fcc-8e5a-ada71ff6ec70",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_block_talltree_mushroom_place.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1bcc898a-d41d-5b2e-aa46-5c4e24341f8f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.loot_item_fog_liquid.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c5c05f26-051b-5344-b586-ee6d56937309",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_pickup_orb_health.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0309ff03-3e03-546d-85f4-1fb56fffe886",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_block_talltree_foliage_place.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "006a9346-a072-5194-9281-f3b3490bec45",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "620e6e8f-58a9-5db0-a67e-9dee05024dcc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_staff_acid.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4169c08e-8dfb-56e2-a292-95b648cf9d2a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.critter_bug_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1d9884ac-a6ea-5451-a6cf-276fa6d61196",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_spider_poison_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "24a5ec6f-2484-54c1-88e7-d61b8b97e2d9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Terrain_vfx_bubbles_mud.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "92ee81e9-192e-57e1-a89f-39d9eac5645e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.midboss_01_jump_impact.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a95ca548-f66e-5d40-8cb5-9c33c14d0e8f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_mushroom_cload_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "26e889ba-65c5-51a8-9ba3-cf44a7e8c5f0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_mushroom_cloud_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "86ec0a78-4435-5445-a69d-f70c308ee276",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_fog_barrel_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "03055c73-92ea-51da-87a1-dc4fcd5baf18",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.fog_spore_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "48a0287f-9829-5ac5-9ba7-c9262f18fe03",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_sphere_underwater.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "877e6b7f-d234-583f-8806-257ab88d3b6f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_staff_acid.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "26f1d1cc-3007-5718-8e19-ad85baff51a8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_acid_big_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c929ecec-0622-5f57-abf5-b2c0558e37bc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.fog_spore_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8a87c072-8a53-5bc6-a8ae-0cc75fb91632",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fogger_monstrosity_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8fed0c67-30ff-503f-ac69-e8cd3095a903",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_sphere_dark_rumble.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8884a2c8-4983-53a5-8a4b-a8e3b29510b4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.fog_spore_loop.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "56213bfe-64a3-5580-8339-f25abb8279ac",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.companion_necromancer_loop.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9d2ef82c-2201-5636-bc30-c48c546dc2b4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_fog_projectile.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b15eed59-4b23-5675-a8ed-f9d918e6e6f8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_mana_channel_proc.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b6417e06-0a7e-556e-a828-792315125012",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Enemy_boss_vorgoth_shroud_explosion.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "bebca9f8-f313-5fe0-9ea9-9249a5b786c5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_wand_fog_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e8b714c9-1072-55a7-a4b9-9f2fa38935f8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_jellyfisch_projectile_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b97c3a95-ca14-56e4-9067-5030fa359b1a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.companion_necromancer_spawn.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "888eab6b-37cc-5708-a3cf-136af9183d64",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fognest_swirl.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "82d86717-2fba-5150-9cbf-587031e8bcca",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fog_wind_eerie.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a1555010-b8b6-5110-96e8-33af53b440e4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.wand_ice_impact.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8c4ef7d3-9061-5ad6-968a-cb03cbacdd54",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.loot_item_material_bones_02_new.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1df89234-173d-51a5-9cbd-832e7d3cd913",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fognest_reverse.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "309b272b-49f9-565f-abf3-06391cfda55d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_mana_beam_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "47532f93-c16b-534b-8c84-30c7132a6726",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.companion_necromancer_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7ab96d60-b4e0-5cdc-a182-65deea220f46",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_gem_soul_reap_vial_explode.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "88222a71-d5da-5271-b056-80c283c56eb8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_pickup_orb_health.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "87864663-fe71-5bd0-aa42-bc0d5b505fea",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_bone_charge_t7_long.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9ee34861-fa1e-5631-b932-f057631ca835",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Enemy_boss_vorgoth_teleport.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5de47042-4e98-5a15-84a9-a5ee458104ee",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fognest_reverse.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "06e95eee-9e74-5fe5-b144-e41f225c40cd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.blink_explosion.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a072fc2c-2186-5533-ab58-ab90f2b017e0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_sphere_dark_rumble.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "888c87fe-ebc9-55b3-954c-5f2ad3cb9384",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_wind_howling.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4ae108a9-ea30-51f3-ab98-4cdc6a174e32",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_ogre_fog_attack_laser_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9bf572c1-aa4b-5ff6-a02c-639128f316be",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_ogre_fog_attack_laser_start.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9421eb84-c463-549d-836f-cfd9a458a8c9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.ancient_construct_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1bbb836a-12e2-55a8-a12e-0f18156d80ce",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.midboss_01_mouth_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "65679f8d-c3de-5aee-928b-a9a7b2173f1e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fogger_caster_head_explode.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "55679eb1-62cc-5c7f-94f5-2ca17da97130",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_bone_charge_t7_long.p70.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "673ce3d4-3141-5f8b-a871-210f7d06132c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_fog_enemy_summoning_stone.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e831ca89-a15d-59dc-a57b-0cd3849057a6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Enemy_boss_vorgoth_shroud_bombardement_start.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7f1ffe0d-6ec3-5602-872b-b8cb220a2527",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.Enemy_boss_vorgoth_mutation_slam_layer_nobuildup.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "685288da-a6c6-57aa-8177-be6382365fdb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_scavenger_gong.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c18ec3cd-0673-59ca-b6c7-e1ec7e358fbd",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_thunder_distant.p80.6.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fe790f52-2c1a-56ba-b376-bb36a1156e56",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.blink_explosion.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "83a250d9-af43-57d4-a7a4-bae8fa88b0fc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_eternal_lightburst_charge.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9b5335ed-0402-5d56-99cd-ff6fb3936517",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_lightburst_explosion.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "28bc16c4-a913-55a1-bcba-60054cf9a617",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_scavenger_gong.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "00757a92-727f-5010-9b4b-282a261c3e18",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_mage_shield_activate_T5.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e971644d-84de-5629-9c7e-fc796bf2bbb2",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_tnt_explosion.p70.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "841c3b1f-a9a6-5c48-968b-20eeffd3c153",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_lightburst_charged_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d3c552a6-11ba-50bd-8ed1-e2f413ead970",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.activate_light_wisp.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d8d98bd4-8ba2-52d4-b682-8b1ebe192ac0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_wetland_fog_train_stinger_glass.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "670772cb-eeb2-5cc2-9709-06b8cc35bd55",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_eternal_lightburst_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fd5d27be-f026-53cd-b5da-3df6128c21f4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f4608511-a712-5d92-a709-0dcd1e88b861",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_magic_shield_charge_finished_loop01.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e811404b-b11a-527b-93cc-ec5b12a97e50",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_loop_magic_bells.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c30a286b-7ee9-5500-addc-7114091ec39a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_radiant_aura.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "06a0cc5a-bb43-52ea-836d-2546d833bc0b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.chest_shimmer_big.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "cc97a2f8-47eb-5711-a3c6-1d06a92f1b8c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.activate_light_wisp.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "32b9b016-28d3-5b59-a568-563b06af913d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_wetland_fog_train_stinger_glass.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7b97bf50-fdab-5463-a67a-94b778ad39e0",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c808da00-76bf-52de-a2b7-ea431dad9515",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.chest_shimmer_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5562a5f2-f878-5e34-aba0-7cfd7b08b248",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.activate_light_wisp.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e37162d1-5347-5a77-a723-5accb221f646",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_radiant_aura.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ee4d8695-0401-58a8-a30b-414dc847b4eb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_ancients_altar_activate.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fe1b1275-7e5b-5074-97e4-7d51b734f6a5",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fog_synth.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "847e48cc-1d20-59fe-b544-54b0c8a0b61f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_lightburst_charged_loop.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8e1df84c-93e1-583b-899a-d36e6027205e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_shield_mage_hit.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8793ef16-2753-5367-b71a-44a75a480bd9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9045b39b-e45b-540b-b731-f11084e1dc15",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.prop_flamealtar_place.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "eb88491a-c4fd-5c47-b88b-344420e91cbe",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_ancients_altar_activate.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "545b91af-a17b-5987-b854-7f69596478fa",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.shield_up.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "88dc590e-e3d8-5e0c-9256-43dc692ceb1a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.block_stone_place.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f356573b-5e65-52c7-a3b7-cebe8c07ba6a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_ancients_altar_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "cdc64e15-eee6-5110-85bc-274cac682d53",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_healing.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "de440ed9-f5aa-5212-b2b4-547d8809d797",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_heal_projectile.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "15da7c1e-0548-574b-80ea-c41f3829f448",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_pickup_orb_health.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "97c7e697-5cb8-570a-b128-971e546939b6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_heal_channel_charge.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b0103db2-ebf4-5bd4-a75d-9f2c39efabd9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_buff_health_potion_improved_HoT.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b35b0bb2-e6f9-5baf-8cc3-c10840bd5690",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_heal_projectile.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "08b9127e-84d4-5c10-a5cc-a9ecae7d9e72",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_wetland_wood_chimes.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "45317eed-717a-503d-b4c5-d1ec46e18311",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_heal_t7_eternal_long_charge.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "98a07c54-ac4f-5f5d-b7a3-476604719d6c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_buff_health_potion_improved_HoT.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0b1757d1-cfc9-5560-a341-59754b3b927e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_scavenger_gong.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0e163e7f-d5a3-5474-b5ab-b44d35e54ffa",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_healing.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "165fe3de-a484-5eda-b9d5-72a87900f07d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_healbeam_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "087207e1-31c3-5b5f-aa45-303bc4859392",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_root_charge.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "814479f7-f694-5dd3-af98-8c6c1be7d671",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_healing.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e585f41b-e89e-5de6-873b-cd7642828541",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_equip_root.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a2b39fa4-69a4-52b6-8592-5e031dbbd9bb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_heal_projectile.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a41215e9-8dcd-54c6-a2a7-d6343303d5ab",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_block_talltree_foliage_place.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e0d3eda1-d3da-59f6-94da-8cc06c336bfb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_heal_beam_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "04de120b-dd03-512c-8c05-e017fb0b0f21",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_pickup_orb_health.p80.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f4a67250-61ec-5b4e-b1a4-26df3067847c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_ancients_altar_activate.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "50fd5cd7-12f4-5e88-b083-4b3cc45d4a23",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_heal_projectile.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a19d5750-3213-50ea-ac8d-b7422e92a57c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_lightburst_explosion.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "66583b0e-0ad5-5ba0-83cc-c3a20b8dfe4b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_scavenger_gong.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "25c39222-d7a5-5c13-bada-eb7f400d28d2",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_respawn_fire.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "beb185b0-33ed-5460-bbb6-55daf2e17b53",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3aa5c26d-90c5-5942-b728-0b5bb967baba",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_heal_eternal_channel_charge.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "e68d372f-3357-55b9-a753-2004f1c81934",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_pickup_orb_mana.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7881f96b-b642-5dfb-950e-d5bca7f71663",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_healing.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d1191b17-a2ca-549e-b5d9-4c34c83edf17",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_healbeam_impact.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d9eb0740-d2c4-5d15-b4b7-99ca738aac90",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.loot_item_material_bones_01_new.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "09633d85-be8c-5a5d-8aec-0b21faafdc91",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_gem_soul_reap_vial_explode.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "46c2898d-3e32-5e69-a6e3-cdcf766e2042",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_warden.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "47bd8943-c2ef-5ab4-b139-ae19e80b54dc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_scavenger_gong.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "fc619cef-65b6-5b4a-8bf1-4105c1982720",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_eternal_lightburst_charge.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b1ce1bdf-ca27-5172-b2ab-365b3960509c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_buff_vukah_shrine.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "aea1b18b-f7f9-5d13-b623-ed77fa1aa51a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p75.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f725d092-8221-56b5-b3f6-f47f65be075a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_mage_shield_activate_T5.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "48d8e1d7-fb8b-5b75-a2e5-c768222ed823",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.shield_up.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8fa59cec-0784-5c4e-83bf-19ec8fe10d71",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ef5ffc39-dd55-5be6-9769-d7b56f10f11b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_wetland_fog_train_stinger_gong.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "db53a3da-3528-5b51-8cd2-0dd60a341c3e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_building_enter_wisp_mode.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "98bcbf00-b5f0-5797-b170-db5cf19f97cc",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fognest_reverse.p80.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "93f91c5c-a61e-5fb2-9707-b4ec65b350ca",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_whoosh_dark_long.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "debea681-ef0b-5c4f-9a96-3ce4a407699f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_dungeon_weapon_wand_cast.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b245120d-7f20-5802-904a-6c280b713198",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_dungeon_weapon_wand_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1319092b-876a-5335-be98-aa74bf3e14b4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_spell_charged_bone_impact.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2afaf92d-1536-5afb-8c71-f4655672c69d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_mana_beam_cast.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9cb3242c-8346-5e8e-b42c-d6b2c8410c2f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_mana_beam_charge.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "9efbae37-c627-5156-9913-837361ad0b28",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_bone_explode.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "04e14d32-759b-525d-a00b-3dce24837589",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_lightburst_explosion.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5888b04e-6bb1-5cc2-98ae-4ebb1d14f5c6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_frost_impact.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0babb031-956e-5571-ba93-4034c30ddee8",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_acid_big_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "dd239917-c19e-5e0f-87d6-55d47869285e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_attack_wand_electric_explode.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3bc90bdb-d935-5f8b-9e02-bb2846333749",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_firebolt_impact.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c57857d8-0580-51d5-a376-49f1a46852af",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_whoosh_long.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "139828ce-f014-5e23-864f-efb5639b6e53",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.whoosh_axe_large1.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "723ca2d6-e422-5e7e-8c4b-3f9ad108df01",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.prop_metal_destruction_large.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "219e0c36-551e-5076-bf0e-f19980ce56eb",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.whoosh_axe_large2.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "b355c628-fb92-5726-9fc1-a80fc0db0f63",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_whoosh_long.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0223cdd1-75fd-56e2-92c1-eacb88db4c3d",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.blade01_hit05.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "97e370cc-44dd-5e25-940d-3bc17464eea6",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.bow02_shot2.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "d23871af-dd23-580f-9412-e81a4c2b0e6b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.bow_arrow_flyby.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "12015b00-d827-5f84-9303-3077452a151a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_rapier_tone.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0ca0289f-63f0-5d75-8dd6-87201893b3d9",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.arrow_stun_hit.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5cf26b8c-0a7e-5cc5-acf6-4ac11b9a5d36",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_wand_generic.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "4c1e8301-1bf6-5f9e-9b6b-14083a0773be",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.bow_arrow_stun_flyby.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f5dd1f28-5bf3-5e1c-bcf5-507940855185",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.am_chains_medium.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "38434a88-0403-5eca-9e2f-50ac7ad28d9c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.arrow_stun_hit.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6b95048f-b33f-53a4-9c1c-d111aa09290a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.shield_metal_medium_hit.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2477626d-5f90-5d49-aa1b-420c349504d1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.am_chains_small.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a9ad8886-4d1e-56ef-9556-77a4e527773e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.midboss_01_jump_impact.p70.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "465f7ebb-9172-5add-9c39-f415640ac259",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.weapon_blade_rapier_tone.p70.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "514be6cc-9adb-517e-81b2-95d751213ec2",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_totem_lightning_cast.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "35b86c0b-d0fa-5ab5-a061-731819ad22d1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.shield_up.p75.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ad0f9645-d4a2-5d2b-a46f-38ff763913b1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.prop_flamealtar_place.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ce547387-6eec-5d49-82e0-e26a63591bd2",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.blade01_hit10.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ea8998b1-a144-576d-9ef1-7459b2270a28",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_fog_enemy_summoning_stone.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "98bbd6bd-0953-528c-a94b-b58f1af4dc48",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_root_sprout_proc_heavy.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7f5fabd2-97e1-5fa5-ab41-e6e358afd37a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.terrain_build_dirt.p75.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f9b1f598-8ced-5076-b807-2a10ac82bf7a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.critter_bug_spawn_ground.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5392d0dc-9176-5f8d-b186-553a280da280",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_lizard_huge_bodyfall_sand.p75.3.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "1981f6b1-95fb-555b-9b11-2dd4034ebb07",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_blink.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "937559c6-370b-5f9f-aad9-c634b10cee1c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_blink.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "91345278-5ea1-59a2-b506-b7d7f2a9e87f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_mana_beam_charge.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3d890e0a-c9ed-535b-9b0f-411065024047",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_blink.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "487ddc5a-99e5-5856-94dd-1acbc46a710f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_ancient_elite_teleport.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "bc045fe5-9d46-5157-9137-b8a0b5901dfa",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_building_enter_wisp_mode.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "40512dfe-c5a7-5600-b712-9a536c8f799f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.spell_mana_beam_loop.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2a699fd1-002d-5a0c-97a4-0353f879fe45",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_ancients_altar_loop.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3c63c7b1-0991-5eee-a004-2626214b99f1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_building_enter_wisp_exit.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "582ade68-e3af-5c32-ae29-1999423bf66c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_ancient_elite_teleport.p80.2.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "296fca8a-d97f-5eb1-a6ff-c4c24fa5b07c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_dragon_flap.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "3ee15dea-9670-5459-b447-29387743812b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_dragon_mighty_wings_flyby.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "ee847a1e-8421-58a2-8107-9f32c1ad47c3",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.whoosh_large.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "78f9583b-bf88-5c6c-8b50-55af78d17056",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_dragon_mighty_wings_attack.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a7cb20e0-1bfe-5661-82d6-ef6ee90f113a",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.whoosh_large.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0770756f-706d-55bc-a5b8-4637c437bdf1",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_updraft.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "0427275b-00a5-57aa-9947-c19d41edcb85",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_updraft.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "529ac675-010d-54c9-a377-97db6cf6347e",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_dragon_flap.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "8e15200a-d119-5de8-84c8-e73c75be6325",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_magic_shield.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "f9e57bae-a258-580a-9a85-6c1938405a6b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_attack_special_whirlwind_start.p90.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c6896e25-dd69-5b12-bcf7-e1303b444b14",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_player_jump_pad.p85.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "482ab13d-9ba1-5613-af1d-d87efa33bb7f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_player_jump_pad.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6412f4e4-123d-5d0f-95f7-48137d06295f",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.enemy_fog_dragon_lift_off.p80.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "a3945823-f4c7-5df4-908d-5f86932bc88b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.IO_desert_tornado_updraft_loop.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "6044f62f-df7a-5017-8450-cfa84298b0e4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_fognest_swirl.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "c1dda847-aa8a-5199-aca2-8140094c984c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.cast_spell_mana_channel_proc.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "2873b1ad-c182-5be6-9767-2164d0b6a09b",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.player_skill_shockwave.p70.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "7eed196f-d105-541f-9a28-a4785a0ab170",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/gs.amb_whoosh_dark_long.p75.1.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
       "kind": "icon",
       "guid": "c4aaeaac-b629-5d40-94c1-af071d48ff9e",
       "file": "icons/armor-of-agathys.png"
