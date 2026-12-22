@@ -61,20 +61,23 @@ it as the rotation. Every flat mark has something with height on it (needles, du
 
 ## Motions
 
-Twenty: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+Twenty-two: `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
 braided · `orbit` · `beam` strands along a line · `sheet` a flat picture along a whole line, a new one with every strike · `cone` · `front` a ring
 that runs out along the ground · `tail` a chain that hangs behind a flight · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash ·
 `rise` · `stroke` circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to
 another · `slash` · `hold` stays with what carries it, also a flat picture that opens · `rays` needles that shoot out and stand ·
-`low` dust that stands on the ground and is dragged outwards
+`low` dust that stands on the ground and is dragged outwards · `shed` torn off a flight and left on its way ·
+`crown` flames that stand up behind a round body, never in front of it (for an eye that looks down, however little; from exactly level they don't show)
 
 What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Seven things to know before you write a piece:
 
 - **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
+  They hang on the flight like a towed rope, so they bend with its way. A body of fire is `shed` instead: a stiff picture that flies away from the
+  eye on an arc swings round on the screen, while a flame that keeps the direction it was shed with can't.
   Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
 - **Stretched sprites are drawn as if the eye were endlessly far away.** Kiln turns a sprite with `"align": "velocity"` towards its way but gives it no
   perspective and its full length, even when it points at the eye. `seen()` in the shader puts that right for lines that are drawn. A hook can't ask
-  where the camera is, so it assumes one: it looks down 22 degrees (8 for what goes round a body) from about 6 m, more for what is large. From above or
+  where the camera is, so it assumes one: it looks down 22 degrees (8 for what flies or goes round a body) from about 6 m, more for what is large. From above or
   below it is off. That is why whole lines are flat pictures.
 - **A flat picture can't be turned about its own upright axis.** Its rotation is the effect's, times `roll` about the way ahead. `roll` tilts it; a
   random turn each time has to come from the caller. Whether the game draws its back is not known yet, so nothing depends on it: of the three sheets
@@ -93,7 +96,7 @@ Metres at `size` 1.
 | Family | Pieces |
 |---|---|
 | Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
-| Flights, body, trail and light | `bolt-flame` · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
+| Flights, body, trail and light | `bolt-flame` a ball that sheds flames · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
 | Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |

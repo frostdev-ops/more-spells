@@ -21,8 +21,8 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
-MOTIONS = 20
-ANY, SHEET, TAIL, STROKE, HOLD, LOW = .125, 5, 8, 12, 17, 19
+MOTIONS = 22
+ANY, SHEET, TAIL, STROKE, HOLD, LOW, SHED, CROWN = .125, 5, 8, 12, 17, 19, 20, 21
 FIRE, VIOLET = (255, 122, 46, 255), (154, 92, 255, 255)
 
 with TemporaryDirectory() as temp:
@@ -53,6 +53,18 @@ def world(p, dt, burst=0, rate=0., top=64, **more):
     ], dt=dt, cap=top, **{'position': (0, 0, 0), **more})
 
 
+def look(w, turn, tilt):                                # the eye: turned about the upright axis, looking down by tilt
+    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(tilt / 2), 0, 0, math.cos(tilt / 2))
+    q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
+    for k, v in enumerate(q):
+        w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
+    return q
+
+
+def rolled(q, d):
+    return 2 * math.atan2(sum(i * j for i, j in zip((q[1], -q[0], q[3], -q[2]), d['rotation'])), sum(i * j for i, j in zip(q, d['rotation'])))
+
+
 # ---- every layer of every piece, alone
 used, layers = set(), 0
 for name, piece in pieces.items():
@@ -78,11 +90,13 @@ for name, piece in mine.items():
             assert not any(isinstance(p.get(k, 1), list) for k in ('size', 'alpha', 'color')) and p['flipbook'].get('fps'), where
         life = pair(p['lifetime'])[1]
         dt, shown = min(life, 3.) / 10, 0
-        carried = int(c[0]) == TAIL or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
+        carried = int(c[0]) in (TAIL, SHED) or int(c[0]) == HOLD and c[2] > .5        # goes out when it stands still
         w, asleep = world(p, dt, burst=4), world(p, dt, burst=4) if real or cold else None
         if real or cold:
             w.set_play(color=FIRE if real else VIOLET)
             asleep.set_play(color=VIOLET if real else FIRE)
+        if int(c[0]) == CROWN:      # asks where the eye is, and takes it that it looks down
+            look(w, .7, .14)
         for step in range(1, 13):
             if carried:
                 w.set_instance(position=(0, 0, 2 * step * dt))
@@ -135,6 +149,41 @@ print(f'Tails: {len(tails)} layers, straight behind the flight, widest gap under
 if part > 1:
     sys.exit()
 
+# ---- what a flight sheds stays near the way it took and never turns over, also where the way bends and leads away from the eye
+shed = [(n, i, p) for n, x in pieces.items() for i, p in enumerate(x['particles']) if int(p['shader']['constants'][0]) == SHED and p.get('align')]
+assert shed
+for name, i, p in shed:
+    c = p['shader']['constants']
+    drift = .45 + .5 * (c[3] + c[5]) * pair(p['lifetime'])[1]     # what tears at it and lifts it may carry it off the way
+    for start in (0, 5, 10, 15, 20):                    # one flame at a time, shed at five places of the arc
+        w, way, rolls = world(p, DT, burst=1), [], []
+        w.set_play(color=FIRE if round(p['shader']['constants'][0] % 1 * 32) & 2 else VIOLET)
+        q = look(w, math.pi, .1)                        # from behind the caster
+        for tick in range(start, start + 24):
+            f = tick / 28
+            way.append((.6 * math.sin(math.pi * f), 1.2 + 1.9 * f * (1 - f), 14 * f))
+            w.set_instance(position=way[-1])
+            w.tick(shuffle=False)
+            for d in w.draws():
+                if d['alpha'] > .02:
+                    rolls.append(rolled(q, d))
+                    assert min(math.dist(d['position'], x) for x in way) < drift, (name, i, start, tick, 'far from the way', d['position'])
+        turned = [abs((b - rolls[0] + math.pi) % math.tau - math.pi) for b in rolls]
+        assert len(rolls) > 6 and max(turned) < .6, (name, i, start, 'turns over', [round(x, 2) for x in rolls])
+print(f'Shed flames: {len(shed)} layers, near the way of an arc, none turns over')
+
+# ---- flames behind a round body are behind it from every side, however the eye is tilted, or not to be seen
+crown = {'lifetime': 1., 'size': 1., 'align': 'velocity', 'stretch': .1, 'shader': {'constants': [CROWN, .4, .4, .5, .4, 0, 0, 0]}}
+for turn in (0., .7, 1.9, 3.6):
+    for tilt in (.03, .14, .38, .9):
+        w = world(crown, 1 / 60, burst=48)
+        look(w, turn, tilt)
+        w.tick(shuffle=False)
+        w.tick(shuffle=False)
+        shown = [d for d in w.draws() if d['alpha'] > .02]
+        assert len(shown) > 12 and all(d['position'][0] * math.sin(turn) + d['position'][2] * math.cos(turn) > 0 for d in shown), (turn, tilt, len(shown))
+print('Crown: never in front of what it stands behind')
+
 # ---- a sheet lies along the line and is as long; three a third of a turn apart stay so through every strike
 line, turns = {'lifetime': 1., 'size': 2., 'mesh': 'quad-xz', 'fps': 7}, []
 for i in range(3):
@@ -155,10 +204,7 @@ tilt, worst, raw = math.atan2(.375, .927), 0., 0.
 line = {'lifetime': 1., 'size': .01, 'align': 'velocity', 'stretch': 1., 'shader': {'constants': [STROKE, 2., 0, 24, 0, 0, 0, 0]}}
 for turn in (0., .7, 1.9, 3.6):
     w = world(line, 1 / 60, burst=24)
-    y, x = (0, math.sin(turn / 2), 0, math.cos(turn / 2)), (math.sin(tilt / 2), 0, 0, math.cos(tilt / 2))
-    q = (y[3] * x[0], y[1] * x[3], -y[1] * x[0], y[3] * x[3])
-    for k, v in enumerate(q):
-        w.buf[UPDATE].put_f32(KU['camera_orientation'] + 4 * k, v)
+    q = look(w, turn, tilt)
     w.tick(shuffle=False)
 
     def camera(v):                                      # right, up, away from the eye
@@ -171,7 +217,7 @@ for turn in (0., .7, 1.9, 3.6):
         a, b, c = camera((-at[2] / r, 0, at[0] / r))    # along the ring
         far += 8.4
         true = (a - x / far * c, b - up / far * c)
-        roll = 2 * math.atan2(sum(i * j for i, j in zip((q[1], -q[0], q[3], -q[2]), d['rotation'])), sum(i * j for i, j in zip(q, d['rotation'])))
+        roll = rolled(q, d)
         long = (d['scale'][1] - .01) / (2 * math.tau)
         worst = max(worst, math.dist((-math.sin(roll) * long, math.cos(roll) * long), true))
         raw = max(raw, math.dist((a, b), true))
