@@ -1,0 +1,186 @@
+# The library of looks
+
+A small set of excellent parts, built once. A spell is a short **recipe** that picks parts and tweaks them. Nobody draws a new
+effect for a spell, except the few things that make it that spell (the "its own" column below).
+
+Status: design and first build on `vfx/library`. **No shipped spell uses it yet.** The numbers in here (sprites, brightness) are
+from the previewer, not the game.
+
+## Four layers
+
+| Layer | Where | Rule |
+|---|---|---|
+| Materials | `vfx/kit-*.png`, baked by `tools/kit-*.py` | Neutral white and grey, so one flame serves red fire, gold fire and violet fire |
+| Motions | `shaders/kit.hlsl`, one module, a mode each | A particle's place is a function of its number and its age. Nothing drifts, nothing has to be sent |
+| Pieces | `blocks/kit.json`, one VFX each | Kiln's five factors tweak them per play: `color`, `size`, `speed`, `brightness`, `count`. `size` scales the whole piece |
+| Recipes | `looks/recipes.json` | Data. At least two spells use a piece, or it is no library piece |
+
+**Why the colour works.** A tint multiplies. White fire times orange is only flat orange, so hot parts are drawn far brighter than
+white: `(1, 0.2, 0.03) × 6` clips to a yellow-white core and falls off to deep orange at the edges, as real flame does, and the same
+picture times violet gives a violet flame with a white heart. Smoke and dust are grey and take a little of the tint.
+
+**No flat marks.** A flat picture on the ground floats over every slope, and Kiln has no decals. An earlier version was taken out
+for that. Everything that stays on the ground is a low crowd of small things with height: ash and ember veins, needles of ice, stalks.
+
+## Materials
+
+| New | What | Existing, reused |
+|---|---|---|
+| `flame` | A tongue of fire, looping, from the fluid simulation | `orbital-fire` (the big fireball), `orbital-smoke` |
+| `burst` | A small ball of gas tearing itself apart, neutral | `orbital-impact-billow` (soft dust) |
+| `wisp` | A thread of smoke that curls and thins | `orbital-cloud`, `orbital-corona`, `orbital-void` |
+| `splash` | A crown of liquid that rises, tears into drops and falls | `orbital-stroke` (drawn lines) |
+| `drop` | A wobbling ball of liquid | `orbital-basalt`, `orbital-shale` |
+| `crystal` | A tumbling splinter of ice or glass | `impact-arc` (forked spark) |
+| `sun` | A ball with a boiling crust | `glow`, `sparkle` |
+| `shell` | A shield that lights up from where it was struck | |
+| `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
+
+## Motions
+
+`gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
+braided · `orbit` · `beam` strands along a line · `bolt` forked lightning · `cone` · `front` a ring that runs out along the ground ·
+`grow` veins from the centre outward · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash · `rise` · `stroke`
+circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to another
+
+## Pieces
+
+Metres at `size` 1.
+
+| Family | Pieces |
+|---|---|
+| Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` smoke peels off · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
+| Flights, body, trail and light | `bolt-flame` · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two braided ribbons |
+| Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
+| Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
+| Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
+| Beams and cones | `beam-ray` a blade of light that dims in the air · `beam-lattice` ice stays in the beam's place and falls · `beam-bolt` · `beam-stream` · `cone-flame` 8 m · `cone-breath` 10 m |
+| Skies and columns | `sky-storm` a thunderhead turns, 30 m wide · `sky-rain` · `column-light` |
+| Left on the ground, 6 to 10 s | `ground-scorch` · `ground-frost` · `ground-spikes` · `ground-pool` · `ground-crack` · `ground-bloom` · `ground-thorns` |
+| Places | `sigil` 5 m · `volume-gas` · `volume-flame` · `volume-void` |
+| On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` · `aura-veil` · `aura-drip` · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
+| Things | `orb-sun` · `slash` an arc that hangs in the air |
+
+## A recipe
+
+```json
+"call-lightning": { "class": "event", "tint": "spark",
+  "cast":  ["cast-spark"],
+  "place": ["sky-storm", "sky-rain tint=water"],
+  "land":  ["beam-bolt", "hit-spark size=2.4", "blast-thunder at=30", "wave-dust size=0.5 at=60", "ground-scorch size=0.9"] }
+```
+
+A line is a piece and what this spell changes: `size`, `speed`, `brightness`, `count` (factors), `tint` (a name from `tints`, or a
+colour), `up` and `ahead` (metres), `yaw` (degrees), `at` (milliseconds after the moment). `sounds` will name a cue per moment the same way, once
+the sound library exists.
+
+**What starts what.** Kiln's blocks carry a look, a sound and a screen effect on any *effect*, but `cast` and `projectile` take a look only,
+and nothing in a block can wait. So:
+
+| Moment | Look | Sound | Camera and screen |
+|---|---|---|---|
+| `cast` | the block's `cast.vfx` | an effect in `onCast`, the moment the spell leaves the staff | the show |
+| `fly` | `delivery.vfx`, one piece | a sound on the release and one on the hit; none in between (Kiln gap) | none |
+| `place` | `delivery.vfx`, more in `onCast` with `"at": "aim"` | with them | the show |
+| `hit`, `land` | an effect in `onHit`, `onImpact`, the area or the zone's `effects` | the same effect | the show |
+| `wear` | the status's `vfx`, or the attached looks of `CharacterEffects` | the status's `onApply` | none |
+| anything with `at` or `yaw`, and every `trace` | the show | the show | the show |
+
+- **Data first.** `tools/looks.py` will write the data part into the spells' blocks, as `tools/translations.py` does with the
+  texts. The game itself sends that part to everybody, also to players who join later.
+- **The show** is what `src/Impacts/OrbitalShow.cs` does today, made general: the server hears `SpellEvents.OnCast` and `OnImpact` (they only run
+  there), plays late pieces from the recipe with `Beats`, and sends each player near it a note. Their own game kicks the camera and tints the
+  screen through `Stagecraft`, so `cameraRush`, `screenFlashes` and the limit of three flashes a second hold for every spell. Screen effects are never
+  put in the blocks: those would skip the player's settings.
+- **Classes** decide how much of it a spell may use: *everyday* nothing but particles, light and sound; *strong* a kick of 5 cm and
+  a breath of colour; *event* its own beats with camera and screen. The numbers are in `recipes.json` under `classes`.
+- One kick at a time per player, and none for a cast that comes less than 0.7 s after the last one.
+
+## Budgets
+
+An everyday spell has at most 400 sprites at any moment (`tools/looks.py` checks it). The library has at most 60 VFX slots: all mods
+together have 473. Textures of the whole mod under 100 MB, the package under 60 MB.
+
+Add a piece only when two spells need it and no tint, size or mix of what is here does it.
+
+## Every spell
+
+Made from `recipes.json` by `tools/looks.py --table --write`. Factors are left out here.
+
+<!-- recipes -->
+| Spell | Class | In the hand | On the way | At the place | On who it hits | Where it lands, stays | Worn | Its own |
+|---|---|---|---|---|---|---|---|---|
+| mage-armor | everyday | cast-rune |  |  |  |  | shell-ward |  |
+| elemental-ward | everyday | cast-rune |  |  |  |  | shell-ward, aura-motes |  |
+| lesser-restoration | everyday | cast-dew |  | wave-light | heal-bloom |  |  |  |
+| greater-invisibility | strong | cast-veil |  |  | volume-gas |  | aura-veil |  |
+| spirit-guardians | strong | cast-dawn |  | sigil, column-light |  |  | aura-motes | the guardian figures |
+| warding-circle | strong | cast-rune |  | sigil ×3 |  |  | shell-ward |  |
+| web | everyday | cast-veil |  |  |  |  | shell-bands | the strands, spun from the centre |
+| spike-growth | everyday | cast-leaf |  | ground-thorns | hit-grit |  |  |  |
+| stinking-cloud | everyday | cast-veil |  | volume-gas |  |  | aura-drip |  |
+| spiritual-weapon | everyday | cast-dawn |  | column-light, hit-star |  |  |  |  |
+| goodberry | everyday | cast-leaf |  | ground-bloom |  |  |  | the berries |
+| word-of-recall | strong | cast-dawn |  | sigil, column-light |  |  | aura-motes |  |
+| blink | strong |  |  |  |  |  |  | stays as it is |
+| dimension-door | strong |  |  |  |  |  |  | stays as it is |
+| ray-of-frost | everyday | cast-frost | bolt-frost, beam-lattice |  | hit-frost | ground-frost |  |  |
+| thunderclap | strong | cast-gale |  | blast-thunder, wave-dust |  |  |  |  |
+| burning-hands | everyday | cast-ember |  | cone-flame | hit-flame | ground-scorch |  |  |
+| thunderwave | strong | cast-gale |  | cone-breath, blast-thunder, wave-dust |  |  |  |  |
+| frost-shard | everyday | cast-frost | bolt-frost |  |  | blast-frost, ground-spikes, ground-frost |  |  |
+| drenching-orb | everyday | cast-dew | bolt-drop |  |  | hit-splash, ground-pool | aura-drip |  |
+| faerie-fire | everyday | cast-leaf |  | ground-bloom |  |  | mark, aura-motes |  |
+| shatter | strong | cast-gale |  | volume-void, blast-thunder, blast-frost, ground-crack |  |  |  |  |
+| lightning-bolt | strong | cast-spark | bolt-spark, beam-bolt |  | hit-spark | ground-scorch |  |  |
+| ice-storm | strong | cast-frost |  | sky-storm, sky-rain |  | blast-frost, ground-spikes, ground-frost |  |  |
+| cone-of-cold | strong | cast-frost |  | cone-breath, ground-spikes ×3, ground-frost | hit-frost |  |  |  |
+| prismatic-spray | strong | cast-rune |  | beam-ray ×7 | hit-star |  |  |  |
+| sunburst | event | cast-dawn |  | column-light, hit-star, wave-light |  |  | aura-flame |  |
+| false-life | everyday | cast-veil |  |  |  |  | shell-ward |  |
+| armor-of-agathys | everyday | cast-frost |  |  | hit-frost |  | shell-ward |  |
+| cloudkill | strong | cast-veil |  | volume-gas, ground-pool |  |  | aura-drip |  |
+| conjure-animals | everyday | cast-leaf |  | volume-gas, hit-grit |  |  |  |  |
+| blade-barrier | strong | cast-rune |  |  | slash |  |  | the swords |
+| earthquake | event | hit-grit |  | wave-dust ×3, ground-crack |  |  |  |  |
+| shape-earth | everyday | hit-grit |  |  |  | hit-grit, ground-crack |  |  |
+| magic-missile | everyday | cast-rune | bolt-star |  |  | hit-star |  |  |
+| fire-darts | everyday | cast-ember | bolt-flame |  |  | hit-flame, ground-scorch |  |  |
+| frost-darts | everyday | cast-frost | bolt-frost |  |  | hit-frost, ground-frost |  |  |
+| shocking-darts | everyday | cast-spark | bolt-spark |  |  | hit-spark | aura-spark |  |
+| venom-darts | everyday | cast-dew | bolt-drop |  |  | hit-splash, ground-pool | aura-drip |  |
+| eldritch-blast | everyday | cast-veil | bolt-shroud |  | hit-shroud |  |  |  |
+| scorching-ray | everyday | cast-ember | bolt-flame, beam-ray |  | hit-flame | ground-scorch |  |  |
+| moonbeam | strong | cast-dawn |  | column-light, ground-bloom |  |  | aura-motes |  |
+| flaming-sphere | everyday | cast-ember |  | orb-sun | hit-flame | volume-flame, ground-scorch |  |  |
+| call-lightning | event | cast-spark |  | sky-storm, sky-rain |  | beam-bolt, hit-spark, blast-thunder, wave-dust, ground-scorch |  |  |
+| wall-of-fire | strong | cast-ember |  | volume-flame, ground-scorch |  |  |  |  |
+| meteor-swarm | event | cast-ember | orb-sun | sky-storm |  | blast-fire, wave-dust, ground-crack, ground-scorch |  |  |
+| healing-word | everyday | cast-dew | beam-stream |  | heal-bloom |  |  |  |
+| mass-healing-word | everyday | cast-dew |  | wave-light | heal-bloom |  |  |  |
+| mass-cure-wounds | strong | cast-dew | beam-stream | wave-light | heal-bloom |  |  |  |
+| healing-grove | everyday | cast-leaf |  | ground-bloom, sigil | heal-bloom |  |  |  |
+| resurrection | event | cast-dawn |  | sigil, column-light, wave-light | heal-bloom |  |  |  |
+| bless | everyday | cast-dawn |  | wave-light |  |  | aura-motes, mark |  |
+| hunters-mark | everyday | cast-leaf | bolt-star |  | mark |  |  |  |
+| searing-strike | everyday | cast-ember |  |  | slash, hit-flame |  | aura-flame |  |
+| thunder-strike | strong | cast-spark |  |  | slash, hit-spark, blast-thunder |  | aura-spark |  |
+| chill-touch | everyday | cast-veil | bolt-shroud |  | hit-shroud |  | aura-veil | the closing hand |
+| heat-metal | everyday | cast-ember | bolt-flame |  | hit-spark |  | aura-flame |  |
+| void-hunger | strong | cast-veil |  | volume-void |  |  | aura-veil |  |
+| disintegrate | strong | cast-veil | beam-ray |  | volume-void, hit-grit | ground-crack |  |  |
+| circle-of-death | event | cast-veil |  | volume-void, wave-dust | hit-shroud |  |  |  |
+| thorn-lash | everyday | cast-leaf | bolt-star |  | slash, ground-thorns |  | shell-bands |  |
+| gust-of-wind | strong | cast-gale |  | cone-breath | hit-grit |  |  |  |
+| hold-person | everyday | cast-rune | bolt-star |  | hit-star |  | shell-bands |  |
+| slow | everyday | cast-rune |  | sigil |  |  | shell-bands | the clock's hands |
+| longstrider | everyday | cast-gale |  |  | wave-dust |  | aura-wind |  |
+| feather-fall | everyday | cast-gale |  |  |  |  | aura-wind | the feathers |
+| haste | everyday | cast-gale |  |  | blast-thunder |  | aura-wind |  |
+| fly | everyday | cast-gale |  |  | wave-dust |  | aura-wind |  |
+| light | everyday | cast-dawn |  |  |  |  | orb-sun |  |
+| fire-breath | strong | cast-ember |  | cone-flame | hit-flame | ground-scorch |  |  |
+| ice-beam | everyday | cast-frost | beam-lattice |  | hit-frost | ground-frost |  |  |
+| meteor | event | cast-ember | orb-sun | sky-storm |  | blast-fire, wave-dust, ground-crack, ground-scorch |  |  |
+| drain-life | everyday | cast-veil | beam-stream |  | hit-shroud |  | aura-veil |  |
+<!-- /recipes -->
