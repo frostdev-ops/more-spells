@@ -135,6 +135,7 @@ extern "C" {
 
 int vg_lost(void) { return g_lost; }
 int vg_buffer(uint64_t size);
+int vg_buffer_read(uint64_t size);
 int vg_image(uint32_t w, uint32_t h, uint32_t d, int format, uint32_t bytesPerPixel, int kind, const void* pixels);
 
 // Labels later validation messages with what the caller is doing.
@@ -369,7 +370,7 @@ int vg_init(const char* name, int validate, char* info, int cap)
 }
 
 // ---- buffers ----------------------------------------------------------------------------------------------------------
-int vg_buffer(uint64_t size)
+static int makeBuffer(uint64_t size, VkMemoryPropertyFlags best)
 {
     ALIVE();
     Buffer b;
@@ -383,7 +384,7 @@ int vg_buffer(uint64_t size)
     vkGetBufferMemoryRequirements(g_dev, b.buf, &mr);
     VkMemoryAllocateInfo ai{VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
     ai.allocationSize = mr.size;
-    ai.memoryTypeIndex = memType(mr.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+    ai.memoryTypeIndex = memType(mr.memoryTypeBits, best | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                                  VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     if (ai.memoryTypeIndex == UINT32_MAX) return -4;
     CHECK(vkAllocateMemory(g_dev, &ai, nullptr, &b.mem), "buffer memory");
@@ -393,6 +394,9 @@ int vg_buffer(uint64_t size)
     g_buffers.push_back(b);
     return (int)g_buffers.size() - 1;
 }
+int vg_buffer(uint64_t size) { return makeBuffer(size, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT); }
+// For what the GPU writes and the host reads: in the host's own cached memory, because the host reads the card's memory a few bytes at a time.
+int vg_buffer_read(uint64_t size) { return makeBuffer(size, VK_MEMORY_PROPERTY_HOST_CACHED_BIT); }
 void* vg_buffer_map(int id) { return g_buffers[id].map; }
 
 // Frees a buffer once nothing in flight uses it (all submits here wait on their fence).

@@ -63,8 +63,8 @@ def compile_glsl(kind, text, folder):
 class Buf:
     """A buffer the host writes, grown when what goes in no longer fits."""
 
-    def __init__(self, size):
-        self.id, self.view = gpu.GPU.buffer(size)
+    def __init__(self, size, read=False):
+        self.id, self.view = gpu.GPU.buffer(size, read)
         self.size = size
         self.bound = []   # (layout, binding)
 
@@ -122,7 +122,7 @@ class Stage:
             w, h = max(w // 2, 2), max(h // 2, 2)
             self.mips.append((self._image(w, h, RGBA16F, 8, 3), w, h))
         self.ldr = self._image(self.w, self.h, RGBA8, 4, 1)
-        self.readback = Buf(self.w * self.h * 4)
+        self.readback = Buf(self.w * self.h * 4, read=True)
 
     def _layout(self, *bindings, push=0):
         """bindings: (type, count, flags), numbered in this order."""
