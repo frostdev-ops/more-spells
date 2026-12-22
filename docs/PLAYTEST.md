@@ -263,4 +263,11 @@ Record game audio. Let each effect finish before casting the next so its shape a
 
 ## Bonus • Orbital Strike
 
-Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Back up the camera enough to include the sky. Keep the same framing through the charge, beam, falling pulse, outward dust front and rising cloud. Watch nearby cliffs for blue and amber light. Listen for a sharp firing sound followed by a sustained hum, a falling pitch, a crack and rolling thunder. Compare the short first kick with the stronger impact shake. Repeat farther away to check the falloff. Keep recording for about 16 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.
+Use an empty stretch of open terrain in a **throwaway world**. The strike has bright flashes and removes terrain. Enable creative mode with `/creative on`, then type `/orbital` with a free slot. Equip a staff, select Orbital Strike and aim 60–90 m away. Record four casts:
+
+1. **As the caster.** The view climbs, looks down the lance, holds still, falls with the star and cuts to black at contact. You are back in your body for the flash. Listen for the two silences, at 3.9 seconds and just before contact.
+2. **As the caster, turning the mouse away during the flight.** The view comes down facing the blast, then turns back to where you look.
+3. **With `cameraRush` off, then with `screenFlashes` off** (`more-spells-client.json`). No camera movement at all, then no bright screen and a slow fade in place of the cut.
+4. **From about 75 m beside a second player's cast.** Your own view stays with you. The dust front should shake it as the wall of dust arrives, and less from farther away.
+
+Interrupt one as well: switch creative mode off during the flight. The view and the light come back at once. Keep recording for about 16 seconds after impact, then approach the rim to show both the depth and width. Skip this in any world you want to preserve.

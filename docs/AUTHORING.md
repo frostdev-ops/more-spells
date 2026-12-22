@@ -115,8 +115,8 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-The six hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
-Commit the six verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
+The seven hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
+Commit the seven verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
 out of the package. Run `kiln-vfxcook check --mod <unpacked directory>` on the final archive. Kiln requires
 `KilnAdvanced` for these hooks. The CPU check `python3 tests/particle_motion.py <Kiln checkout> <kiln-vfxcook>`
 links the shipped modules and compares a stationary emitter with a moving one. It needs Kiln’s shader test harness.
@@ -133,17 +133,35 @@ Use the same load-balanced runner as for the other tests.
 - `meteor.hlsl` uses the cloned Meteor template’s half-second wait. Run `tests/meteor_motion.py` with the same
   arguments as the other motion checks. The mod’s private cast sequences clear the borrowed fatigue effect on
   the sequence and on each item.
-- `orbital.hlsl` uses the same 110 m, 2.55 second descent as `OrbitalStrike.PulseAt`. Only the travelling light
-  needs network position updates. Mode 9 and `OrbitalStrike.ReturnAt` share the timing and angles of the
+- `orbital-star.hlsl` is Orbital Strike up to the impact, `orbital.hlsl` from there on. `fall()` is the same 110 m,
+  1.55 second descent as `OrbitalStrike.PulseHeight`, and only the travelling light needs network position updates.
+  `front()` is the inverse of `OrbitalShow.FrontMs`. Mode 9 and `OrbitalStrike.ReturnAt` share the timing and angles of the
   17 debris fans. The server checks terrain once per fan before placing the landing dust. Fragment paths
   are cosmetic and ballistic. They do not simulate collisions with buildings or apply extra damage.
+- `tools/orbital-fluid.py` simulates the fireball and the smoke as a real 3D fluid on the GPU and bakes them into
+  8 × 8 flipbooks. `tools/orbital-art.py` paints the eclipse, the torn cloud around it and the brush stroke. Both write under `vfx/`.
 - `tools/orbital-rocks.cpp` renders two rotating stones into 8 × 8 animation sheets. Build it with C++17
   and libpng, run it from the mod root and include both PNGs under `vfx/` in the package. The client
   advances frames and renders the animated fragments as particles.
 
+## Cameras and screens
+The parts in `src/Show/` are for any spell that does more than emit particles:
+
+- `Beats` runs a sequence once and in order, however late the tick is. `Ease` holds the curves.
+- `Stagecraft` is one player's camera, screen and ears. It respects their settings, ends everything it started and logs
+  once what the game can't do. `CameraHold` keeps one camera lease through a sequence of shots, `FlashGate` allows at most
+  three full-screen flashes a second.
+
+`OrbitalShow` shows how they go together: the server sends a note when something happens, and each player's game runs its
+own sequence from there. Write the show against `IStage`, then `src/Tests/OrbitalShowTests.cs` can play it offline. Give
+every request a length. Never move the body or the aim.
+
+Look at it before anyone plays it: `tools/vfx-preview/README.md` films the cooked effects, the camera and the screen.
+
 ## Sound
 
-`python3 tools/orbital-audio.py` recreates the original mono 48 kHz WAV files using NumPy. An optional output
+`python3 tools/orbital-audio.py` recreates the original 48 kHz WAV files using NumPy: six mono ones with a place in the
+world, and two stereo ones (`ride`, `front`) that only one player hears. An optional output
 path writes a reference mix. Keep the two leading transients under one second for inline playback. When changing
 the recipe, run Kiln’s soundcook with `recipe assets/cook.json --update-manifest --cross-check`, then
 `python3 tools/spell-icons.py --write`. Verify an extracted package by cooking the sources again in isolation.

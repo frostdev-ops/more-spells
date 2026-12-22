@@ -10,8 +10,8 @@ Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell boo
 
 **Needs Kiln 0.2.0-dev.33.23 or later**, on the server and on every player's game.
 
-More Spells uses six custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
-the server and each player’s client. Launch through Kiln so it prepares the six original Orbital Strike
+More Spells uses seven custom particle shaders, so Kiln marks the mod **advanced**. Install the same build on
+the server and each player’s client. Launch through Kiln so it prepares the eight original Orbital Strike
 sounds on each client before play.
 
 ## What changed in 0.3.0
@@ -305,11 +305,17 @@ With creative mode enabled (`/creative on` for admins), type `/orbital` with a f
 and select Orbital Strike. Aim at open ground within 100 m. For a wide view of the whole beam, cast from 60–90 m
 away. The spell needs world-edit permission and clear ground away from bases and protected areas.
 
-The sky opens first. At 2.25 seconds a 110 m beam sears a 6 m radius and pulls loose stone into the air.
-At 4.35 seconds the pulse starts falling. It hits at 6.9 seconds, throwing slabs of rock through a rolling
-wall of dust. Watch for the last impacts around the crater while the smoke climbs.
-The second shock shakes nearby cameras more strongly and fades with distance. It hits enemies within
-35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
+The day goes dark and a black star opens 110 m up, drawing light out of the ground. Your view leaves your body and
+climbs above it. At 2.5 seconds the lance comes down, sears a 6 m radius and leaves six rings hanging in the air. At
+3.9 seconds everything goes quiet. Then the star falls through the rings with your view right behind it, and lands at
+5.8 seconds. You are back in your body for the flash, and the wall of dust reaches you a moment later. Watch for the
+last rocks landing around the crater while the cloud climbs and dry lightning crawls over it.
+
+Players near the strike keep their own view. They see the sky go dark, the flash and the dust front, weaker with
+distance and gone at about 250 m. Two settings in `more-spells-client.json` (or Kiln's settings) are each player's own:
+`cameraRush` turns off the flight and every shake, `screenFlashes` turns off the full-screen flashes.
+
+The strike hits enemies within 35 m and cuts the full bowl into the terrain. Only one strike runs at a time, with 16 seconds between launches
 across the world. There is no loot drop, recipe or separate Eternal version. Switching creative mode off disables
 the spell even if you still have the item.
 
