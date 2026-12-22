@@ -11,7 +11,7 @@ internal static class SpellCatalog
         if (!ok) throw new InvalidDataException(message);
     }
 
-    // Every spell that makes a zone is held in place on a Kiln that lets zones fly off (CoreSpells.HoldZones), and Cloudkill rolls level.
+    // Every spell that makes a zone is held in place on a Kiln that lets zones fly off (CoreSpells.OnCast), and Cloudkill rolls level.
     public static void ZonesStayWhereTheyAreCast()
     {
         var zones = Directory.EnumerateFiles("blocks", "*.json").Select(Read)

@@ -144,9 +144,9 @@ public static class CoreSpells
 
     /// <summary>The jump spells' items (each spell and its eternal twin) and the freeze status, read on any thread. Found when first
     /// needed: <c>Blocks.Find</c> gives a data file's block only once its plan is applied (after content ready), well after Register.</summary>
-    private sealed record CoreBlocks(IReadOnlyDictionary<ItemId, (JumpSpell Spell, bool Eternal)> Jumpers, Guid Freeze)
+    private sealed record CoreBlocks(IReadOnlyDictionary<ItemId, (JumpSpell Spell, bool Eternal)> Jumpers, Guid Freeze, IReadOnlySet<ItemId> Zones)
     {
-        public static readonly CoreBlocks None = new(new Dictionary<ItemId, (JumpSpell, bool)>(), Guid.Empty);
+        public static readonly CoreBlocks None = new(new Dictionary<ItemId, (JumpSpell, bool)>(), Guid.Empty, new HashSet<ItemId>());
         public bool Complete => Jumpers.Count == Jumps.Length * 2 && Freeze != Guid.Empty;
     }
 
@@ -252,7 +252,15 @@ public static class CoreSpells
                 if (!twin.IsNone) jumpers[twin] = (spell, true);
             }
             var freeze = Blocks.Find(FreezeStatus, ModId)?.Guid ?? Guid.Empty;
-            var found = new CoreBlocks(jumpers, freeze);
+            var zones = new HashSet<ItemId>();
+            foreach (var name in Zones)
+            {
+                if (Blocks.Find(name, ModId) is not { } zone) continue;
+                zones.Add(new ItemId(zone.Id));
+                if (zone is SpellHandle { Eternal: { } twin }) zones.Add(new ItemId(twin.Id));
+                else if (Blocks.Find(name + "-eternal", ModId) is { } e) zones.Add(new ItemId(e.Id));
+            }
+            var found = new CoreBlocks(jumpers, freeze, zones);
             if (found.Complete) _blocks = found;
             else if (Interlocked.Exchange(ref _blocksMissingSaid, 1) == 0)
                 _log?.Warn($"more-spells: core blocks not all found yet ({jumpers.Count} of {Jumps.Length * 2} jump items, {FreezeStatus} {freeze})");
@@ -275,7 +283,6 @@ public static class CoreSpells
     private static void ApplySpellLooks()
     {
         TintBeams();
-        HoldZones();
         // Both items inherit the cast's 25 m ring. Override only our registered Eternal copy.
         // A data-pack alteration runs before the auto-compiled item exists on 32.37.
         try
@@ -295,20 +302,8 @@ public static class CoreSpells
         "shatter", "slow", "spike-growth", "stinking-cloud", "void-hunger", "wall-of-fire", "warding-circle", "web",
     ];
 
-    /// <summary>A zone stays where it is cast, or goes at its own pace. The game launches what a spell places at the spell's own speed only
-    /// where that is not 0, else at the staff's 20 m a second, and Kiln before 0.2.0-dev.33.27 writes 0 for a zone: it flew off along the aim. So
-    /// it gets a millimetre a second. The items exist only once the blocks are in, too late for a data file.</summary>
-    private static void HoldZones()
-    {
-        const string speed = "equipment.placedEntityLocalSpawnVelocity.z";
-        try
-        {
-            foreach (var name in Zones)
-                foreach (var item in new[] { name, name + "-eternal" })
-                    if (Content.ItemData.Get($"{ModId}.{item}") is { } zone && zone.Get(speed).Number == 0) zone.Set(speed, 0.001);
-        }
-        catch (Exception ex) { _log?.Warn($"more-spells: zones may drift off along the aim on this Kiln: {ex.Message}"); }
-    }
+    /// <summary>Whether an item casts one of the <see cref="Zones"/> (any thread).</summary>
+    internal static bool IsZone(ItemId item) => !item.IsNone && CurrentBlocks().Zones.Contains(item);
 
     // ---------------------------------------------------------------------------------------------------- the beams -----
 
@@ -347,10 +342,15 @@ public static class CoreSpells
         return true;
     }
 
-    /// <summary>A release of a jump spell (job thread): which one and which version, for the jump that follows.</summary>
+    /// <summary>A release (job thread). A zone is dropped where it is cast: the game takes a spell's own launch speed only where that is not 0,
+    /// else the staff's 20 m a second, and Kiln before 0.2.0-dev.33.27 writes 0 for a zone, so it flew off along the aim. Never through the
+    /// item's speed: with a launch speed written there, no ground ring was drawn for the spell (0.3.1-vfx.7). A jump spell: which one and which
+    /// version, for the jump that follows.</summary>
     private static void OnCast(ref SpellCastEvent e)
     {
-        if (e.IsCanceled || e.IsNpc || JumpOf(e.Spell) is not { } jump) return;
+        if (e.IsCanceled || e.IsNpc) return;
+        if (IsZone(e.Spell)) { e.SpeedScale = 0; return; }
+        if (JumpOf(e.Spell) is not { } jump) return;
         NoteJumpCast(e.Caster, jump.Spell, jump.Eternal, Environment.TickCount64);
     }
 

@@ -280,6 +280,21 @@ public sealed class CoreTests
         Assert.Equal(slipstream.Guid, data.Get("perkReferences[4]").Guid, "the signature perk last");
     }
 
+    /// <summary>Every zone spell and its eternal twin is held where it is cast, by the cast itself: More Spells writes nothing to their items (a
+    /// launch speed there cost every one of them its ground ring in 0.3.1-vfx.7).</summary>
+    [KilnTest]
+    public void Zones_are_held_by_the_cast_and_not_by_their_items()
+    {
+        foreach (var block in CoreSpells.Zones)
+        {
+            var spell = Assert.NotNull(Blocks.Find(block, Mod) as SpellHandle, $"{block}'s block is a spell");
+            Assert.True(CoreSpells.IsZone(new ItemId(spell.Id)), $"{block} is held");
+            if (spell.Eternal is { } twin) Assert.True(CoreSpells.IsZone(new ItemId(twin.Id)), $"{block}'s twin is held");
+        }
+        Assert.False(CoreSpells.IsZone(new ItemId(Assert.NotNull(Blocks.Find("blink", Mod), "Blink").Id)), "Blink is no zone");
+        Assert.False(CoreSpells.IsZone(ItemId.None), "no item is no zone");
+    }
+
     /// <summary>The jump's blocks resolve: Blink, Dimension Door and their twins are the four items the jump tells apart (their reach and
     /// whether a charge comes back, and which one), and a release is counted once, only just after it.</summary>
     [KilnTest]
