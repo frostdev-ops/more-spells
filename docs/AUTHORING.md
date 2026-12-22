@@ -115,11 +115,12 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
-The seven hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
-Commit the seven verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
+The eight hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.
+Commit the eight verified hook modules in `shaders/build/` alongside their sources. Leave the linked validation files
 out of the package. Run `kiln-vfxcook check --mod <unpacked directory>` on the final archive. Kiln requires
 `KilnAdvanced` for these hooks. The CPU check `python3 tests/particle_motion.py <Kiln checkout> <kiln-vfxcook>`
 links the shipped modules and compares a stationary emitter with a moving one. It needs Kiln’s shader test harness.
+`tests/kit_motion.py` takes the same two arguments and does this for the library of looks (`docs/VFX-LIBRARY.md`).
 Use the same load-balanced runner as for the other tests.
 
 - `aura.hlsl` keeps orbiting particles at the current emitter origin. Local shapes stay level as the wearer banks or turns.

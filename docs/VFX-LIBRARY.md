@@ -26,13 +26,14 @@ for that. Everything that stays on the ground is a low crowd of small things wit
 
 | New | What | Existing, reused |
 |---|---|---|
-| `flame` | A tongue of fire, looping, from the fluid simulation | `orbital-fire` (the big fireball), `orbital-smoke` |
+| `flame` | A tongue of fire, looping; the picture is half as wide as it is high | `orbital-smoke` |
 | `burst` | A small ball of gas tearing itself apart, neutral | `orbital-impact-billow` (soft dust) |
 | `wisp` | A thread of smoke that curls and thins | `orbital-cloud`, `orbital-corona`, `orbital-void` |
-| `splash` | A crown of liquid that rises, tears into drops and falls | `orbital-stroke` (drawn lines) |
-| `drop` | A wobbling ball of liquid | `orbital-basalt`, `orbital-shale` |
-| `crystal` | A tumbling splinter of ice or glass | `impact-arc` (forked spark) |
-| `sun` | A ball with a boiling crust | `glow`, `sparkle` |
+| `splash` | A crown of liquid that rises, draws out into threads, tears and falls | `orbital-stroke` (drawn lines) |
+| `drop` | A wobbling ball of liquid | `orbital-shale` |
+| `crystal` | A tumbling splinter of ice or glass | `glow`, `sparkle` |
+| `sun` | A ball with a boiling crust | |
+| `fork`, `crack` | Sixteen different forks of lightning; a jagged strip for cracks and embers | |
 | `shell` | A shield that lights up from where it was struck | |
 | `leaf`, `spike`, `ribbon` | A tumbling leaf, a thorn or icicle, a streaked band | |
 
@@ -41,7 +42,18 @@ for that. Everything that stays on the ground is a low crowd of small things wit
 `gather` drawn into the hand · `burst` thrown, falls, stops at the ground · `trail` left behind by something that flies, straight or
 braided · `orbit` · `beam` strands along a line · `bolt` forked lightning · `cone` · `front` a ring that runs out along the ground ·
 `grow` veins from the centre outward · `patch` a crowd that wakes as the front passes · `fall` rain, hail, ash · `rise` · `stroke`
-circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to another
+circles drawn by hand · `billow` a slow volume · `arms` clouds wound around a point · `stream` motes that travel from one to another ·
+`rays` needles that shoot out and stand · `slash` · `hold` stays with what carries it · `tail` a chain that hangs behind a flight
+
+What the eight constants of each mean is written beside it in `shaders/kit.hlsl`. Four things to know before you write a piece:
+
+- **Tails take their direction from the flight's own movement**, not from the effect's rotation, which nobody has checked for projectiles.
+  Give a `tail` one fixed `lifetime` and a `rate` of about 60: one puff per tick is what makes it even.
+- **Stretched sprites lie down.** Kiln draws a sprite with `"align": "velocity"` at its full length even when it points at the eye, so a circle on
+  the ground grows spikes at its sides. `seen()` corrects it from the sprite's angle on the screen, for a camera that looks down 22 degrees.
+- **Flipbooks start at their first picture.** The flag `+0.125` starts them anywhere, which a crowd of flames needs. Then `size`, `alpha`
+  and `color` are plain numbers and the fade comes from the shader.
+- **Smoke and dust are `"lit": true`**, or they glow at night.
 
 ## Pieces
 
@@ -49,8 +61,8 @@ Metres at `size` 1.
 
 | Family | Pieces |
 |---|---|
-| Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` smoke peels off · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
-| Flights, body, trail and light | `bolt-flame` · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two braided ribbons |
+| Casts, in the hand, 0.5 to 0.9 s | `cast-ember` sparks drawn in, then a lick of flame · `cast-frost` needles grow, breath falls · `cast-spark` arcs crawl over the fist · `cast-veil` black fire and smoke · `cast-leaf` leaves unroll in a spiral · `cast-dawn` rays open · `cast-rune` a sign drawn in the air · `cast-dew` drops hang and join · `cast-gale` threads of wind |
+| Flights, body, trail and light | `bolt-flame` · `bolt-frost` · `bolt-spark` jumps · `bolt-drop` drips · `bolt-shroud` black smoke, bright edge · `bolt-star` two threads of light wound round its way |
 | Hits, about 1.5 m | `hit-flame` · `hit-frost` · `hit-spark` · `hit-splash` · `hit-shroud` falls in, then smokes · `hit-star` · `hit-grit` |
 | Blasts, about 4 m | `blast-fire` · `blast-frost` · `blast-thunder` bent air and flattened dust, nothing in the middle |
 | Along the ground | `wave-dust` 14 m · `wave-light` 10 m |
@@ -67,11 +79,11 @@ Metres at `size` 1.
 "call-lightning": { "class": "event", "tint": "spark",
   "cast":  ["cast-spark"],
   "place": ["sky-storm", "sky-rain tint=water"],
-  "land":  ["beam-bolt", "hit-spark size=2.4", "blast-thunder at=30", "wave-dust size=0.5 at=60", "ground-scorch size=0.9"] }
+  "land":  ["beam-bolt pitch=90 long=22", "hit-spark size=2.4", "blast-thunder at=30", "wave-dust size=0.5 at=60", "ground-scorch size=0.9"] }
 ```
 
 A line is a piece and what this spell changes: `size`, `speed`, `brightness`, `count` (factors), `tint` (a name from `tints`, or a
-colour), `up` and `ahead` (metres), `yaw` (degrees), `at` (milliseconds after the moment). `sounds` will name a cue per moment the same way, once
+colour), `up` and `ahead` (metres), `yaw` and `pitch` (degrees; 90 stands a line upright), `long` (metres of a line), `at` (milliseconds after the moment). `sounds` will name a cue per moment the same way, once
 the sound library exists.
 
 **What starts what.** Kiln's blocks carry a look, a sound and a screen effect on any *effect*, but `cast` and `projectile` take a look only,
@@ -102,6 +114,19 @@ An everyday spell has at most 400 sprites at any moment (`tools/looks.py` checks
 together have 473. Textures of the whole mod under 100 MB, the package under 60 MB.
 
 Add a piece only when two spells need it and no tint, size or mix of what is here does it.
+
+## Working on it
+
+| To | Run |
+|---|---|
+| Check the recipes and see what each piece costs | `python3 -I tools/looks.py` |
+| Bake the materials again (needs an OpenGL 4.6 GPU; `kit-art.py` doesn't) | `python3 -I tools/kit-fluid.py`, `python3 -I tools/kit-art.py` |
+| Check every motion on the CPU | `python3 -B tests/kit_motion.py <Kiln checkout> <kiln-vfxcook>` |
+| Write scores for the previewer: all pieces, the demo spells, and those as they are today | `python3 -I tools/looks.py --scores DIR` |
+| Film them (`tools/vfx-preview/README.md`) | `preview.py COOKED DIR/*.json --view piece --sky day,night --video --poster --out GALLERY/loops` |
+| Write the gallery page | `python3 -I tools/gallery.py GALLERY` |
+
+`looks/gallery.json` says how each piece is filmed and what it is for.
 
 ## Every spell
 

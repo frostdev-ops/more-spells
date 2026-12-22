@@ -29,6 +29,11 @@ python3 -I tools/vfx-preview/preview.py COOKED show.json --out out --view bystan
 `--view` is one of the score's views, `--sky night` changes the light, `--only NAME` draws matching effects alone, `--clean`
 leaves the screen effects out.
 
+Give it many scores and it loads the effects once: `preview.py COOKED scores/*.json --out out --view piece --sky day,night --sheet`. A view that a
+score doesn't have means its `day` and `night` views. `--poster` adds a picture to each video.
+
 A score is JSON. `plays` lists which effect starts when (`vfx`, `at` in seconds, `pos`, optional `path`, `stop`, `cut`).
 `views` holds a player each: `eye`, `turn` or `target`, `fov`, and the `camera` and `screen` requests with `at` in
-milliseconds. `dig` cuts a crater into the ground.
+milliseconds, and `people` to stand around (`[x, z, turn]`). A play may name the `view` it belongs to and bring `params` (`color`, `size`, `speed`, `brightness`, `count`),
+`rot`, `scale` and `seed`. `stills` (or `stillsBy` view) are the seconds of its sheet. `dig` cuts a crater into the ground.
+`tools/looks.py --scores` writes the scores of the library.

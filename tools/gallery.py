@@ -120,7 +120,7 @@ def main():
     links = "".join(f'<a href="#{f.lower().replace(" ", "-")}">{f}</a>' for f in order)
     loose = [f for f in sound if not any(f in heard(n) for n in kit)]
     more = f'<section id="other-sounds"><h2>Other sounds</h2><div class="sounds">{"".join(players([f]) for f in loose)}</div></section>' if loose else ""
-    facts = [(len(kit), "pieces, one effect slot each"), (len(book["spells"]), "spells they build"), (f"{megabytes(f'vfx/{n}.png' for n in new):.0f} MB", f"for the {len(new)} new materials"),
+    facts = [(len(kit), "pieces, one effect slot each"), (sum(any(looks.parts(n, book).values()) for n in book["spells"]), "spells they build"), (f"{megabytes(f'vfx/{n}.png' for n in new):.0f} MB", f"for the {len(new)} new materials"),
              (f"{megabytes(all_files):.0f} MB", "textures of the whole mod"), (len(effects), "effect slots of the whole mod")]
     facts = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in facts)
     page = PAGE.replace("{{facts}}", facts).replace("{{demos}}", "".join(demos)).replace("{{links}}", links).replace("{{sections}}", sections + more).replace("{{materials}}", materials(out, new))
