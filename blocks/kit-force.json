@@ -119,7 +119,7 @@
         {"speed": 0, "emissive": 1, "texture": "vfx/kit-fork.png", "sampler": "clamp", "rate": 15, "lifetime": [0.06, 0.1], "size": [1.2, 2.0], "alpha": [1, 0.9, 0], "intensity": 5, "blend": "additive", "roll": [-180, 180], "flipbook": {"columns": 4, "rows": 4}, "shader": {"file": "shaders/build/kit.spv", "constants": [17.5, 0.03, 1, 0, 0, 0, 0, 0]}, "maxCount": 2},
         {"speed": 0, "emissive": 1, "texture": "vfx/glow.png", "sampler": "clamp", "rate": 60, "lifetime": [0.25, 0.6], "size": [0.09, 0.06, 0.02], "alpha": [1, 1, 0.8, 0], "intensity": 6, "blend": "additive", "align": "velocity", "stretch": 0.03, "shader": {"file": "shaders/build/kit.spv", "constants": [2, 40, 0.22, 0, 0, 1.8, 0.8, 0]}, "maxCount": 37}
       ],
-      "light": {"color": "#ffffff", "radius": 8, "brightness": 4.5, "fog": 0.4, "flicker": 0.3}
+      "light": {"color": "#ffffff", "radius": 8, "brightness": 4.5, "fog": 0.4, "flicker": 0.3, "fadeOut": 0.15}
     },
     // Eldritch Blast's hit: the lance tears open. Black flames shoot out on all sides with violet light between them, forks jump, black smoke stays. At the chest, about 2.6 m wide at size 1.
     "kit-hit-rift": {
@@ -146,7 +146,7 @@
         {"speed": 0, "emissive": 1, "texture": "vfx/glow.png", "sampler": "clamp", "rate": 90, "lifetime": 0.28, "size": [0.2, 0.08], "alpha": [1, 0.7, 0], "intensity": 2.4, "blend": "additive", "align": "velocity", "stretch": 0.1, "shader": {"file": "shaders/build/kit.spv", "constants": [8, 3.0, 0.0, 0, 0, 0, 0, 0]}, "maxCount": 26},
         {"speed": 0, "emissive": 1, "texture": "vfx/sparkle.png", "sampler": "clamp", "rate": 34, "lifetime": [0.35, 0.9], "size": [0.06, 0.22, 0.04], "alpha": [0, 1, 0.8, 0], "intensity": 1.8, "blend": "additive", "roll": [-180, 180], "shader": {"file": "shaders/build/kit.spv", "constants": [2, 28, 0.05, 0, 0, 0.5, 0.4, 0]}, "maxCount": 31}
       ],
-      "light": {"color": "#ffffff", "radius": 6, "brightness": 3, "fog": 0.4}
+      "light": {"color": "#ffffff", "radius": 6, "brightness": 3, "fog": 0.4, "fadeOut": 0.15}
     },
     // Chill Touch's flight: an open hand of bone (Pieces' picture) that reaches ahead, cold smoke torn off its wrist.
     "kit-bolt-hand": {
@@ -157,7 +157,7 @@
         {"speed": 0, "emissive": 1, "texture": "vfx/kit-wisp.png", "sampler": "clamp", "rate": 60, "lifetime": 0.6, "size": [0.4, 0.9, 1.2], "alpha": [0, 0.3, 0.3, 0], "color": ["#5b6b8a", "#2a3042"], "blend": "alpha", "roll": [-180, 180], "flipbook": {"columns": 8, "rows": 8}, "shader": {"file": "shaders/build/kit.spv", "constants": [8, 3.4, 0.26, 0.3, 0, 0.5, 0.1, 0.2]}, "maxCount": 37},
         {"speed": 0, "emissive": 1, "texture": "vfx/sparkle.png", "sampler": "clamp", "rate": 30, "lifetime": [0.3, 0.8], "size": [0.05, 0.15, 0.03], "alpha": [0, 1, 0.8, 0], "intensity": 2.6, "blend": "additive", "roll": [-180, 180], "shader": {"file": "shaders/build/kit.spv", "constants": [2, 26, 0.14, 0, 0, 0.8, 0.5, 0]}, "maxCount": 25}
       ],
-      "light": {"color": "#ffffff", "radius": 7, "brightness": 3.5, "fog": 0.4}
+      "light": {"color": "#ffffff", "radius": 7, "brightness": 3.5, "fog": 0.4, "fadeOut": 0.2}
     },
     // Disintegrate's ray: two thin threads that wind about each other and burn out where they stand; the air along them turns to soot, and ash and embers come down out of the whole line.
     "kit-beam-rot": {
