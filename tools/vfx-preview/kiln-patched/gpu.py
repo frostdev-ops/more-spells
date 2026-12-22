@@ -46,6 +46,8 @@ class Gpu:
         lib.vg_image_bc7.argtypes = [ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_uint64]
         lib.vg_buffer_map.restype = ctypes.c_void_p
         lib.vg_buffer.argtypes = [ctypes.c_uint64]
+        if hasattr(lib, "vg_buffer_read"):
+            lib.vg_buffer_read.argtypes = [ctypes.c_uint64]
         lib.vg_compute_pipeline.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_size_t, ctypes.c_char_p, ctypes.POINTER(ctypes.c_double)]
         self.lib = lib
         self.compile_ms = {}
@@ -146,8 +148,10 @@ class Gpu:
         self.compile_ms[label or f"{len(code)} B"] = ms.value
         return p
 
-    def buffer(self, size):
-        i = self.ok(self.lib.vg_buffer(size), "buffer")
+    def buffer(self, size, read=False):
+        """With read, in memory the host reads fast (a libvfxgpu built before that has only the other kind)."""
+        make = self.lib.vg_buffer_read if read and hasattr(self.lib, "vg_buffer_read") else self.lib.vg_buffer
+        i = self.ok(make(size), "buffer")
         addr = self.lib.vg_buffer_map(i)
         return i, memoryview((ctypes.c_char * max(size, 4)).from_address(addr)).cast("B")[:size]
 
