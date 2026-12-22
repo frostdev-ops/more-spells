@@ -21,7 +21,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 MOMENTS = ("cast", "fly", "trace", "place", "hit", "land", "wear")
 FACTORS = ("size", "speed", "brightness", "count")          # Kiln's per-play parameters: factors on what the piece says
-PLACES = ("up", "ahead", "at", "every", "for", "nth", "yaw", "pitch", "long", "tint")   # metres, metres, milliseconds, milliseconds, milliseconds (then it lets go), only this blow of several (the first is 1), degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
+PLACES = ("up", "ahead", "side", "at", "every", "for", "nth", "yaw", "pitch", "long", "tint")   # metres, metres, metres to the right, milliseconds, milliseconds, milliseconds (then it lets go), only this blow of several (the first is 1), degrees, degrees (90: upright), metres of a line, a tint's name or #rrggbb
 LOW = ("ground-", "blast-", "wave-")                        # pieces that stand on the ground, wherever above it the spell struck
 SCALED = ("rate", "burst")
 
@@ -153,7 +153,7 @@ def table(book):
     rows = ["| Spell | Class | In the hand | On the way | At the place | On who it hits | Where it lands, stays | Worn | Its own |", "|---|---|---|---|---|---|---|---|---|"]
     for name, spell in book["spells"].items():
         def cell(*moments):
-            return ", ".join(re.sub(r" (at|yaw|up|ahead|size|brightness|tint|count|speed)=\S+", "", t) for m in moments for t in spell.get(m, []))
+            return ", ".join(re.sub(r" (at|yaw|up|ahead|side|every|for|nth|pitch|long|size|brightness|tint|count|speed)=\S+", "", t) for m in moments for t in spell.get(m, []))
         def tidy(text):
             seen = collections.Counter(text.split(", "))
             return ", ".join(f"{k} ×{n}" if n > 1 else k for k, n in seen.items())
@@ -178,8 +178,8 @@ def param(p):
 
 def play(p, at, pos, yaw=0.0, line=None, **more):
     """One line of a recipe, played at a place. line: metres from here to there, for the pieces that are lines."""
-    ahead, yaw = p.get("ahead", 0), yaw + p.get("yaw", 0)
-    x, y, z = pos
+    ahead, side, b, yaw = p.get("ahead", 0), p.get("side", 0), math.radians(yaw), yaw + p.get("yaw", 0)
+    x, y, z = pos[0] + side * math.cos(b), pos[1], pos[2] - side * math.sin(b)
     a = math.radians(yaw)
     out = dict(vfx=("" if p.get("today") else "kit-") + p["piece"], at=round(at + p.get("at", 0) / 1000, 3), pos=[x + ahead * math.sin(a), y + p.get("up", 0), z + ahead * math.cos(a)],
                rot=turn(yaw, p.get("pitch", 0)), params=param(p), **more)
