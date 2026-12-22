@@ -133,12 +133,13 @@ public static class LookGame
 {
     internal const string Channel = "more-spells:looks";
 
+    /// <summary>The one queue of a spell's late things, looks and (once they share it) sounds.</summary>
+    private static readonly Timeline Timeline = new();
     private static LookShow? _show;
     private static LookData _data = LookData.None;
     private static NetChannel? _channel;
     private static Logger? _log;
     private static Scheduler? _scheduler;
-    private static double _part;
     private static readonly List<IDisposable> Subscriptions = [];
 
     /// <summary>The running show, for code that moves its own pieces (the meteors) or ends a spell itself (Resurrection).</summary>
@@ -167,7 +168,8 @@ public static class LookGame
         {
             _log.Info($"more-spells: players joined to this game see spells without their kick ({Channel}: {ex.Message})");
         }
-        _show = new LookShow(new GameLookWorld(_log, _data, _channel));
+        _show = new LookShow(new GameLookWorld(_log, _data, _channel), Timeline, () => Environment.TickCount64,
+            ex => _log?.Warn($"more-spells: a piece of a spell's look: {ex.Message}"));
         mod.Context.Tick.Pre -= Tick;
         mod.Context.Tick.Pre += Tick;
         Subscribe(() => Events.On<ServerStoppingEvent>(_ => _show?.Clear()), "a world that stops doesn't empty the spells' shows");
@@ -187,16 +189,24 @@ public static class LookGame
 
     private static void Tick(in TickInfo tick)
     {
-        _part += tick.ClockDeltaTime.TotalMilliseconds;
-        var ms = (long)_part;
-        _part -= ms;
-        try { _show?.Step(ms); }
+        try { _show?.Step(); }
         catch (Exception ex)
         {
             _log?.Warn($"more-spells: a spell's show stopped: {ex.Message}");
             _show?.Clear();
         }
     }
+
+    /// <summary>A zone of <paramref name="caster"/>'s <paramref name="spell"/> appeared (tick thread; the sounds' "SoundZone" native is what
+    /// knows).</summary>
+    internal static void Zone(string spell, EntityId caster, EntityId zone, WorldPosition at)
+    {
+        if (Spell(spell) is { } look) _show?.Zone(look, caster, zone, at);
+    }
+
+    /// <summary>The "searing-strike-ready" status's effect on each blow (its onHitDealt, "run"). Always true: the blow goes on.</summary>
+    [ImpactNative("SearingStrikeLook")]
+    public static bool SearingStrikeLook(EntityId caster, EntityId target) => Strike("searing-strike", caster, target);
 
     /// <summary>The "thunder-strike-ready" statuses' effect on each blow (their onHitDealt, "run"). Always true: the blow goes on.</summary>
     [ImpactNative("ThunderStrikeLook")]

@@ -391,6 +391,43 @@ internal sealed class LookShowTests
     }
 
     [KilnTest]
+    public void A_zone_that_says_where_it_is_places_its_pieces_there_and_then()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        world.AimAt = new WorldPosition(108, 0, 100);
+        var ball = Words.Spells["flaming-sphere"];
+        world.Bodies[Zone] = new WorldPosition(112, 0, 100);
+        show.Cast(Words.Spells["cloudkill"], Caster, Vector3.UnitX);
+        Run(show, world, 800);
+        Assert.Equal(0, world.Plays.Count, "nothing until the zone is there");
+        show.Zone(Words.Spells["cloudkill"], Caster, Zone, new WorldPosition(104, 0, 100));
+        Run(show, world, 100);
+        Assert.True(Near(world.Plays.Single().Where, 104, 0, 100), "where the zone appeared, not ahead of it again");
+
+        var (trail, there) = Stage();
+        trail.Signalled = spell => spell.Delivery == "zone";
+        there.Bodies[Zone] = new WorldPosition(112, 0, 100);
+        trail.Cast(ball, Caster, Vector3.UnitX);
+        trail.Zone(ball, Caster, Zone, new WorldPosition(112, 0, 100));
+        Run(trail, there, 900);
+        Assert.Equal(2, there.Plays.Count, "the ball's fire from the start, foes or none");
+        trail.Impact(ball, LookImpact.Hit, Caster, Zone, Foe, default);
+        Run(trail, there, 100);
+        Assert.Equal(2, there.Plays.Count, "one trail, not a second from its first hit");
+    }
+
+    [KilnTest]
+    public void The_games_meteor_kicks_as_it_bursts()
+    {
+        var (show, world) = Stage();
+        var meteor = new LookSpell("meteor", "event", "#ffffff", "copy") { Kick = "land" };
+        show.Cast(meteor, Caster, Vector3.UnitX);
+        Run(show, world, 1000);
+        Assert.True(world.Kicks.Count == 1 && world.Kicks[0].At is >= 500 and <= 520, "with the burst's sound, half a second after the release");
+    }
+
+    [KilnTest]
     public void What_plays_once_as_a_status_appears_does_not_come_back()
     {
         var worn = CharacterEffects.Worn(Words).Where(l => l.Status == "word-of-recall-channel").ToList();

@@ -2,9 +2,9 @@
 // The show: what a spell's recipe does that no block can. One timeline for every spell, driven by looks/show.json.
 //
 // The server tells it two things, both on the tick thread: somebody cast a spell, and a spell struck somebody or the ground. From those it
-// lays out what plays when. Nothing here loops by itself: every piece that waits is one entry on one timeline, and an entry plays only while
-// its caster is still here and alive; a world that stops empties it (Clear), a mod that unloads drops it with the mod's tick handler. A piece
-// that loops is always played with a length. (The sounds' delayed layers can be entries on the same timeline, through After.)
+// lays out what plays when. Nothing here loops by itself: every piece that waits is one entry on one timeline (Timeline.cs, the one the
+// sounds use), and an entry plays only while its caster is still here and alive; a world that stops takes the show's entries back (Clear), a
+// mod that unloads drops them with the mod's tick handler. A piece that loops is always played with a length.
 //
 // The maths is free of the game (ILookWorld), so the tests record exactly what a player would get. Places follow tools/looks.py, which films
 // the recipes: the caster's hand 0.38 m right, 1.25 up, 0.45 ahead; a hit at 1.05 over the feet; a line to 1.15; "up" and "ahead" from where
@@ -35,7 +35,7 @@ internal interface ILookWorld
     void Kick(LookSpell spell, WorldPosition at);
 }
 
-internal sealed class LookShow(ILookWorld world)
+internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func<long>? clock = null, Action<Exception>? failed = null)
 {
     internal const float HandRight = 0.38f, HandUp = 1.25f, HandAhead = 0.45f;
     /// <summary>Over the feet: a hit, the end of a line, what somebody wears.</summary>
@@ -47,11 +47,22 @@ internal sealed class LookShow(ILookWorld world)
     /// <summary>A piece that loops and that nothing gave a length.</summary>
     private const float LoopSeconds = 4;
 
-    private readonly PriorityQueue<(EntityId Caster, Func<bool> Do), (long At, long Order)> _due = new();
+    /// <summary>The game's Meteor bursts this long after its release, where its sound does (the copy reports no landing).</summary>
+    internal const int MeteorBurstMs = 500;
+
+    private readonly Timeline _timeline = timeline ?? new Timeline();
+    private readonly Action<Exception> _failed = failed ?? (ex => System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex).Throw());
+    private long _stepped;
     private readonly Dictionary<(string Moment, string Spell, int Part, EntityId A, EntityId B), long> _last = [];
     private readonly Dictionary<EntityId, Bolt> _bolts = [];
     private readonly List<(string Piece, WorldPosition At, long Until)> _marks = [];
-    private long _now, _order, _tidied;
+    private long _tidied;
+
+    /// <summary>Milliseconds: the game's clock, else (in tests) what <see cref="Step"/> has been given.</summary>
+    private long Now => clock?.Invoke() ?? _stepped;
+
+    /// <summary>A zone spell whose zone says itself where and when it appeared (<see cref="Zone"/>): its place pieces wait for that.</summary>
+    internal Func<LookSpell, bool> Signalled { get; set; } = _ => false;
 
     private sealed class Bolt(Vector3 end)
     {
@@ -61,32 +72,29 @@ internal sealed class LookShow(ILookWorld world)
         internal long Born;
     }
 
-    internal int Waiting => _due.Count;
-
     /// <summary>Something to do <paramref name="ms"/> milliseconds from now, while <paramref name="caster"/> is here. False from
     /// <paramref name="act"/>: again in the next step.</summary>
-    internal void After(int ms, EntityId caster, Func<bool> act) => _due.Enqueue((caster, act), (_now + Math.Max(ms, 0), _order++));
-
-    /// <summary>Each server step, with the game time since the last.</summary>
-    internal void Step(long ms)
+    internal void After(int ms, EntityId caster, Func<bool> act)
     {
-        _now += Math.Max(ms, 0);
-        List<(EntityId, Func<bool>)>? again = null;
-        while (_due.TryPeek(out _, out var when) && when.At <= _now)
+        void Do()
         {
-            var (caster, act) = _due.Dequeue();
-            if (!world.Here(caster)) continue;
-            if (!act()) (again ??= []).Add((caster, act));
+            if (world.Here(caster) && !act()) _timeline.At(Now + 1, Do, this);
         }
-        if (again != null)
-            foreach (var (caster, act) in again) After(1, caster, act);
-        if (_now - _tidied > 10_000) Tidy();
+        _timeline.At(Now + Math.Max(ms, 0), Do, this);
+    }
+
+    /// <summary>Each server step (<paramref name="ms"/>: the time since the last, where there is no clock).</summary>
+    internal void Step(long ms = 0)
+    {
+        _stepped += Math.Max(ms, 0);
+        _timeline.Run(Now, _failed);
+        if (Now - _tidied > 10_000) Tidy();
     }
 
     /// <summary>The world is gone: nothing that waits may play.</summary>
     internal void Clear()
     {
-        _due.Clear();
+        _timeline.Cancel(this);
         _last.Clear();
         _bolts.Clear();
         _marks.Clear();
@@ -94,16 +102,16 @@ internal sealed class LookShow(ILookWorld world)
 
     private void Tidy()
     {
-        _tidied = _now;
-        foreach (var old in _last.Where(l => _now - l.Value > 60_000).Select(l => l.Key).ToList()) _last.Remove(old);
-        foreach (var old in _bolts.Where(b => _now - b.Value.Born > 10_000).Select(b => b.Key).ToList()) _bolts.Remove(old);
-        _marks.RemoveAll(m => m.Until < _now);
+        _tidied = Now;
+        foreach (var old in _last.Where(l => Now - l.Value > 60_000).Select(l => l.Key).ToList()) _last.Remove(old);
+        foreach (var old in _bolts.Where(b => Now - b.Value.Born > 10_000).Select(b => b.Key).ToList()) _bolts.Remove(old);
+        _marks.RemoveAll(m => m.Until < Now);
     }
 
     private bool Fresh((string, string, int, EntityId, EntityId) key, double window)
     {
-        if (_last.TryGetValue(key, out var at) && _now - at < window) return false;
-        _last[key] = _now;
+        if (_last.TryGetValue(key, out var at) && Now - at < window) return false;
+        _last[key] = Now;
         return true;
     }
 
@@ -115,8 +123,8 @@ internal sealed class LookShow(ILookWorld world)
         if (world.Feet(caster) is not { } feet) return;
         var yaw = Heading(aim) ?? world.Facing(caster) ?? 0;
         var release = ("release", spell.Name, 0, caster, EntityId.None);
-        var stream = _last.TryGetValue(release, out var last) && _now - last < StreamMs;
-        _last[release] = _now;
+        var stream = _last.TryGetValue(release, out var last) && Now - last < StreamMs;
+        _last[release] = Now;
 
         if (!stream)
             foreach (var part in spell.Cast)
@@ -134,24 +142,45 @@ internal sealed class LookShow(ILookWorld world)
         if (spell.Delivery == "self" && !stream)
             foreach (var part in spell.Wear) Worn(spell, caster, caster, part);
 
+        if (spell.Delivery == "zone" && Signalled(spell)) return;   // as the zone appears (Zone)
+
         // where the spell happens: the aimed place, else at the caster
         WorldPosition? there = spell.Aim > 0 ? world.Aim(caster, spell.Aim) : feet;
         if (there is not { } anchor) return;
         if (spell.Ahead != 0) anchor = Plus(anchor, Forward(yaw) * spell.Ahead);
+        Places(spell, caster, anchor, Hand(feet, yaw), yaw, stream, fromZone: false);
+    }
+
+    /// <summary><paramref name="caster"/>'s spell has its zone, <paramref name="zone"/>, at <paramref name="at"/>: what it places is there.
+    /// The zone's marks along its way start here too.</summary>
+    internal void Zone(LookSpell spell, EntityId caster, EntityId zone, WorldPosition at)
+    {
+        if (world.Feet(caster) is not { } feet) return;
+        var yaw = Heading(Minus(at, feet)) ?? world.Facing(caster) ?? 0;
+        Places(spell, caster, at, Hand(feet, yaw), yaw, stream: false, fromZone: true);
+        for (var i = 0; i < spell.Land.Count; i++)
+            if (spell.Land[i].Every > 0) Trail(spell, caster, zone, spell.Land[i], i, at, yaw);
+    }
+
+    /// <summary>What a spell places at <paramref name="anchor"/>, and the kick that comes with its cast.</summary>
+    private void Places(LookSpell spell, EntityId caster, WorldPosition anchor, WorldPosition hand, float yaw, bool stream, bool fromZone)
+    {
         for (var i = 0; i < spell.Place.Count; i++)
         {
             var part = spell.Place[i];
             // a held stream plays a piece again only as its last play fades
             if (!Fresh(("place", spell.Name, i, caster, EntityId.None), stream ? 800 * Math.Max(part.Seconds, 1) : 0)) continue;
             // out of a cone comes from the hand; what stands on the ground stands at the feet
-            var from = spell.Delivery == "cone" && !part.Low && !part.Flat ? Hand(feet, yaw) : anchor;
-            if (part.Moves is { } moves) Travel(spell, caster, part, moves, anchor, yaw);
+            var from = spell.Delivery == "cone" && !part.Low && !part.Flat ? hand : anchor;
+            // a zone made ahead of its caster is already there when it says so: what travels with it starts where it is
+            if (part.Moves is { } moves) Travel(spell, caster, part, (moves.Speed, fromZone ? 0 : moves.Ahead), anchor, yaw);
             else
                 foreach (var at in Times(part, spell.Seconds)) After(at, caster, () => Stand(spell, caster, part, from, yaw));
         }
         // a copy of the game's spell reports no landing to kick at, so its kick is the cast's
         if (spell.Kick != null && (spell.Kick == "cast" || spell.Delivery == "copy") && !Drives(spell) && !stream)
-            foreach (var blow in spell.Blows) After(blow, caster, () => { world.Kick(spell, anchor); return true; });
+            foreach (var blow in spell.Blows)
+                After(blow + (spell.Name == "meteor" ? MeteorBurstMs : 0), caster, () => { world.Kick(spell, anchor); return true; });
     }
 
     /// <summary>A piece that goes along with a zone that travels: played again where the zone is by then, each play as the last one fades.</summary>
@@ -303,13 +332,13 @@ internal sealed class LookShow(ILookWorld world)
     /// starts with the first foe it touches and then follows the zone itself until its time is up.</summary>
     private void Trail(LookSpell spell, EntityId caster, EntityId delivery, LookPart part, int index, WorldPosition first, float yaw)
     {
-        var end = (_last.TryGetValue(("release", spell.Name, 0, caster, EntityId.None), out var cast) ? cast : _now) + (long)(spell.Seconds * 1000);
-        if (!Fresh(("trail", spell.Name, index, delivery, EntityId.None), Math.Max(end - _now, 1))) return;
+        var end = (_last.TryGetValue(("release", spell.Name, 0, caster, EntityId.None), out var cast) ? cast : Now) + (long)(spell.Seconds * 1000);
+        if (!Fresh(("trail", spell.Name, index, delivery, EntityId.None), Math.Max(end - Now, 1))) return;
         var one = part.Seconds > 0 ? part : part with { For = part.Every };
         void Drop(WorldPosition spot, int wait) => After(wait, caster, () =>
         {
             if (!Stand(spell, caster, one, spot, yaw, ground: true)) return false;
-            if (_now + one.Every < end)
+            if (Now + one.Every < end)
                 After(one.Every, caster, () =>
                 {
                     if (world.Feet(delivery) is { } here) Drop(here, 0);   // gone with the zone
@@ -325,10 +354,10 @@ internal sealed class LookShow(ILookWorld world)
     {
         if (!_bolts.TryGetValue(delivery, out var bolt))
         {
-            bolt = _bolts[delivery] = new Bolt(Minus(end, feet)) { From = feet, To = end, Born = _now };
+            bolt = _bolts[delivery] = new Bolt(Minus(end, feet)) { From = feet, To = end, Born = Now };
             if (kind != LookImpact.Landed) After(LineWaitMs, caster, () => { Finish(spell, caster, delivery, bolt); return true; });
         }
-        else if (_now - bolt.Born > 5_000)
+        else if (Now - bolt.Born > 5_000)
         {
             _bolts.Remove(delivery);   // the game gave the number to another bolt
             Flew(spell, kind, caster, delivery, feet, end);
@@ -386,9 +415,9 @@ internal sealed class LookShow(ILookWorld world)
     private bool Mark(LookPart part, WorldPosition at)
     {
         var near = Math.Max(0.8, part.Size ?? 1);
-        if (_marks.Any(m => m.Until > _now && m.Piece == part.Piece && m.At.DistanceTo(at) < near)) return false;
+        if (_marks.Any(m => m.Until > Now && m.Piece == part.Piece && m.At.DistanceTo(at) < near)) return false;
         if (_marks.Count > 200) _marks.RemoveRange(0, 100);
-        _marks.Add((part.Piece, at, _now + (long)(500 * Math.Max(part.Seconds, 1))));
+        _marks.Add((part.Piece, at, Now + (long)(500 * Math.Max(part.Seconds, 1))));
         return true;
     }
 

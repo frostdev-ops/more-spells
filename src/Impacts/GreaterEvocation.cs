@@ -494,13 +494,13 @@ public static class GreaterEvocation
 
     /// <summary>Tick thread. One meteor: it falls for <see cref="MeteorFallMs"/>, then lands on <paramref name="spot"/> (its blast and
     /// Burning) if its caster is still here. The looks never stop the meteor: a VFX that can't play leaves it to land unseen.</summary>
-    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage, int blow)
+    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage, int number)
     {
-        var look = LookGame.Spell("meteor-swarm");
         var start = new WorldPosition(spot.X + side.X * FallSide, spot.Y + FallHeight, spot.Z + side.Z * FallSide);
         var back = Vector3.Normalize(new Vector3((float)(start.X - spot.X), (float)(start.Y - spot.Y), (float)(start.Z - spot.Z)));
         var turned = UpTo(back);
-        var heads = MeteorHeads(look, blow);
+        var look = LookGame.Spell("meteor-swarm");
+        var heads = MeteorHeads(look, number);
         var fall = new List<VfxHandle>();
         void Throw(WorldPosition from, TimeSpan lifetime)
         {
@@ -543,7 +543,7 @@ public static class GreaterEvocation
             }
             // it lands: the head goes out, the impact plays, and the blast (with the Fireball's burst and sound) hits the same step
             Out(now: false);
-            if (look is { Land.Count: > 0 } && LookGame.Show is { } show) show.Landed(look, caster, spot, blow);
+            if (look is { Land.Count: > 0 } && LookGame.Show is { } show) show.Landed(look, caster, spot, number);
             else if (Look(() => Vfx.Available))
                 Look(() => (VfxHandle?)Vfx.PlayAt(MeteorImpact, new WorldPosition(spot.X, spot.Y + ImpactLift, spot.Z), lifetime: TimeSpan.FromSeconds(4)));
             var result = await Explosions.Explode(spot, new ExplosionSpec
