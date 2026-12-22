@@ -125,6 +125,16 @@ float loop_(Part k, float age)
     return age < shut ? lerp(k.q.x, k.p.z * 0.90f, f * f) : k.p.z * (1.0f - 0.10f * exp(-since * 16.0f) * cos(since * 70.0f));
 }
 
+// SWORD: the ring doesn't come and go as a whole but sword by sword, each up to this share of "every" later than the first; so a sprite lives that much longer than "every".
+// How much of its sword it is now, 0 to 1: it takes over from the one that flew here before it, and hands over to the one that takes this sword's place in the next burst
+static const float ONE_BY_ONE = 0.5f;
+float there(Part k, float every)
+{
+    float n = k.p.y, i = floor(k.u * n), next = i + sign(k.p.w) * floor(n * every / abs(k.p.w) + 0.5f);
+    next -= n * floor(next / n);
+    float from = ONE_BY_ONE * every * frac(0.618034f * i), to = every + ONE_BY_ONE * every * frac(0.618034f * next), both = max(k.life - every * (1.0f + ONE_BY_ONE), 0.01f);
+    return saturate(min(k.age - from, to + both - k.age) / both);
+}
 // SWORD: how far behind the sword's middle a piece of the light is that its point leaves (turns)
 float behind(Part k) { return k.q.z > 0.0f ? (floor(k.q.z) + 0.5f) * frac(k.q.z) * 0.85f - 0.11f / k.p.z : 0.0f; }
 
@@ -428,7 +438,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         float part = seen(s, c, LEVEL, l.roll), gleam = frac(2.0f * (k.u + age / k.p.w)) - 0.5f;
         // whoever plays it is looked at from behind: a sword that passes there would cover them, so it is only a shadow of itself then
         float back = soft((-sin(TAU * (k.u + age / k.p.w - sign(k.p.w) * behind(k))) - 0.35f) / 0.5f);
-        l.alpha = even(k, k.q.y * quick(c), l.alpha * (1.0f - 0.8f * back));
+        l.alpha = 1.0f - pow(1.0f - l.alpha * (1.0f - 0.8f * back), there(k, k.q.y * quick(c)));
         if (k.q.z > 0.0f) {
             l.scale.y = TAU * k.p.z * frac(k.q.z) * 1.35f * k.size * part;
         } else {
@@ -463,7 +473,10 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.alpha *= 1.0f - soft(more / 0.42f);
         if (mode == VINE) {
             // short flat pieces that lie along the line, each turned another way about it: a stretched sprite would break into sticks for the one who throws it
-            l.scale.x *= k.thick / max(k.size, 0.0001f) * narrow;
+            // what has broken loose is a splinter of the stem, else one sees square pieces of its picture
+            float torn = soft((age - off + 0.07f) / 0.13f);
+            l.scale.x *= k.thick / max(k.size, 0.0001f) * narrow * lerp(1.0f, 0.26f + 0.16f * k.x, torn);
+            l.alpha *= 1.0f - soft(more / 0.24f);
             l.scale.z = k.length / k.p.y * (1.5f + 1.3f * exp(-age / 0.05f)) * lerp(1.0f, 0.75f, saturate(more * 4.0f));
             l.roll = TAU * (frac(s.aux * k.p.y) + k.x) + more * 7.0f * (k.w - 0.5f);
             l.color = lerp(l.color, dot(l.color, float3(0.3f, 0.6f, 0.1f)) * float3(1.15f, 0.92f, 0.62f), old);

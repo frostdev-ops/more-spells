@@ -270,11 +270,11 @@
         "fr": { "name": "Bourrasque", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât." },
         "de": { "name": "Windstoß", "description": "Ein starker Windstoß bläst 12 Meter vor dir hinaus und stößt Gegner zurück. Er verursacht keinen Schaden." }
       },
-      "cast": { "manaCost": 16, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec", "size": 1.5, "parameters": { "count": 0.45 } } },
+      "cast": { "manaCost": 16, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec", "size": 0.9, "parameters": { "count": 0.45 } } },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
         
         "effects": [ { "knockback": "veryBig", "flinch": "heavy",
-          "vfx": { "name": "kit-hit-grit", "tint": "#d6f2ec", "size": 0.8, "parameters": { "count": 0.6 }, "slot": "chest" } } ] },
+          "vfx": { "name": "kit-hit-grit", "tint": "#d6f2ec", "size": 0.8, "parameters": { "brightness": 0.6, "count": 0.6 }, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {

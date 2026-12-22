@@ -9,7 +9,7 @@ link      a link of an old chain: broad, narrow, and the same two with other wea
 grasp     a hand of bones closes, 16 pictures
 feather   a down feather that rocks as it sinks, 16 pictures for ever
 guardian  a hooded guardian with a sword, the robe moves in the wind, 8 pictures for ever
-shard     a long splinter, point up, one turn about its long axis, 16 pictures for ever
+shard     a long splinter, point up, one turn about its long axis, 16 pictures for ever. No piece uses it, so its sheet is not in vfx/
 sword     a broad sword, point up: its flat side, and turned a little
 """
 import math

@@ -20,6 +20,14 @@ from harness import Entry, P, World, emitter_block, sprite_block  # noqa: E402
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit-more.json').read_text(), flags=re.M))['vfx']
+spare = Path('looks/spare')            # pieces no spell uses: not cooked, but their motions are still in the shader
+aside = json.loads((spare / 'pieces-spare.json').read_text()) if spare.exists() else {}
+aside = {k: v for k, v in aside.items() if v['from'] == 'kit-more'}
+if aside:
+    more = json.loads(re.sub(r'^\s*//.*', '', (spare / 'kit-spare.json').read_text(), flags=re.M))['vfx']
+    pieces |= {'kit-' + k: more['kit-' + k] for k in aside}
+    for p in (p for k in aside for p in more['kit-' + k]['particles'] if (spare / p['texture']).exists()):
+        p['texture'] = str(spare / p['texture'])
 MOTIONS = 'LINE RUN GLINT HAIL PLUME VINE THORN LEAF WEB GUY CHAIN HAND FEATHER BERRY PLATE GUARD STRAND VEIL RIM SWORD SPRAY'.split()
 KIT, MORE = 'shaders/build/kit.spv', 'shaders/build/kit-more.spv'
 sims = {}
@@ -57,7 +65,7 @@ def layer(name, motion):
 
 
 # ---- every layer of every piece, alone: finite, in bounds, seen, gone in time; what it says about its picture is true
-films = json.loads(Path('looks/pieces-more.json').read_text())
+films = json.loads(Path('looks/pieces-more.json').read_text()) | aside
 assert ['kit-' + n for n in films] == list(pieces), 'looks/pieces-more.json does not list the same pieces'
 used, layers = set(), 0
 for piece in pieces.values():
@@ -119,11 +127,12 @@ LOOPS = [(*q, speed) for speed in (.5, 1, 2) for q in (('kit-bind-chain', 'CHAIN
 for name, motion, count, speed in LOOPS[part - 1::parts]:
     w, p = looped(name, motion, speed)
     every, low, high, few = round(p['duration'] * 60), 9., 0., 99
-    for tick in range(every + every // 2 if every < 100 else every + 45):      # past the first time one hands over to the next
+    one_by_one = 22 if motion == 'SWORD' else 0                                # the swords come one after the other
+    for tick in range(one_by_one * 2 + every + every // 2 if every < 100 else every + 45):      # past the first time one hands over to the next
         w.tick(shuffle=False)
-        if tick < 9 or every > 100 and 40 < tick < every - 5:
+        if tick < 9 + one_by_one or every > 100 and 40 < tick < every - 5:
             continue
-        ds = sorted(w.draws(), key=lambda d: math.atan2(d['position'][2], d['position'][0]))
+        ds = sorted((d for d in w.draws() if d['alpha'] > .02), key=lambda d: math.atan2(d['position'][2], d['position'][0]))
         heaps = []                # what stands together, seen from the middle
         for d in ds:
             turn = math.atan2(d['position'][2], d['position'][0])
@@ -177,7 +186,8 @@ for name, motion, count in (('kit-aura-guardians', 'GUARD', 3), ('kit-ring-sword
     every, round_ = (c[6], c[3]) if motion == 'GUARD' else (c[5], c[3])
     steps = every / abs(round_) * count
     assert abs(steps - round(steps)) < .01, (name, 'does not come to the place of another', steps)
-    assert p['duration'] == every and p['loop'] and p['lifetime'] > every, (name, 'is not born in step')
+    assert p['duration'] == every and p['loop'] and p['lifetime'] > every * (1.5 if motion == 'SWORD' else 1), (name, 'is not born in step')
+    assert all(q['maxCount'] >= q['burst'] * math.ceil(q['lifetime'] / every) for q in ps if q.get('burst')), (name, 'has no room for those who hand over')
 print('Rounds: the guardians and the swords hand over in their places')
 
 

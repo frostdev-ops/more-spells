@@ -229,34 +229,34 @@
         {"burst": 24, "duration": 3, "loop": true, "maxCount": 48, "lifetime": 3.5, "speed": 0, "size": 0.05, "alpha": 0.9, "intensity": 5, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [15, 4.5, 1.2, 9, -0.01, 0.07, 3, 0]}}
       ],
-      "light": {"color": "#ffffff", "radius": 8, "brightness": 1.2, "fog": 0.3}
+      "light": {"color": "#ffffff", "radius": 15, "brightness": 12, "fog": 0.12, "offset": [0, 3, 0]}
     },
-    // Two rings of swords fly round somebody, point first, against each other: eight at 2.05 m and chest height, five closer in at head height. Conjured blades: edge and fuller give light, each point draws an arc. Behind the one who wears it they are faint. Plays until it is stopped, then goes in a second.
+    // Two rings of swords fly round somebody, point first, against each other: eight at 2.05 m and chest height, five closer in at head height. Conjured blades: edge and fuller give light, each point draws an arc. Behind the one who wears it they are faint. The swords come and go one after the other, in half a second. Plays until it is stopped, then they are gone within about a second.
     "kit-ring-swords": {
       "cullDistance": [70, 90],
       "particles": [
-        {"burst": 40, "duration": 0.6667, "loop": true, "maxCount": 80, "lifetime": 0.7666999999999999, "speed": 0, "size": 1.47, "alpha": 0.8, "intensity": 1.7, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-more-sword.png", "flipbook": {"columns": 2, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+        {"burst": 40, "duration": 0.6667, "loop": true, "maxCount": 80, "lifetime": 1.1, "speed": 0, "size": 1.47, "alpha": 0.8, "intensity": 1.7, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-more-sword.png", "flipbook": {"columns": 2, "rows": 1, "fps": 0.01}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 8, 2.05, 1.7778, 1.15, 0.6667, 0, -1]}},
-        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 0.7666999999999999, "speed": 0, "size": 0.24, "alpha": 0.2, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 1.1, "speed": 0, "size": 0.24, "alpha": 0.2, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 8, 2.05, 1.7778, 1.15, 0.6667, 0.05, 0]}},
-        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 0.7666999999999999, "speed": 0, "size": 0.2, "alpha": 0.15, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 1.1, "speed": 0, "size": 0.2, "alpha": 0.15, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 8, 2.05, 1.7778, 1.15, 0.6667, 1.05, 0]}},
-        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 0.7666999999999999, "speed": 0, "size": 0.15, "alpha": 0.1, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 1.1, "speed": 0, "size": 0.15, "alpha": 0.1, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 8, 2.05, 1.7778, 1.15, 0.6667, 2.05, 0]}},
-        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 0.7666999999999999, "speed": 0, "size": 0.1, "alpha": 0.05, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 24, "duration": 0.6667, "loop": true, "maxCount": 48, "lifetime": 1.1, "speed": 0, "size": 0.1, "alpha": 0.05, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 8, 2.05, 1.7778, 1.15, 0.6667, 3.05, 0]}},
-        {"burst": 25, "duration": 0.6, "loop": true, "maxCount": 50, "lifetime": 0.7, "speed": 0, "size": 1.47, "alpha": 0.8, "intensity": 1.7, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-more-sword.png", "flipbook": {"columns": 2, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+        {"burst": 25, "duration": 0.6, "loop": true, "maxCount": 50, "lifetime": 1.0, "speed": 0, "size": 1.47, "alpha": 0.8, "intensity": 1.7, "emissive": 1, "blend": "alpha", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-more-sword.png", "flipbook": {"columns": 2, "rows": 1, "fps": 0.01}, "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 0, -2]}},
-        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 0.7, "speed": 0, "size": 0.24, "alpha": 0.2, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 1.0, "speed": 0, "size": 0.24, "alpha": 0.2, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 0.07, 0]}},
-        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 0.7, "speed": 0, "size": 0.2, "alpha": 0.15, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 1.0, "speed": 0, "size": 0.2, "alpha": 0.15, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 1.07, 0]}},
-        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 0.7, "speed": 0, "size": 0.15, "alpha": 0.1, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 1.0, "speed": 0, "size": 0.15, "alpha": 0.1, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 2.07, 0]}},
-        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 0.7, "speed": 0, "size": 0.1, "alpha": 0.05, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
+        {"burst": 15, "duration": 0.6, "loop": true, "maxCount": 30, "lifetime": 1.0, "speed": 0, "size": 0.1, "alpha": 0.05, "intensity": 1.5, "emissive": 1, "blend": "additive", "align": "velocity", "stretch": 0.001, "texture": "vfx/kit-ribbon.png", "sampler": "clamp",
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 3.07, 0]}}
       ],
-      "light": {"color": "#ffffff", "radius": 5, "brightness": 0.8, "fog": 0.2}
+      "light": {"color": "#ffffff", "radius": 9, "brightness": 7, "fog": 0.12, "offset": [0, 2.4, 0]}
     },
     // A soft shaft of light that stays: broad veils slide past each other, dust hangs in it, a lit patch without an edge lies under it. 2.5 m round, 9 m high; goes out in a second.
     "kit-column-shaft": {

@@ -21,6 +21,14 @@ from harness import KU, UPDATE, Entry, P, World, emitter_block, sprite_block  # 
 from spvsim import Sim  # noqa: E402
 
 pieces = json.loads(re.sub(r'^\s*//.*', '', Path('blocks/kit.json').read_text(), flags=re.M))['vfx']
+spare = Path('looks/spare')            # pieces no spell uses: not cooked, but their motions are still in the shader
+aside = json.loads((spare / 'pieces-spare.json').read_text()) if spare.exists() else {}
+aside = {k: v for k, v in aside.items() if v['from'] == 'kit'}
+if aside:
+    more = json.loads(re.sub(r'^\s*//.*', '', (spare / 'kit-spare.json').read_text(), flags=re.M))['vfx']
+    pieces |= {'kit-' + k: more['kit-' + k] for k in aside}
+    for p in (p for k in aside for p in more['kit-' + k]['particles'] if (spare / p['texture']).exists()):
+        p['texture'] = str(spare / p['texture'])
 MOTIONS = 22
 ANY, SHEET, TAIL, STROKE, HOLD, LOW, SHED, CROWN = .125, 5, 8, 12, 17, 19, 20, 21
 FIRE, VIOLET = (255, 122, 46, 255), (154, 92, 255, 255)
