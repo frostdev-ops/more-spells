@@ -59,6 +59,24 @@ internal static class LongAim
         return next < pieces.Count ? null : (Found.Nothing, default);
     }
 
+    /// <summary>The most a target goes up a slope or a cliff, in metres.</summary>
+    internal const double MostClimb = 40;
+
+    /// <summary>How far above a point on a slope or a cliff its top is, in metres: 0 when nothing stands right over it. What comes from the
+    /// sky lands up there. <paramref name="over"/>: the half-metre cells from 1 m above the point on. Rock that hangs over open air is no
+    /// slope, and a building is never a target: both stay for the sky check to refuse.</summary>
+    internal static double Climb(Voxel[] over)
+    {
+        const int Gap = 3;   // cells: a step in the rock, not an overhang
+        var top = -1;
+        for (var i = 0; i < over.Length && i - top <= Gap; i++)
+        {
+            if (over[i].IsBuilding) return 0;
+            if (!over[i].IsAir) top = i;
+        }
+        return top < 0 ? 0 : 1 + (top + 1) * 0.5;
+    }
+
     /// <summary>The first ground along the view, waiting up to <paramref name="patience"/> for land that is not loaded. With the land
     /// loaded and the ground within <see cref="RaysPerStep"/> pieces the answer comes at once, in the same step.</summary>
     internal static async Task<(Found What, WorldPosition At)> Find(WorldPosition start, Vector3 direction, double reach,

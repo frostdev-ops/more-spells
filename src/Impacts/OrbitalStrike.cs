@@ -157,16 +157,17 @@ public sealed class OrbitalStrike
             }
             // the whole crater, before its ground is looked at: a target at the edge of the loaded land has half of it missing
             await OrbitalCrater.Load(point, Patience);
-            long until = Environment.TickCount64 + 1500;
-            VoxelRayResult ground;
-            while (!(ground = Queries.GroundBelow(Above(point, 2), 7)).Ok && Environment.TickCount64 < until) await _scheduler.NextTick();
+            var ground = await GroundUnder(Above(point, 2), 7);
+            // the face of a cliff: the view stopped just outside it, with nothing under that. Step into it, and go up from there.
+            if (ground is { Ok: true, Hit: null }) ground = await GroundUnder(Above(LongAim.Along(point, view.Direction, 0.75), 2), 7);
             if (!Allowed(who)) return;
             if (!ground.Ok || ground.Hit is not { } hit)
             {
                 Tell(who, "orbital/ground");
                 return;
             }
-            var center = hit.Position;
+            var center = await OnTop(hit.Position);
+            if (!Allowed(who)) return;
             if (!OrbitalCrater.CanCarve(who, center, out var reason)) { Tell(who, reason); return; }
             _active = new Strike(who, center);
             _ = Run(_active);
@@ -174,6 +175,36 @@ public sealed class OrbitalStrike
         catch (OperationCanceledException) { }
         catch (Exception e) { Tell(who, "orbital/lock-failed", e.Message); }
         finally { _aiming = false; }
+    }
+
+    // A ray's own memory of the land follows some steps after the land has loaded.
+    private async Task<VoxelRayResult> GroundUnder(WorldPosition from, double down)
+    {
+        long until = Environment.TickCount64 + 1500;
+        while (true)
+        {
+            var ground = Queries.GroundBelow(from, down);
+            if (ground.Ok || Environment.TickCount64 >= until) return ground;
+            await _scheduler.NextTick();
+        }
+    }
+
+    // The strike comes down from the sky, so on a slope or a cliff it lands on top. Anything else over the target is Run's to refuse.
+    private async Task<WorldPosition> OnTop(WorldPosition center)
+    {
+        var at = center;
+        for (var i = 0; i < 4; i++)
+        {
+            var column = OrbitalCrater.SkyColumn(Build.BoxBetween(Above(at, 1), Above(at, Height)));
+            if (column.IsEmpty || !await Build.Load(column, TimeSpan.FromSeconds(3)) || !Build.TryRead(column, out var over)) break;
+            var up = LongAim.Climb(over);
+            if (up == 0) break;
+            if (at.Y + up - center.Y > LongAim.MostClimb) return center;
+            if (GroundRim.Surface(await GroundUnder(Above(at, up + 1), 4)) is not { } top || top.Y <= at.Y) break;
+            at = top;
+        }
+        if (at != center) await OrbitalCrater.Load(at, Patience);
+        return at;
     }
 
     /// <summary>What the impact leaves in the world: when after it, and how high over the target.</summary>
@@ -270,12 +301,14 @@ public sealed class OrbitalStrike
         catch (Exception e) { _log.Warn($"Orbital Strike contact failed: {e.Message}"); }
     }
 
+    private const int SlopeCells = 4;
+
     internal static string? SkyRefusal(CellBox column, Voxel[]? sky)
     {
         if (column.IsEmpty || sky == null || sky.LongLength != column.Count)
             return "orbital/sky-loading";
-        // Unpainted building blocks can have zero fill and report IsAir.
-        return sky.Any(v => !v.IsAir || v.IsBuilding) ? "orbital/sky-blocked" : null;
+        // Unpainted building blocks can have zero fill and report IsAir. Right over the target, thinly filled terrain is the slope's own surface.
+        return sky.Where((v, i) => v.IsBuilding || !v.IsAir && (i >= SlopeCells || v.Fill >= 128)).Any() ? "orbital/sky-blocked" : null;
     }
 
     // Match the seventeen fans of ejecta in orbital.hlsl. The returns are cosmetic.

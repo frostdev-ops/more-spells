@@ -17,6 +17,17 @@ public sealed class OrbitalStrikeTests
         Assert.True(OrbitalStrike.SkyRefusal(normal, null) != null, "unloaded tile");
         Assert.True(OrbitalStrike.SkyRefusal(normal, new Voxel[218]) != null, "partial read");
 
+        // On a slope the target's own surface reaches a little into the column.
+        var slope = Enumerable.Repeat(Voxel.Of(19, 0), 219).ToArray();
+        slope[0] = Voxel.Of(2, 4);
+        Assert.True(OrbitalStrike.SkyRefusal(normal, slope) == null, "a sliver of the slope");
+        slope[0] = Voxel.Of(2, 200);
+        Assert.True(OrbitalStrike.SkyRefusal(normal, slope) != null, "rock");
+        slope[0] = Voxel.Of(128, 0);
+        Assert.True(OrbitalStrike.SkyRefusal(normal, slope) != null, "a building");
+        (slope[0], slope[4]) = (Voxel.Of(19, 0), Voxel.Of(2, 4));
+        Assert.True(OrbitalStrike.SkyRefusal(normal, slope) != null, "in the open sky a sliver counts");
+
         // The highest permitted crater starts the sky check at 4093 m. Include cell 8191.
         var high = OrbitalCrater.SkyColumn(normal with { Y = 8186 });
         Assert.Equal(normal with { Y = 8186, SizeY = 6 }, high);

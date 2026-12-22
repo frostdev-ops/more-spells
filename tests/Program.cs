@@ -58,6 +58,7 @@ Action[] tests =
     new LongAimTests().The_pieces_cover_the_whole_reach_without_a_gap,
     new LongAimTests().It_finds_ground_at_any_distance_up_to_the_reach,
     new LongAimTests().Land_that_is_not_loaded_is_waited_for_and_never_skipped,
+    new LongAimTests().A_target_on_a_slope_or_a_cliff_goes_up_to_its_top,
     new LongAimTests().The_aim_starts_beside_the_caster_not_behind_them,
     show.A_caster_far_away_gets_their_whole_show_but_no_dust,
     show.The_ride_from_far_away_is_as_smooth_for_its_length,

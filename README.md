@@ -301,7 +301,8 @@ and 10 m deep. Ground follows the world's usual save and reset rules.
 
 With creative mode enabled (`/creative on` for admins), type `/orbital` with a free backpack slot. Equip a staff
 and select Orbital Strike. Look at open ground up to 400 m away and cast: there is no ring on the ground, the strike
-lands where your crosshair points. Far ground can take a few seconds to load before the strike starts. For a wide view
+lands where your crosshair points. Aimed at a steep slope or a
+cliff, it lands on top of it. Far ground can take a moment to load before the strike starts. For a wide view
 of the whole beam, cast from 60 m away or more. The spell needs world-edit permission and clear ground away from bases and protected areas.
 
 The day goes dark and a black star opens 110 m up, drawing light out of the ground. Your view leaves your body and

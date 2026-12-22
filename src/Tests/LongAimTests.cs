@@ -71,6 +71,27 @@ public sealed class LongAimTests
     }
 
     [KilnTest]
+    public void A_target_on_a_slope_or_a_cliff_goes_up_to_its_top()
+    {
+        Voxel[] Over(params (int From, int To, Voxel What)[] parts)
+        {
+            var cells = Enumerable.Repeat(Voxel.Of(19, 0), 219).ToArray();
+            foreach (var (from, to, what) in parts) Array.Fill(cells, what, from, to - from + 1);
+            return cells;
+        }
+        var (rock, sliver, wall) = (Voxel.Of(2), Voxel.Of(2, 4), Voxel.Of(255));
+        Assert.Equal(0.0, LongAim.Climb(Over()), "open sky");
+        Assert.Equal(1.5, LongAim.Climb(Over((0, 0, sliver))), "the slope's own next cell");
+        Assert.Equal(5.5, LongAim.Climb(Over((0, 8, rock))), "a cliff");
+        Assert.Equal(5.5, LongAim.Climb(Over((0, 3, rock), (6, 8, rock))), "with a step in it");
+        Assert.Equal(0.0, LongAim.Climb(Over((19, 51, rock))), "an overhang is no slope");
+        Assert.Equal(1.5, LongAim.Climb(Over((0, 0, rock), (30, 40, rock))), "up the slope, then the overhang is refused");
+        Assert.Equal(0.0, LongAim.Climb(Over((0, 5, wall))), "never up a building");
+        Assert.Equal(0.0, LongAim.Climb(Over((0, 3, rock), (4, 9, wall))), "nor onto one");
+        Assert.True(LongAim.Climb(Over((0, 200, rock))) > LongAim.MostClimb, "deep inside a mountain");
+    }
+
+    [KilnTest]
     public void The_aim_starts_beside_the_caster_not_behind_them()
     {
         var chest = Start with { Y = Start.Y + 1.5 };
