@@ -36,6 +36,14 @@ def save(path, light, a):
     Image.fromarray(im, "RGBA").save(path, optimize=True)
 
 
+def shine(path, a):
+    """For what is only ever added to the scene: colour and alpha share the light, so that it has fine steps in the dark as well. In alpha alone one
+    step is 1/255; times an intensity of 10 that draws lines round a glow at night. The last of a glow runs out softly."""
+    a = np.clip(a, 0, 1)
+    a = np.sqrt(a * a / (a + 0.006) * 1.006)
+    save(path, a, a)
+
+
 def grid(n):
     v = (np.arange(n) + 0.5) / n * 2 - 1
     return np.meshgrid(v, v)
@@ -117,7 +125,7 @@ def fork(n=1024, cells=4):
             a = np.maximum(a, (np.exp(-(r / thick) ** 2) + 0.26 * np.exp(-r / 0.045)) * strong * fade)
         edge = np.clip((1 - np.maximum(abs(x), abs(y))) / 0.10, 0, 1)
         book[k // cells * c:k // cells * c + c, k % cells * c:k % cells * c + c] = np.clip(a, 0, 1) * edge
-    save(OUT / "kit-fork.png", np.ones((n, n)), book)
+    shine(OUT / "kit-fork.png", book)
 
 
 def ring(n=1024):
@@ -154,13 +162,13 @@ class Pen:
         box = (x - q, y - q, x + q, y + q)
         self.d.ellipse(box, fill=round(255 * light) if filled else None, outline=round(255 * light), width=w)
 
-    def done(self, name, glow=(0.35, 0.35), ground=0):
+    def done(self, name, glow=(0.35, 0.35), ground=0, shines=True):
         thin = self.im.resize((self.n, self.n), Image.LANCZOS)
         a = np.asarray(thin, float) / 255
         near_, far = (np.asarray(thin.filter(ImageFilter.GaussianBlur(b * self.n / 1024)), float) / 255 for b in (4, 16))
         x, y = grid(self.n)
         a = np.clip(a + glow[0] * near_ + glow[1] * far + ground, 0, 1) * np.clip((0.995 - np.hypot(x, y)) / 0.04, 0, 1)
-        save(OUT / name, np.ones((self.n, self.n)), a)
+        shine(OUT / name, a) if shines else save(OUT / name, np.ones((self.n, self.n)), a)
 
 
 def sigil(n=1024):
@@ -232,7 +240,7 @@ def swirl(n=1024, cells=4):
             shape = np.clip(1 - u, 0, 1) ** 1.3 * np.clip(back / 0.10, 0, 1)
             a += light * shape * (np.exp(-((r - way) / (thick * (1 - 0.5 * np.clip(u, 0, 1)))) ** 2) + 0.16 * np.exp(-np.abs(r - way) / 0.05))
         book[k // cells * c:k // cells * c + c, k % cells * c:k % cells * c + c] = np.clip(a, 0, 1) * np.clip((0.98 - r) / 0.06, 0, 1)
-    save(OUT / "kit-swirl.png", np.ones((n, n)), book)
+    shine(OUT / "kit-swirl.png", book)
 
 
 def beam(w=256, h=1024):
@@ -250,7 +258,7 @@ def beam(w=256, h=1024):
     streak = noise((x + 1) * 24, 80, 48) ** 3 * noise(y * 6 + 5 * x, 81, 32)
     a += 0.45 * streak * np.exp(-(x / 0.42) ** 2)
     ends = np.clip(y / 0.05, 0, 1) * np.clip((1 - y) / 0.03, 0, 1)
-    save(OUT / "kit-beam.png", np.ones((h, w)), np.clip(a, 0, 1) * ends * np.clip((1 - np.abs(x)) / 0.2, 0, 1))
+    shine(OUT / "kit-beam.png", np.clip(a, 0, 1) * ends * np.clip((1 - np.abs(x)) / 0.2, 0, 1))
 
 
 def bolt(cells=8, w=256, h=1024):
@@ -278,9 +286,9 @@ def bolt(cells=8, w=256, h=1024):
             r, u = near(x, y, line)
             thick = 0.030 * strong * (1.0 if whole else 1.0 - 0.75 * u)
             fade = 1.0 if whole else 1 - 0.8 * u
-            a = np.maximum(a, (np.exp(-(r / thick) ** 2) + 0.24 * np.exp(-r / 0.10)) * strong * fade)
+            a = np.maximum(a, (np.exp(-(r / thick) ** 2) + 0.17 * np.exp(-r / 0.10)) * strong * fade)
         book[:, k * w:k * w + w] = np.clip(a, 0, 1) * np.clip((1 - np.abs(x)) / 0.12, 0, 1) * np.clip((4 - np.abs(y)) / 0.10, 0, 1)
-    save(OUT / "kit-bolt.png", np.ones((h, w * cells)), book)
+    shine(OUT / "kit-bolt.png", book)
 
 
 def cracks(n=1024):
@@ -316,7 +324,7 @@ def cracks(n=1024):
         if rng.random() < 0.75:
             j = rng.integers(8, 20)
             tear(mains[i][j], mains[(i + 1) % 9][np.clip(j + rng.integers(-3, 4), 4, 28)], 0.012, 0.006, 4)
-    pen.done("kit-cracks.png", (0.12, 0.10))
+    pen.done("kit-cracks.png", (0.12, 0.10), shines=False)
 
 
 def lumps(n, size, rng, octaves=5):
@@ -386,7 +394,7 @@ def rime(n=1024):
                     pen.line([at(m), at(m + way(t + side * np.pi / 3) * long_)], 0.0022, light * rng.uniform(0.3, 0.8))
     x, y = grid(n)
     m = clouds(x, y, 70, 6)
-    pen.done("kit-rime.png", (0.35, 1.0), 0.42 * np.clip((0.95 - np.hypot(x, y) - 0.9 * (m - 0.5)) * 1.5, 0, 1) * (0.5 + m))
+    pen.done("kit-rime.png", (0.35, 1.0), 0.42 * np.clip((0.95 - np.hypot(x, y) - 0.9 * (m - 0.5)) * 1.5, 0, 1) * (0.5 + m), shines=False)
 
 
 def clouds(x, y, seed, octaves):
