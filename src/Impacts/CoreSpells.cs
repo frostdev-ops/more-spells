@@ -604,6 +604,7 @@ public static class CoreSpells
             if (refund != null) await GiveAsync(caster, refund, 1);
             return;
         }
+        SpellSounds.MomentOn(spell.Block, "landing", caster, caster);
         try
         {
             if (Vfx.Available) Vfx.PlayAt(VfxId.Game(spell.Flash), result.Position);
@@ -710,7 +711,10 @@ public static class CoreSpells
                     if (StatusOf(spell) is { } status && TakeApply(foe, status.Buff, now))
                         _ = ApplyAsync(foe, status.Buff, status.For, by);
                     if (spell == Spell.IceBeam && FreezeHit(by, foe, now) && CurrentBlocks().Freeze is var freeze && freeze != Guid.Empty)
+                    {
+                        SpellSounds.MomentOn("ice-beam", "hit", by, foe);
                         _ = FreezeAsync(foe, freeze, by);
+                    }
                     return;
                 }
             }

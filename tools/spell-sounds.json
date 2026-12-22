@@ -597,7 +597,7 @@
     },
     "resurrection": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.IO_ancients_altar_activate.p70.1"}]},
-      "hit": {"play": "event", "notBefore": 1500, "layers": [{"cue": "gs.cast_spell_heal_projectile.p70.1"}, {"cue": "gs.spell_lightburst_explosion.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.2"}, {"cue": "gs.player_respawn_fire.p80.1"}, {"cue": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1"}]}
+      "hit": {"play": "event", "every": 500, "notBefore": 1500, "layers": [{"cue": "gs.cast_spell_heal_projectile.p70.1"}, {"cue": "gs.spell_lightburst_explosion.p70.1"}, {"cue": "gs.IO_scavenger_gong.p70.2"}, {"cue": "gs.player_respawn_fire.p80.1"}, {"cue": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1"}]}
     },
     "lesser-restoration": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.spell_heal_eternal_channel_charge.p85.1"}]},
@@ -660,7 +660,7 @@
     "word-of-recall": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.player_skill_building_enter_wisp_mode.p75.1"}]},
       "loop": {"play": "status", "status": "word-of-recall-channel", "delay": 200, "fade": 300, "layers": [{"cue": "gs.spell_mana_beam_loop.p80.1"}, {"cue": "gs.IO_ancients_altar_loop.p80.2"}]},
-      "landing": {"play": "event", "layers": [{"cue": "gs.player_skill_building_enter_wisp_exit.p75.1"}, {"cue": "gs.enemy_ancient_elite_teleport.p80.2"}]}
+      "landing": {"play": "event", "delay": 500, "layers": [{"cue": "gs.player_skill_building_enter_wisp_exit.p75.1"}, {"cue": "gs.enemy_ancient_elite_teleport.p80.2"}]}
     },
     "gust-of-wind": {
       "cast": {"play": "sequence", "layers": [{"cue": "gs.enemy_fog_dragon_flap.p80.1"}]},

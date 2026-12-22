@@ -28,14 +28,12 @@ public static class SpellSounds
     private static readonly ConcurrentDictionary<EntityId, (string Spell, long At)> ZoneCasts = new();
     private static readonly HashSet<string> Said = [];
     private static readonly List<IDisposable> Subscriptions = [];
-    private static KilnLog _log;
-    private static SoundTable _table;
-    private static SoundDesk _desk;
+    private static Logger? _log;
+    private static SoundTable? _table;
+    private static SoundDesk? _desk;
     private static Dictionary<ItemId, string> _spells = [];
     private static HashSet<string> _statuses = [];
     private static readonly Dictionary<string, uint> StatusIds = new(StringComparer.Ordinal);
-
-    internal static SoundTable Table => _table;
 
     internal static void Register(Mod mod)
     {
@@ -91,8 +89,14 @@ public static class SpellSounds
     internal static void Moment(string spell, string moment, EntityId caster, WorldPosition at, int rep = -1) =>
         Later((d, now) => d.Event(now, spell, moment, caster, at, default, rep));
 
+    /// <summary>A moment that is heard on <paramref name="on"/>, wherever it is by then. Any thread.</summary>
+    internal static void MomentOn(string spell, string moment, EntityId caster, EntityId on) => Later((d, now) =>
+    {
+        if (World.Position(on) is { } at) d.Event(now, spell, moment, caster, at, on);
+    });
+
     /// <summary>The spell an item is, Eternal or not, or null.</summary>
-    internal static string SpellOf(ItemId item)
+    internal static string? SpellOf(ItemId item)
     {
         if (item.IsNone) return null;
         if (_spells.TryGetValue(item, out var spell)) return spell;
@@ -228,7 +232,7 @@ public static class SpellSounds
         catch (Exception ex) { Say("the spells' sounds", ex); }
     }
 
-    private static string StatusName(uint id)
+    private static string? StatusName(uint id)
     {
         lock (StatusIds)
         {
@@ -261,7 +265,7 @@ public static class SpellSounds
 
     private sealed class Speakers : ISoundOut
     {
-        public object Play(Guid cue, SoundSpot spot, float volume, float radius)
+        public object? Play(Guid cue, SoundSpot spot, float volume, float radius)
         {
             try
             {

@@ -57,6 +57,10 @@ public static class GreaterEvocation
     /// <summary>Meteor Swarm: the meteors, their hits and where they fall (metres from the aim point).</summary>
     internal const int Meteors = 4, EternalMeteors = 5;
     internal const float MeteorDamage = 95f, EternalMeteorDamage = 140f, MeteorRadius = 3f;
+    /// <summary>How far a meteor's blast reaches: what it reached while it borrowed the Fireball's explosion (its 3.2 m size).</summary>
+    internal const float MeteorBlast = 3.2f;
+    /// <summary>The Fireball explosion's picture, without its sound: a meteor's sound is its own.</summary>
+    private static readonly VfxId FireballBurst = VfxId.Of(new Guid("b0b78a7d-6ccf-4382-a2b1-2929a5505583"));
     internal const double MeteorRing = 4.5, AimReach = 40;
     internal const long MeteorGapMs = 250;
     /// <summary>How long a meteor falls, from its launch to its landing (the damage lands at the end).</summary>
@@ -281,12 +285,19 @@ public static class GreaterEvocation
     /// <summary>Call Lightning's strike: the zone reaches every foe inside it each tick; the one picked for this tick takes the bolt.</summary>
     [ImpactNative("LightningStrike")]
     public static bool LightningStrike(in NativeContext ctx, EntityId caster, EntityId target, Vector3 position) =>
-        TakeStrike(ctx.ImpactId, caster, target, position, Environment.TickCount64, fork: false);
+        Heard(TakeStrike(ctx.ImpactId, caster, target, position, Environment.TickCount64, fork: false), caster, position);
 
     /// <summary>Forked Strike: with the perk, a second foe picked for this tick takes a bolt too.</summary>
     [ImpactNative("LightningFork")]
-    public static bool LightningFork(in NativeContext ctx, EntityId caster, EntityId target) =>
-        TakeStrike(ctx.ImpactId, caster, target, default, Environment.TickCount64, fork: true);
+    public static bool LightningFork(in NativeContext ctx, EntityId caster, EntityId target, Vector3 position) =>
+        Heard(TakeStrike(ctx.ImpactId, caster, target, default, Environment.TickCount64, fork: true), caster, position);
+
+    // A foe that takes a bolt is where its thunder is heard.
+    private static bool Heard(bool bolt, EntityId caster, Vector3 at)
+    {
+        if (bolt) SpellSounds.Moment("call-lightning", "hit", caster, new WorldPosition(at.X, at.Y, at.Z));
+        return bolt;
+    }
 
     /// <summary>One call of a storm's tick: notes the foe (the strike's call) and answers whether this tick's bolt (or fork) is theirs: at most
     /// once a tick each, never both to one foe. <paramref name="now"/> is a millisecond clock. The lab tests call it with their own clock and
@@ -474,7 +485,7 @@ public static class GreaterEvocation
                     if (!Here(caster)) break;
                 }
                 var (dx, dz) = RingSpot(i, count, turn);
-                falling.Add(MeteorAsync(caster, Landing(centre, dx, dz), side, damage));
+                falling.Add(MeteorAsync(caster, Landing(centre, dx, dz), side, damage, i));
             }
             await Task.WhenAll(falling);
         }
@@ -494,8 +505,9 @@ public static class GreaterEvocation
 
     /// <summary>Tick thread. One meteor: it falls for <see cref="MeteorFallMs"/>, then lands on <paramref name="spot"/> (its blast and
     /// Burning) if its caster is still here. The looks never stop the meteor: a VFX that can't play leaves it to land unseen.</summary>
-    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage)
+    private static async Task MeteorAsync(EntityId caster, WorldPosition spot, Vector3 side, float damage, int number)
     {
+        SpellSounds.Moment("meteor-swarm", "flight", caster, spot, number);
         var start = new WorldPosition(spot.X + side.X * FallSide, spot.Y + FallHeight, spot.Z + side.Z * FallSide);
         var back = Vector3.Normalize(new Vector3((float)(start.X - spot.X), (float)(start.Y - spot.Y), (float)(start.Z - spot.Z)));
         var turned = UpTo(back);
@@ -528,18 +540,20 @@ public static class GreaterEvocation
                     fall = Look(() => (VfxHandle?)Vfx.PlayAt(MeteorFall, above, turned, lifetime: TimeSpan.FromSeconds(1)));
                 }
             }
-            // it lands: the head goes out, the impact plays, and the blast (with the Fireball's burst and sound) hits the same step
+            // it lands: the head goes out, the impact plays, and the blast (under the Fireball's burst) hits the same step
             if (fall is { } landed) { Look(() => { Vfx.Stop(landed); return true; }); fall = null; }
             if (Look(() => Vfx.Available))
                 Look(() => (VfxHandle?)Vfx.PlayAt(MeteorImpact, new WorldPosition(spot.X, spot.Y + ImpactLift, spot.Z), lifetime: TimeSpan.FromSeconds(4)));
+            if (Look(() => Vfx.Available))
+                Look(() => (VfxHandle?)Vfx.PlayAt(FireballBurst, spot, lifetime: TimeSpan.FromSeconds(3)));
+            SpellSounds.Moment("meteor-swarm", "landing", caster, spot, number);
             var result = await Explosions.Explode(spot, new ExplosionSpec
             {
-                Radius = MeteorRadius,
+                Radius = MeteorBlast,
                 Damage = DamageSetup.FireOnly(damage),
                 Owner = caster,
                 Targets = ExplosionTargets.NotFriends,
-                // under our own impact: the Fireball's burst and sound (the game's Meteor look is the Shroud Meteor's purple)
-                Look = ExplosionLook.Fireball,
+                Look = ExplosionLook.None,
                 PushBack = PushBack.Small,
                 Debuff = Burning,
                 DebuffDuration = MeteorBurn,

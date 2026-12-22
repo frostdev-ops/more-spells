@@ -155,6 +155,7 @@ public static class Resurrection
                 continue;
             }
             raised++;
+            SpellSounds.MomentOn("resurrection", "hit", caster, result.Player);
             await GiveSecondWindAsync(caster, result.Player);
         }
         if (raised == 0) Refuse(caster, stillDown ? FailedText : AlreadyUpText, ammo);

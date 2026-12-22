@@ -199,7 +199,7 @@
       "hit": {"play": "tick", "every": 1000, "layers": [{"cue": "04de120b-dd03-512c-8c05-e017fb0b0f21", "name": "gs.player_pickup_orb_health.p80.3", "radius": 55}]}
     },
     "resurrection": {
-      "hit": {"play": "event", "notBefore": 1500, "layers": [{"cue": "50fd5cd7-12f4-5e88-b083-4b3cc45d4a23", "name": "gs.cast_spell_heal_projectile.p70.1", "radius": 160}, {"cue": "a19d5750-3213-50ea-ac8d-b7422e92a57c", "name": "gs.spell_lightburst_explosion.p70.1", "radius": 160}, {"cue": "66583b0e-0ad5-5ba0-83cc-c3a20b8dfe4b", "name": "gs.IO_scavenger_gong.p70.2", "radius": 160}, {"cue": "25c39222-d7a5-5c13-bada-eb7f400d28d2", "name": "gs.player_respawn_fire.p80.1", "radius": 160}, {"cue": "beb185b0-33ed-5460-bbb6-55daf2e17b53", "name": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1", "radius": 160}]}
+      "hit": {"play": "event", "every": 500, "notBefore": 1500, "layers": [{"cue": "50fd5cd7-12f4-5e88-b083-4b3cc45d4a23", "name": "gs.cast_spell_heal_projectile.p70.1", "radius": 160}, {"cue": "a19d5750-3213-50ea-ac8d-b7422e92a57c", "name": "gs.spell_lightburst_explosion.p70.1", "radius": 160}, {"cue": "66583b0e-0ad5-5ba0-83cc-c3a20b8dfe4b", "name": "gs.IO_scavenger_gong.p70.2", "radius": 160}, {"cue": "25c39222-d7a5-5c13-bada-eb7f400d28d2", "name": "gs.player_respawn_fire.p80.1", "radius": 160}, {"cue": "beb185b0-33ed-5460-bbb6-55daf2e17b53", "name": "gs.amb_wetland_fog_train_stinger_gong_reversed.p80.1", "radius": 160}]}
     },
     "lesser-restoration": {
       "hit": {"play": "after", "delay": 600, "layers": [{"cue": "e68d372f-3357-55b9-a753-2004f1c81934", "name": "gs.player_pickup_orb_mana.p80.1", "radius": 55}, {"cue": "7881f96b-b642-5dfb-950e-d5bca7f71663", "name": "gs.cast_spell_healing.p90.1", "radius": 55}, {"cue": "d1191b17-a2ca-549e-b5d9-4c34c83edf17", "name": "gs.spell_healbeam_impact.p85.1", "radius": 55}]}
@@ -252,7 +252,7 @@
     },
     "word-of-recall": {
       "loop": {"play": "status", "status": "word-of-recall-channel", "delay": 200, "fade": 300, "layers": [{"cue": "40512dfe-c5a7-5600-b712-9a536c8f799f", "name": "gs.spell_mana_beam_loop.p80.1", "radius": 40, "loop": true}, {"cue": "2a699fd1-002d-5a0c-97a4-0353f879fe45", "name": "gs.IO_ancients_altar_loop.p80.2", "radius": 40, "loop": true}]},
-      "landing": {"play": "event", "layers": [{"cue": "3c63c7b1-0991-5eee-a004-2626214b99f1", "name": "gs.player_skill_building_enter_wisp_exit.p75.1", "radius": 90}, {"cue": "582ade68-e3af-5c32-ae29-1999423bf66c", "name": "gs.enemy_ancient_elite_teleport.p80.2", "radius": 90}]}
+      "landing": {"play": "event", "delay": 500, "layers": [{"cue": "3c63c7b1-0991-5eee-a004-2626214b99f1", "name": "gs.player_skill_building_enter_wisp_exit.p75.1", "radius": 90}, {"cue": "582ade68-e3af-5c32-ae29-1999423bf66c", "name": "gs.enemy_ancient_elite_teleport.p80.2", "radius": 90}]}
     },
     "gust-of-wind": {
       "hit": {"play": "after", "delay": 200, "layers": [{"cue": "3ee15dea-9670-5459-b447-29387743812b", "name": "gs.enemy_fog_dragon_mighty_wings_flyby.p80.1", "radius": 90}, {"cue": "ee847a1e-8421-58a2-8107-9f32c1ad47c3", "name": "gs.whoosh_large.p75.1", "radius": 90}, {"cue": "78f9583b-bf88-5c6c-8b50-55af78d17056", "name": "gs.enemy_fog_dragon_mighty_wings_attack.p75.1", "radius": 90}]}

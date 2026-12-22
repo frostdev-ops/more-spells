@@ -28,7 +28,7 @@ internal readonly record struct SoundSpot(WorldPosition At, EntityId Follow = de
 internal interface ISoundOut
 {
     /// <summary>The sound started, or null when it did not.</summary>
-    object Play(Guid cue, SoundSpot at, float volume, float radius);
+    object? Play(Guid cue, SoundSpot at, float volume, float radius);
     void Stop(object sound, TimeSpan fade);
 }
 
@@ -48,7 +48,7 @@ internal sealed class SoundTable
     internal int FadeOutMs { get; private init; }
     internal Dictionary<string, Dictionary<string, SoundMoment>> Spells { get; } = new(StringComparer.Ordinal);
 
-    internal SoundMoment Moment(string spell, string moment) =>
+    internal SoundMoment? Moment(string spell, string moment) =>
         Spells.TryGetValue(spell, out var moments) && moments.TryGetValue(moment, out var found) ? found : null;
 
     internal static SoundTable Parse(string json)
@@ -69,14 +69,14 @@ internal sealed class SoundTable
         int Int(string name) => m.TryGetProperty(name, out var v) ? v.GetInt32() : 0;
         var stagger = m.TryGetProperty("stagger", out var s) ? s.EnumerateArray().Select(x => x.GetInt32()).ToArray() : [];
         var layers = m.GetProperty("layers").EnumerateArray().Select(l => new SoundLayer(
-            l.GetProperty("cue").GetGuid(), l.GetProperty("name").GetString(), l.GetProperty("radius").GetSingle(),
+            l.GetProperty("cue").GetGuid(), l.GetProperty("name").GetString()!, l.GetProperty("radius").GetSingle(),
             l.TryGetProperty("at", out var at) ? at.GetInt32() : 0,
             l.TryGetProperty("repeat", out var r) ? r.EnumerateArray().Select(x => x.GetSingle()).ToArray() : [],
             l.TryGetProperty("endBy", out var end) ? end.GetInt32() : 0,
             l.TryGetProperty("loop", out var loop) && loop.GetBoolean())).ToArray();
-        return new SoundMoment(m.GetProperty("play").GetString(), Int("once"), Int("delay"), Int("every"), Int("max"), stagger,
+        return new SoundMoment(m.GetProperty("play").GetString()!, Int("once"), Int("delay"), Int("every"), Int("max"), stagger,
             Int("notBefore"), m.TryGetProperty("seconds", out var seconds) ? seconds.GetDouble() : 0, Int("fade"),
-            m.TryGetProperty("status", out var status) ? status.GetString() : "", Int("merge"),
+            m.TryGetProperty("status", out var status) ? status.GetString()! : "", Int("merge"),
             m.TryGetProperty("spot", out var spot) && spot.GetString() == "aim", layers);
     }
 }
@@ -103,7 +103,7 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
         internal required string Spell { get; init; }
         internal required long At { get; init; }
         internal int Heard, Struck;
-        internal long LastHeard = long.MinValue;
+        internal long? LastHeard;
         internal bool Placed, Looped;
         internal readonly Dictionary<string, int> Reps = new(StringComparer.Ordinal);
     }
@@ -208,7 +208,7 @@ internal sealed class SoundDesk(SoundTable table, ISoundOut speakers, ISoundWorl
             {
                 if (!_heard.TryAdd((spell, delivery), now)) return;
                 var cast = CastOf(now, caster, spell);
-                if (moment.Merge > 0 && now - cast.LastHeard < moment.Merge) return;
+                if (moment.Merge > 0 && cast.LastHeard is { } last && now - last < moment.Merge) return;
                 cast.LastHeard = now;
                 var rep = cast.Heard++;
                 Layers(now + moment.Delay + Step(moment.Stagger, rep), moment, new SoundSpot(at), rep, cast, this, now);
