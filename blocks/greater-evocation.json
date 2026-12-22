@@ -667,7 +667,7 @@
       "delivery": {
         "type": "projectile", "speed": 30, "gravity": 0, "range": 50, "count": 1, "spread": 14,
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
-        "vfx": { "name": "kit-bolt-gob", "tint": "#a9e34b", "size": 1.6 },
+        "vfx": { "name": "kit-bolt-gob", "tint": "#a9e34b", "size": 1.3 },
         "onImpact": [ { "vfx": { "name": "kit-hit-gob", "tint": "#a9e34b", "size": 1.1 } } ],
         "onHit": [ { "damage": { "poison": 9 }, "flinch": "veryLight", "applies": "venom-darts-venom" } ]
       },
