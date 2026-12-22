@@ -22,7 +22,7 @@ static const float G = 9.81f;
 static const float2 DOWN = float2(0.927f, 0.375f), LEVEL = float2(0.990f, 0.139f);      // cos and sin of how far the camera looks down: at the ground, at a body
 
 static const float LINE = 0.0f, RUN = 1.0f, GLINT = 2.0f, HAIL = 3.0f, PLUME = 4.0f, VINE = 5.0f, THORN = 6.0f, LEAF = 7.0f, WEB = 8.0f, GUY = 9.0f,
-    CHAIN = 10.0f, HAND = 11.0f, FEATHER = 12.0f, BERRY = 13.0f, PLATE = 14.0f, GUARD = 15.0f, STRAND = 16.0f, VEIL = 17.0f, RIM = 18.0f, SWORD = 19.0f, SPRAY = 20.0f;
+    CHAIN = 10.0f, HAND = 11.0f, FEATHER = 12.0f, BERRY = 13.0f, PLATE = 14.0f, GUARD = 15.0f, STRAND = 16.0f, VEIL = 17.0f, RIM = 18.0f, SWORD = 19.0f, SPRAY = 20.0f, STAND = 21.0f;
 
 struct Part
 {
@@ -38,19 +38,24 @@ float soft(float f) { f = saturate(f); return f * f * (3.0f - 2.0f * f); }
 float thrown(float age, float k) { return (1.0f - exp(-k * age)) / k; }
 float hash1(float n) { return frac(sin(n * 12.9898f + 4.1414f) * 43758.547f); }
 // "speed" makes a sprite's life shorter but not the time until an emitter's next burst (Kiln). What hands over in a loop therefore keeps its life, and moves faster in it; and what goes
-// round only takes speeds at which each comes to the place of another in that time: GUARD 1, 2, 3 ..., SWORD in thirds or halves
+// round only takes speeds at which each comes to the place of another in that time: GUARD 1, 2, 3 ..., SWORD in thirds or halves, STAND 1, 2, 3 ...
 float quick(KilnContext c)
 {
     float v = max(c.play.speed, 0.05f), m = floor(c.user0.x);
-    float steps = m == GUARD ? 3.0f * c.user1.z / c.user0.w : m == SWORD ? c.user0.y * c.user1.y / abs(c.user0.w) : 0.0f;
+    float steps = m == GUARD ? 3.0f * c.user1.z / c.user0.w : m == SWORD ? c.user0.y * c.user1.y / abs(c.user0.w) : m == STAND ? 1.0f : 0.0f;
     return steps > 0.0f ? max(floor(steps * v + 0.5f), 1.0f) / steps : v;
 }
-bool loops(KilnContext c) { float m = floor(c.user0.x); return m == GUARD || m == SWORD || m == CHAIN || (m == LINE && c.user1.x > 0.0f); }
+bool loops(KilnContext c) { float m = floor(c.user0.x); return m == GUARD || m == SWORD || m == CHAIN || m == STAND || (m == LINE && c.user1.x > 0.0f); }
 
 // the pictures to choose from, 0 if the block plays its flipbook
 float pictures(KilnContext c) { return c.user1.w; }
 // the places of a chain, 0 if there are none. Plates lie in six rows of six
 float places(KilnContext c) { float m = floor(c.user0.x); return m == PLATE ? 36.0f : m == VINE || m == CHAIN || m == BERRY || m == SWORD ? c.user0.y : 0.0f; }
+
+// STAND: how far the sway has come (turns; at whole numbers it begins again), and which picture shows the sword as it is turned in the middle of this sprite's life: they
+// are spread over the half turn from one side to the other, picture i at sin(half a turn * (i + 1/2 - half their number) / their number) of the sway
+float swayed(Part k, float n, float age) { return n * k.q.x + age / k.q.y; }
+float pose(Part k, float n) { return clamp(floor((1.0f - abs(2.0f * frac(swayed(k, n, n * k.p.w) + 0.25f) - 1.0f)) * k.q.w + 0.01f), 0.0f, k.q.w - 1.0f); }      // (0.01: at speed 2 it falls between two)
 
 Part read(KilnSprite s, KilnContext c)
 {
@@ -74,6 +79,7 @@ Part read(KilnSprite s, KilnContext c)
         k.v = (row + 0.5f + 0.5f * (k.x - 0.5f)) / 6.0f;
     }
     if (k.mode == CHAIN) picture = 2.0f * frac(0.5f * floor(k.u * n)) + 2.0f * step(0.5f, k.w);       // a link that shows its broad side, one that shows its edge
+    if (k.mode == STAND && k.q.y > 0.0f) picture = pose(k, quick(c));
     k.head = n2 != 0.0f ? (picture + 0.02f) * PICTURE : 0.0f;
     k.age = max((s.age - k.head) * quick(c), 0.0f);
     k.life = max((s.life - k.head) * quick(c), 0.001f);
@@ -305,6 +311,15 @@ void travel(inout KilnSprite s, KilnContext c)
         float3 dir = float3(side * cos(a), side * (sin(a) + 0.25f), way), from = float3(cos(a), sin(a), 0.0f) * k.q.z * k.v;
         float3 at = (from + dir * gone - float3(0.0f, 0.5f * k.p.w * k.age * k.age, 0.0f)) * k.thick + float3(0.0f, 0.0f, k.q.x * k.length);
         place(s, c, k, at, (dir * exp(-k.q.y * k.age) - float3(0.0f, k.p.w * k.age, 0.0f)) * k.thick);
+    } else if (mode == STAND) {
+        // STAND: what hovers there until it is stopped, in a relay, for nothing it is made of may live longer than about a second: height of its middle, its width (share of its
+        //   height), "every" | when in the sway this one is born (share of a sway), seconds of a sway (0: it only stands, and is light that adds up), degrees of it, pictures.
+        //   A sway needs as many layers as it is "every" long, each "delay"ed by one more; each lives twice "every", so that two always cover each other: the picture of the sword
+        //   as it is turned now, and the next one. Both get the width it has at this moment, so nothing steps. All pictures are taken at the middle of a sprite's life
+        float turns = k.q.y > 0.0f ? swayed(k, quick(c), k.age) : 0.0f, still = step(k.q.y, 0.0f);
+        float odd = step(0.5f, frac(0.5f * floor(k.q.x * k.q.y / k.p.w) + 0.1f));                 // which of the two is in front must not be left to chance: one is a hair higher
+        place(s, c, k, float3(0.0f, k.p.y + (1.0f - still) * (0.05f * sin(2.0f * TAU * turns + 0.9f) + 0.006f * (odd - 0.5f)), 0.0f) * k.size, float3(0, 0, 0));
+        s.spin = 0.0f;
     } else {
         // VINE and what grows on it. places, thickness at the point (share), 0 | ... , pictures
         float g = k.u, off = breaks(k), age = min(k.age, off), more = max(k.age - off, 0.0f);
@@ -445,6 +460,17 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
             l.scale.x *= 0.25f;
             l.scale.y *= max(part, 0.16f);
             l.color *= 1.0f + 2.2f * exp(-gleam * gleam * 90.0f);
+        }
+    } else if (mode == STAND) {
+        float w = saturate(min(age, k.life - age) / max(k.life - k.p.w * quick(c), 0.01f));
+        l.scale.x *= k.p.z;
+        if (k.q.y > 0.0f) {
+            float turns = swayed(k, quick(c), age), sway = 0.0174533f * k.q.z, shown = sin(3.14159f * ((pose(k, quick(c)) + 0.5f) / k.q.w - 0.5f));
+            l.scale.x *= cos(sway * sin(TAU * turns)) / cos(sway * shown);
+            l.roll = 0.030f * cos(TAU * turns);
+            l.alpha *= pow(w, 0.48f) * soft(6.0f * w);                                             // two half covers are to be one whole; and the last of them goes softly
+        } else {
+            l.alpha *= w;
         }
     } else if (mode == VEIL) {
         float w = sin(3.14159f * k.t);

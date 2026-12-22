@@ -2,7 +2,7 @@
 """Models and renders the solid things of blocks/kit-more.json: Blender 5 without a window, processor only, some seconds each. One PNG a picture; kit-more-sheets.py lays
 them out as vfx/kit-more-<name>.png.
 
-  blender -b --factory-startup -P tools/kit-more-models.py -- FRAMES [berry link grasp feather guardian shard sword]
+  blender -b --factory-startup -P tools/kit-more-models.py -- FRAMES [berry link grasp feather guardian shard sword blade]
 
 berry     a wild raspberry in its own colours, one slow turn, 16 pictures
 link      a link of an old chain: broad, narrow, and the same two with other wear
@@ -11,6 +11,7 @@ feather   a down feather that rocks as it sinks, 16 pictures for ever
 guardian  a hooded guardian with a sword, the robe moves in the wind, 8 pictures for ever
 shard     a long splinter, point up, one turn about its long axis, 16 pictures for ever. No piece uses it, so its sheet is not in vfx/
 sword     a broad sword, point up: its flat side, and turned a little
+blade     the spirit blade, point down, 2 m long, as it sways to and fro about its long axis: 8 pictures from one side to the other, each twice: lit, and which part of it is what
 """
 import math
 import random
@@ -23,7 +24,7 @@ from mathutils import Matrix, Vector
 
 args = sys.argv[sys.argv.index("--") + 1:]
 OUT = Path(args[0])
-NAMES = args[1:] or ["berry", "link", "grasp", "feather", "guardian", "shard", "sword"]
+NAMES = args[1:] or ["berry", "link", "grasp", "feather", "guardian", "shard", "sword", "blade"]
 TAU = math.tau
 
 
@@ -385,5 +386,76 @@ def sword():
         shoot("sword", i)
 
 
+def blade():
+    """A leaf-shaped blade with a cutting edge, a groove with signs in it, a guard that bends towards the point. 2.28 m fit into the picture; the point is 1.05 below its middle.
+    Turned by SWAY * sin(22.5 degrees * (i - 3.5)): shaders/kit-more.hlsl, STAND, shows each where the sword has come to just that angle."""
+    SWAY = 50
+    def plain(name, color):                                      # only says which part this is
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        t = m.node_tree
+        t.nodes.clear()
+        e, o = t.nodes.new("ShaderNodeEmission"), t.nodes.new("ShaderNodeOutputMaterial")
+        e.inputs[0].default_value = (*color, 1)
+        t.links.new(e.outputs[0], o.inputs[0])
+        return m
+    outline = [(0.47, 0.140), (0.40, 0.130), (0.28, 0.118), (0.10, 0.112), (-0.10, 0.116), (-0.30, 0.127), (-0.48, 0.135), (-0.62, 0.131), (-0.74, 0.116), (-0.85, 0.090), (-0.94, 0.058), (-1.01, 0.025), (-1.05, 0.0)]
+    outline = [(z0 + (z1 - z0) * i / 4, w0 + (w1 - w0) * i / 4) for (z0, w0), (z1, w1) in zip(outline, outline[1:]) for i in range(4)] + outline[-1:]
+    across = [-1, -0.80, -0.36, -0.29, -0.15, 0, 0.15, 0.29, 0.36, 0.80, 1]                                # shares of half the width
+    parts = ["edge", "steel", "steel", "groove", "groove", "groove", "groove", "steel", "steel", "edge"]
+    signs = [[(-1, -1), (-1, 1), (1, 0.35), (-1, -0.2)], [(-1, 1), (1, -1), None, (1, 1), (0, 0)], [(0, 1), (0, -1), None, (-1, 0.5), (0, 0), (1, 0.5)], [(-1, -1), (0, 1), (1, -1)], [(1, 1), (-1, 0), (1, -1)], [(-1, 1), (-1, -1), (1, 1), (1, -1)]]
+    for pass_ in ("lit", "part"):
+        s = scene(256, 1024, 2.28, 48 if pass_ == "lit" else 16, sun=4.6, sky=0.30, key=(0.95, -0.62, 0.42))
+        if pass_ == "lit":
+            for at, power in (((-0.9, -0.25, 0.25), 2.6), ((0.1, -0.5, 1.0), 1.6)):
+                light = bpy.data.objects.new("more", bpy.data.lights.new("more", "SUN"))
+                light.data.energy, light.data.angle = power, 0.5
+                light.rotation_euler = Vector((-at[0], -at[1], at[2])).to_track_quat("Z", "Y").to_euler()
+                s.collection.objects.link(light)
+            m = dict(steel=matter("steel", (0.50, 0.50, 0.50), 0.30, metal=0.80, bump=0.10, grain=14), edge=matter("edge", (0.80, 0.80, 0.80), 0.22, metal=0.7), groove=matter("groove", (0.30, 0.30, 0.30), 0.40, metal=0.7),
+                     brass=matter("brass", (0.46, 0.46, 0.46), 0.30, metal=0.85, bump=0.12, grain=20), dark=matter("dark", (0.10, 0.10, 0.10), 0.6), sign=matter("sign", (0.9, 0.9, 0.9), 0.4), gem=matter("gem", (0.85, 0.85, 0.85), 0.12, coat=1.0))
+        else:
+            m = dict(steel=plain("steel", (0, 0, 0)), edge=plain("edge", (1, 0, 0)), groove=plain("groove", (0, 1, 0)), brass=plain("brass", (0, 0, 0)), dark=plain("dark", (0, 0, 0)), sign=plain("sign", (0, 0, 1)), gem=plain("gem", (0, 0, 1)))
+        all_ = hub()
+        def deep(q, z):                                          # how far the front stands out at this share of the width
+            f, g = min((z + 1.05) / 1.1, 1), min(max((z + 0.72) / 0.40, 0), 1)
+            thick, ends = 0.030 * (0.12 + 0.88 * f * (2 - f)), g * g * (3 - 2 * g)                          # the groove runs out where the point begins
+            a = abs(q)
+            if a > 0.80:
+                return thick * 0.42 * (1 - a) / 0.20
+            if a > 0.36:
+                return thick * (0.42 + 0.58 * (0.80 - a) / 0.44)
+            return thick * (1 - 0.55 * ends * min((0.36 - a) / 0.16, 1))
+        for side in (-1, 1):
+            verts = [Vector((q * w, side * deep(q, z), z)) for z, w in outline for q in across]
+            n, faces = len(across), {}
+            for j in range(len(outline) - 1):
+                for i in range(n - 1):
+                    faces.setdefault(parts[i], []).append((j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i))
+            for name, some in faces.items():
+                mesh(name, verts, some, m[name], smooth=False, parent=all_)
+        for k, sign in enumerate(signs):                         # a sign is strokes between points, x and z from -1 to 1
+            at, strokes = 0.315 - 0.140 * k, [[]]
+            for q in sign:
+                strokes.append([]) if q is None else strokes[-1].append((0.0215 * q[0], -deep(0, at) - 0.004, at + 0.046 * q[1]))
+            for line in strokes:
+                tube("sign", line, 0.0055, m["sign"], parent=all_)
+        quillon = [(x, 0, 0.500 - 0.075 * (abs(x) / 0.215) ** 2.2) for x in [-0.215 + 0.43 * i / 24 for i in range(25)]]
+        tube("guard", quillon, 0.030, m["brass"], parent=all_, taper=lambda f: 0.62 + 0.62 * (1 - abs(2 * f - 1)) ** 1.5 + 0.40 * max(abs(2 * f - 1) - 0.80, 0) / 0.2)
+        for x in (-1, 1):
+            ball("end", (0.213 * x, 0, 0.424), 0.030, m["brass"], (0.9, 0.9, 1.15), parent=all_)
+            tube("wing", [(0.05 * x, 0, 0.505), (0.075 * x, 0, 0.545), (0.110 * x, 0, 0.568), (0.150 * x, 0, 0.574)], 0.013, m["brass"], parent=all_, taper=lambda f: 1.15 - 0.85 * f)
+        lathe("block", [(0.001, 0.415), (0.030, 0.430), (0.052, 0.475), (0.056, 0.510), (0.040, 0.550), (0.026, 0.575)], m["brass"], 24, parent=all_)
+        ball("gem", (0, -0.044, 0.492), 0.027, m["gem"], (0.9, 0.62, 1.35), parent=all_)
+        lathe("grip", [(0.024, 0.56), (0.027, 0.62), (0.030, 0.69), (0.026, 0.77), (0.022, 0.83)], m["dark"], 20, parent=all_)
+        for i in range(9):
+            tube("wire", [(0.0300 * math.cos(a), 0.0300 * math.sin(a), 0.590 + 0.027 * i + 0.013 * a / TAU) for a in [TAU * j / 14 for j in range(15)]], 0.0048, m["brass"], parent=all_)
+        lathe("pommel", [(0.022, 0.825), (0.036, 0.842), (0.030, 0.856), (0.050, 0.880), (0.060, 0.912), (0.050, 0.944), (0.024, 0.968), (0.016, 0.985), (0.012, 1.010), (0.001, 1.045)], m["brass"], 28, parent=all_)
+        ball("gem", (0, -0.050, 0.912), 0.021, m["gem"], (1, 0.6, 1), parent=all_)
+        for i in range(8):
+            all_.rotation_euler = (0, 0, math.radians(SWAY * math.sin(math.radians(22.5 * (i - 3.5)))))
+            shoot(f"blade-{pass_}", i)
+
+
 for n in NAMES:
-    dict(sword=sword, shard=shard, berry=berry, link=link, grasp=grasp, feather=feather, guardian=guardian)[n]()
+    dict(blade=blade, sword=sword, shard=shard, berry=berry, link=link, grasp=grasp, feather=feather, guardian=guardian)[n]()

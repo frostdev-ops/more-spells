@@ -240,6 +240,57 @@
           "shader": {"file": "shaders/build/kit-more.spv", "constants": [19, 5, 1.45, -1.5, 1.8, 0.6, 3.07, 0]}}
       ],
       "light": {"color": "#ffffff", "radius": 9, "brightness": 7, "fog": 0.12, "fadeIn": 0.5, "fadeOut": 1, "offset": [0, 2.4, 0]}
+    },
+    // A spirit's sword hovers there, point down, 2.1 m long: it sways about its long axis, bobs a little, and stands over a small sign of light. The effect's own place is the middle of the blade, 1.57 m over the ground. Its 16 layers of the sword are one sway of 9 s, each its turn. Plays until it is stopped, then goes out within about a second.
+    "kit-spirit-blade": {
+      "cullDistance": [70, 90],
+      "particles": [
+        {"burst": 1, "duration": 0.5625, "loop": true, "maxCount": 3, "lifetime": 1.125, "speed": 0, "size": 2.3, "alpha": 0.3, "intensity": 1.0, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png", "mesh": "quad-xz", "depthFade": 0.12,
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -1.46, 1, 0.5625, 0, 0, 0, 0]}},
+        {"burst": 1, "duration": 0.5625, "loop": true, "maxCount": 3, "lifetime": 1.125, "speed": 0, "size": 1.5, "alpha": 0.8, "intensity": 1.7, "emissive": 1, "blend": "additive", "texture": "vfx/kit-sigil.png", "sampler": "clamp", "mesh": "quad-xz", "depthFade": 0.05,
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -1.43, 1, 0.5625, 0, 0, 0, 0]}},
+        {"burst": 1, "duration": 0.5625, "loop": true, "maxCount": 3, "lifetime": 1.125, "speed": 0, "size": 2.9, "alpha": 0.2, "intensity": 1.0, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.22, 0.44, 0.5625, 0, 0, 0, 0]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.03125, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 0.5625, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.09375, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 1.125, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.15625, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 1.6875, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.21875, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 2.25, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.28125, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 2.8125, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.34375, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 3.375, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.40625, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 3.9375, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.46875, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 4.5, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.53125, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 5.0625, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.59375, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 5.625, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.65625, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 6.1875, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.71875, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 6.75, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.78125, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 7.3125, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.84375, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 7.875, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.90625, 9.0, 50, 8]}},
+        {"burst": 1, "duration": 9.0, "loop": true, "delay": 8.4375, "maxCount": 2, "lifetime": 1.125, "speed": 0, "size": 2.28, "alpha": 0.97, "intensity": 1.7, "emissive": 1, "blend": "alpha", "texture": "vfx/kit-more-blade.png", "flipbook": {"columns": 8, "rows": 1, "fps": 0.01}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/kit-more.spv", "constants": [21, -0.12, 0.25, 0.5625, 0.96875, 9.0, 50, 8]}},
+        {"burst": 12, "rate": 26, "maxCount": 36, "lifetime": [0.8, 1.2], "speed": 0, "size": [0.035, 0.075, 0.035], "alpha": [0, 1, 0.85, 0], "intensity": 3.2, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.74, -1.33, 1.1, 0.16, 0, 0.02, 0.05]}},
+        {"burst": 6, "rate": 15, "maxCount": 26, "lifetime": [0.9, 1.3], "speed": 0, "size": [0.02, 0.06, 0.02], "alpha": [0, 1, 0.8, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/glow.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.46, -0.25, 0.5, 2.1, 0, 0.06, 0.26]}},
+        {"rate": 1.6, "maxCount": 3, "lifetime": [0.45, 0.75], "speed": 0, "size": [0.04, 0.28, 0.04], "alpha": [0, 0.9, 0], "intensity": 3, "emissive": 1, "blend": "additive", "texture": "vfx/sparkle.png",
+          "shader": {"file": "shaders/build/kit.spv", "constants": [3, 0.12, -0.3, 0.2, 1.4, 0, 0, 0]}}
+      ],
+      "light": {"color": "#ffffff", "radius": 8, "brightness": 4, "fog": 0.2, "fadeIn": 0.5, "fadeOut": 0.9, "offset": [0, -0.2, 0], "flicker": 0.03}
     }
   }
 }

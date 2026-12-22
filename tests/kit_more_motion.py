@@ -28,7 +28,7 @@ if aside:
     pieces |= {'kit-' + k: more['kit-' + k] for k in aside}
     for p in (p for k in aside for p in more['kit-' + k]['particles'] if (spare / p['texture']).exists()):
         p['texture'] = str(spare / p['texture'])
-MOTIONS = 'LINE RUN GLINT HAIL PLUME VINE THORN LEAF WEB GUY CHAIN HAND FEATHER BERRY PLATE GUARD STRAND VEIL RIM SWORD SPRAY'.split()
+MOTIONS = 'LINE RUN GLINT HAIL PLUME VINE THORN LEAF WEB GUY CHAIN HAND FEATHER BERRY PLATE GUARD STRAND VEIL RIM SWORD SPRAY STAND'.split()
 KIT, MORE = 'shaders/build/kit.spv', 'shaders/build/kit-more.spv'
 sims = {}
 with TemporaryDirectory() as temp:
@@ -149,6 +149,46 @@ for name, motion, count, speed in LOOPS[part - 1::parts]:
     assert count - (count > 3) - (count > 10) <= few <= count, (name, 'at speed', speed, 'stands in', few, 'places of', count)
     assert high < 1.12 * low or not high, (name, 'at speed', speed, 'pulses', low, high)
 print('Loops without a gap:', ', '.join(f'{name[4:]} at {speed:g}' for name, _, _, speed in LOOPS[part - 1::parts]))
+
+# ---- the sword that stands there is one sword: many short lives in a relay, but it is never thin air, never two widths or heights at once, and nothing steps, also where the sway begins again
+ps = [q for q in pieces['kit-spirit-blade']['particles'] if q['texture'] == 'vfx/kit-more-blade.png']
+_, _, wide, every, _, sway, deg, pics = ps[0]['shader']['constants']
+assert len(ps) * every == sway and all(q['duration'] == sway and q['lifetime'] == 2 * every and q.get('delay', 0) == i * every for i, q in enumerate(ps)), 'the relay has a gap'
+for speed in (1, .5, 2)[part - 1::parts]:
+    entries = []
+    for q in ps:
+        book = bytearray(world(q, 1 / 30).entries[1].params)     # with its flipbook, so that a draw tells which picture it shows
+        struct.pack_into('<I', book, P['KS_FLIPBOOK'], q['flipbook']['columns'] | q['flipbook']['rows'] << 16)
+        struct.pack_into('<f', book, P['KS_FLIPBOOK_FPS'], q['flipbook']['fps'])
+        entries += [Entry(emitter, depth=0, child=len(entries) + 1, state_size=P['KE_STATE_SIZE'], params=emitter_block(duration=sway, delay=q.get('delay', 0), burst=1, loop=True)),
+                    Entry(sims[q['shader']['file']], depth=1, parent=len(entries), max_count=2, state_size=P['KS_STATE_SIZE'], params=bytes(book))]
+    w = World(entries, dt=1 / 30, cap=64, position=(0, 0, 0))
+    w.set_play(speed=speed)
+    covers, last, narrow, step, rise, apart = [], None, 9., 0., 0., 0.
+    for tick in range(int((sway + 1.5) * 30) if speed == 1 else 150):
+        w.tick(shuffle=False)
+        ds = [d for d in w.draws() if d['alpha'] > .02]
+        if tick < 18:
+            continue
+        assert 1 <= len(ds) <= 3, (tick, len(ds))
+        covers.append(cover(ds, ps[0]))
+        poses = [int(d['flipbookTime'] * pics) for d in ds]
+        assert all(0 <= i < pics for i in poses), poses
+        now = [d['scale'][0] / (ps[0]['size'] * wide) * math.cos(math.radians(deg) * math.sin(math.pi * ((i + .5) / pics - .5))) for d, i in zip(ds, poses)]      # cosine of how it is turned
+        high = [d['position'][1] for d in ds]
+        apart = max(apart, max(now) - min(now), max(high) - min(high))
+        one = (sum(now) / len(now), sum(high) / len(high))
+        if last:
+            step, rise = max(step, abs(one[0] - last[0])), max(rise, abs(one[1] - last[1]))
+        last, narrow = one, min(narrow, *now)
+    assert min(covers) > .85 and apart < .03 and step < .025 * max(speed, 1) and rise < .012 * max(speed, 1) and narrow > math.cos(math.radians(deg)) - .02, (speed, min(covers), apart, step, rise, narrow)
+    w.set_instance(position=(0, 0, 0), flags=0)
+    for left in range(60):
+        w.tick(shuffle=False)
+        if not w.draws():
+            break
+    assert left <= 2 * every * 30 + 1, ('is still there after', left / 30)
+    print(f'Spirit blade at speed {speed:g}: covers {min(covers):.0%} to {max(covers):.0%}, two pictures at most {apart * 100:.1f} cm or % apart, never narrower than {narrow:.0%}, gone {left / 30:.2f} s after the stop')
 if part > 1:
     sys.exit()
 

@@ -138,6 +138,7 @@ with the same five factors. A piece here may serve a single spell. How each is f
 | `aura-feathers` | Slender feathers rock as they sink | until stopped, then up to 4 s |
 | `aura-guardians` | Three hooded guardians of light walk round somebody at 4.5 m, 9 s a round | until stopped, then up to 3.5 s |
 | `ring-swords` | Two rings of swords against each other, at chest and head height, 2.05 and 1.45 m; they come and go one after the other; faint behind the one who wears them, where the player's eye is | until stopped, then 1.1 s |
+| `spirit-blade` | A spirit's sword, 2.1 m, stands point down in the air, sways 50 degrees to either side in 9 s and bobs; a ring of signs and motes under it, a soft light. Its middle is where it is played, the ground 1.5 m below. `speed` 1, 2, 3 | until stopped, then 1.1 s |
 | `shell-plates` | Splinters of light close round a body and go one after another | 1.5 s |
 | `hit-grasp` | A hand of bones closes | 1 s |
 
