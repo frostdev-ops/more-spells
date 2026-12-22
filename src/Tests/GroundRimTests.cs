@@ -31,37 +31,35 @@ public sealed class GroundRimTests
     }
 
     [KilnTest]
-    public void Only_stationary_zone_carriers_start_a_bounded_rim()
+    public void Only_a_zone_that_stays_where_it_is_gets_a_rim()
     {
-        var z = new ZoneBlock { Seconds = 20, Effects = [], Radius = 5, Vfx = new VfxRef("storm") };
-        Assert.True(GroundRim.Stationary(z));
+        var z = new ZoneBlock { Seconds = 20, Effects = [], Radius = 5 };
+        Assert.True(GroundRim.Stationary(z), "also with no look of its own in the block");
+        Assert.True(GroundRim.Stationary(z with { Vfx = new VfxRef("storm") { Loop = true } }), "or a looping one");
         Assert.True(!GroundRim.Stationary(z with { FollowsCaster = true }));
         Assert.True(!GroundRim.Stationary(z with { Moves = new ZoneMotion() }));
         Assert.True(!GroundRim.Stationary(z with { Shape = AreaShape.Line }));
-        Assert.True(!GroundRim.Stationary(z with { VfxSpacing = 1 }));
-        Assert.True(!GroundRim.Stationary(z with { Vfx = new VfxRef("storm") { Loop = true } }));
-
-        var fx = Guid.NewGuid();
-        var carrier = Guid.NewGuid();
-        string Template(Guid id, Guid vfx, int life) => $$$"""
-            {"guid":"{{{id}}}","fields":{"VfxComponentResource.vfx":"{{{vfx}}}","LifeTime.lifeTime":{{{life}}}}}
-            """;
-        var templates = string.Join(',', Template(Guid.NewGuid(), fx, 1), Template(Guid.NewGuid(), Guid.NewGuid(), 20),
-            Template(carrier, fx, 20));
-        var matches = GroundRim.Carriers("{\"templates\":[" + templates + "]}", fx, 20);
-        Assert.True(matches.SequenceEqual([carrier]), "exclude both enemy impact flashes and unrelated carriers");
     }
 
     [KilnTest]
-    public void Every_ground_field_has_one_registered_terrain_marker_carrier()
+    public void A_rim_takes_the_tint_of_its_look_and_todays_without_one()
+    {
+        Assert.Equal(0xa58bffffu, GroundRim.TintOf("slow", "#a58bff")!.Value);
+        Assert.Equal(0xffb363ffu, GroundRim.TintOf("slow", null)!.Value);
+        Assert.Equal(0xffb363ffu, GroundRim.TintOf("slow", "violet")!.Value);
+        Assert.True(GroundRim.TintOf("fire-darts", "#ff7a2e") is null, "no ground field, no rim");
+    }
+
+    [KilnTest]
+    public void Every_ground_field_stays_where_it_is_placed()
     {
         Assert.NotNull(Blocks.Find("ground-rim", "more-spells") as VfxBlockHandle);
-        var carriers = GroundRim.Bind();
-        Assert.Equal(12, carriers.Count, "stationary ground fields");
-        foreach (var (id, field) in carriers)
+        foreach (var spell in GroundRim.Spells)
         {
-            Assert.NotNull(Content.Templates.Get(id), $"zone carrier {id}");
-            Assert.True(field.Radius is >= 2.5 and <= 15 && field.Seconds is >= 0.5 and <= 20);
+            var zone = (Blocks.Find(spell, "more-spells") as SpellHandle)?.Block.Delivery as ZoneBlock;
+            Assert.True(zone is not null && GroundRim.Stationary(zone), spell);
+            Assert.True(zone!.Radius is >= 2.5f and <= 15f && zone.Seconds is >= 0.5f and <= 20f, spell);
         }
+        Assert.Equal(13, GroundRim.Spells.Count());
     }
 }

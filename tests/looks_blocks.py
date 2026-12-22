@@ -285,6 +285,28 @@ class LooksBlocks(unittest.TestCase):
         self.assertEqual((ball["piece"], "moves" in ball, "seconds" in ball), ("orb-roll", True, False))
         self.assertEqual([p["piece"] for p in shows["cloudkill"]["place"] if "moves" in p], ["volume-creep", "volume-front"])
 
+    def test_every_ground_field_still_gets_its_edge_lights(self):
+        """src/Impacts/GroundRim.cs starts them from the zone's own signal: each of its spells is a round zone that stays put and
+        says where it appears, with the new looks in its block and with today's back."""
+        rim = (ROOT / "src/Impacts/GroundRim.cs").read_text(encoding="utf-8")
+        palette = re.findall(r'\("([a-z-]+)", 0x[0-9a-f]{8}\)', rim.split("Palette =")[1].split("];")[0])
+        self.assertEqual(len(palette), 13)
+        table = json.loads((ROOT / "src/Show/SpellSounds.json").read_text(encoding="utf-8"))["spells"]
+        game = (ROOT / "src/Show/LookGame.cs").read_text(encoding="utf-8")
+        self.assertLess(game.index("GroundRim.Appeared(spell, at);"), game.index("if (Spell(spell) is { } look) _show?.Zone("))
+        mod, off = Copy(self), Copy(self)
+        off.on([])
+        off.run("--write")
+        for copy in (mod, off):
+            spells = copy.blocks("spells")
+            for name in palette:
+                block = plain(spells[name][1])
+                zone = block["delivery"]
+                self.assertEqual(zone["type"], "zone", name)
+                self.assertFalse({"shape", "followsCaster", "moves"} & set(zone), name)
+                self.assertIn({"run": "more-spells.SoundZone"}, block.get("onCast", []), name)
+                self.assertIn("zone", [m.get("play") for m in table[name].values() if isinstance(m, dict)], name)
+
     def test_a_piece_slowed_by_speed_lasts_longer_and_is_not_laid_on_itself(self):
         """The kit's spawn hook divides a particle's life by "speed", so a slowed piece may fill its zone by itself."""
         for shader in tool.STRETCHED:

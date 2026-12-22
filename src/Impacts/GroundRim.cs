@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-using System.Text.Json;
+using System.Globalization;
 using Kiln;
 
 namespace MoreSpells;
@@ -10,6 +10,7 @@ internal static class GroundRim
     private const string ModId = "more-spells";
     private const int RaysPerStep = 4, MaxZones = 6;
     private static readonly VfxId Glint = VfxId.Named(ModId, "ground-rim");
+    // Today's colours. A spell that wears the library's look takes that look's tint instead (looks/show.json, from the recipe).
     private static readonly (string Spell, uint Tint)[] Palette =
     [
         ("ice-storm", 0x82e7ffff), ("healing-grove", 0x86ff8aff), ("slow", 0xffb363ff),
@@ -18,6 +19,8 @@ internal static class GroundRim
         ("moonbeam", 0xded4ffff), ("call-lightning", 0x8eb7ffff), ("earthquake", 0xff8839ff),
         ("warding-circle", 0xffd98aff)
     ];
+
+    internal static IEnumerable<string> Spells => Palette.Select(p => p.Spell);
 
     internal static void SelectGroundZones(Mod mod)
     {
@@ -30,36 +33,29 @@ internal static class GroundRim
 
     internal readonly record struct Field(double Radius, double Seconds, uint Tint, bool Orbital = false);
 
-    // Use the actual carrier the zone spawns, after any aim correction and even on a cast that hits nobody.
-    // Its lifetime distinguishes Call Lightning's storm from the same bolt played briefly on each enemy.
     internal static bool Stationary(ZoneBlock zone) =>
-        zone is { Shape: AreaShape.Circle, FollowsCaster: false, Moves: null, VfxSpacing: null, Vfx.Loop: false };
+        zone is { Shape: AreaShape.Circle, FollowsCaster: false, Moves: null };
 
-    internal static IEnumerable<Guid> Carriers(string lowered, Guid visual, double seconds)
+    /// <summary>The colour of <paramref name="spell"/>'s edge: its look's tint ("#rrggbb"), else today's; null: no rim for this spell.</summary>
+    internal static uint? TintOf(string spell, string? look)
     {
-        using var json = JsonDocument.Parse(lowered);
-        if (!json.RootElement.TryGetProperty("templates", out var templates)) yield break;
-        foreach (var entry in templates.EnumerateArray())
-        {
-            if (entry.TryGetProperty("fields", out var fields) &&
-                fields.TryGetProperty("VfxComponentResource.vfx", out var fx) && fx.TryGetGuid(out var id) && id == visual &&
-                fields.TryGetProperty("LifeTime.lifeTime", out var life) && Math.Abs(life.GetDouble() - seconds) < 0.001)
-                yield return entry.GetProperty("guid").GetGuid();
-        }
+        var i = Array.FindIndex(Palette, p => p.Spell == spell);
+        if (i < 0) return null;
+        return look is ['#', .. var hex] && hex.Length == 6 && uint.TryParse(hex, NumberStyles.HexNumber, null, out var rgb)
+            ? rgb << 8 | 0xff : Palette[i].Tint;
     }
 
-    internal static Dictionary<Guid, Field> Bind()
+    /// <summary>A zone of <paramref name="spell"/> appeared at <paramref name="at"/> (tick thread). This comes from the zone's own signal
+    /// (its onCast "SoundZone"), not from what the zone looks like, so it works with any look, also none of the block's own.</summary>
+    internal static void Appeared(string spell, WorldPosition at)
     {
-        var result = new Dictionary<Guid, Field>();
-        foreach (var (spell, tint) in Palette)
+        try
         {
-            if (Blocks.Find(spell, ModId) is not SpellHandle { Block.Delivery: ZoneBlock z } || !Stationary(z) ||
-                Blocks.Find(z.Vfx!.Name, ModId) is not VfxBlockHandle vfx || Blocks.Lowered(spell, ModId) is not { } data)
-                continue;
-            foreach (var id in Carriers(data, vfx.Guid, z.Vfx.Seconds ?? z.Seconds))
-                result[id] = new(z.Radius, z.Seconds, tint);
+            if (TintOf(spell, LookGame.Spell(spell)?.Tint) is not { } tint
+                || Blocks.Find(spell, ModId) is not SpellHandle { Block.Delivery: ZoneBlock z } || !Stationary(z)) return;
+            Start(at, new(z.Radius, z.Seconds, tint));
         }
-        return result;
+        catch (Exception ex) { Warn(ex); }
     }
 
     private static readonly List<Rim> Active = [];
@@ -69,18 +65,7 @@ internal static class GroundRim
     {
         Active.Clear();
         _log = mod.Context.Log;
-        Dictionary<Guid, Field>? zones = null;
-        Events.On<ImpactNativeEvent>(e =>
-        {
-            if (e is not ImpactSpawnEvent { Error: 0 } spawn || spawn.Spawned.IsNone || spawn.ArgBytes(6).Length < 24) return;
-            try
-            {
-                zones ??= Bind();
-                if (zones.TryGetValue(spawn.Template, out var field)) Start(spawn.Position, field);
-            }
-            catch (Exception ex) { Warn(ex); }
-        });
-        Events.On<ServerStoppingEvent>(_ => { Active.Clear(); zones = null; });
+        Events.On<ServerStoppingEvent>(_ => Active.Clear());
         mod.Context.Tick.Pre += Update;
     }
 

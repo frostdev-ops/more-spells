@@ -235,6 +235,7 @@ public static class LookGame
     /// knows).</summary>
     internal static void Zone(string spell, EntityId caster, EntityId zone, WorldPosition at)
     {
+        GroundRim.Appeared(spell, at);      // the lights on a ground field's edge, whatever it looks like
         if (Spell(spell) is { } look) _show?.Zone(look, caster, zone, at);
     }
 
