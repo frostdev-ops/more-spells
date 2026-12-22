@@ -1,0 +1,5 @@
+{
+  "ground-bite": {"what": "A bite taken out of the ground", "stage": "ground", "seconds": 2.0, "stills": [0.1, 0.3, 0.6, 1.2]},
+  "beam-crumbs": {"what": "Crumbs of earth stream to the hand", "stage": "line", "seconds": 1.4, "stills": [0.1, 0.25, 0.45, 0.8]},
+  "blast-dusk": {"what": "The dim light in the dust of a shock", "stage": "blast", "seconds": 1.0, "stills": [0.08, 0.2, 0.4, 0.7]}
+}
