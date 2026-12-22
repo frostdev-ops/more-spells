@@ -46,6 +46,12 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { return null; }
     }
 
+    public (WorldPosition From, Vector3 Way)? View(EntityId caster)
+    {
+        try { return LongAim.ViewOf(caster); }
+        catch (Exception ex) when (Expected(ex)) { return null; }
+    }
+
     public bool Ground(WorldPosition from, float down, out WorldPosition? ground)
     {
         ground = null;

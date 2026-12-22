@@ -275,6 +275,7 @@ public static class CoreSpells
     private static void ApplySpellLooks()
     {
         TintBeams();
+        HoldZones();
         // Both items inherit the cast's 25 m ring. Override only our registered Eternal copy.
         // A data-pack alteration runs before the auto-compiled item exists on 32.37.
         try
@@ -285,6 +286,28 @@ public static class CoreSpells
                 blink.Set(distance, BlinkEternalRange);
         }
         catch (Exception ex) { _log?.Warn($"Eternal Blink cursor kept its base reach. {ex.Message}"); }
+    }
+
+    /// <summary>The spells that make a zone (tests/SpellCatalog.cs keeps the list whole).</summary>
+    internal static readonly string[] Zones =
+    [
+        "blade-barrier", "call-lightning", "cloudkill", "earthquake", "faerie-fire", "flaming-sphere", "healing-grove", "ice-storm", "moonbeam",
+        "shatter", "slow", "spike-growth", "stinking-cloud", "void-hunger", "wall-of-fire", "warding-circle", "web",
+    ];
+
+    /// <summary>A zone stays where it is cast, or goes at its own pace. The game launches what a spell places at the spell's own speed only
+    /// where that is not 0, else at the staff's 20 m a second, and Kiln before 0.2.0-dev.33.27 writes 0 for a zone: it flew off along the aim. So
+    /// it gets a millimetre a second. The items exist only once the blocks are in, too late for a data file.</summary>
+    private static void HoldZones()
+    {
+        const string speed = "equipment.placedEntityLocalSpawnVelocity.z";
+        try
+        {
+            foreach (var name in Zones)
+                foreach (var item in new[] { name, name + "-eternal" })
+                    if (Content.ItemData.Get($"{ModId}.{item}") is { } zone && zone.Get(speed).Number == 0) zone.Set(speed, 0.001);
+        }
+        catch (Exception ex) { _log?.Warn($"more-spells: zones may drift off along the aim on this Kiln: {ex.Message}"); }
     }
 
     // ---------------------------------------------------------------------------------------------------- the beams -----

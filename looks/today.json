@@ -862,7 +862,8 @@
         "moves": { "speed": 0.8, "toward": "forward" },
         "vfx": { "name": "field-cloudkill", "offset": [0, 0.23, 0] },
         "effects": [ { "damage": { "poison": 18, "flat": true, "maxHealthShare": { "poison": 0.015 }, "maxHealthCap": 12, "boss": { "maxHealthCap": 5 } },
-          "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
+          "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ],
+        "facing": "level"
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 1, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 2 } },

@@ -28,6 +28,8 @@ internal interface ILookWorld
     /// <summary>The place the caster aims at within <paramref name="range"/> metres; <paramref name="through"/>: past anybody who stands in
     /// the way.</summary>
     WorldPosition? Aim(EntityId caster, float range, bool through = false);
+    /// <summary>Where the caster's view starts (level with them, never behind) and which way it goes, when the game can tell.</summary>
+    (WorldPosition From, Vector3 Way)? View(EntityId caster);
     /// <summary>The ground at or under a point, within <paramref name="down"/> metres (null: none). False: the game can't say in this step.</summary>
     bool Ground(WorldPosition from, float down, out WorldPosition? ground);
     void Play(LookPart part, WorldPosition at, Quaternion turn, float scale, TimeSpan? lifetime);
@@ -62,8 +64,12 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
 
     /// <summary>The game's Meteor bursts this long after its release, where its sound does (the copy reports no landing).</summary>
     internal const int MeteorBurstMs = 500;
-    /// <summary>A held beam that has struck nothing for this long has no line to draw; the longest one is drawn at all.</summary>
+    /// <summary>A held beam nobody saw begin ends when it has struck nothing for this long; the longest one is drawn at all.</summary>
     internal const int BeamSilenceMs = 1000, BeamLimitMs = 60_000;
+    /// <summary>How far a held beam reaches, in metres (all of ours are copies of the game's one), and how often one that strikes nobody asks
+    /// the world how far it gets: in between it goes as far as it did, wherever its caster turns.</summary>
+    internal const float BeamReach = 20;
+    private const int BeamAskMs = 100;
     /// <summary>A held beam strikes four times a second: somebody it hasn't struck for this long is out of it.</summary>
     private const int BeamOffMs = 600;
     /// <summary>What comes again "every" so often from the ticks of a zone or beam may come this much early, so that a tick a little ahead
@@ -71,6 +77,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private const int EarlyMs = 100;
     /// <summary>How often a held beam's piece arrives in the hand (Drain Life's drops start 0.6 s apart).</summary>
     private const int GiftMs = 600;
+    /// <summary>A held line the game had no room for is tried again this much later.</summary>
+    private const int BeamRetryMs = 500;
     /// <summary>A piece on a foe that shows longer than this is not laid on them again while it does.</summary>
     private const int LongHitMs = 2500;
     /// <summary>A zone still there this long before its end has lived its life: it may be gone a moment before its last piece is due.
@@ -78,6 +86,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private const int EndingMs = 150;
     /// <summary>What a moving zone carries goes a tenth faster than the zone, to take up late steps; farther off than this it jumps.</summary>
     private const float CatchUp = 1.1f, LeapMetres = 3;
+    /// <summary>What travels stays on the ground under it: how often it asks for that, and how fast it goes up and down, metres a second.</summary>
+    private const int FloorAskMs = 200;
+    private const float FloorSpeed = 2.5f;
     /// <summary>A carried piece that cannot be moved is played again no more often than this.</summary>
     private const int ReplayMs = 250;
     /// <summary>How many pieces on struck foes may be showing at once, over all casts: the only part of a look that grows with the number
@@ -100,7 +111,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     private readonly List<Staying> _staying = [];
     // one owner on the timeline per caster, so that what is still to come of theirs can be taken off it
     private readonly Dictionary<EntityId, object> _lives = [];
-    private readonly Dictionary<(string Spell, int Part, EntityId Caster), Beam> _beams = [];
+    private readonly Dictionary<(string Spell, EntityId Caster), Beam> _beams = [];
 
     private sealed class Staying(ILookPiece piece)
     {
@@ -109,11 +120,18 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         internal Func<Staying, bool> Follow = _ => false;
     }
 
+    /// <summary>One held beam (or breath), for as long as its caster holds it.</summary>
     private sealed class Beam
     {
+        /// <summary>The action its caster was in as it began, when the game can tell: in another one it is let go.</summary>
+        internal (uint Sequence, long Started)? Action;
+        /// <summary>Its cast was seen: it is there until it is let go, whether it strikes or not.</summary>
+        internal bool Cast;
+        internal long Ends, Struck, Asked;
         internal EntityId Target;
         internal WorldPosition End;
-        internal long Struck;
+        internal Vector3 Way;
+        internal float Far = BeamReach;
     }
 
     /// <summary>How many pieces are held right now.</summary>
@@ -142,6 +160,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     internal void Gone(EntityId who)
     {
         if (_lives.Remove(who, out var life)) _timeline.Cancel(life);
+        foreach (var key in _beams.Keys.Where(k => k.Caster == who).ToList())
+            if (_beams.Remove(key, out var beam)) beam.Ends = 0;
     }
 
     /// <summary>Each server step (<paramref name="ms"/>: the time since the last, where there is no clock).</summary>
@@ -181,6 +201,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         _tidied = Now;
         foreach (var old in _last.Where(l => Now - l.Value > 60_000).Select(l => l.Key).ToList()) _last.Remove(old);
         _marks.RemoveAll(m => m.Until < Now);
+        foreach (var key in _beams.Where(b => Over(b.Key.Caster, b.Value)).Select(b => b.Key).ToList()) _beams.Remove(key);
     }
 
     private bool Fresh((string, string, int, EntityId, EntityId) key, double window)
@@ -212,6 +233,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                     return true;
                 });
 
+        if (Channelled(spell)) Take(spell, caster, aim, cast: true);
         if (AtOnce(spell) is var (reach, through))
         {
             var end = End(caster, Hand(feet, yaw), aim is { } way && way.LengthSquared() > 1e-6f ? Vector3.Normalize(way) : Forward(yaw), reach, through);
@@ -243,6 +265,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         "lightning-bolt" => (30, true),
         "thorn-lash" => (20, false),
         "scorching-ray" => (32, false),   // its three lines are the recipe's, one for each ray
+        "disintegrate" => (50, false),    // nothing else of it is seen on its way
         _ => null,
     };
 
@@ -288,6 +311,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         for (var i = 0; i < spell.Place.Count; i++)
         {
             var part = spell.Place[i];
+            if (part.Every > 0 && Channelled(spell)) continue;   // breathed for as long as it is held (Take)
             // a held stream plays a piece again only as its last play fades
             if (!Fresh(("place", spell.Name, i, caster, EntityId.None), stream ? 800 * Math.Max(part.Seconds, 1) : 0)) continue;
             // out of a cone comes from the hand; what stands on the ground stands at the feet
@@ -337,7 +361,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                 var here = there ?? spawned;
                 if (part.Seconds > 0) return Stand(spell, caster, part, here, yaw);
                 if (there == null) return true;
-                if (!Spot(part, here, yaw, ground: false, out var spot, out var turned)) return false;
+                // a zone made ahead of its caster hangs at the height of their hand, and one that travels keeps the height it began at
+                var rides = part.Moves != null;
+                if (!Spot(part, here, yaw, ground: rides, out var spot, out var turned)) return false;
                 if (spot is not { } placed) return true;
                 var until = part.For > 0 ? Math.Min(Now + part.For, ends) : ends;
                 if (until <= Now) return true;
@@ -346,15 +372,34 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                 var off = Minus(placed, here);
                 WorldPosition shown = placed, drawn = placed;   // where it should be by now, and where its playing effect is
                 var speed = part.Moves?.Speed ?? 0;
-                long stepped = Now, replayed = Now;
+                long stepped = Now, replayed = Now, asked = Now;
+                var (floor, under) = (placed.Y, here);          // how high it rides, and where that was asked
                 _staying.Add(new Staying(piece)
                 {
                     Follow = stays =>
                     {
                         if (Now >= until || world.Feet(zone) is not { } now) return false;
                         var goal = Plus(now, off);
-                        var reach = speed * CatchUp * (Now - stepped) / 1000f;
+                        var passed = (Now - stepped) / 1000f;
+                        var reach = speed * CatchUp * passed;
                         stepped = Now;
+                        if (rides)
+                        {
+                            if (Now - asked >= FloorAskMs && Level(now, under) > 0.15 && _asked < AsksAStep)
+                            {
+                                _asked++;
+                                asked = Now;
+                                if (world.Ground(Plus(now, new Vector3(0, 1.5f, 0)), GroundDown, out var ground))
+                                {
+                                    under = now;
+                                    if (ground is { } g) floor = g.Y + part.Up;
+                                }
+                            }
+                            // up and down at a pace of its own: a step of the ground is ridden over, not jumped
+                            var climb = Math.Clamp(floor - shown.Y, -FloorSpeed * passed, FloorSpeed * passed);
+                            shown = new WorldPosition(shown.X, shown.Y + climb, shown.Z);
+                            goal = new WorldPosition(goal.X, shown.Y, goal.Z);
+                        }
                         var away = shown.DistanceTo(goal);
                         if (away >= 0.005)
                         {
@@ -582,15 +627,16 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
 
     private void Draw(LookSpell spell, EntityId caster, EntityId delivery, EntityId target, WorldPosition end)
     {
+        if (Channelled(spell))
+        {
+            var beam = Take(spell, caster, null, cast: false);
+            (beam.Target, beam.End, beam.Struck) = (target, end, Now);
+            return;
+        }
         for (var i = 0; i < spell.Trace.Count; i++)
         {
             var part = spell.Trace[i];
-            if (part.Line && part.Seconds <= 0 && part.For <= 0 && spell.Delivery != "projectile")
-            {
-                HoldLine(spell, caster, i, part, target, end);
-                continue;
-            }
-            // a held beam strikes four times a second: its line comes again as the last one fades, or at the recipe's "every"
+            // what strikes again and again has its line again as the last one fades, or at the recipe's "every"
             var again = part.Every > 0 ? part.Every - EarlyMs : 800 * Math.Max(part.Seconds, 0.25f);
             if (!Fresh(("trace", spell.Name, i, delivery, target), again)) continue;
             After(part.At, caster, () => { Line(spell, caster, part, end); return true; });
@@ -663,72 +709,145 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>A "cast-" piece belongs in the caster's hand: where a held beam's "land" names one (Drain Life), it is what comes back
     /// along the beam, not something that lands on the foe.</summary>
     private static bool AtHand(LookSpell spell, LookPart part) => spell.Delivery != "projectile" && part.Piece.StartsWith("cast-", StringComparison.Ordinal)
-        && spell.Trace.Any(t => t.Line && t.Seconds <= 0 && t.For <= 0);
+        && spell.Trace.Any(Loops);
 
-    /// <summary>A beam's looping line: one for as long as the beam is held, from the hand to what it strikes now.</summary>
-    private void HoldLine(LookSpell spell, EntityId caster, int index, LookPart part, EntityId target, WorldPosition end)
+    private static bool Loops(LookPart part) => part.Line && part.Seconds <= 0 && part.For <= 0;
+
+    // --------------------------------------------------------------------------------------------------- what is held -----
+
+    /// <summary>A copy of the game's spell that is held (Fire Breath, Ice Beam, Drain Life): its recipe has a line, or something it breathes
+    /// again and again. Its look begins with the cast and lasts until it is let go, also where it meets nobody.</summary>
+    internal static bool Channelled(LookSpell spell) => spell.Delivery == "copy" && (spell.Trace.Count > 0 || spell.Place.Any(p => p.Every > 0));
+
+    /// <summary>The beam <paramref name="caster"/> holds: the one that is there, else a new one, with its lines and what it breathes.</summary>
+    private Beam Take(LookSpell spell, EntityId caster, Vector3? aim, bool cast)
     {
-        var key = (spell.Name, index, caster);
-        // one that is silent has ended, or never began: its caster fell before its first moment
-        if (_beams.TryGetValue(key, out var held) && Now - held.Struck <= BeamSilenceMs)
+        var key = (spell.Name, caster);
+        if (_beams.TryGetValue(key, out var held) && !Over(caster, held))
         {
-            (held.Target, held.End, held.Struck) = (target, end, Now);
-            return;
+            held.Cast |= cast;
+            return held;
         }
-        var beam = _beams[key] = new Beam { Target = target, End = end, Struck = Now };
-        var action = world.ActionOf(caster);
-        var ends = Now + BeamLimitMs;
-        WorldPosition End() => !beam.Target.IsNone && world.Feet(beam.Target) is { } there ? Plus(there, new Vector3(0, Chest, 0)) : beam.End;
-        // let go (the caster is in another action, or none), or struck nothing for a while
-        bool Over() => Now >= ends || !world.Here(caster) || Now - beam.Struck > BeamSilenceMs || action != null && world.ActionOf(caster) != action;
-        bool Gone()
+        var beam = _beams[key] = new Beam
         {
-            if (_beams.GetValueOrDefault(key) == beam) _beams.Remove(key);
-            return false;
-        }
-        After(part.At, caster, () =>
-        {
-            if (Over() || Aimed(caster, part, End()) is not var (from, turn, length)
-                || world.Hold(part, from, turn, length / 10, TimeSpan.FromMilliseconds(ends - Now)) is not { } piece)
+            Action = world.ActionOf(caster), Cast = cast, Struck = Now, Ends = Now + BeamLimitMs, Asked = Now - BeamAskMs,
+            Way = aim is { } way && way.LengthSquared() > 1e-6f ? Vector3.Normalize(way) : Forward(world.Facing(caster) ?? 0),
+        };
+        var drawsBack = true;
+        foreach (var part in spell.Trace)
+            if (Loops(part))
             {
-                Gone();
-                return true;
+                HoldLine(spell, caster, part, beam, drawsBack);
+                drawsBack = false;
             }
-            var (at, way) = (from, turn);
-            var (given, played) = (Now, Now);
-            _staying.Add(new Staying(piece)
-            {
-                Follow = stays =>
-                {
-                    if (Over() || Aimed(caster, part, End()) is not var (from, turn, now)) return Gone();
-                    // what the beam draws back arrives in the hand, again and again, the first after it has had the way there
-                    if (index == 0 && Now - given >= GiftMs && world.Feet(caster) is { } feet)
-                    {
-                        given = Now;
-                        var yaw = Heading(Minus(End(), feet)) ?? 0;
-                        foreach (var gift in spell.Land.Where(g => AtHand(spell, g))) Stand(spell, caster, gift, Hand(feet, yaw), yaw);
-                    }
-                    // a playing piece keeps its length: a line that has become much longer or shorter is played anew, and so is one that
-                    // has turned where a playing effect cannot be moved
-                    if (Math.Abs(now - length) <= Math.Max(0.6f, length * 0.15f))
-                    {
-                        if (from.DistanceTo(at) <= 0.02 && MathF.Abs(Quaternion.Dot(turn, way)) >= 0.99999f) return true;
-                        if (stays.Piece.Move(from, turn))
-                        {
-                            (at, way) = (from, turn);
-                            return true;
-                        }
-                        if (Now - played < ReplayMs) return true;
-                    }
-                    if (world.Hold(part, from, turn, now / 10, TimeSpan.FromMilliseconds(ends - Now)) is not { } anew) return Gone();
-                    stays.Piece.Stop();
-                    (stays.Piece, length, at, way, played) = (anew, now, from, turn, Now);
-                    return true;
-                },
-            });
-            return true;
-        });
+            else Again(caster, beam, part.At, part.Every > 0 ? part.Every : (int)(800 * Math.Max(part.Seconds, 0.25f)), () => Line(spell, caster, part, End(caster, beam)));
+        foreach (var part in spell.Place)
+            if (part.Every > 0) Again(caster, beam, part.At, part.Every, () => Breathe(spell, caster, part, beam));
+        return beam;
     }
+
+    /// <summary>Let go: the caster is in another action, or none, or gone. A beam whose cast was not seen, or whose caster's action the game
+    /// can't tell, also ends when it has struck nothing for a while.</summary>
+    private bool Over(EntityId caster, Beam beam) => Now >= beam.Ends || !world.Here(caster)
+        || beam.Action != null && world.ActionOf(caster) != beam.Action
+        || !(beam.Cast && beam.Action != null) && Now - beam.Struck > BeamSilenceMs;
+
+    /// <summary>Something a held beam does <paramref name="at"/> ms from now and then every <paramref name="every"/> ms, until it is let go.</summary>
+    private void Again(EntityId caster, Beam beam, int at, int every, Action play) => After(at, caster, () =>
+    {
+        if (Over(caster, beam)) return true;
+        play();
+        Again(caster, beam, every, every, play);
+        return true;
+    });
+
+    /// <summary>The caster's view now, else the way they looked as they cast, from their hand.</summary>
+    private (WorldPosition From, Vector3 Way) View(EntityId caster, Beam beam)
+    {
+        if (world.View(caster) is { } view && view.Way.LengthSquared() > 1e-6f)
+        {
+            beam.Way = Vector3.Normalize(view.Way);
+            return (view.From, beam.Way);
+        }
+        return (world.Feet(caster) is { } feet ? Hand(feet, Heading(beam.Way) ?? 0) : beam.End, beam.Way);
+    }
+
+    /// <summary>Where a held beam ends now: at the foe it strikes, else where its caster looks, at the first thing in the way or as far as it
+    /// reaches.</summary>
+    private WorldPosition End(EntityId caster, Beam beam)
+    {
+        if (!beam.Target.IsNone && Now - beam.Struck <= (beam.Cast ? BeamOffMs : BeamSilenceMs) && world.Feet(beam.Target) is { } there)
+            return Plus(there, new Vector3(0, Chest, 0));
+        if (!beam.Cast) return beam.End;
+        var (from, way) = View(caster, beam);
+        if (Now - beam.Asked >= BeamAskMs)
+        {
+            beam.Asked = Now;
+            if (world.Aim(caster, BeamReach) is { } aimed)
+            {
+                // where the view meets nothing the game names the ground below its end, which isn't on the way
+                var to = Minus(aimed, from);
+                var along = Vector3.Dot(to, way);
+                beam.Far = along > 0.5f && (to - way * along).Length() < 1.5f ? Math.Min(along, BeamReach) : BeamReach;
+            }
+        }
+        return Plus(from, way * beam.Far);
+    }
+
+    /// <summary>One puff of what is breathed: from the hand, the way the caster looks by then, up or down too.</summary>
+    private void Breathe(LookSpell spell, EntityId caster, LookPart part, Beam beam)
+    {
+        if (world.Feet(caster) is not { } feet) return;
+        var way = View(caster, beam).Way;
+        var yaw = Heading(way) ?? world.Facing(caster) ?? 0;
+        Stand(spell, caster, part with { Pitch = part.Pitch + MathF.Asin(Math.Clamp(way.Y, -1, 1)) / Degrees }, Hand(feet, yaw), yaw);
+    }
+
+    /// <summary>A held beam's looping line: one for as long as it is held, from the hand to where it ends now.</summary>
+    private void HoldLine(LookSpell spell, EntityId caster, LookPart part, Beam beam, bool drawsBack) => After(part.At, caster, () =>
+    {
+        if (Over(caster, beam)) return true;
+        if (Aimed(caster, part, End(caster, beam)) is not var (from, turn, length)
+            || world.Hold(part, from, turn, length / 10, TimeSpan.FromMilliseconds(beam.Ends - Now)) is not { } piece)
+        {
+            After(BeamRetryMs, caster, () => { HoldLine(spell, caster, part with { At = 0 }, beam, drawsBack); return true; });
+            return true;
+        }
+        var (at, way) = (from, turn);
+        var (given, played) = (Now, Now);
+        _staying.Add(new Staying(piece)
+        {
+            Follow = stays =>
+            {
+                if (Over(caster, beam) || Aimed(caster, part, End(caster, beam)) is not var (from, turn, now)) return false;
+                // what the beam draws back arrives in the hand, again and again, the first after it has had the way there
+                if (Now - beam.Struck > BeamOffMs) given = Now;
+                else if (drawsBack && Now - given >= GiftMs && world.Feet(caster) is { } feet)
+                {
+                    given = Now;
+                    var yaw = Heading(Minus(End(caster, beam), feet)) ?? 0;
+                    foreach (var gift in spell.Land.Where(g => AtHand(spell, g))) Stand(spell, caster, gift, Hand(feet, yaw), yaw);
+                }
+                // a playing piece keeps its length: a line that has become much longer or shorter is played anew, and so is one that
+                // has turned where a playing effect cannot be moved
+                if (Math.Abs(now - length) <= Math.Max(0.6f, length * 0.15f) || Now - played < ReplayMs)
+                {
+                    if (from.DistanceTo(at) <= 0.02 && MathF.Abs(Quaternion.Dot(turn, way)) >= 0.99999f) return true;
+                    if (stays.Piece.Move(from, turn))
+                    {
+                        (at, way) = (from, turn);
+                        return true;
+                    }
+                    if (Now - played < ReplayMs) return true;
+                }
+                if (world.Hold(part, from, turn, now / 10, TimeSpan.FromMilliseconds(beam.Ends - Now)) is not { } anew) return true;
+                stays.Piece.Stop();
+                (stays.Piece, length, at, way, played) = (anew, now, from, turn, Now);
+                return true;
+            },
+        });
+        return true;
+    });
 
     /// <summary>How long a play that needs a length lasts: the recipe's "for", else one play of the piece, else the spell's place.</summary>
     internal static TimeSpan Held(LookPart part, LookSpell spell) => TimeSpan.FromSeconds(part.For > 0 ? part.For / 1000.0
@@ -743,6 +862,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         return (int)(-Math.Log(1 - share) / (1.3 * Math.Max(speed, 0.01f)) * 1000);
     }
 
+    /// <summary>How far apart two places are on the map.</summary>
+    private static double Level(WorldPosition a, WorldPosition b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
     internal static float? Heading(Vector3? way) => way is { } v && v.X * v.X + v.Z * v.Z > 1e-6f ? MathF.Atan2(v.X, v.Z) : null;
     internal static Vector3 Forward(float yaw) => new(MathF.Sin(yaw), 0, MathF.Cos(yaw));
     internal static Vector3 Right(float yaw) => new(MathF.Cos(yaw), 0, -MathF.Sin(yaw));

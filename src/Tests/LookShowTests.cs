@@ -18,6 +18,7 @@ internal sealed class RecordingWorld : ILookWorld
     internal readonly Dictionary<EntityId, WorldPosition> Bodies = [];
     internal readonly HashSet<EntityId> Dead = [];
     internal WorldPosition? AimAt;
+    internal (WorldPosition From, Vector3 Way)? ViewAt;
     internal double? Floor = 0;
     internal int Busy;
     internal long Now;
@@ -28,6 +29,7 @@ internal sealed class RecordingWorld : ILookWorld
     public bool Here(EntityId caster) => Bodies.ContainsKey(caster) && !Dead.Contains(caster);
     public float? Facing(EntityId who) => 0;
     public WorldPosition? Aim(EntityId caster, float range, bool through) => AimAt;
+    public (WorldPosition From, Vector3 Way)? View(EntityId caster) => ViewAt;
 
     public bool Ground(WorldPosition from, float down, out WorldPosition? ground)
     {
@@ -442,7 +444,7 @@ internal sealed class LookShowTests
     [KilnTest]
     public void A_bolt_that_is_there_at_once_has_its_line_at_the_cast_whatever_it_strikes()
     {
-        foreach (var (name, reach) in new[] { ("lightning-bolt", 30f), ("thorn-lash", 20f), ("scorching-ray", 32f) })
+        foreach (var (name, reach) in new[] { ("lightning-bolt", 30f), ("thorn-lash", 20f), ("scorching-ray", 32f), ("disintegrate", 50f) })
         {
             var spell = Spell(name);
             var piece = spell.Trace[0].Piece;
@@ -789,6 +791,107 @@ internal sealed class LookShowTests
         Assert.Equal(4, world.Holds.Count, "no line of a caster who fell");
         Strike(1);
         Assert.Equal(5, world.Holds.Count, "and their next beam has its line");
+    }
+
+    [KilnTest]
+    public void A_held_beam_is_seen_also_where_it_meets_nobody()
+    {
+        foreach (var (name, line) in new[] { ("ice-beam", "beam-hold"), ("drain-life", "beam-siphon") })
+        {
+            var (show, world) = Stage();
+            var spell = Spell(name);
+            Assert.True(LookShow.Channelled(spell), $"{name} is held");
+            world.Action = (7, 1000);
+            // into the air: the game names the ground far below the view's end
+            world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
+            world.AimAt = new WorldPosition(120, -40, 100);
+            show.Cast(spell, Caster, Vector3.UnitX);
+            Run(show, world, 3000);
+            var beam = world.Holds.Single();
+            Assert.True(beam.Play.Piece == line && beam.Play.At <= 20 && beam.Stopped == null, $"{name}: its line from the cast on, for as long as it is held");
+            Assert.InRange(beam.Play.Scale * 10, 19.3f, 20f, $"{name}: as far as it reaches");
+            Assert.True(world.Plays.All(p => p.Piece != "cast-gift"), $"{name}: nobody gives it anything");
+            var again = spell.Trace.Where(t => t.Every > 0).Sum(t => (3000 - t.At) / t.Every + 1);
+            Assert.InRange(world.Plays.Count(p => spell.Trace.Any(t => t.Every > 0 && t.Piece == p.Piece)), again - 1, again, $"{name}: what comes again on it");
+            // it turns with the view, and ends at a wall
+            world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitZ);
+            Run(show, world, 20);
+            Assert.True(world.Holds.Count == 1 && Vector3.Transform(Vector3.UnitZ, beam.Turned).Z > 0.99f, $"{name}: it follows the view");
+            world.AimAt = new WorldPosition(100, 1.6, 108);
+            Run(show, world, 400);
+            Assert.True(world.Holds.Count == 2 && beam.Stopped != null, $"{name}: played anew, shorter");
+            Assert.InRange(world.Holds[1].Play.Scale * 10, 7f, 8f, $"{name}: to the wall");
+            // on a foe it goes to them, and off them again soon after
+            show.Impact(spell, LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 300);
+            Assert.True(Vector3.Transform(Vector3.UnitZ, world.Holds[^1].Turned).X > 0.99f, $"{name}: at the foe it strikes");
+            Run(show, world, 1000);
+            Assert.True(Vector3.Transform(Vector3.UnitZ, world.Holds[^1].Turned).Z > 0.99f && show.Holding == 1, $"{name}: and back where its caster looks");
+            var plays = world.Plays.Count;
+            world.Action = (9, 5000);
+            Run(show, world, 2000);
+            Assert.True(show.Holding == 0 && world.Holds.All(h => h.Stopped != null) && world.Plays.Count == plays, $"{name}: let go, nothing of it is left");
+        }
+    }
+
+    [KilnTest]
+    public void Fire_Breath_burns_on_until_it_is_let_go_wherever_its_caster_looks()
+    {
+        var (show, world) = Stage();
+        var spell = Spell("fire-breath");
+        world.Action = (7, 1000);
+        world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
+        show.Cast(spell, Caster, Vector3.UnitX);
+        Run(show, world, 3000);
+        List<RecordingWorld.Played> Flames() => world.Plays.Where(p => p.Piece == "cone-flame").ToList();
+        var level = Flames();
+        Assert.True(level.Count >= 8 && level[0].At <= 20, $"it burns from the cast on: {level.Count}");
+        for (var i = 1; i < level.Count; i++) Assert.True(level[i].At - level[i - 1].At <= 400, $"no gap after {level[i - 1].At} ms");
+        Assert.True(level.All(f => f.Where.DistanceTo(new WorldPosition(100.45, 1.05, 99.62)) < 0.3), $"out of the hand: {level[0].Where}");
+        var up = Vector3.Normalize(new Vector3(0, 1, 1));
+        world.ViewAt = (new WorldPosition(100, 1.6, 100), up);
+        Run(show, world, 1000);
+        Assert.True(Vector3.Dot(Vector3.Transform(Vector3.UnitZ, Flames()[^1].Turn), up) > 0.99f, "where the caster looks by then, up too");
+        var plays = world.Plays.Count;
+        world.Action = null;
+        Run(show, world, 2000);
+        Assert.Equal(plays, world.Plays.Count, "nothing once it is let go");
+        // a caster who falls while they breathe
+        world.Action = (7, 9000);
+        show.Cast(spell, Caster, Vector3.UnitX);
+        Run(show, world, 100);
+        plays = Flames().Count;
+        show.Gone(Caster);
+        Run(show, world, 2000);
+        Assert.Equal(plays, Flames().Count, "and nothing of a caster who fell");
+    }
+
+    /// <summary>Cloudkill's zone hangs at the height of its caster's hand and keeps that height: the gas lies on the ground under it.</summary>
+    [KilnTest]
+    public void A_cloud_that_travels_keeps_to_the_ground()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        var spell = Spell("cloudkill");
+        world.Bodies[Zone] = new WorldPosition(104, 1.5, 100);
+        show.Zone(spell, Caster, Zone, world.Bodies[Zone]);
+        Run(show, world, 20);
+        Assert.Equal(spell.Place.Count, world.Holds.Count, "the gas and its front");
+        foreach (var gas in world.Holds) Assert.True(Math.Abs(gas.Play.Where.Y - spell.Place.First(p => p.Piece == gas.Play.Piece).Up) < 0.01, $"on the ground: {gas.Play}");
+        var body = world.Holds[0];
+        var (last, hop) = (body.Play.Where.Y, 0.0);
+        for (var ms = 10; ms <= 6000; ms += 10)
+        {
+            if (ms % 1000 == 0) world.Bodies[Zone] = new WorldPosition(104 + 0.8 * ms / 1000, 1.5, 100);
+            if (ms == 2000) world.Floor = 1;   // a bank
+            Run(show, world, 10);
+            var y = body.Moves.Count > 0 ? body.Moves[^1].Y : body.Play.Where.Y;
+            hop = Math.Max(hop, Math.Abs(y - last));
+            last = y;
+        }
+        Assert.True(Math.Abs(last - 1 - spell.Place[0].Up) < 0.01, $"up on the bank: {last}");
+        Assert.True(hop < 0.05, $"it rides up, it does not jump: {hop}");
+        Assert.InRange(body.Moves[^1].X, 107.9, 108.9, "and on ahead");
     }
 
     [KilnTest]

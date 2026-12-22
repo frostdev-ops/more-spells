@@ -16,6 +16,7 @@ Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
     SpellCatalog.ManaBudgets,
+    SpellCatalog.ZonesStayWhereTheyAreCast,
     SpellCatalog.SustainedDamage,
     new ControlTests().Fly_defaults_on_for_fresh_hosts_and_preserves_existing_rules,
     new ControlTests().Fly_uses_Levitate_when_available_and_never_requests_swimming,
@@ -96,6 +97,9 @@ Action[] tests =
     looks.The_games_meteor_kicks_as_it_bursts,
     looks.A_zones_looping_pieces_go_with_it_and_end_with_it,
     looks.A_held_beam_has_one_line_that_follows_until_it_is_let_go,
+    looks.A_held_beam_is_seen_also_where_it_meets_nobody,
+    looks.Fire_Breath_burns_on_until_it_is_let_go_wherever_its_caster_looks,
+    looks.A_cloud_that_travels_keeps_to_the_ground,
     looks.Blade_Barriers_swords_are_the_casters_not_the_foes,
     looks.A_late_blow_is_left_out_when_the_caster_fell_also_if_they_are_back,
     looks.What_a_moving_zone_carries_rolls_with_it_and_never_drifts_off,

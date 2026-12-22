@@ -176,9 +176,14 @@ public static class ControlSpells
     // handler on the game's job threads, taken (read and removed) on the tick thread when the countdown or the flight decides, and dropped
     // when its status ends: one cast, at most one charge back.
     private static readonly ConcurrentDictionary<(EntityId Who, string Spell), bool> LastCast = new();
-    // Word of Recall countdowns seen to start this session (BuffGainedEvent). Only these jump: a countdown a player brings back from a save, or
-    // one that began before the mod loaded, ends with nothing. Tick thread.
-    private static readonly HashSet<EntityId> Countdowns = new();
+    // Word of Recall countdowns seen to start this session (BuffGainedEvent), and when. Only these jump: a countdown a player brings back from a
+    // save, or one that began before the mod loaded, ends with nothing. Tick thread.
+    private static readonly Dictionary<EntityId, long> Countdowns = new();
+    // When each player last released Word of Recall: a recast starts the countdown they have again. Written on the job threads.
+    private static readonly ConcurrentDictionary<EntityId, long> RecallCasts = new();
+    /// <summary>A countdown that has lasted this long ran out, whatever the end says: Kiln before 0.2.0-dev.33.27 calls every status that runs
+    /// out "Removed". Its 5 s (blocks/conjuration.json) less a few late steps.</summary>
+    internal const int CountdownMs = 4750;
 
     private static void OnAction(ControlActionEvent e)
     {
@@ -245,7 +250,7 @@ public static class ControlSpells
             ResolveSpellItems();   // blocks defined after OnLoad: found at the first status gained
             var buff = e.Buff.Value;
             if (buff == IdOf("fly-flight", ref _flightId)) Fly(e.Target, true);
-            else if (buff == IdOf("word-of-recall-channel", ref _channelId)) CountdownStarted(e.Target);
+            else if (buff == IdOf("word-of-recall-channel", ref _channelId)) CountdownStarted(e.Target, Environment.TickCount64);
         }
         catch (Exception ex)
         {
@@ -267,7 +272,7 @@ public static class ControlSpells
             else if (buff == IdOf("word-of-recall-channel", ref _channelId))
             {
                 var ammo = TakeAmmoCast(e.Target, Recall);
-                if (CountdownRanOut(e.Target, e.Reason)) RecallNow(e.Target, ammo);
+                if (CountdownRanOut(e.Target, e.Reason, e.Mod, Environment.TickCount64)) RecallNow(e.Target, ammo);
                 else if (e.Reason == BuffEndReason.Expired)
                     _log?.Info($"more-spells: Word of Recall for {e.Target}: its countdown did not start this session, no jump");
             }
@@ -292,6 +297,7 @@ public static class ControlSpells
         if (item == 0) return;
         ResolveSpellItems();   // Blocks.Find gives a data file's block only once its plan is applied, after content ready
         Note(who, item, Recall, _recallItems);
+        if (_recallItems is { } recall && (item == recall.Ammo || item == recall.Eternal)) RecallReleased(who, Environment.TickCount64);
         Note(who, item, Flight, _flyItems);
         Note(who, item, Raise, _raiseItems);
     }
@@ -308,11 +314,21 @@ public static class ControlSpells
     internal static bool TakeAmmoCast(EntityId who, string spell) => LastCast.TryRemove((who, spell), out var ammo) && ammo;
 
     /// <summary>Word of Recall's countdown began on <paramref name="who"/>. Tick thread.</summary>
-    internal static void CountdownStarted(EntityId who) => Countdowns.Add(who);
+    internal static void CountdownStarted(EntityId who, long now) => Countdowns[who] = now;
+
+    /// <summary><paramref name="who"/> released Word of Recall: a countdown they have starts again. Any thread.</summary>
+    internal static void RecallReleased(EntityId who, long now) => RecallCasts[who] = now;
 
     /// <summary>Word of Recall's countdown on <paramref name="who"/> ended for <paramref name="reason"/>: true once when it ran out after a
-    /// start seen this session, the one case that jumps. Any end forgets the countdown. Tick thread.</summary>
-    internal static bool CountdownRanOut(EntityId who, BuffEndReason reason) => Countdowns.Remove(who) && reason == BuffEndReason.Expired;
+    /// start seen this session, the one case that jumps. Ran out: the end says so, or no mod (<paramref name="mod"/>) took it off and it has
+    /// lasted its time since it began and since the last cast (<see cref="CountdownMs"/>). Any end forgets the countdown. Tick thread.</summary>
+    internal static bool CountdownRanOut(EntityId who, BuffEndReason reason, string? mod, long now)
+    {
+        var recast = RecallCasts.TryRemove(who, out var cast) ? cast : long.MinValue;
+        if (!Countdowns.Remove(who, out var began)) return false;
+        return reason == BuffEndReason.Expired
+            || reason == BuffEndReason.Removed && mod == null && now - Math.Max(began, recast) >= CountdownMs;
+    }
 
     /// <summary>Finds the item ids of Word of Recall, Fly and Resurrection and their Eternals, once the blocks are in; until then it finds nothing and
     /// is asked again. Any thread (Blocks.Find is safe on any thread; two threads finding the same ids at once write the same value).</summary>

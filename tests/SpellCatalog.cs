@@ -11,6 +11,19 @@ internal static class SpellCatalog
         if (!ok) throw new InvalidDataException(message);
     }
 
+    // Every spell that makes a zone is held in place on a Kiln that lets zones fly off (CoreSpells.HoldZones), and Cloudkill rolls level.
+    public static void ZonesStayWhereTheyAreCast()
+    {
+        var zones = Directory.EnumerateFiles("blocks", "*.json").Select(Read)
+            .SelectMany(b => b.TryGetProperty("spells", out var spells) ? spells.EnumerateObject().ToArray() : [])
+            .Where(s => s.Value.TryGetProperty("delivery", out var d) && d.GetProperty("type").GetString() == "zone").ToList();
+        Check(zones.Select(z => z.Name).Order().SequenceEqual(MoreSpells.CoreSpells.Zones.Order()), "CoreSpells.Zones and the blocks' zone spells differ");
+        foreach (var zone in zones)
+            if (zone.Value.GetProperty("delivery").TryGetProperty("moves", out var moves) && moves.GetProperty("toward").GetString() == "forward")
+                Check(zone.Value.GetProperty("delivery").TryGetProperty("facing", out var facing) && facing.GetString() == "level",
+                    $"{zone.Name}: a zone that goes forward must face level, or it goes into the ground when its caster looks down");
+    }
+
     // Use the host's actual GUID algorithm, independently of the Python manifest generator.
     public static void IconsAndRecipes()
     {

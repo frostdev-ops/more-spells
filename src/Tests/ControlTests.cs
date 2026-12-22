@@ -303,17 +303,33 @@ public sealed class ControlTests
     public void Word_of_Recall_jumps_only_when_a_countdown_it_saw_start_runs_out_and_only_once()
     {
         EntityId who = new(0x7ff00003);
-        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "a countdown not seen to start: no jump");
+        const int full = ControlSpells.CountdownMs;
+        bool RanOut(BuffEndReason reason, long now, string? mod = null) => ControlSpells.CountdownRanOut(who, reason, mod, now);
+        Assert.False(RanOut(BuffEndReason.Expired, 9000), "a countdown not seen to start: no jump");
         foreach (var early in new[] { BuffEndReason.Removed, BuffEndReason.TargetGone })
         {
-            ControlSpells.CountdownStarted(who);
-            Assert.False(ControlSpells.CountdownRanOut(who, early), $"ended early ({early}): no jump");
-            Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), $"and nothing is left of it after {early}");
+            ControlSpells.CountdownStarted(who, 1000);
+            Assert.False(RanOut(early, 1000 + full - 1), $"ended early ({early}): no jump");
+            Assert.False(RanOut(BuffEndReason.Expired, 9000), $"and nothing is left of it after {early}");
         }
-        ControlSpells.CountdownStarted(who);
-        ControlSpells.CountdownStarted(who);   // a recast refreshes the one countdown
-        Assert.True(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "ran out: the jump");
-        Assert.False(ControlSpells.CountdownRanOut(who, BuffEndReason.Expired), "one countdown, one jump");
+        ControlSpells.CountdownStarted(who, 1000);
+        ControlSpells.CountdownStarted(who, 1000);   // a recast refreshes the one countdown
+        Assert.True(RanOut(BuffEndReason.Expired, 1000 + full), "ran out: the jump");
+        Assert.False(RanOut(BuffEndReason.Expired, 1000 + full), "one countdown, one jump");
+        // Kiln up to 0.2.0-dev.33.26 calls a status that runs out "Removed": its time says that it did
+        ControlSpells.CountdownStarted(who, 1000);
+        Assert.True(RanOut(BuffEndReason.Removed, 1000 + full), "it lasted its time: the jump, whatever the end is called");
+        ControlSpells.CountdownStarted(who, 1000);
+        Assert.False(RanOut(BuffEndReason.Removed, 1000 + full, "another-mod"), "a mod took it off in its last moment: no jump");
+        ControlSpells.CountdownStarted(who, 1000);
+        Assert.False(RanOut(BuffEndReason.TargetGone, 1000 + full), "whoever left or died in its last moment: no jump");
+        // cast again, the countdown starts again, and only the cast says so
+        ControlSpells.CountdownStarted(who, 1000);
+        ControlSpells.RecallReleased(who, 4000);
+        Assert.False(RanOut(BuffEndReason.Removed, 1000 + full), "taken off two seconds after a recast: no jump");
+        ControlSpells.RecallReleased(who, 900);
+        ControlSpells.CountdownStarted(who, 1000);
+        Assert.True(RanOut(BuffEndReason.Removed, 1000 + full), "the cast it began with takes nothing from it");
     }
 
     /// <summary>Each Eternal is one Legendary item of the level and mana cost designed, with the item flags and stack of the game's own
