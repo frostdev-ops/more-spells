@@ -27,12 +27,31 @@ public sealed class OrbitalStrike
     private readonly HashSet<EntityId> _giving = [];
     private long _ready;
     private Strike? _active;
-    private bool _aiming;
+    private readonly Search _search = new();
     private bool _warned;
 
     private sealed class Request(EntityId who) : KilnEvent
     {
         public EntityId Who { get; } = who;
+    }
+
+    /// <summary>The one search for a target there can be. It may wait seconds for far land, and is over at once when its caster leaves or
+    /// the world stops: it must neither hold the sky for the others nor strike in the next world.</summary>
+    internal sealed class Search
+    {
+        private EntityId _who;
+        private object? _mine;
+
+        internal bool Busy => _mine != null;
+        internal object Begin(EntityId who)
+        {
+            _who = who;
+            return _mine = new object();
+        }
+        internal bool Runs(object mine) => _mine == mine;
+        internal void End(object mine) { if (_mine == mine) _mine = null; }
+        internal void Left(EntityId who) { if (_who == who) _mine = null; }
+        internal void Clear() => _mine = null;
     }
 
     private sealed class Strike(EntityId caster, WorldPosition center)
@@ -54,11 +73,13 @@ public sealed class OrbitalStrike
         Events.On<PlayerLeftEvent>(e =>
         {
             if (spell._active is { } strike && strike.Caster == e.Player.Entity) spell.Abort(strike);
+            spell._search.Left(e.Player.Entity);
             spell._giving.Remove(e.Player.Entity);
         });
         Events.On<ServerStoppingEvent>(_ =>
         {
             if (spell._active is { } strike) spell.Abort(strike);
+            spell._search.Clear();
             spell._giving.Clear();
             spell._ready = 0;
         });
@@ -132,23 +153,23 @@ public sealed class OrbitalStrike
     private void Begin(EntityId who)
     {
         if (!Allowed(who)) { Tell(who, "orbital/creative"); return; }
-        if (_active != null || _aiming || Environment.TickCount64 < _ready)
+        if (_active != null || _search.Busy || Environment.TickCount64 < _ready)
         {
             Tell(who, "orbital/clearing");
             return;
         }
-        _aiming = true;
-        _ = Lock(who);
+        _ = Lock(who, _search.Begin(who));
     }
 
     // The target is where the caster looks at the release. Near them all of this happens in one step; far out the land has to load first.
-    private async Task Lock(EntityId who)
+    private async Task Lock(EntityId who, object search)
     {
+        bool Wanted() => _search.Runs(search) && Allowed(who);
         try
         {
             if (LongAim.ViewOf(who) is not { } view) { Tell(who, "orbital/aim", (int)Reach); return; }
-            var (what, point) = await LongAim.Find(view.Start, view.Direction, Reach, _scheduler, Patience, () => Allowed(who));
-            if (!Allowed(who)) return;
+            var (what, point) = await LongAim.Find(view.Start, view.Direction, Reach, _scheduler, Patience, Wanted);
+            if (!Wanted()) return;
             if (what != LongAim.Found.Ground)
             {
                 if (what == LongAim.Found.Nothing) Tell(who, "orbital/aim", (int)Reach);
@@ -160,21 +181,21 @@ public sealed class OrbitalStrike
             var ground = await GroundUnder(Above(point, 2), 7);
             // the face of a cliff: the view stopped just outside it, with nothing under that. Step into it, and go up from there.
             if (ground is { Ok: true, Hit: null }) ground = await GroundUnder(Above(LongAim.Along(point, view.Direction, 0.75), 2), 7);
-            if (!Allowed(who)) return;
+            if (!Wanted()) return;
             if (!ground.Ok || ground.Hit is not { } hit)
             {
                 Tell(who, "orbital/ground");
                 return;
             }
             var center = await OnTop(hit.Position);
-            if (!Allowed(who)) return;
+            if (!Wanted()) return;
             if (!OrbitalCrater.CanCarve(who, center, out var reason)) { Tell(who, reason); return; }
             _active = new Strike(who, center);
             _ = Run(_active);
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { Tell(who, "orbital/lock-failed", e.Message); }
-        finally { _aiming = false; }
+        catch (Exception e) { if (_search.Runs(search)) Tell(who, "orbital/lock-failed", e.Message); }
+        finally { _search.End(search); }
     }
 
     // A ray's own memory of the land follows some steps after the land has loaded.

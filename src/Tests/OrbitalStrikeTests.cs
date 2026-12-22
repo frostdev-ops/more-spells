@@ -8,6 +8,23 @@ namespace MoreSpells;
 public sealed class OrbitalStrikeTests
 {
     [KilnTest]
+    public void A_search_for_the_target_is_over_with_its_caster_and_its_world()
+    {
+        EntityId caster = new(11), other = new(12);
+        var search = new OrbitalStrike.Search();
+        var first = search.Begin(caster);
+        search.Left(other);
+        Assert.True(search.Busy && search.Runs(first), "somebody else left");
+        search.Left(caster);
+        Assert.False(search.Busy || search.Runs(first), "its caster left: the sky is free, and it strikes nowhere");
+        var second = search.Begin(other);
+        search.End(first);   // the first one's wait is over only now
+        Assert.True(search.Runs(second), "the next one's search goes on");
+        search.Clear();
+        Assert.False(search.Busy || search.Runs(second), "the world stopped");
+    }
+
+    [KilnTest]
     public void Sky_requires_every_in_world_cell_to_be_loaded_and_clear()
     {
         // A clear 110 m beam at the lab target, where the collision ray reported NotLoaded.
