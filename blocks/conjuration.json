@@ -326,7 +326,7 @@
         "de": { "name": "Wort der Rückkehr", "description": "Fünf Sekunden nach dem Wirken wirst du dorthin zurückgetragen, wo du wiedererscheinst: zu deinem Flammenaltar oder Speicherpunkt, sonst zum Start. Sterben bricht ihn ab. Lässt sich kein Wiedereinstiegspunkt finden, bekommst du den Zauber zurück." }
       },
       "cast": { "manaCost": 40, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
-      "delivery": { "type": "self", "effects": [ { "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ], "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 0.4 } },
+      "delivery": { "type": "self", "effects": [ { "applies": { "status": "word-of-recall-channel", "seconds": 5 } } ], "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 0.8, "parameters": { "speed": 1.9, "brightness": 0.45 } } },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 8, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {

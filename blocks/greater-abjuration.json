@@ -34,8 +34,8 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "slot": "chest" },
-          "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
+        "onAbsorb": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.5, "slot": "chest" },
+          "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } }, { "vfx": { "name": "kit-shell-ward", "tint": "#8fd9ff", "parameters": { "speed": 1.5, "brightness": 1.1 }, "seconds": 0.1, "slot": "chest" } }, { "vfx": { "name": "kit-ground-spikes", "tint": "#8fd9ff", "size": 0.3, "parameters": { "speed": 3, "count": 0.6 }, "slot": "root" } } ]
       }
     }
   },
@@ -80,7 +80,7 @@
       "cast": { "manaCost": 20, "vfx": { "name": "kit-cast-veil", "tint": "#9a5cff" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "applies": "false-life-ward" } ]
+        "effects": [ { "vfx": { "name": "kit-hit-shroud", "tint": "#efe6cf", "size": 0.9, "parameters": { "brightness": 0.7 }, "slot": "chest" }, "applies": "false-life-ward" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 3, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 1 } },
@@ -111,7 +111,8 @@
       "cast": { "manaCost": 35, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "applies": "armor-of-agathys-frost" } ]
+        "effects": [ { "applies": "armor-of-agathys-frost" } ],
+        "vfx": { "name": "kit-ground-frost", "tint": "#8fd9ff", "size": 0.55, "parameters": { "speed": 2.2, "count": 0.6 } }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T1_Salt": 4 } },

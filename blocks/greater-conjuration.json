@@ -325,7 +325,7 @@
       "cast": { "manaCost": 150, "vfx": { "name": "kit-cast-rune", "tint": "#cfe0ff" } },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
-        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "kit-slash", "tint": "#cfe0ff", "slot": "chest" } } ]
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "kit-slash", "tint": "#cfe0ff", "size": 0.9, "parameters": { "brightness": 0.5 }, "slot": "chest" } }, { "vfx": { "name": "kit-hit-star", "tint": "#ffd27a", "size": 0.7, "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },
@@ -405,11 +405,11 @@
         "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
         "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
-      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.4 } },
-      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
+      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.5 } },
+      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } }, { "at": "aim", "aimRange": 40, "onFail": [], "vfx": { "name": "kit-wave-dust", "tint": "#cda56e", "size": 1.07 } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
-        "vfx": { "name": "kit-wave-dust", "tint": "#cda56e", "size": 1.6 },
+        "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 7.5, "parameters": { "speed": 0.55 } },
         "onStart": [ { "damage": { "blunt": 90 }, "knockback": "small", "flinch": "heavy" } ],
         "effects": [ { "damage": { "blunt": 15, "flat": true }, "flinch": "medium" } ]
       },
@@ -444,11 +444,11 @@
         "fr": { "name": "Façonnage de la terre", "description": "Creusez une boule de terre meuble de 1 m de diamètre là où vous visez, jusqu'à 20 m. Il ne creuse que le sol meuble comme la terre et le sable, ne soulève jamais le sol et ne creuse pas là où vous n'avez pas le droit de construire." },
         "de": { "name": "Erdformung", "description": "Grabe dort, wo du hinzielst, bis zu 20 m entfernt, eine Kugel lockerer Erde mit 1 m Durchmesser aus. Er gräbt nur weichen Boden wie Erde und Sand, hebt nie Boden an und gräbt nicht, wo du nicht bauen darfst." }
       },
-      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.4 } },
+      "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.35, "parameters": { "speed": 0.8 } } },
       "delivery": {
         "type": "self",
         "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
-                       "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 2 } }, { "at": "aim", "aimRange": 20, "onFail": [], "vfx": { "name": "kit-ground-crack", "tint": "#cda56e", "size": 0.4 } } ]
+                       "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 1.35, "parameters": { "speed": 1.25 } } }, { "at": "aim", "aimRange": 20, "onFail": [], "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 2.5, "parameters": { "speed": 0.9, "count": 0.49 } } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 3, "Material_T1_Tar": 2, "Material_T1_Bonemeal": 2 } },

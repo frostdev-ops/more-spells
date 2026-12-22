@@ -157,7 +157,9 @@ class LooksBlocks(unittest.TestCase):
         book = looks.recipes()
         spells, statuses = mod.blocks("spells"), mod.blocks("statuses")
         shows = json.loads((mod.root / "looks/show.json").read_text())["spells"]
-        self.assertEqual(sorted(shows), sorted(mod.on()))
+        have = set(looks.kit())                 # a spell that names a piece this checkout hasn't got waits, in today's look
+        ready = [n for n in mod.on() if all(p["piece"] in have for ps in looks.parts(n, book).values() for p in ps)]
+        self.assertEqual(sorted(shows), sorted(ready))
         for name, show in shows.items():
             parts = looks.parts(name, book)
             if name == "meteor":                # its stones and their ends are looks of its own names; the show has the cast

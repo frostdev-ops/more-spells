@@ -244,10 +244,10 @@
         "fr": { "name": "Fouet d'épines", "description": "Un fouet d'épines cingle pour 34 dégâts perforants et attire la cible vers vous." },
         "de": { "name": "Dornenpeitsche", "description": "Eine Dornenpeitsche schlägt für 34 Stichschaden aus und zieht das Ziel zu dir heran." }
       },
-      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-leaf", "tint": "#8fdc5e" } },
-      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": { "name": "kit-bolt-star", "tint": "#8fdc5e", "size": 0.7 },
+      "cast": { "manaCost": 38, "vfx": "spore-release" },
+      "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20, "vfx": "game:Projectile_Player_ArrowT1_Root",
         "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light",
-          "vfx": { "name": "kit-slash", "tint": "#8fdc5e", "slot": "chest" } } ] },
+          "vfx": { "name": "field-barbs", "offset": [0, 0.45, 0] } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {
@@ -359,7 +359,7 @@
         "de": { "name": "Großer Schritt", "description": "Dein Schritt wird länger. Du bewegst dich 10 Minuten lang um 15 % schneller." }
       },
       "cast": { "manaCost": 12, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.15, "slot": "root" }, "applies": "longstrider-stride" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.35, "parameters": { "speed": 1.2 }, "slot": "root" }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
       "eternal": {
@@ -411,8 +411,8 @@
         "fr": { "name": "Hâte", "description": "Vous vous déplacez, frappez et tirez 30 % plus vite pendant 30 secondes. À la fin du sort, vous êtes épuisé et vous déplacez 30 % plus lentement pendant 5 secondes." },
         "de": { "name": "Hast", "description": "Du bewegst dich, schlägst und schießt 30 Sekunden lang um 30 % schneller. Endet der Zauber, bist du erschöpft und bewegst dich 5 Sekunden lang um 30 % langsamer." }
       },
-      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#ff7a2e" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-blast-thunder", "tint": "#ff7a2e", "size": 0.3, "slot": "root" }, "applies": "haste-quickened" } ] },
+      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#ffd9a0" } },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-hit-star", "tint": "#ffd9a0", "size": 0.8, "slot": "chest" }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
       "eternal": {
@@ -440,7 +440,7 @@
         "de": { "name": "Fliegen", "description": "Du fliegst 30 Sekunden lang: Halte Springen, um aufzusteigen, und Schleichen, um sanft zu sinken (schneller beim Sprinten). Stürze verletzen dich bis 10 Sekunden nach dem Ende nicht. Funktioniert nur auf Servern, die Fliegen erlauben; anderswo bekommst du den Zauber zurück." }
       },
       "cast": { "manaCost": 75, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.25, "slot": "root" }, "applies": "fly-flight" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.5, "slot": "root" }, "applies": "fly-flight" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Green_Vitriol_Dust": 5, "Material_T6_Aquamarine_Dust": 3 } },
       "eternal": {

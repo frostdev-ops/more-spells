@@ -182,8 +182,7 @@
       },
       "kind": "buff", "seconds": 6, "invisible": true,
       "onApply": [ { "run": "more-spells.GreaterInvisibilityOn" } ],
-      "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ],
-      "vfx": { "name": "kit-aura-veil", "tint": "#dfe4ff", "offset": [0, 1, 0] }
+      "onExpire": [ { "run": "more-spells.GreaterInvisibilityOff" } ]
     },
     // Eternal Greater Invisibility: as long as the veil (6 s from the cast, also if the veil is taken off early), a sure critical hit that the
     // first hit of any kind takes. It runs independently of the veil itself.
@@ -265,8 +264,7 @@
         "de": { "name": "Schutzkreis", "description": "Der Schutz des Kreises fängt die nächsten 80 Schaden ab, die du erleidest, auch von Explosionen. Er erneuert sich alle 2 Sekunden, solange du im Kreis stehst." }
       },
       "kind": "buff", "seconds": 2.5, "refreshes": false,
-      "absorbs": { "color": "#ffd98aff", "amount": 80 },
-      "vfx": { "name": "kit-shell-ward", "tint": "#ffd27a", "offset": [0, 1, 0] }
+      "absorbs": { "color": "#ffd98aff", "amount": 80 }
     },
 
     // Eternal Lesser Restoration: five seconds of 90% resistance to those three. Resistance, not immunity: 10% still gets through.
@@ -292,7 +290,8 @@
       },
       "cast": { "manaCost": 24, "vfx": { "name": "kit-cast-rune", "tint": "#a58bff" } },
       "delivery": { "type": "self",
-        "effects": [ { "applies": "mage-armor-ward" } ] },
+        "effects": [ { "applies": "mage-armor-ward" } ],
+        "vfx": { "name": "kit-sigil", "tint": "#a58bff", "size": 0.45, "parameters": { "speed": 2, "brightness": 0.7 } } },
       "level": 8,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 6, "Material_T1_Bonemeal": 3, "Material_T1_Salt": 2 } },
@@ -318,7 +317,7 @@
         "fr": { "name": "Protection élémentaire", "description": "Pendant six secondes, vous subissez moitié moins de dégâts de feu, de glace, de foudre et de poison." },
         "de": { "name": "Elementarschutz", "description": "Sechs Sekunden lang erleidest du nur den halben Schaden durch Feuer, Eis, Blitz und Gift." }
       },
-      "cast": { "manaCost": 30, "vfx": { "name": "kit-cast-rune", "tint": "#7df0b4" } },
+      "cast": { "manaCost": 30, "vfx": { "name": "kit-cast-rune", "tint": "#dfe4ff" } },
       "delivery": { "type": "self",
         "effects": [ { "applies": "elemental-ward-resist" } ] },
       "level": 13,
@@ -347,9 +346,10 @@
         "fr": { "name": "Restauration partielle", "description": "Tous les membres de votre camp à moins de 8 m, vous compris, sont purifiés du poison, des brûlures, du gel et des saignements." },
         "de": { "name": "Schwache Genesung", "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt." }
       },
-      "cast": { "manaCost": 35, "vfx": { "name": "kit-cast-dew", "tint": "#7df0b4" } },
-      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#7df0b4", "size": 0.5 },
+      "cast": { "manaCost": 35, "vfx": { "name": "kit-cast-dawn", "tint": "#7df0b4", "size": 0.7 } },
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "mending-wave", "size": 0.53333, "tint": "#79f8ff", "offset": [0, 0.09, 0] },
         "effects": [ {
+          "vfx": { "name": "kit-aura-veil", "tint": "#9a5cff", "size": 1.45, "parameters": { "speed": 1.3 }, "seconds": 0.4, "slot": "chest" },
           "cleanses": [ "poison", "fire", "frost", "bleed" ] } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -378,7 +378,7 @@
       },
       "cast": { "manaCost": 115, "vfx": { "name": "kit-cast-veil", "tint": "#dfe4ff" } },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "kit-volume-gas", "tint": "#dfe4ff", "size": 0.3, "parameters": { "brightness": 0.6 }, "slot": "chest" }, "applies": "greater-invisibility-veil" } ] },
+        "effects": [ { "applies": "greater-invisibility-veil" } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 1, "Material_T6_Aquamarine_Dust": 2, "Material_T6_Green_Vitriol_Dust": 1 } },
@@ -407,7 +407,7 @@
       "cast": { "manaCost": 145, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": { "type": "self",
         "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ],
-        "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 0.6 } },
+        "vfx": { "name": "kit-column-light", "tint": "#ffd27a", "size": 0.9, "parameters": { "speed": 1.1, "brightness": 0.6 } } },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 3, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 10 } },
@@ -423,7 +423,7 @@
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.spirit-guardians": 20, "Material_T5_Amethyst": 15, "Material_T5_Obsidian": 10 } }
       },
-      "onCast": [ { "vfx": { "name": "kit-column-light", "tint": "#ffd27a", "size": 0.5 } } ]
+      "onCast": [ { "vfx": { "name": "kit-wave-light", "tint": "#ffd27a", "size": 0.85, "parameters": { "brightness": 0.6 } } } ]
     },
 
     // T5 (0.3.0, "the bigger shield", asked for by sailia; the owner chose a circle that shields, not a dome that stops projectiles): an 8 m
@@ -439,7 +439,7 @@
       },
       "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "kit-cast-rune", "tint": "#ffd27a" } },
       "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
-        "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "loop": true, "seconds": 3.9 },
+        "vfx": { "name": "kit-sigil", "tint": "#ffd27a", "size": 3.05, "parameters": { "speed": 0.21, "brightness": 0.5 }, "loop": true, "seconds": 3.9 },
         "effects": [ { "applies": "warding-circle-ward" } ] },
       "level": 31,
       "recipe": { "station": "0xc86873f9", "makes": 20,

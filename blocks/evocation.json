@@ -150,7 +150,7 @@
             { "damage": { "fire": 35, "flat": true }, "flinch": "none" }
           ] } }
       ],
-      "vfx": { "name": "kit-aura-flame", "tint": "#ffd27a", "offset": [0, 1, 0] }
+      "vfx": { "name": "kit-aura-motes", "tint": "#ffd27a", "offset": [0, 1, 0] }
     },
     // Eternal Sunburst's Healing Light (code 14, cast by src/Impacts/SupportSpells.cs with the Eternal): the same 15 s, and each second every
     // enemy within the sunlight's 8 m heals its caster 3 health.
@@ -180,7 +180,7 @@
       "seconds": 2.5,
       "modifies": { "resist-physical": -0.15, "resist-magical": -0.15 },
       // a light wisp on each marked foe, in faerie pink-violet: it lights them up where they stand
-      "vfx": { "name": "kit-mark", "tint": "#ff8fd8", "offset": [0, 1, 0] }
+      "vfx": { "name": "kit-aura-motes", "tint": "#ff8fd8", "size": 1.2, "offset": [0, 1, 0] }
     },
 
     // Prismatic Spray, one status per element (fire and ice use the game's Burning and frost slow).
@@ -294,10 +294,10 @@
       "cast": { "manaCost": 40, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
-        "vfx": { "name": "kit-bolt-frost", "tint": "#8fd9ff", "size": 0.6 },
+        "vfx": { "name": "kit-bolt-frost", "tint": "#8fd9ff", "size": 0.9 },
         "onHit": [
           {
-            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 0.75, "slot": "chest" },
+            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.25, "slot": "chest" },
             "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
           }
         ],
@@ -330,14 +330,14 @@
         "de": { "name": "Donnerschlag", "description": "Ein scharfes Donnerkrachen um dich herum. Es trifft alles in der Nähe und stößt es ein wenig zurück." }
       },
       "level": 12,
-      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
+      "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff", "size": 0.8, "parameters": { "brightness": 0.6 } } },
       "onCast": [
-        { "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.4 } }
+        { "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.3, "parameters": { "speed": 1.4 } } }
       ],
       "delivery": {
         "type": "around", "radius": 3,
-        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ],
-        "vfx": { "name": "kit-blast-thunder", "tint": "#b9b2ff" }
+        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light", "vfx": { "name": "kit-hit-grit", "tint": "#b9b2ff", "size": 0.5, "slot": "chest" } } ],
+        "vfx": { "name": "kit-blast-thunder", "tint": "#4c4a66", "size": 0.5 }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -366,12 +366,12 @@
       },
       "level": 13,
       // A flash in the hand, a bank of flames along the aim (the delivery turns with it in 32.37), then coals at contact.
-      "cast": { "manaCost": 54, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e" } },
+      "cast": { "manaCost": 54, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.2 } },
       "delivery": {
-        "type": "cone", "range": 6, "angle": 60, "vfx": { "name": "kit-cone-flame", "tint": "#ff7a2e" },
+        "type": "cone", "range": 6, "angle": 60, 
         "effects": [
           { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
-            "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "slot": "chest" } }
+            "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 0.8, "slot": "chest" } }
         ]
       },
       "recipe": {
@@ -400,15 +400,14 @@
         "de": { "name": "Donnerwoge", "description": "Eine Donnerwoge rollt von dir aus und schleudert alles in deiner Nähe zurück." }
       },
       "level": 14,
-      "cast": { "manaCost": 65, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
+      "cast": { "manaCost": 65, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff", "size": 1.2, "parameters": { "brightness": 0.7 } } },
       "onCast": [
-        { "vfx": { "name": "kit-blast-thunder", "tint": "#b9b2ff", "size": 0.7 } },
-        { "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.5 } }
+        { "vfx": { "name": "kit-blast-thunder", "tint": "#5a5878", "size": 0.75 } }
       ],
       "delivery": {
         "type": "around", "radius": 5,
-        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium" } ],
-        "vfx": { "name": "kit-cone-breath", "tint": "#b9b2ff" }
+        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium", "vfx": { "name": "kit-hit-grit", "tint": "#b9b2ff", "size": 0.6, "slot": "chest" } } ],
+        "vfx": { "name": "kit-wave-dust", "tint": "#b9b2ff", "size": 0.5, "parameters": { "speed": 1.2 } }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -524,8 +523,8 @@
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
-        "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.4, "loop": true, "seconds": 6.9 },
-        "effects": [ { "applies": "faerie-fire-glow" } ]
+        "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.7, "parameters": { "speed": 0.45, "brightness": 2, "count": 0.2 }, "loop": true, "seconds": 6.9 },
+        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -555,10 +554,10 @@
         "de": { "name": "Zersplittern", "description": "Ein ohrenbetäubender Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln." }
       },
       "level": 16,
-      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff" } },
+      "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "kit-cast-gale", "tint": "#b9b2ff", "size": 0.9 } },
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
-        "vfx": { "name": "kit-volume-void", "tint": "#b9b2ff", "size": 0.35, "seconds": 3.6 },
+        "vfx": { "name": "kit-volume-void", "tint": "#b9b2ff", "size": 0.3, "parameters": { "speed": 9 }, "seconds": 3.6 },
         "effects": [ { "damage": { "lightning": 80 }, "knockback": "small", "flinch": "heavy" } ]
       },
       "recipe": {
@@ -587,12 +586,12 @@
         "de": { "name": "Blitz", "description": "Ein Blitz entlang einer Linie. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen." }
       },
       "level": 22,
-      "cast": { "manaCost": 108, "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff", "size": 1.3 } },
+      "cast": { "manaCost": 108, "vfx": { "name": "cast-sparks", "tint": "#8ab8ff" } },
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
-        "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff" },
-        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.7, "slot": "chest" } } ],
-        "onImpact": [ { "run": "more-spells.LightningTrace" } ]
+        "vfx": "game:Projectile_Player_Wand_Lightning_Heavy_Piercing",
+        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "impact-voltage", "slot": "chest" } } ],
+        "onImpact": [ { "run": "more-spells.LightningTrace", "vfx": "game:Explosion_Player_SpecialAbility_Wand_Implosion_Lightning" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -625,11 +624,11 @@
         "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
-      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.3 } },
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
-        "vfx": { "name": "kit-blast-frost", "tint": "#8fd9ff", "size": 1.3 },
-        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
+        "vfx": "field-hail",
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
         "effects": [
           {
             "damage": { "ice": 18, "flat": true }, "flinch": "none",
@@ -710,24 +709,24 @@
       // a burst of every colour in the hand, the fan of colours laid 7 m out along the aim across the cone's width there (vfxAhead, 32.37;
       // blocks/looks.json), and on each foe the burst of the element it drew. The game's light flash in the hand alone showed next to
       // nothing.
-      "cast": { "manaCost": 185, "vfx": { "name": "kit-cast-rune", "tint": "#dfe4ff" } },
+      "cast": { "manaCost": 185, "vfx": "prismatic-flare" },
       "delivery": {
         "type": "cone", "range": 15, "angle": 70,
-        
+        "vfx": "prismatic-fan", "vfxAhead": 7,
         "effects": [
           {
             "run": "more-spells.PrismaticRoll",
             "damage": { "fire": 160 }, "flinch": "medium",
             "then": [
               { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
-                "vfx": { "name": "kit-hit-star", "tint": "#ff7a2e", "slot": "chest" } },
+                "vfx": "game:Explosion_Player_Spell_Fireball_1" },
               { "run": "more-spells.PrismaticIsIce", "applies": { "status": "0x5f5d2f5c", "seconds": 5 },
-                "vfx": { "name": "kit-hit-star", "tint": "#8fd9ff", "slot": "chest" } },
-              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": { "name": "kit-hit-star", "tint": "#8ab8ff", "slot": "chest" } },
+                "vfx": "game:Explosion_Player_Spell_IceBolt_1" },
+              { "run": "more-spells.PrismaticIsLightning", "applies": "prismatic-spray-shock", "vfx": "game:VFX_Trap_Electro_Impact" },
               { "run": "more-spells.PrismaticIsPoison", "applies": { "status": "prismatic-spray-venom" },
-                "vfx": { "name": "kit-hit-star", "tint": "#a9e34b", "slot": "chest" } },  // the spider ant's acid splash
+                "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80" },  // the spider ant's acid splash
               { "run": "more-spells.PrismaticIsShroud", "applies": { "status": "prismatic-spray-withering" },
-                "vfx": { "name": "kit-hit-star", "tint": "#9a5cff", "slot": "chest" } }
+                "vfx": "game:VFX_Player_Projectile_Wand_Heavy_Piercing_Impact_Fog" }
             ]
           }
         ]
@@ -761,7 +760,7 @@
         "de": { "name": "Sonnenexplosion", "description": "15 Sekunden lang strömt sengendes Sonnenlicht aus dir: Jeder Gegner im Umkreis von 8 Metern brennt und erleidet 35 Feuerschaden pro Sekunde. Der erste Lichtblitz betäubt sie für einen Moment." }
       },
       "level": 46,
-      "cast": { "manaCost": 245, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
+      "cast": { "manaCost": 245, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a", "size": 1.4, "parameters": { "speed": 0.7 } } },
       "delivery": {
         "type": "self",
         "effects": [
@@ -770,7 +769,7 @@
               { "applies": "sunburst-stun" }
             ] } }
         ],
-        "vfx": { "name": "kit-column-light", "tint": "#ffd27a" }
+        "vfx": { "name": "kit-wave-light", "tint": "#ffd27a", "size": 0.8, "parameters": { "brightness": 0.6 } }
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
