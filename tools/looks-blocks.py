@@ -590,14 +590,13 @@ def dress(r, spell, statuses):
             for p in [p for p in r.left["fly"] if set(p) & set(MOVED) <= {"up"}][:1]:
                 d["vfx"] = r.ref(p, offset=[0, number(p.get("up", BALL_HEIGHT)), 0])
                 r.left["fly"].remove(p)
-        for p in r.take("place", many=not moving or "vfx" in d):
+        # Kiln plays a moving zone's block look anew, a second long, at every hit: a looping one would pulse, so the show holds and moves it
+        for p in r.take("place", lambda p: not moving or r.span(p) is not None, many=not moving or "vfx" in d):
             if "vfx" not in d:
                 timing = place_timing(r, p, d)
                 if timing.get("loop"):
                     looped.append((p["piece"], r.span(p), d.get("seconds", 0), timing["seconds"]))
                 d["vfx"] = r.ref(p, **timing)
-                if moving and r.span(p) is None:        # a ball rolls over the ground, not through it
-                    d["vfx"]["offset"] = [0, BALL_HEIGHT, 0]
                 if d.get("shape") == "line" and p["piece"] == "volume-flame":       # a wall 5.2 m wide at size 1: copies that far apart
                     d["vfxSpacing"] = number(round(5 * p.get("size", 1), 2))
             else:

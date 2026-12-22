@@ -2005,6 +2005,22 @@
     }
   },
   "statuses": {
+    "spirit-guardians-aura": {
+      "name": "Spirit Guardians", "description": "Spirits circle you, wounding and slowing every enemy within 6.5 m and warding your side there.",
+      "texts": {
+        "fr": { "name": "Esprits gardiens", "description": "Des esprits tournent autour de vous, blessant et ralentissant chaque ennemi à moins de 6,5 m et protégeant votre camp qui s'y trouve." },
+        "de": { "name": "Schutzgeister", "description": "Geister kreisen um dich, verletzen und verlangsamen jeden Gegner im Umkreis von 6,5 m und schützen deine Seite dort." }
+      },
+      "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
+      "onTick": [
+        { "area": { "radius": 6.5, "affects": "enemies", "effects": [
+          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
+            "vfx": { "name": "spirit-verdict", "slot": "chest" },
+            "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
+        ] } },
+        { "area": { "radius": 6.5, "affects": "friends", "effects": [ { "applies": "spirit-guardians-ward" } ] } }
+      ]
+    },
     "web-stuck": {
       "name": "Stuck in a Web", "description": "Sticky strands hold it. It moves 70% slower.",
       "texts": {
@@ -2076,15 +2092,6 @@
         "onAbsorb": [ { "run": "more-spells.AgathysSound", "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
           "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }
-    },
-    "cloudkill-choked": {
-      "name": "Choking Gas", "description": "Poison gas fills the lungs: it moves 35% slower.",
-      "texts": {
-        "fr": { "name": "Gaz suffocant", "description": "Le gaz toxique emplit les poumons : il se déplace 35 % plus lentement." },
-        "de": { "name": "Würgendes Gas", "description": "Giftgas füllt die Lungen: Es bewegt sich um 35 % langsamer." }
-      },
-      "kind": "debuff", "seconds": 1.5, "look": "poison",
-      "modifies": { "move-speed": -0.35 }
     },
     "shocking-darts-shocked": {
       "name": "Shocked",
@@ -2194,17 +2201,6 @@
       "seconds": 10, "tickEvery": 1, "look": "fire",
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ]
     },
-    "void-hunger-drag": {
-      "name": "Void Hunger",
-      "description": "Held by the dark: moves slower.",
-      "texts": {
-        "fr": { "name": "Faim du néant", "description": "Retenu par les ténèbres : se déplace plus lentement." },
-        "de": { "name": "Hunger der Leere", "description": "Von der Finsternis gehalten: bewegt sich langsamer." }
-      },
-      "kind": "debuff",
-      "seconds": 2, "look": "frost",
-      "modifies": { "move-speed": -0.4 }
-    },
     "hold-person-held": {
       "name": "Held", "description": "Bound in crimson crystal: it can't move, and a creature can't act.",
       "texts": {
@@ -2215,15 +2211,6 @@
       "vfx": { "name": "hold-shimmer", "offset": [0, 0.06, 0] },
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
       "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
-    },
-    "slow-slowed": {
-      "name": "Slowed", "description": "Its feet drag. It moves 50% slower.",
-      "texts": {
-        "fr": { "name": "Ralenti", "description": "Ses pieds traînent. Il se déplace 50 % plus lentement." },
-        "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
-      },
-      "kind": "debuff", "seconds": 15,
-      "modifies": { "move-speed": -0.5 }
     }
   }
 }

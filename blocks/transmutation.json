@@ -134,7 +134,6 @@
         "de": { "name": "Gebannt", "description": "In purpurnem Kristall gefangen: Es kann sich nicht bewegen, und eine Kreatur kann nicht handeln." }
       },
       "kind": "debuff", "seconds": 4, "controls": "stun", "icon": "buff_a031530b",
-      "vfx": { "name": "kit-shell-bands", "tint": "#f2476a", "offset": [0, 1, 0] },
       "onApply": [ { "run": "more-spells.HoldPersonOn" } ],
       "onExpire": [ { "run": "more-spells.HoldPersonOff", "vfx": { "name": "hold-shatter", "offset": [0, 1.1, 0] } } ]
     },
@@ -146,8 +145,7 @@
         "de": { "name": "Verlangsamt", "description": "Seine Füße schleifen. Es bewegt sich um 50 % langsamer." }
       },
       "kind": "debuff", "seconds": 15,
-      "modifies": { "move-speed": -0.5 },
-      "vfx": { "name": "kit-shell-bands", "tint": "#a58bff", "offset": [0, 1, 0] }
+      "modifies": { "move-speed": -0.5 }
     },
     // Longstrider: 10 minutes of a longer stride.
     "longstrider-stride": {
@@ -271,11 +269,11 @@
         "fr": { "name": "Bourrasque", "description": "Une puissante bourrasque souffle sur 12 mètres devant vous et repousse les ennemis. Elle n'inflige aucun dégât." },
         "de": { "name": "Windstoß", "description": "Ein starker Windstoß bläst 12 Meter vor dir hinaus und stößt Gegner zurück. Er verursacht keinen Schaden." }
       },
-      "cast": { "manaCost": 16, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
+      "cast": { "manaCost": 16, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec", "size": 1.5, "parameters": { "count": 0.45 } } },
       "delivery": { "type": "cone", "range": 12, "angle": 70,
-        "vfx": { "name": "kit-cone-breath", "tint": "#d6f2ec", "size": 1.3 },
+        
         "effects": [ { "knockback": "veryBig", "flinch": "heavy",
-          "vfx": { "name": "kit-hit-grit", "tint": "#d6f2ec", "size": 0.8, "slot": "chest" } } ] },
+          "vfx": { "name": "kit-hit-grit", "tint": "#d6f2ec", "size": 0.8, "parameters": { "count": 0.6 }, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Feather": 4, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T1_Resin": 5 } },
       "eternal": {
@@ -300,9 +298,9 @@
         "fr": { "name": "Immobilisation de personne", "description": "Un trait qui immobilise ce qu'il frappe pendant 4 secondes : une créature reste là sans rien faire, un joueur ne peut plus bouger." },
         "de": { "name": "Personenbann", "description": "Ein Bolzen, der alles, was er trifft, 4 Sekunden lang festhält: Eine Kreatur steht da und tut nichts, ein Spieler kann sich nicht bewegen." }
       },
-      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-rune", "tint": "#f2476a" } },
-      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": { "name": "kit-bolt-star", "tint": "#f2476a" },
-        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 }, "vfx": { "name": "kit-hit-star", "tint": "#f2476a", "slot": "chest" } } ] },
+      "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-rune", "tint": "#cfe0ff" } },
+      "delivery": { "type": "projectile", "speed": 40, "gravity": 0, "range": 30, "vfx": { "name": "kit-bolt-star", "tint": "#cfe0ff" },
+        "onHit": [ { "applies": { "status": "hold-person-held", "seconds": 4 }, "vfx": { "name": "kit-hit-star", "tint": "#cfe0ff", "size": 1.2, "slot": "chest" } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Nitrate": 3, "Material_T4_FellMist": 2 } },
       "eternal": {
@@ -329,9 +327,9 @@
         "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "kit-cast-rune", "tint": "#a58bff" } },
-      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-sigil", "tint": "#a58bff", "size": 1.2 } } ],
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
-        "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
+        "vfx": { "name": "kit-volume-lull", "tint": "#a58bff", "seconds": 3.7 },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 6, "Material_T4_Nitrate": 4 } },
@@ -358,7 +356,7 @@
         "de": { "name": "Großer Schritt", "description": "Dein Schritt wird länger. Du bewegst dich 10 Minuten lang um 15 % schneller." }
       },
       "cast": { "manaCost": 12, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.35, "parameters": { "speed": 1.2 }, "slot": "root" }, "applies": "longstrider-stride" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-wave-dust", "tint": "#d6f2ec", "size": 0.55, "parameters": { "speed": 1.1, "count": 0.8 }, "slot": "root" }, "applies": "longstrider-stride" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 5, "Material_T1_Resin": 3 } },
       "eternal": {
@@ -385,7 +383,7 @@
       },
       "cast": { "manaCost": 12, "vfx": { "name": "kit-cast-gale", "tint": "#d6f2ec" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends",
-        "effects": [ { "vfx": { "name": "field-feathers", "offset": [0, 1.28, 0] }, "applies": "feather-fall-ward" } ] },
+        "effects": [ { "applies": "feather-fall-ward" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Salt": 4, "Material_T1_Bonemeal": 2, "Material_T1_Resin": 2 } },
       "eternal": {
@@ -411,7 +409,7 @@
         "de": { "name": "Hast", "description": "Du bewegst dich, schlägst und schießt 30 Sekunden lang um 30 % schneller. Endet der Zauber, bist du erschöpft und bewegst dich 5 Sekunden lang um 30 % langsamer." }
       },
       "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-gale", "tint": "#ffd9a0" } },
-      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-hit-star", "tint": "#ffd9a0", "size": 0.8, "slot": "chest" }, "applies": "haste-quickened" } ] },
+      "delivery": { "type": "self", "effects": [ { "vfx": { "name": "kit-blast-thunder", "tint": "#ffd9a0", "size": 0.36, "slot": "root" }, "applies": "haste-quickened" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T4_Lapislazuli": 5, "Material_T4_Sulfur": 3, "Material_T4_Nitrate": 2 } },
       "eternal": {

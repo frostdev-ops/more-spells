@@ -233,7 +233,7 @@
       "kind": "debuff",
       "seconds": 10,
       "modifies": { "resist-lightning": -0.25 },
-      "vfx": { "name": "kit-aura-drip", "tint": "#6fc3ff", "offset": [0, 1, 0] }
+      "vfx": { "name": "kit-aura-drip", "tint": "#6fc3ff", "size": 1.2, "offset": [0, 1, 0] }
     },
     // Eternal Drenching Orb's Deep Soak: 15% more on top of Soaked, 40% in all, for the same 10 s.
     "drenching-orb-drenched": {
@@ -294,7 +294,7 @@
       "cast": { "manaCost": 40, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff" } },
       "delivery": {
         "type": "projectile", "speed": 55, "gravity": 0.01, "range": 45,
-        "vfx": { "name": "kit-bolt-shard", "tint": "#8fd9ff", "size": 0.75 },
+        "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 0.75 },
         "onHit": [
           {
             "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.25, "slot": "chest" },
@@ -432,7 +432,7 @@
       "cast": { "manaCost": 58, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.25 } },
       "delivery": {
         "type": "projectile", "speed": 38, "gravity": 0.05, "range": 40,
-        "vfx": { "name": "kit-bolt-shard", "tint": "#8fd9ff", "size": 1.7 },
+        "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 1.4 },
         "onImpact": [
           {
             "area": {
@@ -477,12 +477,12 @@
         "de": { "name": "Durchnässende Kugel", "description": "Eine Wasserkugel, die beim Aufschlag platzt. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten." }
       },
       "level": 13,
-      "cast": { "manaCost": 50, "vfx": { "name": "kit-cast-dew", "tint": "#6fc3ff" } },
+      "cast": { "manaCost": 50, "vfx": { "name": "kit-cast-dew", "tint": "#6fc3ff", "size": 1.6 } },
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
-        "vfx": { "name": "kit-bolt-drop", "tint": "#6fc3ff", "size": 2.4 },
+        "vfx": { "name": "kit-bolt-wave", "tint": "#6fc3ff", "size": 2.8 },
         "onImpact": [
-          { "area": { "radius": 4, "affects": "enemies", "vfx": { "name": "kit-hit-splash", "tint": "#6fc3ff", "size": 2.2 },
+          { "area": { "radius": 4, "affects": "enemies", "vfx": { "name": "kit-hit-splash", "tint": "#6fc3ff", "size": 3.6 },
               "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
           { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
         ]
@@ -519,7 +519,7 @@
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
         "vfx": { "name": "kit-ground-bloom", "tint": "#ff8fd8", "size": 1.7, "parameters": { "speed": 0.45, "brightness": 2, "count": 0.2 }, "loop": true, "seconds": 9.9 },
-        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "impact-faerie-mark", "slot": "chest" } } ]
+        "effects": [ { "applies": "faerie-fire-glow", "vfx": { "name": "kit-aura-motes", "tint": "#ff8fd8", "size": 1.4, "parameters": { "speed": 1.4, "count": 1.5 }, "seconds": 0.5, "slot": "chest" } } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -625,11 +625,12 @@
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": { "name": "kit-blast-frost", "tint": "#8fd9ff", "size": 1.3 },
-        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light", "vfx": { "name": "impact-rime", "size": 0.72, "slot": "chest" } } ],
+        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
         "effects": [
           {
             "damage": { "ice": 18, "flat": true }, "flinch": "none",
-            "applies": { "status": "0x5f5d2f5c", "seconds": 2 }
+            "applies": { "status": "0x5f5d2f5c", "seconds": 2 },
+            "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 0.7, "parameters": { "count": 0.5 }, "slot": "chest" }
           }
         ]
       },

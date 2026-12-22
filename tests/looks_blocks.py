@@ -264,6 +264,19 @@ class LooksBlocks(unittest.TestCase):
         for name in names:
             self.assertEqual((mod.root / "blocks" / name).read_bytes(), (theirs.root / "blocks" / name).read_bytes(), name)
 
+    def test_a_moving_zone_carries_no_looping_look_in_its_block(self):
+        """Kiln replays a moving zone's block look at every hit, so a looping one would pulse; the show holds it and moves it."""
+        mod, pieces = Copy(self), looks.kit()
+        shows = json.loads((mod.root / "looks/show.json").read_text())["spells"]
+        moving = {n: z for n, (_, text) in mod.blocks("spells").items() if "moves" in (z := plain(text).get("delivery") or {})}
+        self.assertIn("cloudkill", moving)
+        for name, zone in moving.items():
+            look = zone.get("vfx")
+            if isinstance(look, dict) and look.get("name", "").startswith("kit-"):
+                self.assertIsNotNone(tool.span(pieces[look["name"][4:]]), name)
+        self.assertNotIn("vfx", moving["cloudkill"])
+        self.assertEqual([p["piece"] for p in shows["cloudkill"]["place"] if "moves" in p], ["volume-creep", "volume-front"])
+
     def test_a_piece_slowed_by_speed_lasts_longer_and_is_not_laid_on_itself(self):
         """The kit's spawn hook divides a particle's life by "speed", so a slowed piece may fill its zone by itself."""
         for shader in tool.STRETCHED:

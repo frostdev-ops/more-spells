@@ -122,8 +122,7 @@
         "de": { "name": "Würgendes Gas", "description": "Giftgas füllt die Lungen: Es bewegt sich um 35 % langsamer." }
       },
       "kind": "debuff", "seconds": 1.5, "look": "poison",
-      "modifies": { "move-speed": -0.35 },
-      "vfx": { "name": "kit-aura-drip", "tint": "#a9e34b", "offset": [0, 1, 0] }
+      "modifies": { "move-speed": -0.35 }
     },
     // Eternal Cloudkill's signature perk: what an enemy that hits you is left with.
     "cloudkill-miasma-poison": {
@@ -249,12 +248,11 @@
         "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
         "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
-      "cast": { "manaCost": 150, "animation": "lob", "releaseAt": 0.65, "vfx": { "name": "kit-cast-veil", "tint": "#a9e34b" } },
+      "cast": { "manaCost": 150, "animation": "lob", "releaseAt": 0.65, "vfx": { "name": "kit-cast-veil", "tint": "#b2bd84" } },
       "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
         "moves": { "speed": 0.8, "toward": "forward" },
-        "vfx": { "name": "kit-volume-gas", "tint": "#a9e34b", "size": 1.6, "parameters": { "brightness": 0.7 }, "seconds": 2 },
         "effects": [ { "damage": { "poison": 18, "flat": true, "maxHealthShare": { "poison": 0.015 }, "maxHealthCap": 12, "boss": { "maxHealthCap": 5 } },
           "flinch": "none", "applies": { "status": "cloudkill-choked", "seconds": 1.5 } } ]
       },
@@ -290,7 +288,7 @@
         "type": "summon", "template": "Enemy_Wildbeast_wolf_earlygame", "count": 2, "ahead": 3, "seconds": 60, "side": "playerAlly",
         "max": 2, "onMax": "replaceOldest",
         // The summon effect starts at the first wolf, 0.75 m to the left of the pair.
-        "vfx": { "name": "kit-volume-gas", "tint": "#dfe4ff", "size": 0.5 }
+        "vfx": { "name": "kit-volume-mist", "tint": "#cfe0c8" }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T5_ChitinPowder": 1, "Material_T3_ShroudAdhesive": 1 } },
@@ -307,7 +305,7 @@
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.conjure-animals": 20, "Material_T7_Moonstone": 3, "Material_T7_Diamond_Dust": 3, "Material_T7_Celesthium_Bar": 2 } }
       },
-      "onCast": [ { "vfx": { "name": "kit-volume-gas", "tint": "#dfe4ff", "size": 0.5, "offset": [0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "offset": [-0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "offset": [0.75, 0, 3] } } ]
+      "onCast": [ { "vfx": { "name": "kit-volume-mist", "tint": "#cfe0c8", "offset": [0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.7, "offset": [-0.75, 0, 3] } }, { "vfx": { "name": "kit-hit-grit", "tint": "#cda56e", "size": 0.7, "offset": [0.75, 0, 3] } } ]
     },
 
     // T6, [Blade Barrier]. A ring of whirling swords around the caster goes with them for 15 s: 12 cut every half second to each enemy in it.
@@ -326,7 +324,8 @@
       "cast": { "manaCost": 150, "vfx": { "name": "kit-cast-rune", "tint": "#cfe0ff" } },
       "delivery": {
         "type": "zone", "shape": "ring", "radius": 2.4, "inner": 1.1, "followsCaster": true, "seconds": 15, "tickEvery": 0.5,
-        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "kit-slash", "tint": "#cfe0ff", "size": 0.9, "parameters": { "brightness": 0.5 }, "slot": "chest" } }, { "vfx": { "name": "kit-hit-star", "tint": "#ffd27a", "size": 0.7, "slot": "chest" } } ]
+        "effects": [ { "damage": { "cut": 12, "flat": true }, "flinch": "veryLight", "vfx": { "name": "kit-slash", "tint": "#cfe0ff", "size": 0.9, "parameters": { "brightness": 0.5 }, "slot": "chest" } }, { "vfx": { "name": "kit-hit-star", "tint": "#cfe0ff", "size": 0.5, "parameters": { "brightness": 0.6 }, "slot": "chest" } } ],
+        "vfx": { "name": "kit-wave-dust", "tint": "#cfe0ff", "size": 0.8, "parameters": { "count": 0.7 } }
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T6_Gold_Bar": 2, "Material_T6_Green_Vitriol_Dust": 2, "Material_T6_Aquamarine_Dust": 1 } },

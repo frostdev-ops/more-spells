@@ -211,9 +211,7 @@
       "kind": "buff", "seconds": 30, "tickEvery": 1, "refreshes": true,
       "onTick": [
         { "area": { "radius": 6.5, "affects": "enemies", "effects": [
-          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow",
-            "vfx": { "name": "spirit-verdict", "slot": "chest" },
-            "then": [ { "vfx": { "name": "spirit-fetter", "slot": "feet" } } ] }
+          { "run": "more-spells.SpiritSound", "damage": { "shroud": 10, "flat": true }, "flinch": "none", "applies": "spirit-guardians-slow" }
         ] } },
         { "area": { "radius": 6.5, "affects": "friends", "effects": [ { "applies": "spirit-guardians-ward" } ] } }
       ]
@@ -347,9 +345,8 @@
         "de": { "name": "Schwache Genesung", "description": "Alle auf deiner Seite im Umkreis von 8 m, du eingeschlossen, werden von Gift, Verbrennung, Frost und Blutung gereinigt." }
       },
       "cast": { "manaCost": 35, "vfx": { "name": "kit-cast-dawn", "tint": "#7df0b4", "size": 0.7 } },
-      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "mending-wave", "size": 0.53333, "tint": "#79f8ff", "offset": [0, 0.09, 0] },
+      "delivery": { "type": "around", "radius": 8, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#7df0b4", "size": 0.85, "parameters": { "speed": 1.5, "brightness": 0.35 } },
         "effects": [ {
-          "vfx": { "name": "kit-aura-veil", "tint": "#9a5cff", "size": 1.45, "parameters": { "speed": 1.3 }, "seconds": 0.4, "slot": "chest" },
           "cleanses": [ "poison", "fire", "frost", "bleed" ] } ] },
       "level": 16,
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -407,7 +404,7 @@
       },
       "cast": { "manaCost": 145, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": { "type": "self",
-        "effects": [ { "vfx": { "name": "spirit-arrival", "slot": "feet" }, "applies": "spirit-guardians-aura" } ],
+        "effects": [ { "applies": "spirit-guardians-aura" } ],
         "vfx": { "name": "kit-column-light", "tint": "#ffd27a", "size": 0.9, "parameters": { "speed": 1.1, "brightness": 0.6 } } },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,

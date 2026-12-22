@@ -41,7 +41,7 @@
       "kind": "debuff",
       "seconds": 10, "tickEvery": 1, "look": "fire",
       "onTick": [ { "damage": { "fire": 8, "flat": true }, "flinch": "light" } ],
-      "vfx": { "name": "kit-aura-flame", "tint": "#ff4a26", "offset": [0, 1, 0] }
+      "vfx": { "name": "kit-aura-heat", "tint": "#ff7a2e", "size": 1.15, "offset": [0, 1, 0] }
     },
 
     // Void Hunger's eternal (Feast): the perk puts this on the caster at a kill, and its start gives the mana. A kill while it lasts only
@@ -68,8 +68,7 @@
       },
       "kind": "debuff",
       "seconds": 2, "look": "frost",
-      "modifies": { "move-speed": -0.4 },
-      "vfx": { "name": "kit-aura-veil", "tint": "#9a5cff", "offset": [0, 1, 0] }
+      "modifies": { "move-speed": -0.4 }
     }
   },
 
@@ -119,12 +118,12 @@
         "de": { "name": "Glühendes Metall", "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, jede Sekunde ein Feuertreffer, und in einem von vier Fällen wird das Metall zu heiß zum Halten: Der Gegner kann 4 Sekunden lang nicht angreifen." }
       },
       "level": 16,
-      "cast": { "manaCost": 68, "vfx": { "name": "kit-cast-ember", "tint": "#ff4a26" } },
+      "cast": { "manaCost": 68, "vfx": { "name": "kit-cast-ember", "tint": "#ff4a26", "size": 1.2 } },
       "delivery": {
-        "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": { "name": "kit-bolt-flame", "tint": "#ff4a26" },
+        "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": { "name": "kit-bolt-forge", "tint": "#ff4a26", "size": 1.3 },
         "onHit": [
           { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch",
-            "vfx": { "name": "kit-hit-spark", "tint": "#ff4a26", "slot": "chest" } },
+            "vfx": { "name": "kit-hit-forge", "tint": "#ff4a26", "size": 1.1, "slot": "chest" } },
           { "chance": 0.25, "applies": "heat-metal-disarmed", "vfx": { "name": "heat-metal-clatter", "slot": "rightHand" } }
         ]
       },
@@ -158,7 +157,6 @@
       "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
-        "vfx": { "name": "kit-volume-void", "tint": "#9a5cff", "size": 1.2, "loop": true, "seconds": 2.9 },
         "effects": [
           {
             "damage": { "ice": 10, "shroud": 14, "flat": true }, "flinch": "none",
