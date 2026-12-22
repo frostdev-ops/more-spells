@@ -263,6 +263,22 @@ class LooksBlocks(unittest.TestCase):
                     self.assertGreater(show["seconds"] * 1000, p.get("at", 0) + p["every"], f"{name}: {p['piece']} never comes again")
         self.assertIn("sunburst", found)
 
+    def test_hits_that_come_three_a_second_are_dim(self):
+        """More than three bright flashes a second are too many, and the game pays four darts a second: a light above 3 plays at half its brightness at most."""
+        recipes = json.loads((ROOT / "looks/recipes.json").read_text())["spells"]
+        kit, fast = looks.kit(), []
+        for name, film in looks.films().items():
+            if name not in recipes or (film.get("shots") or 1) < 2 or not 0 < film["every"] <= 0.34:
+                continue
+            fast.append(name)
+            for line in recipes[name].get("hit", []) + recipes[name].get("land", []):
+                piece, *numbers = line.split()
+                light = (kit[piece].get("light") or {}).get("brightness", 0)
+                dim = float(dict(n.split("=") for n in numbers).get("brightness", 1))
+                with self.subTest(spell=name, piece=piece):
+                    self.assertTrue(light <= 3 or dim <= 0.5, f"{name}: {line} lights up at {light} x {dim}, several times a second")
+        self.assertEqual(sorted(fast), ["fire-darts", "frost-darts", "magic-missile", "shocking-darts", "venom-darts"])
+
     def test_a_merged_change_is_refused_until_resync_takes_it_over(self):
         mod = Copy(self)
         path = mod.root / "blocks/evocation.json"
