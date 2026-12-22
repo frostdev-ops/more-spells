@@ -361,6 +361,31 @@ public sealed class OrbitalShowTests
         Answer(false, CameraReason.FrameFault, shown: true);
         hold.Step(10);
         Assert.Equal("set1 refused end9 ", log, "what may have shown is ended");
+
+        // a jump's rush takes the view from a kick (BlinkLooks.Begin)
+        hold = Hold();
+        Assert.True(hold.HandOver(0, out var free) && free.Value == 0, "nothing shows: the rush asks for a camera of its own");
+        hold.Shoot(Shot(1), 0);
+        hold.Shoot(Shot(2), 5);
+        Assert.False(hold.HandOver(10, out _), "the kick is on its way: a step later");
+        Answer(true);
+        Assert.True(hold.HandOver(20, out var kicked) && kicked == lease, "the rush gets the kick's camera");
+        Assert.True(log == "set1 " && !hold.Busy, "the shot that waited is dropped, and nothing blends back first");
+        hold.Release(30);
+        hold.Step(3000);
+        Assert.Equal("set1 ", log, "it never ends the camera it gave away");
+        hold.Shoot(Shot(3), 3010);
+        Answer(true);
+        hold.Step(3020);
+        Assert.True(hold.HandOver(6000, out var over) && over.Value == 0, "a kick that ran out leaves nothing to take");
+        hold.Shoot(Shot(4), 6010);
+        Answer(true);
+        hold.Step(6020);
+        hold.Release(6030);
+        Assert.False(hold.HandOver(6040, out _), "a view that blends back is waited for");
+        Answer(true);
+        Assert.True(hold.HandOver(6050, out var back) && back.Value == 0);
+        Assert.True(BlinkLooks.KickEnded(CameraReason.UnknownLease) && !BlinkLooks.KickEnded(CameraReason.Busy), "another mod's camera is not asked for again");
     }
 
     [KilnTest]

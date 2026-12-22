@@ -68,7 +68,7 @@ internal sealed class Stagecraft : IStage
         _camera = new CameraHold(Camera.SetLocal, Cut, Camera.End, SayCamera);
     }
 
-    private static Task<CameraResult> Cut(CameraLease lease, CameraOverride shot) => Capabilities.Is("camera.service")
+    internal static Task<CameraResult> Cut(CameraLease lease, CameraOverride shot) => Capabilities.Is("camera.service")
         ? Camera.Update(lease, shot, CameraUpdateTiming.Restart) : throw new InvalidOperationException("the camera service is off");
 
     public bool MovesCamera => _settings().CameraRush;
@@ -107,6 +107,9 @@ internal sealed class Stagecraft : IStage
     public bool Filming => _camera.Busy;
 
     public void Release() => _camera.Release(Environment.TickCount64);
+
+    /// <summary>A jump's rush (BlinkLooks) takes the view from what this shows: see <see cref="CameraHold.HandOver"/>.</summary>
+    internal bool HandOver(out CameraLease lease) => _camera.HandOver(Environment.TickCount64, out lease);
 
     /// <summary>The parts of <paramref name="shot"/> this game can do; null when nothing is left.</summary>
     internal static CameraOverride? Fit(CameraOverride shot, Func<string, bool> has)

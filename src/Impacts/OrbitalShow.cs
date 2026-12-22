@@ -320,6 +320,8 @@ internal sealed class OrbitalShow
     internal static IStage? Stage => _here?._stage;
     /// <summary>A strike's show has the camera and screen now.</summary>
     internal static bool Playing => _here is { Idle: false };
+    /// <summary>The view is up in the sky with a strike of this player's own.</summary>
+    internal static bool InTheSky => _here is { Riding: true };
 
     private static void Watch(in TickInfo tick)
     {

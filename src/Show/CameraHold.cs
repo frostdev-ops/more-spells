@@ -34,6 +34,20 @@ internal sealed class CameraHold(Func<CameraOverride, Task<CameraResult>> set, F
         Step(now);
     }
 
+    /// <summary>Another camera of this mod takes the view now: this lets go of its shot, and <paramref name="lease"/> is what holds the view
+    /// (none: the view is free), to be given the new request with Camera.Update. False while the game has yet to answer a shot or blends the
+    /// view back: ask again in the next step.</summary>
+    internal bool HandOver(long now, out CameraLease lease)
+    {
+        _next = null;
+        Step(now);
+        lease = default;
+        if (_asked != null || _ending != null) return false;
+        if (_held) lease = _lease;
+        _held = false;
+        return true;
+    }
+
     /// <summary>The world is gone, and its leases with it.</summary>
     internal void Forget() => (_asked, _ending, _next, _held, _release) = (null, null, null, false, false);
 

@@ -20,6 +20,9 @@
 // it as each player's own). On a game without camera.local_pose or camera.rendered_snapshot, or when the camera is refused (another mod
 // holds it), there is no rush: one log line. Without camera.local_fov the view rushes without the wider lens.
 //
+// Kiln gives a mod one camera. When another spell's kick (LookKick, Orbital Strike's blow) has it as a jump starts, the rush takes it over:
+// the kick ends at once. Only the ride into the sky of the player's own Orbital Strike keeps it; the jump ends that ride (OrbitalShow.Step).
+//
 // Everyone sees a bright streak from where the caster stood to where they landed (blocks/impacts.json: blink-streak), drawn by the server
 // once the move happened: the same row of pieces as Disintegrate's and Ray of Frost's rays (DamageSpells.RayPieces), 5 m long, at most 26
 // (Dimension Door's 120 m and the slope's slack), each gone within 0.6 s. The flashes at both ends stay where they were (the blocks'
@@ -92,6 +95,8 @@ public static class BlinkLooks
     /// <summary>A rush this game still holds this long after asking for it is lost (its answer or its end never came): the next jump
     /// may rush again. Longer than any rush, Kiln's 1 s wait for a frame and the blend back.</summary>
     private const int LostAfterMs = 3000;
+    /// <summary>How long a rush may wait for the camera of a kick the game has yet to answer, in milliseconds: a frame or two do.</summary>
+    private const int WaitMs = 150;
 
     private static Logger? _log;
     private static NetChannel? _channel;
@@ -101,18 +106,21 @@ public static class BlinkLooks
     private static uint _seq;
     private static bool _sendOffSaid, _rushOffSaid, _lensOffSaid, _streakOffSaid;
 
-    /// <summary>The rush this game started last (client main thread only): its note, the camera's answer, its time, when it was asked
-    /// for, when it runs out (0 until a frame showed it), whether the server said the move failed, and the end it was given then.</summary>
-    private sealed record RushState(uint Seq, Task<CameraResult> Task, int DurationMs, long AskedAt, long EndsAt = 0, bool Cancel = false,
+    /// <summary>The rush this game started last (client main thread only): its note, the camera's answer, when it was asked for, until when
+    /// it may be asked for again, when it runs out (0 until a frame showed it), whether the server said the move failed, and the end it was
+    /// given then.</summary>
+    private sealed record RushState(RushNote Note, Task<CameraResult> Task, long AskedAt, long AgainUntil, long EndsAt = 0, bool Cancel = false,
         Task<CameraResult>? Ending = null);
     private static RushState? _rush;
+    /// <summary>A jump whose rush waits for a kick's camera, and until when (client main thread only).</summary>
+    private static (RushNote Note, long Until)? _waiting;
 
     /// <summary>Opens the channel (both sides), and on a game client reads the player's settings and watches its rushes. Call once from
     /// the mod's OnLoad: <c>BlinkLooks.Register(this);</c></summary>
     public static void Register(Mod mod)
     {
         _log = mod.Context.Log;
-        _rush = null;
+        (_rush, _waiting) = (null, null);
         _sendOffSaid = _rushOffSaid = _lensOffSaid = _streakOffSaid = false;
         try { _channel?.Dispose(); }
         catch (Exception ex) { _log.Info($"more-spells: the old jump channel: {ex.Message}"); }
@@ -271,14 +279,18 @@ public static class BlinkLooks
 
     /// <summary>Client main thread (the channel's handler, or Client.Post on a host): the jump of <paramref name="note"/> starts; rush
     /// the view unless the player turned it off.</summary>
-    internal static void Begin(RushNote note)
+    internal static void Begin(RushNote note) => Begin(note, Environment.TickCount64 + WaitMs);
+
+    private static void Begin(RushNote note, long until)
     {
+        _waiting = null;
         if (_settings?.Value.CameraRush == false) return;   // the player's own choice
+        if (OrbitalShow.InTheSky) return;   // from up there the rush would show only sky; the jump ends the ride
         try
         {
             var now = Environment.TickCount64;
             // one at a time: Watch lets the last one go once its camera is free again (its time up, or its end blended back)
-            if (_rush is { } last && now - last.AskedAt < last.DurationMs + LostAfterMs) return;
+            if (_rush is { } last && now - last.AskedAt < last.Note.DurationMs + LostAfterMs) return;
             if (!Capabilities.Is(PoseRow)) { RushOff($"{PoseRow} is off"); return; }
             if (!Capabilities.Is(SnapshotRow)) { RushOff($"{SnapshotRow} is off"); return; }
             var seen = Camera.GetVisual();
@@ -297,7 +309,14 @@ public static class BlinkLooks
                 _log?.Info($"more-spells: the jump's camera rush: {FovRow} is off, so the view rushes without the wider lens");
             }
             if (RushRequest(frame.Pose, lens, note.From, note.To, note.DurationMs) is not { } request) return;
-            _rush = new RushState(note.Seq, Camera.SetLocal(request), note.DurationMs, now);
+            var kicked = default(CameraLease);
+            if (OrbitalShow.Stage is Stagecraft stage && !stage.HandOver(out kicked))
+            {
+                if (now < until) _waiting = (note, until);   // Watch asks again
+                else RushOff("another spell's camera did not end");
+                return;
+            }
+            _rush = new RushState(note, kicked.Value == 0 ? Camera.SetLocal(request) : Stagecraft.Cut(kicked, request), now, until);
         }
         catch (Exception ex)
         {
@@ -308,7 +327,8 @@ public static class BlinkLooks
     /// <summary>Client main thread: the jump of note <paramref name="seq"/> did not move the player; its rush ends.</summary>
     internal static void Cancel(uint seq)
     {
-        if (_rush is { Ending: null } r && r.Seq == seq) _rush = r with { Cancel = true };
+        if (_waiting?.Note.Seq == seq) _waiting = null;
+        if (_rush is { Ending: null } r && r.Note.Seq == seq) _rush = r with { Cancel = true };
     }
 
     /// <summary>Client main thread, each step: what the camera said to the last rush. A refusal is said once; a rush whose move failed
@@ -316,6 +336,7 @@ public static class BlinkLooks
     /// again, so the next jump's request is not refused as the same mod's.</summary>
     private static void Watch(in TickInfo tick)
     {
+        if (_waiting is { } w) Begin(w.Note, w.Until);
         if (_rush is not { } r) return;
         if (r.Ending is { } ending)
         {
@@ -333,8 +354,13 @@ public static class BlinkLooks
         }
         if (!result.Ok && !result.MayHaveApplied)
         {
-            RushOff($"the camera was refused ({result.ReasonCode}: {result.Reason})");
             _rush = null;
+            if (!r.Cancel && KickEnded(result.ReasonCode) && Environment.TickCount64 < r.AgainUntil)
+            {
+                Begin(r.Note, r.AgainUntil);
+                return;
+            }
+            RushOff($"the camera was refused ({result.ReasonCode}: {result.Reason})");
             return;
         }
         if (r.Cancel || !result.Ok)
@@ -344,9 +370,13 @@ public static class BlinkLooks
         }
         // Ok comes once a frame showed it, so the lease runs out at most its time from now
         var now = Environment.TickCount64;
-        if (r.EndsAt == 0) _rush = r with { EndsAt = now + r.DurationMs };
+        if (r.EndsAt == 0) _rush = r with { EndsAt = now + r.Note.DurationMs };
         else if (now >= r.EndsAt) _rush = null;   // it ran out by itself
     }
+
+    /// <summary>The camera was refused because a kick of this mod ran out just as the rush took it over, or had not quite: asked again, the
+    /// rush gets it.</summary>
+    internal static bool KickEnded(CameraReason why) => why is CameraReason.UnknownLease or CameraReason.Cancelled or CameraReason.AlreadyOwned;
 
     /// <summary>Ends a rush's lease: the task that completes once the view blended back, or null when there is nothing to end.</summary>
     private static Task<CameraResult>? End(CameraLease lease)
