@@ -69,6 +69,8 @@ def burst(s):
     foes = [[x, s.reach + z, 0] for x, z in d.get("foes", [[0, 0], [-1.8, 1.1], [2.1, -.6]])]
     s.moment("place", s.go, (0, .03, s.reach))
     s.moment("land", s.go + d.get("late", 0), (0, .03, s.reach))
+    for p in s.parts.get("trace", []):
+        lay(s, p, s.go, s.hand, (0, .3, s.reach))
     for x, z, _ in foes:
         s.moment("hit", s.go + d.get("late", 0), (x, 0, z))
         for p in s.parts.get("wear", []) if s.reach else []:

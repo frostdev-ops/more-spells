@@ -117,6 +117,14 @@ def texture(path):
     return w * h * 4 / 3                                    # BC7 is a byte a pixel, with its mip chain
 
 
+def notes(book, pieces):
+    """Nothing wrong with these: a piece may wait for its spells, or belong to one."""
+    use = users(book)
+    waiting = [p for p in pieces if p not in use]
+    single = [f"{p} ({use[p][0]})" for p in pieces if len(use.get(p, ())) == 1]
+    return [f"{what}: {', '.join(found)}" for what, found in (("no recipe uses", waiting), ("only one spell uses", single)) if found]
+
+
 def check(book, pieces):
     problems = []
     for name, spell in book["spells"].items():
@@ -128,15 +136,7 @@ def check(book, pieces):
             problems.append(f"{name}: {e}")
     if problems:
         return problems
-    use = users(book)
-    more = (ROOT / "blocks").glob("kit-*.json")             # may hold pieces for a single spell, and new ones no recipe has yet
-    single = {k[4:] for path in more for k in jsonc(path)["vfx"]}
-    for piece, spells in sorted(use.items()):
-        if len(spells) < 2 and piece not in single:
-            problems.append(f"{piece}: only {spells[0]} uses it, so it is no library piece")
-        if pieces and piece not in pieces:
-            problems.append(f"{piece}: not in blocks/kit.json")
-    problems += [f"kit-{p}: no recipe uses it" for p in pieces if p not in use and p not in single]
+    problems += [f"{piece}: in no blocks/kit*.json" for piece in sorted(users(book)) if pieces and piece not in pieces]
     for name, spell in book["spells"].items():
         if spell["class"] != "everyday" or not pieces:
             continue
@@ -406,6 +406,8 @@ def main():
     problems = check(book, pieces)
     for p in problems:
         print("error:", p)
+    for n in notes(book, pieces):
+        print("note:", n)
     use = users(book)
     print(f"{len(book['spells'])} spells, {len(use)} pieces, {len(pieces)} built")
     for name, effect in pieces.items():

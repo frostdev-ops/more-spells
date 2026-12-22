@@ -50,17 +50,17 @@ def rolling(s):
 
 
 def drink(s):
-    """A beam that is held for "hold" seconds and pulls: "trace" runs from the foe at "reach" to the caster's hand. "hit" on the foe and "land" at the
+    """A beam that is held for "hold" seconds and pulls: "trace" runs from the hand to the foe at "reach". "hit" on the foe and "land" at the
     hand every "tick" seconds."""
     d, hand = s.d, s.hand
     foe = (0, CHEST, s.reach - .25)
-    x, y, z = (b - a for a, b in zip(foe, hand))
+    x, y, z = (b - a for a, b in zip(hand, foe))
     flat = math.hypot(x, z)
     yaw, pitch, length = math.degrees(math.atan2(x, z)), math.degrees(math.atan2(y, flat)), math.hypot(flat, y)
     end = s.go + d["hold"]
     for p in s.parts.get("trace", []):
         for later in s.beats(p, d["hold"]):
-            s.plays.append(s.play(p | dict(pitch=pitch + p.get("pitch", 0)), s.go + later, list(foe), yaw, line=length, stop=end))
+            s.plays.append(s.play(p | dict(pitch=pitch + p.get("pitch", 0)), s.go + later, list(hand), yaw, line=length, stop=end))
     n = 0
     while n * d["tick"] < d["hold"]:
         s.moment("hit", s.go + n * d["tick"], (0, 0, s.reach))

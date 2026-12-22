@@ -22,7 +22,7 @@ static const float G = 9.81f;
 static const float2 DOWN = float2(0.927f, 0.375f), LEVEL = float2(0.990f, 0.139f);      // cos and sin of how far the camera looks down: at the ground, at a body
 
 static const float LINE = 0.0f, RUN = 1.0f, GLINT = 2.0f, HAIL = 3.0f, PLUME = 4.0f, VINE = 5.0f, THORN = 6.0f, LEAF = 7.0f, WEB = 8.0f, GUY = 9.0f,
-    CHAIN = 10.0f, HAND = 11.0f, FEATHER = 12.0f, BERRY = 13.0f, PLATE = 14.0f, GUARD = 15.0f, STRAND = 16.0f, VEIL = 17.0f, RIM = 18.0f, SWORD = 19.0f;
+    CHAIN = 10.0f, HAND = 11.0f, FEATHER = 12.0f, BERRY = 13.0f, PLATE = 14.0f, GUARD = 15.0f, STRAND = 16.0f, VEIL = 17.0f, RIM = 18.0f, SWORD = 19.0f, SPRAY = 20.0f;
 
 struct Part
 {
@@ -41,8 +41,8 @@ float quick(KilnContext c) { return max(c.play.speed, 0.05f); }
 
 // the pictures to choose from, 0 if the block plays its flipbook
 float pictures(KilnContext c) { return c.user1.w; }
-// the places of a chain, 0 if there are none
-float places(KilnContext c) { float m = floor(c.user0.x); return m == VINE || m == CHAIN || m == BERRY || m == SWORD ? c.user0.y : 0.0f; }
+// the places of a chain, 0 if there are none. Plates lie in six rows of six
+float places(KilnContext c) { float m = floor(c.user0.x); return m == PLATE ? 36.0f : m == VINE || m == CHAIN || m == BERRY || m == SWORD ? c.user0.y : 0.0f; }
 
 Part read(KilnSprite s, KilnContext c)
 {
@@ -60,6 +60,11 @@ Part read(KilnSprite s, KilnContext c)
     k.w = n > 0.0f ? hash1(k.u * n + 37.0f) : frac(s.aux * 2309.43f);
     k.x = n > 0.0f ? hash1(k.u * n + 71.0f) : frac(s.aux * 41.17f + k.v * 3.1f);
     float n2 = pictures(c), picture = n2 < 0.0f ? -1.0f - n2 : floor(k.w * n2);
+    if (k.mode == PLATE) {
+        float i = floor(k.u * n), row = floor((i + 0.5f) / 6.0f);
+        k.u = (i - 6.0f * row + 0.5f * frac(0.5f * row) * 2.0f + 0.45f * k.v) / 6.0f;
+        k.v = (row + 0.5f + 0.5f * (k.x - 0.5f)) / 6.0f;
+    }
     if (k.mode == CHAIN) picture = 2.0f * frac(0.5f * floor(k.u * n)) + 2.0f * step(0.5f, k.w);       // a link that shows its broad side, one that shows its edge
     k.head = n2 != 0.0f ? (picture + 0.02f) * PICTURE : 0.0f;
     k.age = max((s.age - k.head) * quick(c), 0.0f);
@@ -113,19 +118,19 @@ float loop_(Part k, float age)
 }
 
 // HAND: how many ticks a clock has done, with the spring of the last one. Each comes later than the one before; the last only trembles
-static const float TICKS[8] = { 0.0f, 0.12f, 0.27f, 0.46f, 0.72f, 1.08f, 1.60f, 2.40f };
+float tick(float age, float at, bool last, inout float since)
+{
+    float s = age - at;
+    if (s < 0.0f) return 0.0f;
+    since = s;
+    if (last) return 0.22f * exp(-s * 7.0f) * sin(s * 48.0f);
+    return s < 0.05f ? s / 0.05f * 1.16f : 1.0f + 0.16f * exp(-(s - 0.05f) * 26.0f) * cos((s - 0.05f) * 75.0f);
+}
 float ticks(float age, out float since)
 {
-    float n = 0.0f;
-    since = 9.0f;
-    for (int i = 0; i < 8; i++) {
-        float s = age - TICKS[i];
-        if (s < 0.0f) break;
-        since = s;
-        float spring = s < 0.05f ? s / 0.05f * 1.16f : 1.0f + 0.16f * exp(-(s - 0.05f) * 26.0f) * cos((s - 0.05f) * 75.0f);
-        n += i < 7 ? spring : 0.22f * exp(-s * 7.0f) * sin(s * 48.0f);
-    }
-    return n;
+    since = 9.0f;                                                // no loop: Kiln lets a loop go round four times
+    float n = tick(age, 0.0f, false, since) + tick(age, 0.12f, false, since) + tick(age, 0.27f, false, since) + tick(age, 0.46f, false, since);
+    return n + tick(age, 0.72f, false, since) + tick(age, 1.08f, false, since) + tick(age, 1.60f, false, since) + tick(age, 2.40f, true, since);
 }
 
 // STRAND: threads drawn from the far end of a line to its start: threads, how far they hang (m), radius of the bundle | seconds for the way, wander, how long a piece is (share of the line; 0 a drop), 0
@@ -195,9 +200,9 @@ void travel(inout KilnSprite s, KilnContext c)
         s.velocity.x = max(b - a, 0.0f);                     // draw() reads the length here
         s.alive = s.alive && b > a - 0.001f;
     } else if (mode == GLINT) {
-        // GLINT: dust in a shaft of light: width at the start, width at the end, how fast it runs out (m/s) | how much nearer to the start, sinking (m/s), 0, 0
+        // GLINT: dust in a shaft of light: width at the start, width at the end, how fast it runs out (m/s) | how much nearer to the start, sinking (m/s), 0 it glitters, else it is steady and falls (m/s2), 0
         float g = pow(k.u, k.q.x), r = 0.5f * lerp(k.p.y, k.p.z, g) * sqrt(k.v), a = TAU * k.w;
-        place(s, c, k, float3(r * k.thick * cos(a), r * k.thick * sin(a) - k.q.y * k.age, min(g * k.length + k.p.w * k.age, k.length)), float3(0, 0, 0));
+        place(s, c, k, float3(r * k.thick * cos(a), r * k.thick * sin(a) - k.q.y * k.age - 0.5f * max(k.q.z, 0.0f) * k.age * k.age, min(g * k.length + k.p.w * k.age, k.length)), float3(0, 0, 0));
     } else if (mode == HAIL) {
         float landed, l2;
         float3 at = hail(k, k.age, landed), next = hail(k, k.age + 0.004f, l2);
@@ -246,10 +251,10 @@ void travel(inout KilnSprite s, KilnContext c)
         place(s, c, k, float3(r * cos(a), k.q.x + k.p.z * h, r * sin(a)) * k.size, float3(cos(a), 0.5f * (h - 0.45f), sin(a)));
     } else if (mode == GUARD) {
         // GUARD: one of three figures that go round somebody: radius, height, seconds of a round | where it starts (turns), 0 a figure, else how long the veil behind it is
-        //   (turns), "every", how tall the veil is. "every" has to be a third of a round: then the next one begins where this one has come to, and nobody sees it
+        //   (turns), "every", 0. "every" has to be a third of a round: then the next one begins where this one has come to, and nobody sees it
         float trail = step(0.0001f, k.q.y), f = frac(k.v + k.age / 2.4f) * trail;
         float a = TAU * (k.q.x + trail * floor(k.u * 3.0f) / 3.0f + k.age / k.p.w - k.q.y * f), r = k.p.y + trail * 0.5f * f * sin(9.0f * k.w + 2.0f * k.age);
-        float y = k.p.z + (1.0f - trail) * 0.06f * sin(k.age * TAU / k.q.z) + trail * (k.w - 0.62f) * k.q.w * (1.0f - 0.5f * f);
+        float y = k.p.z + (1.0f - trail) * 0.06f * sin(k.age * TAU / k.q.z) + trail * (k.w - 0.62f) * 1.7f * (1.0f - 0.5f * f);
         place(s, c, k, float3(r * cos(a), y, r * sin(a)) * k.size, float3(0, 0, 0));
     } else if (mode == STRAND) {
         float g = 1.0f - saturate((k.age + frac(k.v * 17.0f) / 60.0f) / k.q.x), d = 0.01f;
@@ -260,16 +265,25 @@ void travel(inout KilnSprite s, KilnContext c)
         float a = TAU * (k.u + k.p.w * (0.6f + 0.8f * k.v) * k.age), rad = k.p.y * sqrt(0.06f + 0.94f * k.w);
         place(s, c, k, float3(rad * cos(a), 0.5f * k.p.z, rad * sin(a)) * k.size, normalize(float3(-k.q.x * rad / k.p.z * cos(a), 1.0f, -k.q.x * rad / k.p.z * sin(a))));
     } else if (mode == RIM) {
-        // RIM: a broken seam of light along a circle: radius (grows with "size", its width doesn't), height, creeping (m/s) | how many pieces make a whole circle, unevenness (m), 0, 0
+        // RIM: the seam of a zone: flat pieces along a circle, or what stands on it. On a "quad" that doesn't face the camera; the effect is pitched by -90, so that it lies on the
+        //   ground: radius (grows with "size", its width doesn't), height, creeping (m/s) | how many pieces make a whole circle (0: something that faces the eye), unevenness (m), rising (m/s), pictures
         float big = max(k.p.y * k.size, 0.01f), a = TAU * k.u + k.p.w * (k.v < 0.5f ? 1.0f : -0.6f) * k.age / big;
-        float rr = big + k.q.y * (k.w - 0.5f), len = TAU * big / k.q.x * (0.45f + 1.1f * k.x);
-        place(s, c, k, float3(rr * cos(a), k.p.z + 0.04f * k.w, rr * sin(a)), float3(-sin(a), 0.0f, cos(a)) * len);
+        float rr = big + k.q.y * (k.w - 0.5f);
+        place(s, c, k, float3(rr * cos(a), rr * sin(a), -(k.p.z * (0.6f + 0.8f * k.x) + k.q.z * k.age)), float3(0, 0, 0));
+        if (k.q.x > 0.0f) { s.roll = a; s.spin = 0.0f; }
     } else if (mode == SWORD) {
         // SWORD: one of a ring of swords that fly round somebody, point first: how many, radius, seconds a round (less than 0: the other way) | height, "every", 0 the sword, else
         //   the light it leaves: how long (turns), 0, picture. "every" has to bring each to the place of another: so many whole parts of a round
         float a = TAU * (k.u + k.age / k.p.w) - sign(k.p.w) * TAU * 0.55f * k.q.z, r = k.p.z * (1.0f + 0.05f * sin(3.0f * a));
         float3 out_ = float3(cos(a), 0.0f, sin(a)), way = float3(-sin(a), 0.10f * cos(2.0f * a), cos(a)) * sign(k.p.w);
         place(s, c, k, (out_ * r + float3(0.0f, k.q.x + 0.05f * sin(2.0f * a), 0.0f)) * k.size, normalize(way + 0.10f * out_));
+    } else if (mode == SPRAY) {
+        // SPRAY: what is thrown off at one place of a line: speed (back to the start; less than 0: on to the end), how far to the sides (share of it), gravity | the place (share
+        //   of the line), how fast the air stops it (1/s), how thick the place is (m), 0
+        float a = TAU * k.u, slow = 0.35f + 0.9f * k.w, way = -k.p.y * slow, gone = thrown(k.age, k.q.y), side = abs(way) * k.p.z * (0.25f + 0.95f * sqrt(k.v));
+        float3 dir = float3(side * cos(a), side * (sin(a) + 0.25f), way), from = float3(cos(a), sin(a), 0.0f) * k.q.z * k.v;
+        float3 at = (from + dir * gone - float3(0.0f, 0.5f * k.p.w * k.age * k.age, 0.0f)) * k.thick + float3(0.0f, 0.0f, k.q.x * k.length);
+        place(s, c, k, at, (dir * exp(-k.q.y * k.age) - float3(0.0f, k.p.w * k.age, 0.0f)) * k.thick);
     } else {
         // VINE and what grows on it. places, thickness at the point (share), 0 | ... , pictures
         float g = k.u, off = breaks(k), age = min(k.age, off), more = max(k.age - off, 0.0f);
@@ -313,7 +327,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale.x *= k.thick / max(k.size, 0.0001f);
         l.scale.z = k.length * (k.p.w > 0.0f ? saturate(age / k.p.w) : 1.0f);
         l.roll = TAU * k.p.y;
-        if (k.q.x > 0.5f) l.alpha *= 1.0f - abs(2.0f * k.t - 1.0f);
+        if (k.q.x > 0.0f) l.alpha *= saturate(min(age, k.life - age) / max(k.life - k.q.x, 0.01f));
     } else if (mode == RUN) {
         l.scale.x *= k.thick / max(k.size, 0.0001f) * (0.6f + 0.8f * k.v);
         l.scale.z = s.velocity.x;
@@ -322,7 +336,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.color *= 0.6f + 0.8f * k.w;
     } else if (mode == GLINT) {
         l.scale *= k.thick / max(k.size, 0.0001f) * (0.45f + 1.1f * k.x * k.x);
-        l.alpha *= 0.25f + 0.75f * pow(0.5f + 0.5f * sin(age * (7.0f + 9.0f * k.v) + 40.0f * k.w), 3.0f);
+        if (k.q.z == 0.0f) l.alpha *= 0.25f + 0.75f * pow(0.5f + 0.5f * sin(age * (7.0f + 9.0f * k.v) + 40.0f * k.w), 3.0f);
     } else if (mode == HAIL) {
         float fall = k.p.z / k.p.w, since = age - fall;
         float grow = 0.55f + 0.9f * k.x * k.x;
@@ -387,7 +401,7 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.roll += 0.9f * (1.0f - come) * (k.w - 0.5f);
         float seam = exp(-pow((h - (age - k.q.y) / 0.22f) * 5.0f, 2.0f)) * step(k.q.y * 0.9f, age);       // a line of light climbs along the seams
         l.color *= 0.55f + 1.6f * exp(-max(since, 0.0f) * 10.0f) * step(0.0f, since) + 2.6f * seam;
-        l.alpha *= come * come * (1.0f - soft((age - k.q.y - k.q.z * (0.7f + 0.6f * k.w)) / 0.3f));
+        l.alpha *= come * come * (1.0f - soft((age - k.q.y - k.q.z * (0.35f + 1.5f * k.w)) / 0.22f));
     } else if (mode == GUARD) {
         if (k.q.y > 0.0f) {
             float f = frac(k.v + age / 2.4f);
@@ -397,6 +411,8 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
             l.alpha = even(k, k.q.z, l.alpha);
             l.scale.x *= 0.5f;
         }
+    } else if (mode == SPRAY) {
+        l.scale *= k.thick / max(k.size, 0.0001f) * (0.6f + 0.8f * k.x);
     } else if (mode == SWORD) {
         float part = seen(s, c, LEVEL, l.roll), gleam = frac(2.0f * (k.u + age / k.p.w)) - 0.5f;
         l.alpha = even(k, k.q.y, l.alpha);
@@ -413,9 +429,9 @@ void draw(inout KilnLook l, KilnSprite s, KilnContext c)
         l.scale.x *= 0.65f + 0.7f * k.v;
         l.scale.y = k.p.z * k.size;
     } else if (mode == RIM) {
-        float part = seen(s, c, DOWN, l.roll), w = sin(3.14159f * k.t), thin = l.scale.x / max(k.size, 0.0001f) * c.scale * (0.6f + 0.8f * k.v);
-        l.scale.y = thin + length(s.velocity) * part;
-        l.scale.x = thin;
+        float w = sin(3.14159f * k.t), one = l.scale.x / max(k.size, 0.0001f) * c.scale;             // its width doesn't grow with "size"
+        l.scale = one * (0.6f + 0.8f * k.v);
+        if (k.q.x > 0.0f) l.scale.y = TAU * k.p.y * k.size / k.q.x * (0.6f + 0.9f * k.x);
         l.alpha *= w * w * (0.35f + 0.65f * k.w);
     } else if (mode == STRAND) {
         float n = floor(k.u * k.p.y), g = 1.0f - saturate((age + frac(k.v * 17.0f) / 60.0f) / k.q.x);

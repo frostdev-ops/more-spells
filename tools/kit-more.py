@@ -67,24 +67,35 @@ def sheet(pictures, columns):
 
 
 def hold(w=128, h=1024, n=8):
-    x, y = cell(w, h)
-    out = []
+    """A held beam that streams: a torn core, three loose strands that wind about it, fibres that leave it. Eight pictures for ever; everything in them comes twice along the
+    line and moves on by whole parts of that, the core's gaps twice as fast as the strands."""
+    x0, y = cell(w, h)
+    v, out = 2 * y, []
+    x = x0 / (0.34 + 0.66 * soft(y / 0.17))                      # it leaves the hand as one
+    turn = lambda many, on, by: 2 * np.pi * (many * v - on * s) + by
     for k in range(n):
-        s = 1000 + 40 * k
-        rng = np.random.default_rng(s)
-        mid = 0.05 * (noise(y * 9, s, 64) - 0.5) + 0.03 * (noise(y * 31, s + 1, 64) - 0.5)
-        thick = 0.030 + 0.030 * noise(y * 14, s + 2, 64) ** 2
-        a = (0.62 + 0.38 * noise(y * 21, s + 3, 64)) * np.exp(-((x - mid) / thick) ** 2)
-        a += 0.24 * (0.5 + noise(y * 8, s + 4, 64)) * np.exp(-np.abs(x - mid) / 0.10)
-        for i in range(7):                                      # threads that lean away and come back
-            turn, far = rng.uniform(1.2, 3.8), rng.uniform(0.12, 0.55)
-            way = mid + far * (noise(y * turn * 2 + 9 * i, s + 10 + i, 64) - 0.5) * 2 * (0.4 + 0.6 * noise(y * 5, s + 20 + i, 64))
-            thin = 0.010 + 0.016 * noise(y * 17, s + 30 + i, 64)
-            a += rng.uniform(0.18, 0.5) * noise(y * 6 + 3, s + 25 + i, 64) ** 1.6 * np.exp(-((x - way) / thin) ** 2)
-        torn = (0.5 * noise2(x * 4 + 20 + 2 * noise(y * 25, s + 7, 64), y * 22, s + 5, 64, 64) + 0.5 * noise2(x * 9 + 20 + 2 * noise(y * 40, s + 8, 64), y * 46, s + 6, 64, 128)) ** 2.4
-        a += 0.42 * torn * np.exp(-(x / 0.33) ** 2)
-        a *= soft(y / 0.035) * soft((1 - y) / 0.02) * soft((1 - np.abs(x)) / 0.3)
-        a *= 0.55 + 0.45 * soft(y / 0.12)                       # quieter at the hand
+        s = k / n
+        q = v - s
+        flow, fine = noise(q * 6 + 60, 1001, 6), noise(q * 17 + 170, 1002, 17)
+        mid = 0.05 * np.sin(turn(1, 1, 0)) + 0.035 * np.sin(turn(3, 1, 1.0)) + 0.05 * (noise(q * 9 + 90, 1003, 9) - 0.5)
+        thick = 0.052 * (0.55 + 0.9 * noise(q * 5 + 50, 1004, 5))
+        full = soft((0.72 * flow + 0.28 * fine - 0.33) / 0.24)
+        a = (0.10 + 0.90 * full) * np.exp(-((x - mid) / thick) ** 2)
+        a += 0.20 * (0.35 + 0.65 * full) * np.exp(-np.abs(x - mid) / 0.13)
+        for i, (many, on, far) in enumerate(((2, 1, 0.36), (2, 1, 0.31), (3, 1, 0.25))):
+            angle = turn(many, on, 2.1 * i)
+            way = mid + far * np.sin(angle) * (0.60 + 0.55 * noise(q * 4 + 40 + i, 1010 + i, 4))
+            thin = 0.020 + 0.034 * noise(q * 11 + 110 + i, 1020 + i, 11)
+            torn = soft((noise(q * 7 + 70 + 2 * i, 1030 + i, 7) - 0.30) / 0.22)
+            a += (0.52 + 0.30 * np.cos(angle)) * torn * np.exp(-((x - way) / thin) ** 2)
+        rng = np.random.default_rng(1050)
+        for i in range(9):                                       # fibres: they trail behind and lean outwards
+            at, long, side, far = rng.random(), rng.uniform(0.10, 0.22), rng.choice((-1, 1)), rng.uniform(0.35, 0.75)
+            f = ((at - q) % 1) / long                            # 0 at its head
+            a += 0.62 * (f < 1) * soft(f / 0.10) * np.clip(1 - f, 0, 1) ** 1.3 * np.exp(-((x - mid - side * far * f ** 1.4) / (0.020 + 0.03 * f)) ** 2)
+        mist = noise2(x * 3 + 30 + 0.6 * np.sin(turn(2, 1, 0)), q * 12 + 120, 1005, 32, 12)
+        a += 0.17 * mist ** 1.5 * np.exp(-(x / 0.42) ** 2)
+        a *= soft(y / 0.006) * soft((1 - y) / 0.012) * soft((1 - np.abs(x0)) / 0.2)
         out.append(a)
     a = sheet(out, n)
     save("hold", np.ones_like(a), a)

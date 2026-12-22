@@ -7,6 +7,7 @@
   "hit-chill": {"what": "Cold closes round somebody", "stage": "hit", "seconds": 2.2, "stills": [0.15, 0.35, 0.7, 1.3], "distance": 7},
   "cast-press": {"what": "Casting thunder: the air gets tight", "stage": "hand", "seconds": 0.9, "stills": [0.12, 0.25, 0.4, 0.52]},
   "bolt-rift": {"what": "A lance of darkness", "stage": "flight", "seconds": 1.5, "stills": [0.25, 0.4, 0.55, 0.7]},
+  "hit-rift": {"what": "Darkness tears open", "stage": "hit", "seconds": 1.7, "stills": [0.05, 0.15, 0.35, 0.8], "distance": 9},
   "bolt-comet": {"what": "A small comet of force", "stage": "flight", "seconds": 1.3, "stills": [0.25, 0.4, 0.5, 0.6]},
   "bolt-hand": {"what": "A hand of bone reaches out", "stage": "flight", "seconds": 1.5, "stills": [0.25, 0.4, 0.55, 0.7]},
   "beam-rot": {"what": "A line that burns to soot and ash", "stage": "line", "seconds": 2.0, "stills": [0.06, 0.2, 0.5, 1.0]}

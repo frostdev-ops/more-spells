@@ -104,6 +104,44 @@ Metres at `size` 1.
 | On somebody | `aura-motes` · `aura-flame` · `aura-spark` · `aura-wind` · `aura-veil` · `aura-drip` · `shell-ward` · `shell-bands` · `heal-bloom` · `mark` |
 | Things | `orb-sun` · `slash` an arc that hangs in the air |
 
+## More pieces
+
+`blocks/kit-more.json` (motions `shaders/kit-more.hlsl`, pictures `vfx/kit-more-*.png`) holds what the first set can't show: things with a shape of their own. They are played like all the others,
+with the same five factors. A piece here may serve a single spell. How each is filmed stands in `looks/pieces-more.json`, which always names exactly the same pieces.
+
+| Piece | What | Lasts |
+|---|---|---|
+| `beam-hold` | A beam that is held: it streams, loose strands wind about it, mist sinks from it, it is thrown back at the end | until stopped, then 0.3 s |
+| `beam-shaft` | Soft light as through coloured glass, 1.6 m wide at the end | 0.9 s |
+| `beam-vine` | A thorny vine is thrown, cracks, stands taut, sags and breaks | 1.5 s |
+| `beam-draw` | Threads drawn from the far end to the start: something is taken from somebody | until stopped, then 0.4 s |
+| `sky-hail` | Hail driven by the wind, 6 m round, two gusts. With a tint of fire: cinders | 4 s |
+| `ground-smoke` | Smoke stands up where something hot was | 4 s |
+| `ground-web` | A web of 4 m radius with a second one over it, spun from the middle, goes from its edge | 12 s |
+| `ground-dial` | A clock face of 5 m radius whose hands tick later and later. **Play it with `pitch=-90`** | 4 s |
+| `ground-rim` | The edge of a zone: `size` is its radius in metres, the seam keeps its width. **Play it with `pitch=-90`** | until stopped, then 1.5 s |
+| `bind-chain` | One chain snaps shut round a body. Three with other `yaw` and `pitch`, 200 ms apart, cross | until stopped, then 0.9 s |
+| `cast-berries` | Berries and leaves in the palm, in their own colours | 1.3 s |
+| `aura-feathers` | Slender feathers rock as they sink | until stopped, then up to 4 s |
+| `aura-guardians` | Three hooded guardians of light walk round somebody, just inside 6.5 m, 9 s a round | until stopped, then up to 3.5 s |
+| `ring-swords` | Two rings of swords against each other, at chest and head height, 2.15 and 1.45 m | until stopped, then 0.9 s |
+| `shell-plates` | Splinters of light close round a body and go one after another | 1.5 s |
+| `hit-grasp` | A hand of bones closes | 1 s |
+| `column-shaft` | A soft shaft of light, 9 m high, that stays | until stopped, then 1.9 s |
+
+What to know before changing one:
+
+- **What is held has to be able to end.** Stopping an effect stops births, not what is already born. So such a layer lives a little longer than the time between two births, and two that follow each
+  other are the same picture in the same place: `even()` makes them cover each other so that nothing is seen of it. Something that goes round is reborn after the time in which each has come to the place of
+  the next one (`tests/kit_more_motion.py` checks it), and with `"loop": true`, never with `"rate"`: a sprite born in between would stand between two places.
+- **Places.** A particle has a random number but no number in a row. A chain, a vine or a ring of swords therefore has *places*, about five times as many sprites as places, and everything about a sprite
+  comes from its place: several in one place are one and the same picture. That works for solid things (`"blend": "alpha"`), not for light, which would add up.
+- **A line that runs away from the eye** is made of flat pictures along it (`"mesh": "quad-xz"`), whole or in short pieces, never of stretched sprites: those break into sticks for the one who casts.
+- **One picture of a flipbook** is held with `"fps": 0.01`; the last constant says how many there are to choose from, or, below 0, which one. `size`, `alpha` and `color` have to be plain numbers then.
+- **No loops of more than four rounds** in the shader: Kiln cuts them off there, silently.
+- The solid things (berry, link, hand, feather, guardian, sword) are modelled and rendered by `tools/kit-more-models.py` (Blender) and laid out by `tools/kit-more-sheets.py`; the rest is painted by
+  `tools/kit-more.py`.
+
 ## A recipe
 
 ```json
