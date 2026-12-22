@@ -134,7 +134,6 @@ public static class LookGame
     internal const string Channel = "more-spells:looks";
 
     /// <summary>The one queue of a spell's late things, looks and (once they share it) sounds.</summary>
-    private static readonly Timeline Timeline = new();
     private static LookShow? _show;
     private static LookData _data = LookData.None;
     private static NetChannel? _channel;
@@ -168,8 +167,9 @@ public static class LookGame
         {
             _log.Info($"more-spells: players joined to this game see spells without their kick ({Channel}: {ex.Message})");
         }
-        _show = new LookShow(new GameLookWorld(_log, _data, _channel), Timeline, () => Environment.TickCount64,
-            ex => _log?.Warn($"more-spells: a piece of a spell's look: {ex.Message}"));
+        // the sounds' queue of late things, and their word on where a zone appeared (SpellSounds.SoundZone calls Zone)
+        _show = new LookShow(new GameLookWorld(_log, _data, _channel), SpellSounds.Timeline, () => Environment.TickCount64,
+            ex => _log?.Warn($"more-spells: a piece of a spell's look: {ex.Message}")) { Signalled = spell => SpellSounds.Signals(spell.Name) };
         mod.Context.Tick.Pre -= Tick;
         mod.Context.Tick.Pre += Tick;
         Subscribe(() => Events.On<ServerStoppingEvent>(_ => _show?.Clear()), "a world that stops doesn't empty the spells' shows");

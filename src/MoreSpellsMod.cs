@@ -33,5 +33,9 @@ public sealed class MoreSpellsMod : Mod
         DimensionPortals.Register(this);
         SpellTrace.Register(this);
         HoldBindings.Register(this);
+        SpellSounds.Register(this);
     }
+
+    // A loop left playing by an unloaded mod would never end.
+    public override void OnUnload() => SpellSounds.Unload();
 }

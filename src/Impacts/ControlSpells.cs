@@ -383,6 +383,7 @@ public static class ControlSpells
         try
         {
             await Abilities.ApplyBuffById(who, jump, JumpStatusLength, who);
+            SpellSounds.MomentOn("word-of-recall", "landing", who, who);
         }
         catch (Exception ex)
         {

@@ -156,6 +156,7 @@ public static class Resurrection
             }
             raised++;
             if (LookGame.Spell("resurrection") is { } look) LookGame.Show?.Raised(look, caster, result.Player);
+            SpellSounds.MomentOn("resurrection", "hit", caster, result.Player);
             await GiveSecondWindAsync(caster, result.Player);
         }
         if (raised == 0) Refuse(caster, stillDown ? FailedText : AlreadyUpText, ammo);

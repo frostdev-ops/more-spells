@@ -754,7 +754,8 @@
         "fr": { "name": "Rayon de lune", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-dawn", "tint": "#dfe4ff" } },
+      "cast": { "manaCost": 86, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-dawn", "tint": "#dfe4ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
@@ -790,7 +791,8 @@
         "fr": { "name": "Sphère de feu", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase." },
         "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
       },
-      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
+      "cast": { "manaCost": 96, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-blast-fire", "tint": "#ff7a2e", "size": 0.4 } } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
@@ -813,8 +815,7 @@
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_DamageMod_Fire_All_Magical_5", "flaming-sphere-clinging-flame" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.flaming-sphere": 20, "Material_T5_Amethyst": 2, "Material_T5_Obsidian": 2, "Material_T4_Sulfur": 5 } }
-      },
-      "onCast": [ { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-blast-fire", "tint": "#ff7a2e", "size": 0.4 } } ]
+      }
     },
 
     // T5: a storm over the ground where you aim (5 m) for 12 seconds. Every 1.5 seconds a bolt strikes one foe in it under open sky, picked at
@@ -827,7 +828,8 @@
         "fr": { "name": "Appel de la foudre", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis." },
         "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
       },
-      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground", "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff" } },
+      "cast": { "manaCost": 175, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
@@ -868,7 +870,8 @@
         "fr": { "name": "Mur de feu", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
+      "cast": { "manaCost": 155, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "aimRadius": 7.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
         "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,

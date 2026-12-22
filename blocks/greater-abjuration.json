@@ -34,7 +34,7 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.5, "slot": "chest" },
+        "onAbsorb": [ { "run": "more-spells.AgathysSound", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.5, "slot": "chest" },
           "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } }, { "vfx": { "name": "kit-shell-ward", "tint": "#8fd9ff", "parameters": { "speed": 1.5, "brightness": 1.1 }, "seconds": 0.1, "slot": "chest" } }, { "vfx": { "name": "kit-ground-spikes", "tint": "#8fd9ff", "size": 0.3, "parameters": { "speed": 3, "count": 0.6 }, "slot": "root" } } ]
       }
     }

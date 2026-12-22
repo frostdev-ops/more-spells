@@ -142,6 +142,7 @@
         "de": { "name": "Schutzkreis", "description": "Ein weiter Kreis aus schützendem Licht auf dem gewählten Boden, 16 Sekunden lang. Alle 2 Sekunden schirmt er dich und jeden Verbündeten darin ab: Der Schild fängt die nächsten 80 Schaden ab, auch von Explosionen." }
       },
       "cast": { "aim": "ground", "manaCost": 120, "vfx": { "name": "cast-filament", "tint": "#ffd98a" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 8, "seconds": 16, "tickEvery": 2, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "warding-circle-field", "seconds": 16, "offset": [0, 0.12, 0] },
         "effects": [ { "applies": "warding-circle-ward" } ] },
@@ -171,6 +172,7 @@
         "de": { "name": "Netz", "description": "Bedecke den gewählten Boden 12 Sekunden lang mit klebrigen Fäden. Gegner, die sich darin verfangen, bewegen sich um 70 % langsamer, solange sie im Netz bleiben." }
       },
       "cast": { "aim": "ground", "manaCost": 32, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 4, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 0.5,
         "vfx": { "name": "field-web", "offset": [0, 0.13, 0] },
         "effects": [ { "applies": { "status": "web-stuck", "seconds": 1 } } ] },
@@ -197,6 +199,7 @@
         "de": { "name": "Dornenwuchs", "description": "Lass auf dem gewählten Boden 14 Sekunden lang ein weites Dornenfeld wachsen. Gegner darin erleiden 14 Stichschaden pro Sekunde und bewegen sich um 40 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 65, "vfx": "spore-release" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 14, "tickEvery": 1,
         "vfx": { "name": "field-briars", "offset": [0, 0.14, 0] },
         "effects": [ { "damage": { "pierce": 14, "flat": true }, "flinch": "none", "applies": { "status": "spike-growth-snagged", "seconds": 1.5 } } ] },
@@ -222,6 +225,7 @@
         "de": { "name": "Stinkende Wolke", "description": "Eine weite, faulige Wolke hängt 12 Sekunden lang über dem gewählten Boden. Gegner darin erleiden 15 Giftschaden pro Sekunde plus 1 % ihrer maximalen Gesundheit (höchstens 8 mehr, weniger bei Bossen) und taumeln." }
       },
       "cast": { "aim": "ground", "manaCost": 82, "vfx": "spore-release" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 7, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 12, "tickEvery": 1,
         "vfx": { "name": "field-sporeshroud", "offset": [0, 0.24, 0] },
         "effects": [ { "damage": { "poison": 15, "flat": true, "maxHealthShare": { "poison": 0.01 }, "maxHealthCap": 8, "boss": { "maxHealthCap": 4 } },
@@ -535,6 +539,7 @@
       },
       "level": 14,
       "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "cast-filament", "tint": "#ffd6fa" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
@@ -568,6 +573,7 @@
       },
       "level": 16,
       "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "cast-sparks", "tint": "#b2a9ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "impact-shatter", "offset": [0, 0.18, 0], "seconds": 1.1 },
@@ -630,7 +636,8 @@
         "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
-      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": "field-hail",
@@ -848,7 +855,8 @@
         "fr": { "name": "Nuage mortel", "description": "Un large nuage de gaz toxique se forme devant vous et avance lentement pendant 18 secondes. Les ennemis qui s'y trouvent subissent 18 dégâts de poison par seconde plus 1,5 % de leur santé maximale (12 de plus au maximum, moins sur les boss) et se déplacent 35 % plus lentement." },
         "de": { "name": "Todeswolke", "description": "Eine weite Giftgaswolke bildet sich vor dir und rollt 18 Sekunden lang langsam vorwärts. Gegner darin erleiden 18 Giftschaden pro Sekunde plus 1,5 % ihrer maximalen Gesundheit (höchstens 12 mehr, weniger bei Bossen) und bewegen sich um 35 % langsamer." }
       },
-      "cast": { "manaCost": 150, "animation": "lob" },
+      "cast": { "manaCost": 150, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 6, "ahead": 4, "seconds": 18, "tickEvery": 1,
         "moves": { "speed": 0.8, "toward": "forward" },
@@ -935,8 +943,8 @@
         "fr": { "name": "Tremblement de terre", "description": "Le sol tremble là où vous visez, sur 15 m alentour, pendant 10 secondes. Une première secousse violente blesse les ennemis et les renverse, et ouvre un cratère dans le sol meuble où elle frappe. Toutes les 2 secondes, les secousses les blessent et les déséquilibrent." },
         "de": { "name": "Erdbeben", "description": "Der Boden bebt, wo du hinzielst, 15 m im Umkreis, 10 Sekunden lang. Ein harter erster Stoß verletzt Gegner, wirft sie um und reißt dort, wo er auftrifft, einen Krater in lockeren Boden. Alle 2 Sekunden verletzt das Beben sie und bringt sie aus dem Gleichgewicht." }
       },
-      "cast": { "manaCost": 270, "animation": "lob", "aim": "ground" },
-      "onCast": [ { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
+      "cast": { "manaCost": 270, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 40, "onFail": [], "dig": { "radius": 2, "strength": "soft", "keep": false } } ],
       "delivery": {
         "type": "zone", "radius": 15, "at": "aim", "aimRange": 40, "onFail": [], "seconds": 10, "tickEvery": 2,
         "vfx": { "name": "field-quake", "offset": [0, 0.21, 0] },
@@ -970,7 +978,7 @@
       "cast": { "manaCost": 10, "aim": "ground", "aimRange": 20, "aimRadius": 0.5, "vfx": { "name": "cast-grit", "tint": "#dcb478" } },
       "delivery": {
         "type": "self",
-        "effects": [ { "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
+        "effects": [ { "run": "more-spells.ShapeEarthSound", "at": "aim", "aimRange": 20, "dig": { "radius": 0.5, "strength": "soft" },
                        "vfx": "game:VFX_SpecialAbility_Pickaxe_Mine_Smash_Explosion" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -1198,7 +1206,8 @@
         "fr": { "name": "Rayon de lune", "description": "Une colonne de lumière blanc argenté tombe là où vous visez et reste 10 secondes. Elle brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 86, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 86, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
@@ -1230,7 +1239,8 @@
         "fr": { "name": "Sphère de feu", "description": "Un orbe de feu apparaît là où vous visez et roule vers l'ennemi le plus proche pendant 15 secondes. Il brûle les ennemis qu'il touche et les embrase." },
         "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
       },
-      "cast": { "manaCost": 96, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 96, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
@@ -1262,7 +1272,8 @@
         "fr": { "name": "Appel de la foudre", "description": "Un orage se forme au-dessus du sol que vous visez et dure 12 secondes. Toutes les 1,5 seconde, la foudre frappe au hasard un ennemi en dessous et paralyse un instant les ennemis tout autour. Un toit protège les ennemis." },
         "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
       },
-      "cast": { "manaCost": 175, "animation": "lob", "aim": "ground" },
+      "cast": { "manaCost": 175, "animation": "lob", "releaseAt": 0.65, "aim": "ground" },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
@@ -1298,7 +1309,8 @@
         "fr": { "name": "Mur de feu", "description": "Un mur de feu s'élève en travers du sol que vous visez, sur 15 mètres d'un bout à l'autre, et brûle pendant 15 secondes. Il brûle les ennemis qui s'y tiennent." },
         "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
       },
-      "cast": { "manaCost": 155, "animation": "lob", "aim": "ground", "aimRadius": 7.5 },
+      "cast": { "manaCost": 155, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "aimRadius": 7.5 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
         "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,
@@ -1440,6 +1452,7 @@
         "de": { "name": "Heilhain", "description": "Lass auf dem gewählten Boden 12 Sekunden lang einen weiten Heilhain wachsen. Du und deine Verbündeten erhaltet darin jede Sekunde 16 Lebenspunkte zurück, plus 1 für je 5 Punkte deiner Intelligenz (höchstens 40 pro Sekunde)." }
       },
       "cast": { "aim": "ground", "manaCost": 60, "vfx": { "name": "mending-bud", "tint": "#9be9a7" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 8, "seconds": 12, "tickEvery": 1, "at": "aim", "aimRange": 30, "onFail": [], "affects": "friends",
         "vfx": { "name": "mending-grove", "seconds": 12, "offset": [0, 0.12, 0] },
         "effects": [ { "run": "more-spells.GroveHeal", "heal": 16, "vfx": { "name": "mending-sprout", "slot": "root" } } ] },
@@ -1666,7 +1679,8 @@
         "de": { "name": "Hunger der Leere", "description": "Hungrige Finsternis bedeckt den gewählten Boden zehn Sekunden lang. Alles darin erleidet Eis- und Miasmaschaden und wird verlangsamt." }
       },
       "level": 30,
-      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob" },
+      "cast": { "aim": "ground", "manaCost": 155, "animation": "lob", "releaseAt": 0.65 },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "vfx": "field-void",
@@ -1849,6 +1863,7 @@
         "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "cast-filament", "tint": "#a984ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
@@ -2058,7 +2073,7 @@
       "kind": "buff", "seconds": 600, "refreshes": false,
       "absorbs": { "color": "#8fd3ffff",
         "amount": 40,
-        "onAbsorb": [ { "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
+        "onAbsorb": [ { "run": "more-spells.AgathysSound", "vfx": { "name": "impact-rime", "size": 0.66, "offset": [0, 0.8, 0] },
           "damage": { "ice": 10, "flat": true }, "flinch": "none", "applies": { "status": "0x5f5d2f5c", "seconds": 3 } } ]
       }
     },
@@ -2121,7 +2136,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "damage": { "fire": 10, "flat": true }, "flinch": "none",
+        "effects": [ { "run": "more-spells.SearingSound", "damage": { "fire": 10, "flat": true }, "flinch": "none",
           "vfx": { "name": "mending-sear", "slot": "chest" },
           "applies": "searing-strike-burn" } ] }
     },
@@ -2133,7 +2148,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
+        "effects": [ { "run": "more-spells.SearingSound", "area": { "radius": 3, "affects": "enemies", "effects": [ { "applies": "searing-strike-burn" } ] } } ] }
     },
     "thunder-strike-ready": {
       "name": "Thunder Strike", "description": "Your melee and ranged hits thunder: extra lightning damage, and they push the target back.",
@@ -2143,7 +2158,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
+        "effects": [ { "run": "more-spells.ThunderSound", "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
           "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
     },
     "thunder-strike-arc-ready": {
@@ -2154,7 +2169,7 @@
       },
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
-        "effects": [ { "area": { "radius": 5, "affects": "enemies",
+        "effects": [ { "run": "more-spells.ThunderSound", "area": { "radius": 5, "affects": "enemies",
           "effects": [ { "damage": { "lightning": 8, "flat": true }, "flinch": "light",
             "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
     },

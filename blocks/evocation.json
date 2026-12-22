@@ -514,6 +514,7 @@
       },
       "level": 14,
       "cast": { "aim": "ground", "manaCost": 56, "vfx": { "name": "kit-cast-leaf", "tint": "#ff8fd8" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         // Drifting lights leave sight lines through the zone open. The marked foes glow.
         "type": "zone", "radius": 8, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 20, "tickEvery": 1,
@@ -549,6 +550,7 @@
       },
       "level": 16,
       "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "kit-cast-press", "tint": "#b9b2ff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "kit-blast-glass", "tint": "#b9b2ff", "size": 1.15, "seconds": 2.21 },
@@ -618,7 +620,8 @@
         "de": { "name": "Eissturm", "description": "Eis bricht aus dem Boden, wo du hinzielst. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm." }
       },
       "level": 24,
-      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.3 } },
+      "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "releaseAt": 0.65, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.3 } },
+      "onCast": [ { "run": "more-spells.SoundZone" } ],
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": { "name": "kit-blast-frost", "tint": "#8fd9ff", "size": 1.3 },

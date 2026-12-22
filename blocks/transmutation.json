@@ -329,6 +329,7 @@
         "de": { "name": "Verlangsamung", "description": "Die Zeit verlangsamt sich auf dem Boden, auf den du zielst. Gegner darin bewegen sich 15 Sekunden lang um 50 % langsamer." }
       },
       "cast": { "aim": "ground", "manaCost": 40, "vfx": { "name": "kit-cast-rune", "tint": "#a58bff" } },
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-sigil", "tint": "#a58bff", "size": 1.2 } } ],
       "delivery": { "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 3, "tickEvery": 1,
         "vfx": { "name": "field-dial", "offset": [0, 0.15, 0] },
         "effects": [ { "applies": { "status": "slow-slowed", "seconds": 15 } } ] },
@@ -345,8 +346,7 @@
         "perks": [ "Perk_Mana_Cost_Mod_5", "Perk_Recharge_Mana_T4", "Perk_Max_Adder_Health_T4", "Perk_Max_Adder_Mana_T4", "slow-borrowed-time" ],
         "recipe": { "station": "0xc86873f9", "makes": 1,
           "needs": { "more-spells.slow": 20, "Material_T4_Lapislazuli": 12, "Material_T4_Nitrate": 6, "Material_T4_FellMist": 2 } }
-      },
-      "onCast": [ { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-sigil", "tint": "#a58bff", "size": 1.2 } } ]
+      }
     },
 
     // T1, the caster: 15% faster for 10 minutes.
