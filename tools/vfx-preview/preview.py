@@ -2,7 +2,7 @@
 """Plays a score (which effects start when, what the camera and the screen do) and films it: see README.md in this folder.
 
   KILN_SRC=<Kiln checkout> KILN_OUT=<folder with libvfxgpu.so> python3 -I tools/vfx-preview/preview.py COOKED SCORE.json --out DIR
-      [--view NAME] [--sky day|night] [--size 1280x720] [--from S] [--to S] [--stills 0.5,1,...] [--video] [--sheet]
+      [--view NAME] [--sky day|night] [--size 1280x720] [--from S] [--to S] [--stills 0.5,1,...] [--video [--poster]] [--sheet]
 """
 import argparse
 import json
@@ -50,6 +50,7 @@ def options(args=None):
     a.add_argument("--fps", type=int, default=30)
     a.add_argument("--stills", default="", help="seconds; a score may bring its own as \"stills\"")
     a.add_argument("--video", action="store_true")
+    a.add_argument("--poster", action="store_true", help="with --video: a picture too, NAME.jpg, the second of the stills")
     a.add_argument("--sheet", action="store_true")
     a.add_argument("--columns", type=int, default=4)
     a.add_argument("--clean", action="store_true", help="without the screen effects")
@@ -67,6 +68,8 @@ def film(bank, stage, name, sky, score, o):
     plays = wanted_plays(score, o, sky)
     stills = sorted(float(x) for x in o.stills.split(",") if x) or (score.get("stillsBy", {}).get(o.view) or score.get("stills", []) if o.sheet or not o.video else [])
     end = o.last or score["seconds"]
+    moments = score.get("stillsBy", {}).get(o.view) or score.get("stills") or [end / 2]
+    poster = round(moments[min(1, len(moments) - 1)] * o.fps) if o.poster and o.video else None
     if stills and not o.video:
         end = min(end, stills[-1] + 0.5 / o.fps)
     live, cells, reel, peak, busiest = [], [], None, 0, {}
@@ -109,6 +112,8 @@ def film(bank, stage, name, sky, score, o):
             image = stage.frame(t, seen, records, lights, (dig.get("radius", 20), *pit), [] if o.clean else show.screen(view.get("screen", []), t * 1000))
             if reel:
                 reel.stdin.write(image.tobytes())
+            if frame == poster:
+                Image.fromarray(image).save(out / f"{name}.jpg", quality=86)
             if wanted:
                 pic = label(Image.fromarray(image), f"{t:.2f} s")
                 if not o.sheet:
