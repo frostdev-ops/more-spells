@@ -402,6 +402,12 @@ public sealed class OrbitalStrike
                     // far from every player the server lets go of the land; asking for it keeps it, or brings it back in time
                     keep = elapsed + 500;
                     OrbitalCrater.KeepLoaded(s.Center);
+                    // the last rocks land outside the crater
+                    for (var i = returned; i < Fans && Build.Grid != null; i++)
+                    {
+                        var rock = ReturnAt(s.Center, i).Position;
+                        Build.IsLoaded(Build.BoxBetween(Above(rock, -10), Above(rock, 10)));
+                    }
                 }
                 if (s.Job is { } job)
                 {
