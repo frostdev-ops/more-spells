@@ -272,7 +272,7 @@ Made from `recipes.json` by `tools/looks.py --table --write`. Factors are left o
 | shocking-darts | everyday | cast-spark | bolt-spark |  |  | hit-spark | aura-spark |  |
 | venom-darts | everyday | cast-dew | bolt-gob |  |  | hit-gob, ground-pool | aura-drip |  |
 | eldritch-blast | everyday | cast-veil | bolt-rift |  | hit-rift |  |  |  |
-| scorching-ray | everyday | cast-ember | beam-ray ×3 |  | hit-flame ×3 | ground-scorch | aura-flame |  |
+| scorching-ray | everyday | cast-ember | beam-ray ×3 |  | hit-flame | ground-scorch | aura-flame |  |
 | moonbeam | everyday | cast-dawn |  | column-light ×3, lamp, aura-motes |  |  |  |  |
 | flaming-sphere | everyday | cast-ember | orb-roll | blast-fire | hit-flame |  | aura-flame |  |
 | call-lightning | event | cast-spark |  | sky-storm, sky-rain |  | beam-bolt, hit-spark, blast-thunder, wave-dust, ground-scorch |  |  |

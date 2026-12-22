@@ -285,12 +285,14 @@ class LooksBlocks(unittest.TestCase):
         self.assertEqual(new["word-of-recall-jump"][1][0]["teleport"], {"to": "respawn"})
 
     def test_the_rays_lines_lie_on_the_rays(self):
-        """Kiln turns the extra bolts of a fan by "spread" to each side (docs/kiln/modding/blocks.md, "Multishot"); a struck foe burns where it stands."""
+        """Kiln turns the extra bolts of a fan by "spread" to each side (docs/kiln/modding/blocks.md, "Multishot"). They leave together, and each foe is
+        struck by one of them: one flame on it, in its middle."""
         spell = plain(Copy(self).blocks("spells")["scorching-ray"][1])
         show = json.loads((ROOT / "looks/show.json").read_text())["spells"]["scorching-ray"]
         fan = spell["delivery"]["spread"]
         self.assertEqual(sorted(p.get("yaw", 0) for p in show["trace"]), [-fan, 0, fan])
-        self.assertEqual([p["piece"] for p in show["hit"] if "side" in p], [])
+        self.assertLess(max(p.get("at", 0) for p in show["trace"]), 200, "one fan, not one ray after another")
+        self.assertEqual([(p["piece"], p.get("side", 0)) for p in show["hit"]], [("hit-flame", 0)])
 
     def test_what_comes_three_times_a_second_is_dim(self):
         """More than three bright flashes a second are too many, and the game pays four darts a second. Measured on films with a foe at 7 m: the lights one
