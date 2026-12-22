@@ -842,7 +842,9 @@ internal sealed class LookShowTests
         world.Action = (7, 1000);
         world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
         show.Cast(spell, Caster, Vector3.UnitX);
-        Run(show, world, 3000);
+        Run(show, world, 1500);
+        world.Action = (7, 2500);   // the held cast goes round
+        Run(show, world, 1500);
         List<RecordingWorld.Played> Flames() => world.Plays.Where(p => p.Piece == "cone-flame").ToList();
         var level = Flames();
         Assert.True(level.Count >= 8 && level[0].At <= 20, $"it burns from the cast on: {level.Count}");

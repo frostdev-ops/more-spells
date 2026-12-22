@@ -123,8 +123,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>One held beam (or breath), for as long as its caster holds it.</summary>
     private sealed class Beam
     {
-        /// <summary>The action its caster was in as it began, when the game can tell: in another one it is let go.</summary>
-        internal (uint Sequence, long Started)? Action;
+        /// <summary>The action its caster was in as it began, when the game can tell: in another one it is let go. Not when that action
+        /// started: a held cast goes round in a loop, and one let go and taken up again at once may as well be the same beam.</summary>
+        internal uint? Action;
         /// <summary>Its cast was seen: it is there until it is let go, whether it strikes or not.</summary>
         internal bool Cast;
         internal long Ends, Struck, Asked;
@@ -730,7 +731,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         }
         var beam = _beams[key] = new Beam
         {
-            Action = world.ActionOf(caster), Cast = cast, Struck = Now, Ends = Now + BeamLimitMs, Asked = Now - BeamAskMs,
+            Action = world.ActionOf(caster)?.Sequence, Cast = cast, Struck = Now, Ends = Now + BeamLimitMs, Asked = Now - BeamAskMs,
             Way = aim is { } way && way.LengthSquared() > 1e-6f ? Vector3.Normalize(way) : Forward(world.Facing(caster) ?? 0),
         };
         var drawsBack = true;
@@ -749,7 +750,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>Let go: the caster is in another action, or none, or gone. A beam whose cast was not seen, or whose caster's action the game
     /// can't tell, also ends when it has struck nothing for a while.</summary>
     private bool Over(EntityId caster, Beam beam) => Now >= beam.Ends || !world.Here(caster)
-        || beam.Action != null && world.ActionOf(caster) != beam.Action
+        || beam.Action != null && world.ActionOf(caster)?.Sequence != beam.Action
         || !(beam.Cast && beam.Action != null) && Now - beam.Struck > BeamSilenceMs;
 
     /// <summary>Something a held beam does <paramref name="at"/> ms from now and then every <paramref name="every"/> ms, until it is let go.</summary>
