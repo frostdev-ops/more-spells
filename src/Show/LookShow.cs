@@ -63,6 +63,10 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     internal const int MeteorBurstMs = 500;
     /// <summary>A held beam that has struck nothing for this long has no line to draw; the longest one is drawn at all.</summary>
     internal const int BeamSilenceMs = 1000, BeamLimitMs = 60_000;
+    /// <summary>How often a held beam's piece arrives in the hand (Drain Life's drops start 0.6 s apart).</summary>
+    private const int GiftMs = 600;
+    /// <summary>A piece on a foe that shows longer than this is not laid on them again while it does.</summary>
+    private const int LongHitMs = 2500;
     /// <summary>A zone still there this long before its end has lived its life: it may be gone a moment before its last piece is due.
     /// A blow due earlier asks the zone at its own time, as its sound does (SoundDesk.Blows).</summary>
     private const int EndingMs = 150;
@@ -448,7 +452,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         {
             if (shakes) After(0, caster, () => { world.Kick(spell, struck); return true; });
             foreach (var part in spell.Land)
-                if (part.Every <= 0) After(part.At, caster, () => Stand(spell, caster, part, struck, yaw));
+                if (part.Every <= 0 && !AtHand(spell, part)) After(part.At, caster, () => Stand(spell, caster, part, struck, yaw));
         }
 
         // what lands again and again is dropped on its own beat, however many foes a tick touches
@@ -469,7 +473,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         for (var i = 0; i < spell.Hit.Count; i++)
         {
             var part = spell.Hit[i];
-            if (!Fresh(("hit", spell.Name, i, delivery, target), part.Every > 0 ? part.Every - 1 : DedupMs)) continue;
+            // a long one (Web's threads) is not laid on the same foe again while it still shows, however often the zone strikes
+            var shows = part.Seconds > 0 || part.For > 0 ? Held(part, spell).TotalMilliseconds : 0;
+            if (!Fresh(("hit", spell.Name, i, delivery, target), part.Every > 0 ? part.Every - 1 : shows > LongHitMs ? shows - DedupMs : DedupMs)) continue;
             if (!Room(part, spell, part.At + waited)) continue;
             var on = part.Low || part.Flat ? struck : Plus(struck, new Vector3(0, Body, 0));
             After(part.At + waited, caster, () => Stand(spell, caster, part, on, yaw));
@@ -620,6 +626,11 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         return (from, turn, part.Long > 0 ? part.Long : d.Length());
     }
 
+    /// <summary>A "cast-" piece belongs in the caster's hand: where a held beam's "land" names one (Drain Life), it is what comes back
+    /// along the beam, not something that lands on the foe.</summary>
+    private static bool AtHand(LookSpell spell, LookPart part) => spell.Delivery != "projectile" && part.Piece.StartsWith("cast-", StringComparison.Ordinal)
+        && spell.Trace.Any(t => t.Line && t.Seconds <= 0 && t.For <= 0);
+
     /// <summary>A beam's looping line: one for as long as the beam is held, from the hand to what it strikes now.</summary>
     private void HoldLine(LookSpell spell, EntityId caster, int index, LookPart part, EntityId target, WorldPosition end)
     {
@@ -649,11 +660,19 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                 return true;
             }
             var (at, way) = (from, turn);
+            var given = Now;
             _staying.Add(new Staying(piece)
             {
                 Follow = stays =>
                 {
                     if (Over() || Aimed(caster, part, End()) is not var (from, turn, now)) return Gone();
+                    // what the beam draws back arrives in the hand, again and again, the first after it has had the way there
+                    if (index == 0 && Now - given >= GiftMs && world.Feet(caster) is { } feet)
+                    {
+                        given = Now;
+                        var yaw = Heading(Minus(End(), feet)) ?? 0;
+                        foreach (var gift in spell.Land.Where(g => AtHand(spell, g))) Stand(spell, caster, gift, Hand(feet, yaw), yaw);
+                    }
                     if (Math.Abs(now - length) > Math.Max(0.6f, length * 0.15f))
                     {
                         // a playing piece keeps its length: a line that has become much longer or shorter is played anew

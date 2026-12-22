@@ -92,6 +92,8 @@ Action[] tests =
     looks.A_late_blow_is_left_out_when_the_caster_fell_also_if_they_are_back,
     looks.What_a_moving_zone_carries_rolls_with_it_and_never_drifts_off,
     looks.Pieces_on_struck_foes_have_a_ceiling_and_room_again_after,
+    looks.What_a_held_beam_draws_back_arrives_in_the_hand,
+    looks.A_long_piece_on_a_foe_is_not_piled_up_by_a_ticking_zone,
     () => OrbitalShowTests.Each_ring_breaks_as_the_star_passes_it(File.ReadAllText("blocks/orbital-strike.json")),
     new OrbitalCraterTests().Sear_and_detonation_have_distinct_depths_and_circular_rims,
     new OrbitalCraterTests().Terrain_edits_preserve_blocks_air_and_partial_cells,

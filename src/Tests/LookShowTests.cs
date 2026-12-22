@@ -310,7 +310,9 @@ internal sealed class LookShowTests
                      { "piece": "hit-shroud", "at": 5000, "seconds": 1 }, { "piece": "hit-grit", "at": 5900, "seconds": 1 } ] },
         "rolling-ball": { "class": "everyday", "delivery": "zone", "seconds": 15,
           "place": [ { "piece": "orb-roll", "up": 0.56, "moves": { "speed": 4, "ahead": 0 } } ] },
-        "drain-life": { "class": "event", "delivery": "copy", "trace": [ { "piece": "beam-siphon" } ] },
+        "drain-life": { "class": "event", "delivery": "copy", "trace": [ { "piece": "beam-siphon" } ],
+          "land": [ { "piece": "cast-gift", "seconds": 0.5 } ] },
+        "web": { "class": "event", "delivery": "zone", "seconds": 12, "hit": [ { "piece": "ground-snare", "seconds": 11.6, "low": true } ] },
         "blade-barrier": { "class": "event", "delivery": "zone", "seconds": 15, "wear": [ { "piece": "ring-swords" } ] },
         "word-of-recall": { "class": "event", "worn": { "word-of-recall-channel": [
           { "piece": "aura-motes", "for": 1600 }, { "piece": "shell-ward", "for": 100, "at": 6000, "every": 9000 } ] } }
@@ -566,6 +568,36 @@ internal sealed class LookShowTests
         Run(stuck, there, 600);
         Assert.True(there.Holds.Count >= 2 && there.Holds[^1].Play.Where.X > 100.5 && there.Holds.Take(there.Holds.Count - 1).All(h => h.Stopped != null),
             "where an effect cannot be moved it is played again where the zone is, one at a time");
+    }
+
+    [KilnTest]
+    public void What_a_held_beam_draws_back_arrives_in_the_hand()
+    {
+        var (show, world) = Stage();
+        world.Action = (7, 1000);
+        for (var i = 0; i < 8; i++)
+        {
+            show.Impact(Words.Spells["drain-life"], LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 250);
+        }
+        var gifts = world.Plays.Where(p => p.Piece == "cast-gift").ToList();
+        Assert.Equal(3, gifts.Count, "one every 0.6 s of the 2 s it is held");
+        Assert.True(gifts.All(g => g.Where.DistanceTo(new WorldPosition(100, 1.25, 100)) < 1), "in the hand, not on the foe");
+        world.Action = (9, 5000);
+        Run(show, world, 2000);
+        Assert.Equal(3, world.Plays.Count(p => p.Piece == "cast-gift"), "none once it is let go");
+    }
+
+    [KilnTest]
+    public void A_long_piece_on_a_foe_is_not_piled_up_by_a_ticking_zone()
+    {
+        var (show, world) = Stage();
+        for (var i = 0; i < 24; i++)
+        {
+            show.Impact(Words.Spells["web"], LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 500);
+        }
+        Assert.Equal(2, world.Plays.Count(p => p.Piece == "ground-snare"), "once, and again when the first is over");
     }
 
     [KilnTest]
