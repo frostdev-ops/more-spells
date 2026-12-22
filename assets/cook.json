@@ -13,6 +13,10 @@
     { "op": "sound", "name": "orbital-break", "src": "../audio/orbital-break.wav", "channels": "mono",
       "cue": { "scene": "Sfx", "positional": { "min": 80, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
     { "op": "sound", "name": "orbital-rolling", "src": "../audio/orbital-rolling.wav", "channels": "mono",
-      "cue": { "scene": "Sfx", "positional": { "min": 85, "max": 220 }, "volume": 0.88, "maxCount": 1 } }
+      "cue": { "scene": "Sfx", "positional": { "min": 85, "max": 220 }, "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-ride", "src": "../audio/orbital-ride.wav", "channels": "stereo",
+      "cue": { "scene": "Sfx", "playScene": "Ambience", "volume": 0.88, "maxCount": 1 } },
+    { "op": "sound", "name": "orbital-front", "src": "../audio/orbital-front.wav", "channels": "stereo",
+      "cue": { "scene": "Sfx", "playScene": "Ambience", "volume": 0.88, "maxCount": 1 } }
   ]
 }

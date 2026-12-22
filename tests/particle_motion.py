@@ -66,31 +66,35 @@ for name, modes in [('aura', 6), ('field', 6)]:
         print(f'{name} path {mode}: all four particles followed the emitter across nine updates')
 
 # Exercise each authored orbital layer with its own lifetime. In particular a lost
-# Vfx.Move packet should not stall the falling sheath. The simulated origin is fixed.
-module = linked('orbital')
-seen = set()
+# Vfx.Move packet should not stall the falling star. The simulated origin is fixed.
+
+
+def descent(f):
+    f = min(max(f, 0.), 1.)
+    return 1 - f * f * (.55 + .45 * f)   # OrbitalStrike.PulseHeight
+
+
+used, seen = set(), set()
+modules = {name: linked(name) for name in ('orbital', 'orbital-star')}
 for name, effect in effects.items():
     if not name.startswith('orbital-'):
         continue
-    assert effect['cullDistance'][0] >= 135 and 0 < effect['light']['radius'] <= 64
+    # The caster's view goes up to about 190 m from the target.
+    assert effect['cullDistance'][0] >= 200 and 0 < effect.get('light', {'radius': 1})['radius'] <= 64, name
     for particle in effect['particles']:
         assert particle.get('mesh') != 'quad-xz'
-        assert particle['texture'] in ('vfx/glow.png', 'vfx/orbital-impact-billow.png',
-                                       'vfx/orbital-impact-plasma.png', 'vfx/orbital-impact-coal.png',
-                                       'vfx/orbital-basalt.png', 'vfx/orbital-shale.png')
+        assert Path(particle['texture']).exists(), particle['texture']
         if 'shader' not in particle:
             continue
+        kind = Path(particle['shader']['file']).stem
         args = particle['shader']['constants']
-        mode = args[0]
+        mode = (kind, args[0])
+        used.add(mode)
         life = particle['lifetime']
         if isinstance(life, list):
             life = max(life)
-        dt = .05 if mode == 3 else min(life / 12, .1)
-        world = scene(module, args, life, dt)
-        if mode in (9, 10, 11) and 'billow' not in particle['texture']:
-            animation = particle['flipbook']
-            assert animation['rows'] * animation['columns'] == 64 and animation['fps'] > 0
-        last = None
+        dt = min(life / 12, .1)
+        world = scene(modules[kind], args, life, dt)
         for step in range(1, math.ceil(life / dt) + 2):
             world.tick(shuffle=False)
             world.check()
@@ -101,11 +105,18 @@ for name, effect in effects.items():
                 seen.add(mode)
                 assert all(map(math.isfinite, (*item['position'], *item['scale'], *item['color'], item['alpha'])))
                 x, y, z = item['position']
-                assert math.hypot(x, z) < 80 and -9 < y < 130, (mode, x, y, z)
-            if mode == 10:
+                assert math.hypot(x, z) < 215 and -12 < y < 150, (mode, x, y, z)
+            if mode == ('orbital', 5):
+                # The wall of dust: no part of it is ahead of the moment the screen and the camera answer it (FrontMs).
+                lead = 14 + args[2] * (1 - math.exp(-step * dt * args[1] / args[2])) + 2 + args[3] * .45
+                assert all(math.hypot(d['position'][0], d['position'][2]) <= lead for d in draws), (step, lead)
+            if mode == ('orbital', 10):
                 for item in draws:
                     assert abs(item['position'][1] - 4.905 * step * dt * (life - step * dt)) < .001
-            if mode == 9 and args[1] < .1 and draws:
+            if mode == ('orbital-star', 5) and args[5] > 0:
+                assert args[1:2] + args[5:6] == [110, 1.55]
+                assert all(abs(d['position'][1] - 110 * descent(step * dt / 1.55)) < .02 for d in draws)
+            if mode == ('orbital', 9) and args[1] < .1 and draws:
                 # A front rock stays near one predicted fan trajectory through the arc.
                 for item in draws:
                     x, y, z = item['position']
@@ -122,14 +133,5 @@ for name, effect in effects.items():
                                 return True
                         return False
                     assert any(near(i) for i in range(17)), (step, x, y, z)
-            if mode == 3 and step <= 51:
-                assert len(draws) == 4 and args[2:4] == [110, 2.55]
-                u = step * dt / 2.55
-                center = 110 * (1 - u * (.32 + .68 * u))
-                for d in draws:
-                    assert abs(d['position'][1] - center) < args[4] + args[6] + .01
-                if last:
-                    assert all(d['position'][1] < old['position'][1] for old, d in zip(last, draws))
-                last = draws
-assert seen == set(range(12)), seen
-print('Orbital Strike: all twelve paths visible and finite, descent within the timed sheath and clean expiry')
+assert used == seen and len(used) >= 15, (used - seen, len(used))
+print(f'Orbital Strike: all {len(used)} paths visible and finite, one descent, one shock front and clean expiry')

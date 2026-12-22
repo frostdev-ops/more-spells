@@ -4,12 +4,13 @@ using Kiln;
 namespace MoreSpells;
 
 /// <summary>One fixed point for the entire sequence. The server owns the clock, permissions,
-/// terrain jobs and damage. The camera is read once, before the first light appears.</summary>
+/// terrain jobs, damage, particles and positional sounds. What it does to a player's view and screen is OrbitalShow's.</summary>
 public sealed class OrbitalStrike
 {
     internal const string Name = "orbital-strike";
     internal const float Height = 110, Reach = 100, BlastRadius = 35;
-    internal const int BeamMs = 2250, PulseMs = 4350, ImpactMs = 6900;
+    /// <summary>The beats: the eclipse opens, the lance strikes, everything holds still, the star falls, it lands.</summary>
+    internal const int GateMs = 250, BeamMs = 2500, HushMs = 3850, PulseMs = 4250, ImpactMs = 5800;
     private const float RelayRange = 220;
     private const int RecoveryMs = 16000;
     private readonly Logger _log;
@@ -30,6 +31,7 @@ public sealed class OrbitalStrike
         public readonly WorldPosition Center = center;
         public readonly List<VfxHandle> Windup = [];
         public readonly List<SoundHandle> Charging = [];
+        public OrbitalShow.Audience? Audience;
         public BuildJob? Job;
     }
 
@@ -146,13 +148,20 @@ public sealed class OrbitalStrike
         catch (Exception e) { Tell(who, "orbital/lock-failed", e.Message); }
     }
 
+    /// <summary>What the impact leaves in the world: when after it, and how high over the target.</summary>
+    internal static readonly (int Ms, string Name, double Up)[] Blast =
+        [(0, "detonation", 0.8), (0, "ejecta", 0.8), (0, "aftershock", 0.8), (120, "sky", Height), (420, "crown", 0.8), (1000, "embers", 0)];
+
     internal static WorldPosition Above(WorldPosition at, double height) => at with { Y = at.Y + height };
 
-    internal static WorldPosition PulseAt(WorldPosition target, long elapsedMs)
+    /// <summary>How high over the target the star is: the curve of fall() in shaders/orbital-star.hlsl.</summary>
+    internal static double PulseHeight(long elapsedMs)
     {
-        var u = Math.Clamp((elapsedMs - PulseMs) / (double)(ImpactMs - PulseMs), 0, 1);
-        return Above(target, Height * (1 - u * (0.32 + 0.68 * u)));
+        var u = Ease.Over(elapsedMs, PulseMs, ImpactMs);
+        return Height * (1 - u * u * (0.55 + 0.45 * u));
     }
+
+    internal static WorldPosition PulseAt(WorldPosition target, long elapsedMs) => Above(target, PulseHeight(elapsedMs));
 
     private VfxHandle Play(string name, WorldPosition at, Strike? windup = null)
     {
@@ -192,6 +201,7 @@ public sealed class OrbitalStrike
             catch (Exception e) { Warn(e); }
         }
         s.Charging.Clear();
+        OrbitalShow.Tell(s.Audience, ShowCue.Off);   // nothing once the impact was told
     }
 
     // Each cue starts at its server beat. A canceled cast never gets as far as the blast mix.
@@ -206,49 +216,12 @@ public sealed class OrbitalStrike
         catch (Exception e) { Warn(e); }
     }
 
-    // Visual displacement only. It never steers the camera or interrupts a normal-priority lease.
-    internal static CameraOverride? Tremor(double metres, bool impact)
-    {
-        if (!double.IsFinite(metres) || metres < 0 || metres >= 145) return null;
-        double u = Math.Clamp((metres - 22) / 123, 0, 1);
-        var strength = (float)(1 - u * u * (3 - 2 * u));
-        var duration = TimeSpan.FromMilliseconds(impact ? 1120 : 360);
-        return new CameraOverride(Shake: new CameraShake((impact ? 0.19f : 0.048f) * strength,
-            impact ? 8.5f : 15, TimeSpan.FromMilliseconds(impact ? 960 : 300), impact ? 3817u : 1451u),
-            Duration: duration, Priority: -100);
-    }
-
-    private void Shake(WorldPosition center, bool impact)
-    {
-        try
-        {
-            foreach (var p in Players.All)
-                if (p.InGame && !p.IsDead && Players.PositionOf(p.Entity) is { } feet &&
-                    Tremor(feet.DistanceTo(center), impact) is { } request)
-                    _ = ShakeOne(p.Entity, request);
-        }
-        catch (Exception e) { Warn(e); }
-    }
-
-    private async Task ShakeOne(EntityId player, CameraOverride request)
-    {
-        try
-        {
-            var result = await Camera.Set(player, request);
-            if (!result.Ok && result.ReasonCode is not (CameraReason.Busy or CameraReason.AlreadyOwned))
-                _log.Info($"Orbital Strike camera shake skipped for {player} ({result.ReasonCode}).");
-        }
-        catch (Exception e) { Warn(e); }
-    }
-
     private void Beam(Strike s)
     {
         Play("orbital-column", s.Center, s);
-        Play("orbital-current", Above(s.Center, Height / 2), s);
         Play("orbital-scorch", Above(s.Center, 0.3), s);
         Cue("fire", Above(s.Center, 8), s);
         Cue("lance", Above(s.Center, 31), s);
-        Shake(s.Center, false);
     }
 
     private async Task Contact(Strike s, bool final)
@@ -301,9 +274,15 @@ public sealed class OrbitalStrike
         var exploded = false;
         long impactAt = 0;
         int returned = 0;
-        var wave = false;
-        var crown = false;
         VfxHandle light = default;
+        // the terrain job decides when the impact is; the rest of it follows from there
+        var opening = new Beats().At(GateMs, () =>
+        {
+            Play("orbital-gate", Above(s.Center, Height), s);
+            Cue("focus", Above(s.Center, 50), s);
+        });
+        var after = new Beats().At(0, () => { Cue("break", at); Cue("rolling", Above(s.Center, 6)); });
+        foreach (var (ms, name, up) in Blast) after.At(ms, () => Play("orbital-" + name, Above(s.Center, up)));
         try
         {
             // Long collision rays can report NotLoaded even with a loaded tile. Read the actual
@@ -321,10 +300,9 @@ public sealed class OrbitalStrike
             }
             var start = Environment.TickCount64;
             _ready = start + RecoveryMs;
+            s.Audience = OrbitalShow.Open(s.Center, s.Caster);
             Play("orbital-target", Above(s.Center, 0.15), windup: s);
             using var rim = GroundRim.Orbital(s.Center, TimeSpan.FromMilliseconds(ImpactMs));
-            Play("orbital-gate", top, s);
-            Cue("focus", Above(s.Center, 50), s);
             while (_active == s)
             {
                 await _scheduler.NextTick();
@@ -350,6 +328,7 @@ public sealed class OrbitalStrike
                         return;
                     }
                 }
+                opening.Play(elapsed);
                 if (!beam && elapsed >= BeamMs)
                 {
                     if (!OrbitalCrater.TryStart(s.Caster, s.Center, false, out s.Job, out var reason))
@@ -364,8 +343,8 @@ public sealed class OrbitalStrike
                     if (!descending)
                     {
                         descending = true;
-                        // The collar runs continuously on the GPU. Only its small pool of moving
-                        // light needs position updates from the server. No emitter restart on a lost packet.
+                        // The star falls on the GPU (orbital-star.hlsl, the same curve as PulseHeight). Only its
+                        // small pool of moving light needs positions from here.
                         Play("orbital-pulse", s.Center, s);
                         light = Play("orbital-wake", point, s);
                         Cue("fall", Above(s.Center, 36), s);
@@ -386,17 +365,12 @@ public sealed class OrbitalStrike
                     Stop(light, true);
                     s.Windup.Clear(); // all remaining emitters are finite
                     s.Charging.Clear();
-                    Play("orbital-detonation", at);
-                    Play("orbital-ejecta", at);
-                    Cue("break", at);
-                    Cue("rolling", Above(s.Center, 6));
-                    Shake(s.Center, true);
+                    OrbitalShow.Tell(s.Audience, ShowCue.Impact);
                     _ = Contact(s, true);
                 }
                 if (!exploded) continue;
                 long sinceImpact = elapsed - impactAt;
-                if (!wave && sinceImpact >= 480) { wave = true; Play("orbital-aftershock", at); }
-                if (!crown && sinceImpact >= 950) { crown = true; Play("orbital-crown", at); }
+                after.Play(sinceImpact);
                 if (returned < Fans)
                 {
                     var landing = ReturnAt(s.Center, returned);

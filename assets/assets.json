@@ -154,6 +154,64 @@
       "side": "client"
     },
     {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-ride.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "5a15ea74-684a-556f-92a3-d17eb5457054",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-ride.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-ride.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "da062898-fc35-5773-812c-b3ba9d11c8e4",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-ride.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/sound/orbital-front.qoa",
+      "side": "client"
+    },
+    {
+      "kind": "resource",
+      "guid": "af88fab1-9d14-5241-bfb0-517c6aa9aa44",
+      "type": "keen::SoundResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-front.sound.bin",
+      "mode": "new",
+      "side": "client",
+      "patch": [
+        {
+          "offset": 24,
+          "blob": "cooked/sound/orbital-front.qoa"
+        }
+      ]
+    },
+    {
+      "kind": "resource",
+      "guid": "c0068770-9968-5c2c-9d95-152f66f0cf9c",
+      "type": "keen::SoundContainerResource",
+      "part": 0,
+      "file": "cooked/sound/orbital-front.cue.bin",
+      "mode": "new",
+      "side": "client"
+    },
+    {
       "kind": "icon",
       "guid": "c4aaeaac-b629-5d40-94c1-af071d48ff9e",
       "file": "icons/armor-of-agathys.png"

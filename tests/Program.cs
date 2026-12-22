@@ -8,6 +8,9 @@ var evocation = new GreaterEvocationTests();
 var blink = new BlinkLookTests();
 var raise = new ResurrectionTests();
 var texts = new TextsTests();
+var show = new OrbitalShowTests();
+// For tools/vfx-preview: what each player's camera and screen do, written down from the code itself.
+if (args is ["score", var scoreTo]) { OrbitalScore.Write(scoreTo); return 0; }
 Action[] tests =
 [
     SpellCatalog.IconsAndRecipes,
@@ -28,10 +31,23 @@ Action[] tests =
     OrbitalAudio.PositionalMix,
     new GroundRimTests().Perimeters_project_independently_and_skip_missing_or_buried_surfaces,
     new GroundRimTests().Only_stationary_zone_carriers_start_a_bounded_rim,
-    new OrbitalStrikeTests().Tremor_fades_with_distance_and_preserves_player_input,
     new OrbitalStrikeTests().Sky_requires_every_in_world_cell_to_be_loaded_and_clear,
     new OrbitalStrikeTests().Rockfall_follows_the_blast_and_returns_outside_the_crater,
     new OrbitalStrikeTests().Pulse_accelerates_down_the_fixed_beam_and_stops_at_the_surface,
+    show.Beats_run_once_and_in_order_however_late_the_tick_is,
+    show.Eases_start_and_end_where_they_should_and_never_turn_back,
+    show.No_second_ever_holds_more_than_three_flashes,
+    show.It_fades_with_distance_and_the_front_arrives_later_further_out,
+    show.The_ride_starts_at_the_players_own_view_and_follows_the_star_without_a_jolt,
+    show.The_whole_show_gives_everything_back_by_itself,
+    show.A_strike_that_stops_gives_the_view_back_at_once,
+    show.A_teleport_or_a_refused_camera_ends_the_ride,
+    show.Each_player_can_turn_off_the_camera_and_the_flashes,
+    show.The_player_lands_looking_at_the_blast,
+    show.The_camera_is_asked_for_one_shot_at_a_time_and_always_handed_back,
+    show.A_game_without_a_part_of_the_camera_gets_the_rest,
+    show.The_note_crosses_the_wire_unchanged,
+    () => OrbitalShowTests.Each_ring_breaks_as_the_star_passes_it(File.ReadAllText("blocks/orbital-strike.json")),
     new OrbitalCraterTests().Sear_and_detonation_have_distinct_depths_and_circular_rims,
     new OrbitalCraterTests().Terrain_edits_preserve_blocks_air_and_partial_cells,
     new OrbitalCraterTests().Full_crater_must_fit_the_world_before_either_phase,

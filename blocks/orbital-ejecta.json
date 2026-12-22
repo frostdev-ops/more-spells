@@ -3,7 +3,7 @@
   "vfx": {
     // The larger stones and their wakes share 17 ballistic paths, with independent delays and spread.
     "orbital-ejecta": {
-      "cullDistance": [180, 245],
+      "cullDistance": [420, 540],
       "particles": [
         {"burst": 56, "maxCount": 56, "lifetime": 8, "speed": 0, "size": [3.25, 3.7, 3.65, 3.4, 3.23], "alpha": 1,
           "color": ["#ffdc92", "#fff8ed", "#dad5d3", "#c6c9d6"], "intensity": 1.15, "emissive": 0.4, "blend": "alpha",
@@ -13,9 +13,9 @@
           "color": ["#ffb366", "#fff1d7", "#c3c2ca"], "intensity": 1.35, "emissive": 0.38, "blend": "alpha",
           "texture": "vfx/orbital-shale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 39}, "sampler": "clamp",
           "shader": {"file": "shaders/build/orbital.spv", "constants": [9, 0.38, 0.19, 11, 0, 0, 0, 0]} },
-        {"burst": 560, "maxCount": 560, "lifetime": 8.55, "speed": 0, "size": [1.35, 2.42, 2.85, 2.19, 1.67], "alpha": [0.42, 0.39, 0.24, 0.18, 0.09, 0],
-          "color": ["#ffb669", "#a26b45", "#645452", "#4c4142"], "intensity": 1, "emissive": 0.18, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png",
-          "shader": {"file": "shaders/build/orbital.spv", "constants": [9, 0.69, 0.089, 2.4, 0, 0, 0, 0]} },
+        {"burst": 560, "maxCount": 560, "lifetime": 8.55, "speed": 0, "size": [2.2, 4.2, 5.2, 5, 4.4], "alpha": [0.8, 0.6, 0.42, 0.28, 0.14, 0],
+          "color": ["#ffd9a8", "#d89a70", "#8a7a74", "#6a625f"], "intensity": 2.4, "emissive": 1, "blend": "alpha", "texture": "vfx/orbital-fire.png", "flipbook": {"columns": 8, "rows": 8}, "sampler": "clamp",
+          "shader": {"file": "shaders/build/orbital.spv", "constants": [9, 0.69, 0.089, 2.4, 1, 0, 0, 0]} },
         {"burst": 325, "maxCount": 325, "lifetime": [2.2, 5.6], "speed": 0, "size": [0.92, 1.13, 0.79], "alpha": [1, 1, 1, 1, 1, 1, 1, 0],
           "color": ["#ffcf92", "#ffffff", "#c8bdba"], "intensity": 1.1, "emissive": 0.31, "blend": "alpha",
           "texture": "vfx/orbital-shale.png", "flipbook": {"columns": 8, "rows": 8, "fps": 52}, "sampler": "clamp",
@@ -25,7 +25,7 @@
     },
     // Projected onto the current terrain. Each fan can leave one small puff and a few chips.
     "orbital-rockfall": {
-      "cullDistance": [180, 245],
+      "cullDistance": [420, 540],
       "particles": [
         {"burst": 16, "maxCount": 16, "lifetime": [0.75, 1.65], "speed": [2.5, 5], "gravity": -3, "shape": {"sphere": 0.38}, "spread": "up",
           "size": [0.55, 1.64, 2.23], "alpha": [0.62, 0.44, 0.16, 0], "color": ["#b48467", "#76625a", "#5e534d"], "emissive": 0.19, "blend": "alpha", "texture": "vfx/orbital-impact-billow.png"},
