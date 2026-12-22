@@ -901,6 +901,72 @@ internal sealed class LookShowTests
         Assert.Equal(plays, Flames().Count, "and nothing of a caster who fell");
     }
 
+    /// <summary>The game names the same action at every cast of one spell: what was let go must not come back as the held one.</summary>
+    [KilnTest]
+    public void A_held_spell_cast_again_soon_after_shows_again()
+    {
+        foreach (var (name, piece) in new[] { ("ice-beam", "beam-hold"), ("drain-life", "beam-siphon"), ("fire-breath", "cone-flame") })
+        {
+            var (show, world) = Stage();
+            var spell = Spell(name);
+            world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
+            int Seen() => world.Plays.Count(p => p.Piece == piece);
+            for (var cast = 1; cast <= 3; cast++)
+            {
+                var before = Seen();
+                world.Action = (7, cast * 2000);
+                show.Cast(spell, Caster, Vector3.UnitX);
+                Run(show, world, 1000);
+                Assert.True(Seen() > before, $"{name}: cast {cast} is seen");
+                world.Action = (0, cast * 2000 + 1000);   // idle
+                Run(show, world, 100);
+                before = Seen();
+                Run(show, world, 400);
+                Assert.True(show.Holding == 0 && Seen() == before, $"{name}: cast {cast} is let go");
+            }
+        }
+    }
+
+    [KilnTest]
+    public void A_held_spell_only_tapped_does_not_go_on_while_its_caster_stands_idle()
+    {
+        foreach (var name in new[] { "ice-beam", "drain-life", "fire-breath" })
+        {
+            var (show, world) = Stage();
+            world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
+            world.Action = (0, 1000);   // over before the show hears of the cast
+            show.Cast(Spell(name), Caster, Vector3.UnitX);
+            Run(show, world, LookShow.BeamSilenceMs + 200);
+            var plays = world.Plays.Count;
+            Assert.True(plays > 0, $"{name}: seen");
+            Run(show, world, 3000);
+            Assert.True(show.Holding == 0 && world.Plays.Count == plays, $"{name}: and gone");
+        }
+    }
+
+    [KilnTest]
+    public void A_last_blow_after_a_held_spell_was_let_go_does_not_light_it_again()
+    {
+        foreach (var name in new[] { "ice-beam", "drain-life", "fire-breath" })
+        {
+            var (show, world) = Stage();
+            var spell = Spell(name);
+            world.ViewAt = (new WorldPosition(100, 1.6, 100), Vector3.UnitX);
+            world.Action = (7, 1000);
+            show.Cast(spell, Caster, Vector3.UnitX);
+            Run(show, world, 1000);
+            world.Action = (0, 2000);
+            show.Impact(spell, LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 20);
+            var held = spell.Trace.Concat(spell.Place).Select(p => p.Piece).ToHashSet();
+            // out of the hand: Ice Beam's lattice also grows on whom it struck
+            int Seen() => world.Plays.Count(p => held.Contains(p.Piece) && p.Where.DistanceTo(world.Bodies[Caster]) < 3);
+            var plays = Seen();
+            Run(show, world, 1500);
+            Assert.True(show.Holding == 0 && Seen() == plays, $"{name}: no beam of a caster who holds none");
+        }
+    }
+
     /// <summary>Cloudkill's zone hangs at the height of its caster's hand and keeps that height: the gas lies on the ground under it.</summary>
     [KilnTest]
     public void A_cloud_that_travels_keeps_to_the_ground()
@@ -927,6 +993,27 @@ internal sealed class LookShowTests
         Assert.True(Math.Abs(last - 1 - spell.Place[0].Up) < 0.01, $"up on the bank: {last}");
         Assert.True(hop < 0.05, $"it rides up, it does not jump: {hop}");
         Assert.InRange(body.Moves[^1].X, 107.9, 108.9, "and on ahead");
+    }
+
+    /// <summary>Flaming Sphere goes straight at its foe, up a hill as fast as along it: the ball may not fall behind into the slope.</summary>
+    [KilnTest]
+    public void The_rolling_ball_keeps_up_with_its_zone_on_a_steep_slope()
+    {
+        var (show, world) = Stage();
+        show.Signalled = spell => spell.Delivery == "zone";
+        var spell = Spell("flaming-sphere");
+        world.Bodies[Zone] = new WorldPosition(104, 0, 100);
+        show.Zone(spell, Caster, Zone, world.Bodies[Zone]);
+        Run(show, world, 20);
+        var ball = world.Holds.Single();
+        for (var step = 1; step <= 24; step++)   // a metre each quarter second, at 45 degrees
+        {
+            var up = step * 0.7071;
+            world.Floor = up;
+            world.Bodies[Zone] = new WorldPosition(104 + up, up, 100);
+            Run(show, world, 250);
+            Assert.InRange(ball.Moves[^1].Y - spell.Place[0].Up, up - 0.75, up + 0.01, $"step {step}: on the slope");
+        }
     }
 
     [KilnTest]

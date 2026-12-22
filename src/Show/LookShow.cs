@@ -129,8 +129,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     /// <summary>One held beam (or breath), for as long as its caster holds it.</summary>
     private sealed class Beam
     {
-        /// <summary>The action its caster was in as it began, when the game can tell: in another one it is let go. Not when that action
-        /// started: a held cast goes round in a loop, and one let go and taken up again at once may as well be the same beam.</summary>
+        /// <summary>The action its caster was in as it began, when the game can tell (standing idle is none): in another one it is let go.
+        /// Not when that action started: a held cast goes round in a loop, and one let go and taken up again at once may as well be the same beam.</summary>
         internal uint? Action;
         /// <summary>Its cast was seen: it is there until it is let go, whether it strikes or not.</summary>
         internal bool Cast;
@@ -423,7 +423,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
                                 }
                             }
                             // up and down at a pace of its own: a step of the ground is ridden over, not jumped
-                            var climb = Math.Clamp(floor - shown.Y, -FloorSpeed * passed, FloorSpeed * passed);
+                            var pace = Math.Max(FloorSpeed, speed * CatchUp) * passed;   // as fast as the zone, on any slope
+                            var climb = Math.Clamp(floor - shown.Y, -pace, pace);
                             shown = new WorldPosition(shown.X, shown.Y + climb, shown.Z);
                             goal = new WorldPosition(goal.X, shown.Y, goal.Z);
                         }
@@ -656,6 +657,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     {
         if (Channelled(spell))
         {
+            // the last blow of one just let go does not light it again
+            if (_beams.TryGetValue((spell.Name, caster), out var gone) && gone.Cast && Over(caster, gone) && Now - gone.Ends < BeamSilenceMs) return;
             var beam = Take(spell, caster, null, cast: false);
             (beam.Target, beam.End, beam.Struck) = (target, end, Now);
             return;
@@ -757,7 +760,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         }
         var beam = _beams[key] = new Beam
         {
-            Action = world.ActionOf(caster)?.Sequence, Cast = cast, Struck = Now, Ends = Now + BeamLimitMs, Asked = Now - BeamAskMs,
+            Action = world.ActionOf(caster) is { Sequence: not 0 } action ? action.Sequence : null, Cast = cast,
+            Struck = Now, Ends = Now + BeamLimitMs, Asked = Now - BeamAskMs,
             Way = aim is { } way && way.LengthSquared() > 1e-6f ? Vector3.Normalize(way) : Forward(world.Facing(caster) ?? 0),
         };
         var drawsBack = true;
@@ -774,10 +778,15 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
     }
 
     /// <summary>Let go: the caster is in another action, or none, or gone. A beam whose cast was not seen, or whose caster's action the game
-    /// can't tell, also ends when it has struck nothing for a while.</summary>
-    private bool Over(EntityId caster, Beam beam) => Now >= beam.Ends || !world.Here(caster)
-        || beam.Action != null && world.ActionOf(caster)?.Sequence != beam.Action
-        || !(beam.Cast && beam.Action != null) && Now - beam.Struck > BeamSilenceMs;
+    /// can't tell, also ends when it has struck nothing for a while. Over once is over for good: the next cast is the same action again.</summary>
+    private bool Over(EntityId caster, Beam beam)
+    {
+        if (Now < beam.Ends && world.Here(caster)
+            && (beam.Action == null || world.ActionOf(caster)?.Sequence == beam.Action)
+            && (beam.Cast && beam.Action != null || Now - beam.Struck <= BeamSilenceMs)) return false;
+        beam.Ends = Math.Min(beam.Ends, Now);
+        return true;
+    }
 
     /// <summary>Something a held beam does <paramref name="at"/> ms from now and then every <paramref name="every"/> ms, until it is let go.</summary>
     private void Again(EntityId caster, Beam beam, int at, int every, Action play) => After(at, caster, () =>
@@ -848,7 +857,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
             {
                 if (Over(caster, beam) || Aimed(caster, part, End(caster, beam)) is not var (from, turn, now)) return false;
                 // what the beam draws back arrives in the hand, again and again, the first after it has had the way there
-                if (Now - beam.Struck > BeamOffMs) given = Now;
+                if (Now - beam.Struck >= BeamOffMs) given = Now;
                 else if (drawsBack && Now - given >= GiftMs && world.Feet(caster) is { } feet)
                 {
                     given = Now;
