@@ -114,7 +114,11 @@ Metres at `size` 1.
 ```
 
 A line is a piece and what this spell changes: `size`, `speed`, `brightness`, `count` (factors), `tint` (a name from `tints`, or a
-colour), `up` and `ahead` (metres), `yaw` and `pitch` (degrees; 90 stands a line upright), `long` (metres of a line), `at` (milliseconds after the moment). `sounds` will name a cue per moment the same way, once
+colour), `up`, `ahead` and `side` (metres; `side` is to the right of the way the spell looks and doesn't turn the piece), `yaw` and `pitch` (degrees; 90 stands a line upright), `long` (metres of a line), `at` (milliseconds after the moment), `every` (milliseconds: played again and
+again while the spell is held or its place lasts), `for` (milliseconds: then a piece that loops, an aura or a mark, makes nothing new and fades). `nth` (only this one of several blows,
+the first is 1; after the highest number a moment names they start again from the first: Meteor Swarm's four falls). A spell's `"blow"` is when what its class
+gives (kick, breath of colour) comes, milliseconds after the release: Resurrection's at 1900. What stands on the ground (`ground-`, `blast-`, `wave-`) is played on the ground under the place that was struck. A `count` below 0.5
+leaves out every layer that is a single picture: `beam-lattice count=0.45` is the crystals without the flash and the line. `sounds` will name a cue per moment the same way, once
 the sound library exists.
 
 **What starts what.** Kiln's blocks carry a look, a sound and a screen effect on any *effect*, but `cast` and `projectile` take a look only,

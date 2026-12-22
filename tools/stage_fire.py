@@ -12,9 +12,9 @@ def nth(parts, i):
 
 def roll(s):
     """A ball that appears at the aim point and rolls: "track" = [seconds after the release, x, z] ... It lives "lasts" seconds and stands "up" metres high.
-    "place" is where it appears, "fly" travels with it, "land" is left on the ground under it (use "every"), "hit" on "foes" = [x, z, seconds it is touched]."""
+    "place" is where it appears, "fly" is shown again at every step ("tick" seconds) where it is then, "land" is left on the ground under it (use "every"), "hit" on "foes" = [x, z, seconds it is touched]."""
     d, up = s.d, s.d.get("up", .8)
-    track, end = d["track"], s.go + d["lasts"]
+    track = d["track"]
 
     def where(t):
         for (a, x, z), (b, u, w) in zip(track, track[1:]):
@@ -23,12 +23,14 @@ def roll(s):
                 return x + (u - x) * f, z + (w - z) * f
         return track[-1][1:]
 
-    path = [[round(s.go + i / 15, 4), where(i / 15)[0], up, where(i / 15)[1]] for i in range(int(d["lasts"] * 15) + 1)]
     x, z = where(0)
     s.moment("place", s.go, (x, .03, z))
+    # the game puts a moving zone a step on at each hit and shows its effect again there, for as long as a hit takes
+    tick = d.get("tick", .25)
     for p in s.parts.get("fly", []):
-        lift = p.get("up", 0)
-        s.plays.append(s.play(p, s.go, path[0][1:], path=[[t, a, b + lift, c] for t, a, b, c in path], stop=end))
+        for i in range(int(d["lasts"] / tick)):
+            x, z = where(i * tick)
+            s.plays.append(s.play(p, s.go + i * tick, [x, up + p.get("up", 0), z], stop=s.go + (i + 1) * tick))
     for p in s.parts.get("land", []):
         for later in s.beats(p, d["lasts"]):
             x, z = where(later + p.get("at", 0) / 1000)
