@@ -249,7 +249,7 @@ public sealed class GreaterConjurationTests
         Assert.Equal(40, shield.Amount, "Armor of Agathys: the pool");
         Assert.True(!agathys.Refreshes, "Armor of Agathys: a new cast refills the pool");
         var onAbsorb = Assert.NotNull(shield.OnAbsorb, "Armor of Agathys: what whoever dealt the hit takes");
-        Assert.Equal(1, onAbsorb.Count, "one effect");
+        Assert.True(onAbsorb.Skip(1).All(e => e.Inline is { Damage: null, Applies: null, Heal: null, Vfx: not null }), "one effect that does something, the rest only shows");
         var effect = Assert.NotNull(onAbsorb[0].Inline, "an inline effect");
         Assert.InRange(Assert.NotNull(effect.Damage, "ice damage").Ice, 9.999, 10.001, "10 ice damage");
         Assert.True(effect.Damage!.Flat, "a flat 10, whatever the attacker's level");
@@ -277,7 +277,9 @@ public sealed class GreaterConjurationTests
         Assert.InRange(damage.MaxHealthShareFor(50_000, CreatureRank.Ordinary).Poison, 11.999f, 12.001f, "capped at 12");
         Assert.InRange(damage.MaxHealthShareFor(50_000, CreatureRank.Boss).Poison, 4.999f, 5.001f, "5 on a boss");
         Assert.NotNull(hit.Applies, "the choking slow");
-        Assert.NotNull(zone.Vfx, "the cloud is drawn");
+        // the cloud is the look player's: it goes with the zone, at its speed, until it ends
+        var cloud = Assert.NotNull(LookData.Mine.Spells.GetValueOrDefault("cloudkill"), "its show").Place;
+        Assert.True(cloud.Count > 0 && cloud.All(p => p.Moves is { } m && Math.Abs(m.Speed - moves.Speed) < 0.001 && p.Seconds == 0), "the cloud is drawn, and drifts with it");
         Assert.NotNull(spell.Eternal, "it has an Eternal");
     }
 
@@ -325,9 +327,10 @@ public sealed class GreaterConjurationTests
         Assert.InRange(zone.Seconds, 14.999, 15.001, "15 seconds");
         Assert.InRange(zone.Seconds, GreaterConjuration.BarrierSeconds - 0.001, GreaterConjuration.BarrierSeconds + 0.001,
             "the ring of blades shows for as long as the zone lasts");
-        Assert.True(zone.Vfx == null, "the zone shows nothing itself: the ring of blades is played on the caster");
+        Assert.Equal("kit-wave-dust", zone.Vfx?.Name, "the zone itself shows the dust of its start: the ring of blades is played on the caster");
         Assert.InRange(zone.TickEvery, 0.499, 0.501, "every half second");
-        Assert.Equal("blade-barrier-cut", zone.Effects[0].Inline?.Vfx?.Name, "the victim gets the short silver cut");
+        Assert.Equal("kit-slash", zone.Effects[0].Inline?.Vfx?.Name, "the victim gets the short silver cut");
+        Assert.True(zone.Effects.Skip(1).All(e => e.Inline is { Damage: null, Applies: null, Vfx: not null }), "one cut a tick, the rest only shows");
         var hit = Assert.NotNull(zone.Effects[0].Inline?.Damage, "cut damage");
         Assert.InRange(hit.Cut, 11.999, 12.001, "12 cut");
         Assert.True(hit.Flat, "a flat tick");
@@ -451,8 +454,9 @@ public sealed class GreaterConjurationTests
         Assert.True(tick.Flinch == Flinch.Medium, "a stagger, not a knockdown every 2 s");
         Assert.True(tick.Dig == null, "the ticks do not dig");
         var onCast = Assert.NotNull(SpellOf("earthquake").OnCast, "the crater, on the cast");
-        Assert.Equal(1, onCast.Count, "one effect on the cast");
-        var crater = Assert.NotNull(onCast[0].Inline, "an inline effect");
+        // beside it the cast's sound and dust
+        var crater = Assert.NotNull(onCast.Select(e => e.Inline).Single(e => e?.Dig != null), "one dig on the cast");
+        Assert.True(onCast.All(e => e.Inline is { Damage: null, Applies: null, Area: null }), "nothing on the cast hits anybody");
         Assert.True(crater.At == PlaceAt.Aim, "at the aim");
         Assert.InRange((double)(crater.AimRange ?? 0), 39.999, 40.001, "the zone's 40 m, so both land on the same point");
         var dig = Assert.NotNull(crater.Dig, "a crater where it lands");

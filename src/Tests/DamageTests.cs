@@ -348,14 +348,16 @@ public sealed class DamageTests
         Assert.True(Typed<StatusBlock>("cone-of-cold-deep-freeze").OnExpire?.Any(r => r.Inline?.Area != null) == true, "the ice shatters on expire");
     }
 
-    /// <summary>Sunburst is radiant: fire damage, with a gold-white light.</summary>
+    /// <summary>Sunburst is radiant: fire damage, with a golden light.</summary>
     [KilnTest]
-    public void Sunburst_light_is_tinted_gold_white()
+    public void Sunburst_light_is_tinted_gold()
     {
-        var pulse = Assert.NotNull(Typed<StatusBlock>("sunburst-aura").OnTick?.Single().Inline, "the aura's pulse");
-        Assert.Equal("#fff2b0", Assert.NotNull(pulse.Vfx, "the light on the caster").Tint, "tint");
+        var aura = Typed<StatusBlock>("sunburst-aura");
+        Assert.Equal("#ffd27a", Assert.NotNull(aura.Vfx, "the light the caster wears").Tint, "tint");
+        var pulse = Assert.NotNull(aura.OnTick?.Single().Inline, "the aura's pulse");
+        Assert.Null(pulse.Vfx, "no flash of its own each second: the light stays on");
         var burn = Assert.NotNull(pulse.Area?.Effects.Single().Inline, "the burn");
-        Assert.Equal("#fff2b0", Assert.NotNull(burn.Vfx, "the burn's VFX").Tint, "tint");
+        Assert.Equal("#ffd27a", Assert.NotNull(burn.Vfx, "the burn's VFX").Tint, "tint");
     }
 
     /// <summary>0.3.0: Sunburst is a 15 s aura on the caster, built as Spirit Guardians: each second 35 flat fire, no flinch, to every enemy within 8 m of
@@ -390,7 +392,8 @@ public sealed class DamageTests
         Assert.True(Typed<PerkBlock>("sunburst-healing-light").OnHit is null or { Count: 0 }, "nothing left on the perk's own hit");
     }
 
-    /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow; the zone's hail has the zone's radius.</summary>
+    /// <summary>Ice Storm opens with a burst (onStart, the spell's main hit), then flat ticks that slow. That the frost its look lays covers the zone,
+    /// and Void Hunger's maw its own, is LookShowTests' to check: it runs offline.</summary>
     [KilnTest]
     public void Ice_Storm_opens_with_an_ice_burst_then_ticks_that_slow()
     {
@@ -402,24 +405,26 @@ public sealed class DamageTests
         Assert.True(tick!.Damage!.Flat, "the ticks are flat");
         Assert.Equal(18f, tick.Damage.Ice, "hail after the opening burst");
         Assert.NotNull(tick.Applies, "the tick slows");
-        Assert.True(DrawnAtItsRadius(zone), "hail reaches the damage boundary");
+        Assert.Equal("kit-blast-frost", zone.Vfx?.Name, "the burst is seen as the zone starts");
+        Assert.True(Placed("ice-storm", "ground-frost").Seconds >= zone.Seconds, "the frost lies as long as it hails");
     }
 
-    // Field particles use metres in their own shader constants. Compare to the actual hit radius.
-    private static bool DrawnAtItsRadius(ZoneBlock zone) =>
-        zone.Vfx?.Name is { } id && Typed<VfxBlock>(id).Particles!.Any(p =>
-            p.Shader is { File: "shaders/build/field.spv", Constants: { Count: 8 } c }
-            && Math.Abs(c[1] - zone.Radius) < 0.001);
+    /// <summary>A piece the look player lays for a spell (looks/show.json), which its block doesn't name.</summary>
+    private static LookPart Placed(string spell, string piece) =>
+        Assert.NotNull(LookData.Mine.Spells.GetValueOrDefault(spell)?.Place.FirstOrDefault(p => p.Piece == piece), $"{spell}: {piece} in its show");
 
-    /// <summary>Void Hunger's zone VFX takes the zone's radius too. Faerie Fire draws no zone (the game's shield dome drew as a tall bubble
-    /// over everything): its marked foes glow instead.</summary>
+    /// <summary>Void Hunger's maw is the look player's, open for as long as the zone lasts. Faerie Fire draws no dome (the game's shield dome
+    /// drew as a tall bubble over everything): flowers on the ground, and its marked foes glow.</summary>
     [KilnTest]
-    public void Void_Hunger_draws_its_zone_at_its_radius_and_Faerie_Fire_lights_its_foes()
+    public void Void_Hunger_opens_its_maw_for_the_whole_zone_and_Faerie_Fire_lights_its_foes()
     {
         var hunger = (ZoneBlock)Typed<SpellBlock>("void-hunger").Delivery;
-        Assert.True(DrawnAtItsRadius(hunger), "the vortex reaches the damage boundary");
+        Assert.Null(hunger.Vfx, "the zone itself shows nothing");
+        var maw = Placed("void-hunger", "volume-maw");
+        Assert.True(maw.Seconds == 0 && maw.For == 0, "the maw stays until the zone ends");
+        Assert.Equal(hunger.Seconds, (double)LookData.Mine.Spells["void-hunger"].Seconds, "and its show knows how long that is");
         var faerie = (ZoneBlock)Typed<SpellBlock>("faerie-fire").Delivery;
-        Assert.True(faerie.Vfx?.Name == "impact-faerie-glade", "faerie-fire: open ground circle");
+        Assert.Equal("kit-ground-bloom", faerie.Vfx?.Name, "faerie-fire: flowers on open ground");
         foreach (var mark in new[] { "faerie-fire-glow", "faerie-fire-exposed" })
             Assert.NotNull(Typed<StatusBlock>(mark).Vfx, $"{mark}: the marked foe glows");
     }
@@ -455,13 +460,15 @@ public sealed class DamageTests
         }
     }
 
-    /// <summary>Disintegrate's look: a red streak of a bolt, and where it stops the red ray drawn back to its caster in 2 m pieces that meet,
-    /// each turned so its up runs along the ray.</summary>
+    /// <summary>Disintegrate's look: no bolt to see, and where it stops the red ray drawn from its caster (the look player's, or without it
+    /// 2 m pieces that meet, each turned so its up runs along the ray).</summary>
     [KilnTest]
     public void Disintegrate_is_a_red_ray_drawn_from_its_caster_to_where_it_stopped()
     {
         var bolt = (ProjectileBlock)Typed<SpellBlock>("disintegrate").Delivery;
-        Assert.Equal("#ff2a2a", Assert.NotNull(bolt.Vfx, "the bolt's look").Tint, "the bolt is tinted red");
+        Assert.Null(bolt.Vfx, "the bolt itself is not seen: the ray is");
+        var ray = Assert.NotNull(LookData.Mine.Spells.GetValueOrDefault("disintegrate")?.Trace.SingleOrDefault(), "one ray");
+        Assert.True(ray.Line && ray.Tint == "#f2476a", $"a red line ({ray.Piece}, {ray.Tint})");
         Assert.True(bolt.OnImpact?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("DisintegrateRay")) == true,
             "its stop draws the ray");
         var start = new System.Numerics.Vector3(0, 1, 0);
@@ -478,8 +485,8 @@ public sealed class DamageTests
     }
 
     /// <summary>0.2.3 (a player saw Ray of Frost, Frost Shard and Chill Touch as one look, and ice on fire and lightning casts): Ray of Frost
-    /// draws a ray of frost back to the staff where its bolt stops, Chill Touch's hit is the shroud hand, and only ice spells release ice
-    /// crystals when cast.</summary>
+    /// draws a ray of frost back to the staff where its bolt stops, Chill Touch's hit is a grasping hand, and only spells of cold release frost
+    /// when cast.</summary>
     [KilnTest]
     public void Ray_of_Frost_Chill_Touch_and_each_schools_cast_look_are_told_apart()
     {
@@ -488,27 +495,32 @@ public sealed class DamageTests
             "Ray of Frost's stop draws its ray");
         Assert.Equal(NativeState.Live, Abilities.Natives.StateOf(Natives.FrostTrace.HashFor(Mod)), "FrostTrace in the server's native registry");
         var touch = (ProjectileBlock)Typed<SpellBlock>("chill-touch").Delivery;
-        Assert.True(touch.OnHit?.Any(r => r.Inline?.Vfx?.Name.EndsWith("impact-grasp") == true) == true, "Chill Touch's hit is the shroud hand");
+        Assert.True(touch.OnHit?.Any(r => r.Inline?.Vfx?.Name == "kit-hit-chill") == true, "Chill Touch's hit is a chill");
+        Assert.True(LookData.Mine.Spells.GetValueOrDefault("chill-touch")?.Hit.Any(p => p.Piece == "hit-grasp") == true, "and a hand that grasps");
         foreach (var (spell, look) in new[]
                  {
-                     ("heat-metal", "cast-embers"), ("searing-strike", "cast-embers"), ("scorching-ray", "cast-embers"), ("meteor-swarm", "cast-embers"),
-                     ("thunder-strike", "cast-sparks"), ("thunderclap", "cast-sparks"), ("thunderwave", "cast-sparks"), ("lightning-bolt", "cast-sparks"),
-                     ("shatter", "cast-sparks"), ("blade-barrier", "cast-sparks"), ("shape-earth", "cast-grit"), ("disintegrate", "cast-filament"),
-                     ("spike-growth", "spore-release"), ("thorn-lash", "spore-release"),
-                     ("ray-of-frost", "cast-splinters"), ("frost-shard", "cast-splinters"), ("armor-of-agathys", "cast-splinters"),
+                     ("heat-metal", "kit-cast-ember"), ("searing-strike", "kit-cast-ember"), ("scorching-ray", "kit-cast-ember"), ("meteor-swarm", "kit-cast-ember"),
+                     ("thunder-strike", "kit-cast-spark"), ("lightning-bolt", "kit-cast-spark"),
+                     ("thunderclap", "kit-cast-press"), ("thunderwave", "kit-cast-press"), ("shatter", "kit-cast-press"),
+                     ("blade-barrier", "kit-cast-rune"), ("shape-earth", "kit-hit-grit"), ("disintegrate", "kit-cast-veil"),
+                     ("spike-growth", "kit-cast-leaf"), ("thorn-lash", "kit-cast-leaf"),
+                     ("ray-of-frost", "kit-cast-frost"), ("frost-shard", "kit-cast-frost"), ("armor-of-agathys", "kit-cast-frost"),
                  })
-            Assert.True(Typed<SpellBlock>(spell).Cast?.Vfx?.Name.EndsWith(look) == true, $"{spell} releases {look}");
+            Assert.Equal(look, Typed<SpellBlock>(spell).Cast?.Vfx?.Name, $"{spell} releases {look}");
     }
 
-    /// <summary>Prismatic Spray shows its fan of colours 7 m out along the aim, not on the caster, and a burst of colours in the hand.</summary>
+    /// <summary>Prismatic Spray shows its fan of colours along the aim, seven beams as long as the cone reaches, and a light in the hand.</summary>
     [KilnTest]
     public void Prismatic_Spray_lays_its_fan_of_colours_out_along_the_aim()
     {
         var spell = Typed<SpellBlock>("prismatic-spray");
         var cone = (ConeBlock)spell.Delivery;
-        Assert.Equal("prismatic-fan", Assert.NotNull(cone.Vfx, "the cone's look").Name, "the fan");
-        Assert.Equal(7f, cone.VfxAhead ?? 0f, "laid out 7 m along the aim, about half its 15 m");
-        Assert.Equal("prismatic-flare", Assert.NotNull(spell.Cast?.Vfx, "the hand's look").Name, "a burst of colours in the hand");
+        Assert.Null(cone.Vfx, "the fan is the look player's");
+        var beams = Assert.NotNull(LookData.Mine.Spells.GetValueOrDefault("prismatic-spray"), "its show").Place.Where(p => p.Piece == "beam-shaft").ToList();
+        Assert.True(beams.Count == 7 && beams.Select(b => b.Tint).Distinct().Count() == 7, $"seven beams, seven colours ({beams.Count})");
+        Assert.True(beams.All(b => b.Long == cone.Range), "as long as the cone reaches");
+        Assert.True(beams.All(b => Math.Abs(b.Yaw) <= cone.Angle / 2), "inside its angle");
+        Assert.Equal("kit-cast-dawn", Assert.NotNull(spell.Cast?.Vfx, "the hand's look").Name, "a light in the hand");
     }
 
     /// <summary>Heat Metal: one hit in four puts on Too Hot to Hold, whose start and end run the disarm natives.</summary>

@@ -140,23 +140,28 @@ public sealed class SupportTests
             Assert.Equal(look.Pool, status.Absorbs != null, $"{look.Status}: worn only while protection remains");
             Assert.NotNull(Blocks.Find(look.Fx, Mod), $"{look.Status}: visual registered");
         }
-        Assert.Equal("hold-shimmer", Model<StatusBlock>("hold-person-held").Vfx?.Name);
-        foreach (var spell in new[] { "mage-armor", "elemental-ward", "false-life", "armor-of-agathys" })
+        Assert.Null(Model<StatusBlock>("hold-person-held").Vfx, "the chains are the look's (looks/show.json), not the status's");
+        foreach (var (spell, ground, flash) in new (string, string?, string?)[]
+                 {
+                     ("mage-armor", "kit-sigil", null), ("elemental-ward", null, null), ("false-life", null, "kit-hit-shroud"),
+                     ("armor-of-agathys", "kit-ground-frost", null),
+                 })
         {
             var delivery = (SelfBlock)Model<SpellBlock>(spell).Delivery;
-            Assert.Null(delivery.Vfx, $"{spell}: nothing lasting left where it was cast");
-            Assert.Equal("ward-flare", Assert.NotNull(FirstEffect(delivery.Effects, spell).Vfx, $"{spell}'s flash").Name, $"{spell}: a flash as it goes on");
+            Assert.Equal(ground, delivery.Vfx?.Name, $"{spell}: what shows on the ground as it is cast");
+            Assert.Equal(flash, FirstEffect(delivery.Effects, spell).Vfx?.Name, $"{spell}: a flash as it goes on");
         }
     }
 
     [KilnTest]
-    public void Hold_Person_binds_the_target_and_shatters_on_release()
+    public void Hold_Person_binds_the_target_and_its_chains_break_on_release()
     {
         var bonds = Model<VfxBlock>("hold-bonds");
         Assert.True(bonds.Particles is { Count: >= 3 } && bonds.Particles.All(p =>
             p.Shader != null && p.Lifetime?.Min >= HoldBindings.MaxSeconds && p.Rate == null));
         var held = Model<StatusBlock>("hold-person-held");
-        Assert.True(held.OnExpire?.Any(r => r.Inline?.Vfx?.Name == "hold-shatter") == true, "crystal shards mark release");
+        Assert.True(held.OnExpire?.Any(r => r.Inline?.Vfx?.Name == "kit-hit-grit") == true, "the broken chain marks release");
+        Assert.False(held.OnExpire?.Any(r => r.Inline?.Vfx?.Name == "hold-shatter") == true, "no crystal shatters: the bonds are iron now");
         Assert.True(held.OnApply?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOn")) == true, "the binding appears as the hold starts");
         Assert.True(held.OnExpire?.Any(r => r.Inline?.Run is { } run && (run.FullName ?? run.Name).EndsWith("HoldPersonOff")) == true, "and comes down as it ends");
     }
