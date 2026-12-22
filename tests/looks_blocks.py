@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/looks-blocks.py on a copy of the mod: the committed blocks are what the recipes give, a second run changes nothing, a spell
-switched off gets today's blocks back byte for byte, only looks ever change, every line of a recipe is in a block or in looks/show.json
+switched off gets today's blocks back byte for byte, only looks ever change (and the one native that only shows), every line of a recipe is in a block or in looks/show.json
 and not in both, and a change from a merge is taken over with --resync.
 
     python3 -I tests/looks_blocks.py
@@ -42,7 +42,8 @@ def only_looks_apart(x):
         return out
     if isinstance(x, list):
         return [only_looks_apart(v) for v in x
-                if not (isinstance(v, dict) and "vfx" in v and set(v) <= {"vfx", "on", "at", "aimRange", "onFail"} and not v.get("onFail"))]
+                if not (isinstance(v, dict) and "vfx" in v and set(v) <= {"vfx", "on", "at", "aimRange", "onFail"} and not v.get("onFail"))
+                and v != {"run": "more-spells.ThunderStrikeLook"}]
     return x
 
 

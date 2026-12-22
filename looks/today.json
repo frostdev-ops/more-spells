@@ -2155,6 +2155,18 @@
         "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
           "vfx": { "name": "mending-thunder", "slot": "chest" } } ] }
     },
+    "thunder-strike-arc-ready": {
+      "name": "Arc", "description": "Your melee and ranged hits also send lightning through every foe within 5 m of the target, the target too: 8 lightning damage each.",
+      "texts": {
+        "fr": { "name": "Arc", "description": "Vos coups de mêlée et à distance envoient aussi la foudre à travers chaque ennemi à moins de 5 m de la cible, la cible comprise : 8 dégâts de foudre chacun." },
+        "de": { "name": "Lichtbogen", "description": "Deine Nahkampf- und Fernkampftreffer schicken außerdem Blitze durch jeden Gegner im Umkreis von 5 m um das Ziel, das Ziel eingeschlossen: je 8 Blitzschaden." }
+      },
+      "kind": "buff", "seconds": 12,
+      "onHitDealt": { "attacks": "melee, ranged",
+        "effects": [ { "area": { "radius": 5, "affects": "enemies",
+          "effects": [ { "damage": { "lightning": 8, "flat": true }, "flinch": "light",
+            "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
+    },
     "chill-touch-withered": {
       "name": "Withered",
       "description": "A grave chill: heals it receives are halved.",

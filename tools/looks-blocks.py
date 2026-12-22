@@ -70,6 +70,11 @@ OWN = {
     "blade-barrier": ("blade-barrier-whirl",),
 }
 
+# a blow struck while a status is on is reported to nobody: what no block can carry of its hit, these natives play (src/Show), run by the status.
+# A native that only shows is as much a look as "vfx".
+BLOW_RUNS = {"thunder-strike": ("more-spells.ThunderStrikeLook", ("thunder-strike-ready", "thunder-strike-arc-ready"))}
+SHOW_RUNS = tuple(run for run, _ in BLOW_RUNS.values())
+
 # prismatic spray picks an element per foe, and the burst says which: the hit piece keeps the element's colour
 TINT_BY_RUN = {"more-spells.PrismaticIsFire": "fire", "more-spells.PrismaticIsIce": "ice", "more-spells.PrismaticIsLightning": "spark",
                "more-spells.PrismaticIsPoison": "venom", "more-spells.PrismaticIsShroud": "shroud"}
@@ -105,7 +110,11 @@ def name_of(ref):
 
 
 def look_only(e):
-    return isinstance(e, dict) and "vfx" in e and set(e) <= LOOK_ONLY and not e.get("onFail")
+    if not isinstance(e, dict):
+        return False
+    if e.get("run") in SHOW_RUNS:
+        return set(e) <= {"run", "on"}
+    return "vfx" in e and set(e) <= LOOK_ONLY and not e.get("onFail")
 
 
 def bare(x):
@@ -537,6 +546,13 @@ def dress(r, spell, statuses):
             if not mine:
                 raise Problem(f"{name}: {p['piece']} loops and the hit gives no status to hold it")
             statuses[mine[0]]["vfx"] = r.ref(p, slot="head", offset=[0, 0.16, 0])
+
+    if name in BLOW_RUNS and r.left["hit"]:
+        run, holders = BLOW_RUNS[name]
+        for s in holders:
+            if s in statuses:
+                statuses[s]["onHitDealt"]["effects"].append({"run": run})
+                mine += [s] if s not in mine else []
 
     # ---- a landing ----
     if r.left["land"] and kind != "copy":

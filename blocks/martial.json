@@ -121,7 +121,7 @@
       "kind": "buff", "seconds": 12,
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "damage": { "lightning": 15, "flat": true }, "knockback": "small", "flinch": "medium",
-          "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.7, "slot": "chest" } }, { "vfx": { "name": "kit-blast-thunder", "tint": "#8ab8ff", "size": 0.25, "parameters": { "count": 0.4 }, "slot": "root" } } ] }
+          "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.7, "slot": "chest" } }, { "vfx": { "name": "kit-blast-thunder", "tint": "#8ab8ff", "size": 0.25, "parameters": { "count": 0.4 }, "slot": "root" } }, { "run": "more-spells.ThunderStrikeLook" } ] }
     },
     // Eternal Thunder Strike: a second "ready" status, the same 12 s; each hit's lightning also arcs, 8 to every foe within 5 m of what was hit.
     "thunder-strike-arc-ready": {
@@ -134,7 +134,7 @@
       "onHitDealt": { "attacks": "melee, ranged",
         "effects": [ { "area": { "radius": 5, "affects": "enemies",
           "effects": [ { "damage": { "lightning": 8, "flat": true }, "flinch": "light",
-            "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } } ] }
+            "vfx": { "name": "mending-thunder", "slot": "chest", "size": 0.48, "tint": "#afa7ff" } } ] } }, { "run": "more-spells.ThunderStrikeLook" } ] }
     }
   },
 
