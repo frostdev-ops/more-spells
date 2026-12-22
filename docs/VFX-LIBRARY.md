@@ -183,7 +183,7 @@ and nothing in a block can wait. So:
 | Moment | Look | Sound | Camera and screen |
 |---|---|---|---|
 | `cast` | the block's `cast.vfx` | an effect in `onCast`, the moment the spell leaves the staff | the show |
-| `fly` | `delivery.vfx`, one piece | a sound on the release and one on the hit; none in between (Kiln gap) | none |
+| `fly` | `delivery.vfx`, one piece; of a summon `delivery.style.vfx`, what the called thing wears while it stands | a sound on the release and one on the hit; none in between (Kiln gap) | none |
 | `place` | `delivery.vfx`, more in `onCast` with `"at": "aim"` | with them | the show |
 | `hit`, `land` | an effect in `onHit`, `onImpact`, the area or the zone's `effects` | the same effect | the show |
 | `wear` | the status's `vfx`, or the attached looks of `CharacterEffects` | the status's `onApply` | none |
