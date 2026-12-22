@@ -408,6 +408,13 @@ internal sealed class LookShowTests
         Assert.True(Near(bolt.Where, 110, 0.15, 100), $"rising from the foe's feet: {bolt.Where}");
         Assert.True(Math.Abs(bolt.Scale - 0.34f) < 0.001f);
 
+        // Spiritual Weapon's motes are round the totem, on its own ground, and end
+        (show, world) = Stage();
+        var totem = Spell("spiritual-weapon");
+        show.Cast(totem, Caster, Vector3.UnitX);
+        Run(show, world, 500);
+        var motes = world.Plays.Single(p => p.Piece == "aura-motes");
+        Assert.True(Near(motes.Where, 100 + totem.Ahead, 1, 100) && motes.Life == TimeSpan.FromMilliseconds(totem.Wear[0].For), $"the motes: {motes}");
         // Armor of Agathys lights up on its wearer, and Shape Earth's crumbs fly from the hand to where it dug
         (show, world) = Stage();
         show.Struck(Spell("armor-of-agathys"), Caster, Caster);
@@ -415,6 +422,21 @@ internal sealed class LookShowTests
         Run(show, world, 500);
         Assert.True(world.Plays.Count(p => p.Piece == "shell-plates" && p.Where.DistanceTo(new WorldPosition(100, 1, 100)) < 0.1) == 1, "the plates");
         Assert.True(world.Plays.Count(p => p.Piece == "beam-crumbs" && p.Where.DistanceTo(new WorldPosition(100, 1.25, 100)) < 1) == 1, "the crumbs");
+    }
+
+    /// <summary>The ground a show lays for a zone reaches the edge where the zone hurts, and not much past it. Offline:
+    /// <paramref name="kit"/> and <paramref name="spells"/> are the block files with the piece and the spell.</summary>
+    internal static void The_ground_of_a_zone_reaches_as_far_as_it_hurts(string name, string piece, string kit, string spells)
+    {
+        var options = new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+        using var pieces = JsonDocument.Parse(kit, options);
+        using var blocks = JsonDocument.Parse(spells, options);
+        var radius = blocks.RootElement.GetProperty("spells").GetProperty(name).GetProperty("delivery").GetProperty("radius").GetSingle();
+        var part = Spell(name).Place.First(p => p.Piece == piece);
+        var widest = pieces.RootElement.GetProperty("vfx").GetProperty("kit-" + piece).GetProperty("particles").EnumerateArray()
+            .Where(p => p.TryGetProperty("mesh", out var mesh) && mesh.GetString() == "quad-xz").Select(p => p.GetProperty("size"))
+            .Max(s => s.ValueKind == JsonValueKind.Array ? s.EnumerateArray().Max(v => v.GetSingle()) : s.GetSingle());
+        Assert.InRange(widest * (part.Size ?? 1) / 2, radius * 0.95f, radius * 1.25f, $"{name}: {piece} against its {radius} m");
     }
 
     [KilnTest]
@@ -446,6 +468,17 @@ internal sealed class LookShowTests
             Assert.InRange(Long(world), 11f, 12.1f, $"{name}: to the wall");
             Assert.Equal(2 * spell.Hit.Count, world.Plays.Count(p => p.Where.X > 108 && spell.Hit.Any(h => h.Piece == p.Piece)), $"{name}: and two hits");
         }
+        // Scorching Ray's perk: five rays, five lines, each its own way, the fan as even as the recipe's three
+        var rays = Spell("scorching-ray");
+        var (fan, sky) = Stage();
+        fan.Cast(rays, Caster, Vector3.UnitX, 5);
+        Run(fan, sky, 1000);
+        var ways = sky.Plays.Where(p => p.Piece == rays.Trace[0].Piece).Select(p => Vector3.Transform(Vector3.UnitZ, p.Turn))
+            .Select(way => MathF.Atan2(way.X, way.Z)).Order().ToList();
+        Assert.Equal(5, ways.Count, "a line for each ray");
+        for (var i = 1; i < 5; i++) Assert.InRange(ways[i] - ways[i - 1], (ways[4] - ways[0]) / 4 - 0.001f, (ways[4] - ways[0]) / 4 + 0.001f, $"line {i}: evenly apart");
+        Assert.True(ways[4] - ways[0] > 0.01f, "a fan");
+        Assert.Equal(2, LookShow.Rays(Spell("lightning-bolt"), 3).Count(), "one bolt drawn with two lines stays that");
         // Ray of Frost's comes as it strikes, without a wait
         var (frost, there) = Stage();
         frost.Impact(Spell("ray-of-frost"), LookImpact.Hit, Caster, Bolt, Foe, default);

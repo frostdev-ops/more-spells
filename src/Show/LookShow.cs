@@ -192,8 +192,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
 
     // ------------------------------------------------------------------------------------------------------- a cast -----
 
-    /// <summary>Somebody released <paramref name="spell"/>. <paramref name="aim"/> is the way they look, when the game says.</summary>
-    internal void Cast(LookSpell spell, EntityId caster, Vector3? aim)
+    /// <summary>Somebody released <paramref name="spell"/>. <paramref name="aim"/> is the way they look, when the game says, and
+    /// <paramref name="count"/> how many bolts fly.</summary>
+    internal void Cast(LookSpell spell, EntityId caster, Vector3? aim, int count = 1)
     {
         if (world.Feet(caster) is not { } feet) return;
         var yaw = Heading(aim) ?? world.Facing(caster) ?? 0;
@@ -214,7 +215,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         if (AtOnce(spell) is var (reach, through))
         {
             var end = End(caster, Hand(feet, yaw), aim is { } way && way.LengthSquared() > 1e-6f ? Vector3.Normalize(way) : Forward(yaw), reach, through);
-            foreach (var part in spell.Trace) After(part.At, caster, () => { Line(spell, caster, part, end); return true; });
+            foreach (var part in Rays(spell, count)) After(part.At, caster, () => { Line(spell, caster, part, end); return true; });
         }
 
         if (Raises(spell)) return;   // where the allies get up, not here (Raised)
@@ -229,6 +230,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         WorldPosition? there = spell.Aim > 0 ? world.Aim(caster, spell.Aim) : feet;
         if (there is not { } anchor) return;
         if (spell.Ahead != 0) anchor = Plus(anchor, Forward(yaw) * spell.Ahead);
+        // what is called to stand there wears it (Spiritual Weapon's totem, which never walks)
+        if (spell.Delivery == "summon" && !stream)
+            foreach (var part in spell.Wear) After(part.At, caster, () => Stand(spell, caster, part with { Up = part.Up + WornHeight }, anchor, yaw, ground: true));
         Places(spell, caster, anchor, Hand(feet, yaw), yaw, stream, zone: null);
     }
 
@@ -241,6 +245,17 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         "scorching-ray" => (32, false),   // its three lines are the recipe's, one for each ray
         _ => null,
     };
+
+    /// <summary>The lines of a bolt that is there at once: the recipe's, and one more for each ray a perk adds to a fan (Scorching Ray's two).
+    /// Kiln sends the extra ones out in pairs, right and left, each pair as much farther out as the first; so do their lines.</summary>
+    internal static IEnumerable<LookPart> Rays(LookSpell spell, int count)
+    {
+        foreach (var part in spell.Trace) yield return part;
+        var drawn = spell.Trace.Count;
+        if (drawn == 0 || spell.Trace.MaxBy(t => MathF.Abs(t.Yaw)) is not { Yaw: not 0 } outer) yield break;   // one bolt, however many lines draw it
+        for (var i = drawn; i < count; i++)
+            yield return outer with { Yaw = MathF.Abs(outer.Yaw) * ((i + 1) / 2) * (i % 2 == 0 ? -1 : 1), At = spell.Trace[i % drawn].At + 85 };
+    }
 
     /// <summary>Where a bolt let go toward <paramref name="way"/> ends: at what the caster aims at, else as far as it reaches. Where the view
     /// meets nothing the game names the ground below the view's end instead, which isn't on the bolt's way.</summary>

@@ -281,8 +281,8 @@ public static class LookGame
     {
         if (e.IsCanceled || e.Count <= 0 || e.IsNpc || _data.Of(e.Spell) is not { } spell) return;
         var caster = e.Caster;
-        var aim = e.Direction ?? e.Aim?.Direction;
-        _scheduler?.Post(() => _show?.Cast(spell, caster, aim));
+        var (aim, count) = (e.Direction ?? e.Aim?.Direction, e.Count);
+        _scheduler?.Post(() => _show?.Cast(spell, caster, aim, count));
     }
 
     private static void OnImpact(ref SpellImpactEvent e)

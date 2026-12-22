@@ -97,6 +97,8 @@ Action[] tests =
     looks.A_long_piece_on_a_foe_is_not_piled_up_by_a_ticking_zone,
     looks.The_show_leaves_questions_about_the_ground_to_the_spells,
     looks.A_bolt_that_is_there_at_once_has_its_line_at_the_cast_whatever_it_strikes,
+    () => LookShowTests.The_ground_of_a_zone_reaches_as_far_as_it_hurts("ice-storm", "ground-frost", File.ReadAllText("blocks/kit.json"), File.ReadAllText("blocks/evocation.json")),
+    () => LookShowTests.The_ground_of_a_zone_reaches_as_far_as_it_hurts("void-hunger", "volume-maw", File.ReadAllText("blocks/kit-control.json"), File.ReadAllText("blocks/necromancy.json")),
     looks.What_a_beam_does_only_after_a_while_comes_once_and_not_after_it_is_let_go,
     () => OrbitalShowTests.Each_ring_breaks_as_the_star_passes_it(File.ReadAllText("blocks/orbital-strike.json")),
     new OrbitalCraterTests().Sear_and_detonation_have_distinct_depths_and_circular_rims,
