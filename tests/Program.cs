@@ -21,6 +21,7 @@ Action[] tests =
     new ControlTests().Fly_defaults_on_for_fresh_hosts_and_preserves_existing_rules,
     new ControlTests().Fly_uses_Levitate_when_available_and_never_requests_swimming,
     SpellVisuals.AllSpellsHaveEffects,
+    PictureSizes.AsListed,
     GroundZoneChecks.Targeting,
     FieldVolumes.GroundedFields,
     GasFields.MaxHealthShares,

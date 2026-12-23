@@ -142,6 +142,10 @@ Use the same load-balanced runner as for the other tests.
   are cosmetic and ballistic. They do not simulate collisions with buildings or apply extra damage.
 - `tools/orbital-fluid.py` simulates the fireball and the smoke as a real 3D fluid on the GPU and bakes them into
   8 × 8 flipbooks. `tools/orbital-art.py` paints the eclipse, the torn cloud around it and the brush stroke. Both write under `vfx/`.
+- **Picture sizes.** The game has one small memory pool (256 MiB) for the pictures of all effects, its own need all of it, and Kiln holds
+  ours for the whole session. `tools/picture-sizes.json` says how large each picture under `vfx/` is. The scripts here write
+  some of them larger: run `python3 -I tools/shrink.py` after them, it halves a picture as Kiln's cook makes a texture's next smaller level.
+  A new picture needs a line in the list. The offline tests compare (`tests/PictureSizes.cs`).
 - `tools/orbital-rocks.cpp` renders two rotating stones into 8 × 8 animation sheets. Build it with C++17
   and libpng, run it from the mod root and include both PNGs under `vfx/` in the package. The client
   advances frames and renders the animated fragments as particles.
