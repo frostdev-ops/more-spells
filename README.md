@@ -8,15 +8,23 @@ exploring, make more at the Alchemist and turn your favourites into Eternal spel
 
 Recording a test? The [visual checklist](docs/PLAYTEST.md) follows the spell book and includes a short retest route.
 
-**Needs Kiln 0.2.0-dev.33.27 or later**, on the server and on every player's game.
+**Needs Kiln 0.2.0-dev.33.28 or later**, on the server and on every player's game.
 
 More Spells uses its own particle shaders, so Kiln marks the mod **advanced**. Install the same build on
 the server and each player’s client. Launch through Kiln so it prepares the mod's own sounds and effects on
 each client before play. Orbital Strike has its own recordings; the other spells use sounds the game already has.
 
+## What changed in 0.3.3
+
+Update Kiln to 0.2.0-dev.33.28 or later first, then replace More Spells on the host and every player's game. No spell, look, sound,
+cost or recipe changed, and the spells you have keep their item IDs.
+
+- **Made for Kiln 0.2.0-dev.33.28**, which gives mods' effects more room and no longer keeps every one of them loaded all the time. With
+  0.3.1 and 0.3.2 some players lost effects, the game's own included.
+
 ## What changed in 0.3.2
 
-Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.27 or later is still all it needs.
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.27 or later was all it needed.
 
 - **Smaller effect pictures.** Those of 0.3.1 took so much of the memory the game has for effects that other effects could turn invisible.
 
