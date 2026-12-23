@@ -206,7 +206,7 @@ and nothing in a block can wait. So:
 ## Budgets
 
 An everyday spell has at most 400 sprites at any moment (`tools/looks.py` checks it). All mods together have 473 effects: the
-mod takes 230 while it still carries the looks of 0.3.0, half of them the library's. Its pictures take 44 MiB of the 256 MiB the
+mod takes 230 while it still carries the looks of 0.3.0, half of them the library's. Its pictures take 49 MiB of the 256 MiB the
 game has for the pictures of all effects, and the game's own need all of that (0.3.1 took 127 MiB, and other effects went missing): when something is
 added, something should go. `tools/picture-sizes.json` says how large each picture is, `tools/shrink.py` makes it so. The sizes named above are those
 the scripts paint. The grey ball of fire (`fireball-pale`) is at a quarter, since no spell tints that fire cold yet: give it 1024 when one does.
