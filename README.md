@@ -14,6 +14,15 @@ More Spells uses its own particle shaders, so Kiln marks the mod **advanced**. I
 the server and each player’s client. Launch through Kiln so it prepares the mod's own sounds and effects on
 each client before play. Orbital Strike has its own recordings; the other spells use sounds the game already has.
 
+## What changed in 0.3.4
+
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.3, is all it needs. The spells you have
+keep their item IDs.
+
+- **Fixed: your healing bonus counts.** The Healer skill, and anything else that makes the game's own healing spells stronger, did
+  nothing for Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove. Each level of Healer now adds 15% to what they heal:
+  with one level, Healing Word heals 69 instead of 60. Without a bonus they heal as before.
+
 ## What changed in 0.3.3
 
 Update Kiln to 0.2.0-dev.33.28 or later first, then replace More Spells on the host and every player's game. No spell, look, sound,
