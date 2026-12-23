@@ -71,6 +71,26 @@ internal static class GroveVisuals
                 throw new InvalidDataException($"Healing Grove's text must say '{said}'");
     }
 
+    // The caster's healing bonus (the Healer skill, gear): the healing spells' natives add it to the block's flat heal, so each must name
+    // its own native and the code must know the block's number.
+    public static void HealingBonus()
+    {
+        var spells = Read("healing").GetProperty("spells");
+        foreach (var (name, run, heal) in new[] { ("healing-word", "WordHeal", MoreSpells.SupportSpells.WordHeal),
+                     ("mass-healing-word", "MassWordHeal", MoreSpells.SupportSpells.MassWordHeal),
+                     ("mass-cure-wounds", "MassCureHeal", MoreSpells.SupportSpells.MassCureHeal),
+                     ("healing-grove", "GroveHeal", MoreSpells.SupportSpells.GroveHealBase) })
+        {
+            var effect = spells.GetProperty(name).GetProperty("delivery").GetProperty("effects")[0];
+            if (effect.GetProperty("heal").GetInt32() != heal || effect.GetProperty("run").GetString() != $"more-spells.{run}")
+                throw new InvalidDataException($"{name} must heal {heal} and run more-spells.{run}");
+        }
+        foreach (var (healing, heal, more) in new[] { (1d, 60, 0), (0d, 60, 0), (0.5, 60, 0), (1.15, 60, 9), (1.3, 90, 27), (1.45, 180, 81),
+                     (1.15, 16, 2), (1.45, 40, 18), (1.15, 0, 0), (double.NaN, 60, 0), (double.PositiveInfinity, 60, 1_000_000) })
+            if (MoreSpells.SupportSpells.HealingBonus(healing, heal) != more)
+                throw new InvalidDataException($"A heal of {heal} at {healing} should gain {more}, not {MoreSpells.SupportSpells.HealingBonus(healing, heal)}");
+    }
+
     private static double[] Constants(JsonElement p)
     {
         var shader = p.GetProperty("shader");

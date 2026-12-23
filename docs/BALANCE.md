@@ -35,6 +35,9 @@ charge. **Old → new**; pairs are charge / Eternal.
   A target whose rank is unknown (a dummy, a prop) gets the smallest cap, which is Kiln's rule.
 - **Healing Grove's Intelligence scale:** 1 health a second for every 5 points, at most +24. The bonus comes from C#: the
   `GroveHeal` native adds a `Combat.Heal` on the tick thread. Kiln's block `heal` is a flat number.
+- **The caster's healing bonus:** the game multiplies its own spells' heals by the caster's HealingMod (the Healer skill, gear). A block's
+  `heal` reads nothing of the caster, so Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove add the difference the same
+  way. Small heals that aren't healing spells (Grace, Healing Light, Siphon, Guardian Spirit, Goodberry, Drain Life) stay flat.
 - **Call Lightning's stun:**
   - 1 s, within 2.5 m of each struck foe, the struck foe included.
   - Bosses are immune.

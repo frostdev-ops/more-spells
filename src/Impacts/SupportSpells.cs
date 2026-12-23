@@ -28,29 +28,35 @@ public enum SupportAction
     Marked,
     /// <summary>An Eternal of this mod was released: its signature is due if the attribute read its number.</summary>
     Cast,
-    /// <summary>A Healing Grove tick healed someone: add the caster's Intelligence bonus (<see cref="SupportSpells.GroveBonus"/>).</summary>
+    /// <summary>A Healing Grove tick healed someone: add the caster's Intelligence bonus (<see cref="SupportSpells.GroveBonus"/>) and their
+    /// healing bonus on both.</summary>
     GroveHeal,
+    /// <summary>A healing spell healed someone: add the caster's healing bonus (<see cref="SupportSpells.HealingBonus"/>).</summary>
+    SpellHeal,
 }
 
 /// <summary>A native or a spell event posts this for the tick thread to handle.</summary>
 /// <param name="Action">What was asked.</param>
 /// <param name="Who">The caster, or whoever has the status.</param>
-/// <param name="Other">The target, for a mark or a grove's heal; none otherwise.</param>
+/// <param name="Other">The target, for a mark or a heal; none otherwise.</param>
 /// <param name="Item">The spell's item id, for a cast; 0 otherwise.</param>
 /// <param name="Signature">For a cast: the caster's <c>more-spells:support-signature</c> at the release, read then so a spell swapped a step
 /// later can't change it; 0 otherwise.</param>
-public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other, uint Item = 0, double Signature = 0) : KilnEvent
+/// <param name="Heal">For a spell's heal: the health its block gave; 0 otherwise.</param>
+public sealed class SupportActionEvent(SupportAction Action, EntityId Who, EntityId Other, uint Item = 0, double Signature = 0, int Heal = 0) : KilnEvent
 {
     /// <summary>What was asked.</summary>
     public SupportAction Action { get; } = Action;
     /// <summary>The caster, or whoever has the status.</summary>
     public EntityId Who { get; } = Who;
-    /// <summary>The target of a mark or of a grove's heal.</summary>
+    /// <summary>The target of a mark or of a heal.</summary>
     public EntityId Other { get; } = Other;
     /// <summary>The spell's item id, for a cast.</summary>
     public uint Item { get; } = Item;
     /// <summary>The caster's signature attribute at the release, for a cast.</summary>
     public double Signature { get; } = Signature;
+    /// <summary>The health the spell's block gave, for a heal.</summary>
+    public int Heal { get; } = Heal;
 }
 
 /// <summary>The natives and the handlers of Greater Invisibility and Hunter's Mark, and the Eternals' signatures.</summary>
@@ -117,6 +123,21 @@ public static class SupportSpells
     /// <see cref="GrovePointsPerHealth"/>, at most <see cref="GroveBonusMost"/>. 0 without Intelligence (or when it can't be read).</summary>
     public static int GroveBonus(double intelligence) =>
         intelligence >= GrovePointsPerHealth ? (int)Math.Min(GroveBonusMost, Math.Floor(intelligence / GrovePointsPerHealth)) : 0;
+
+    /// <summary>Healing Word's heal: the "heal" of its effect (blocks/healing.json), as for the two below.</summary>
+    public const int WordHeal = 60;
+    /// <summary>Mass Healing Word's heal.</summary>
+    public const int MassWordHeal = 90;
+    /// <summary>Mass Cure Wounds' heal.</summary>
+    public const int MassCureHeal = 180;
+    private const int HealingBonusMost = 1_000_000;
+
+    /// <summary>The health a caster's healing bonus adds to a heal of <paramref name="heal"/>. The game multiplies the heals of its own
+    /// spells by <paramref name="healing"/>, the caster's HealingMod (1.15 with one level of the Healer skill; gear adds to it). A block's
+    /// "heal" changes the health directly and reads nothing of the caster, so the mod adds the difference. 0 without a bonus (or when it
+    /// can't be read).</summary>
+    public static int HealingBonus(double healing, int heal) =>
+        healing > 1 && heal > 0 ? (int)Math.Min(HealingBonusMost, Math.Round(heal * (healing - 1), MidpointRounding.AwayFromZero)) : 0;
 
     private static Logger? _log;
     private static readonly List<IDisposable> Subscriptions = [];
@@ -186,8 +207,27 @@ public static class SupportSpells
     /// <summary>The caster's signature attribute now: 0 for none, when it can't be read, or with the attribute undefined. Any thread.</summary>
     internal static double SignatureOf(EntityId caster) => caster.IsNone ? 0 : _signature?.Get(caster) ?? 0;
 
-    /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); the caster's Intelligence bonus is
-    /// added on the tick thread, where the attribute can be read.</summary>
+    /// <summary>Healing Word on <paramref name="target"/>: its own heal always goes on (true); the caster's healing bonus is added on the
+    /// tick thread, where the attribute can be read.</summary>
+    [ImpactNative("WordHeal")]
+    public static bool WordHealed(EntityId caster, EntityId target) => Healed(caster, target, WordHeal);
+
+    /// <summary>Mass Healing Word on <paramref name="target"/>, as <see cref="WordHealed"/>.</summary>
+    [ImpactNative("MassWordHeal")]
+    public static bool MassWordHealed(EntityId caster, EntityId target) => Healed(caster, target, MassWordHeal);
+
+    /// <summary>Mass Cure Wounds on <paramref name="target"/>, as <see cref="WordHealed"/>.</summary>
+    [ImpactNative("MassCureHeal")]
+    public static bool MassCureHealed(EntityId caster, EntityId target) => Healed(caster, target, MassCureHeal);
+
+    private static bool Healed(EntityId caster, EntityId target, int heal)
+    {
+        if (!caster.IsNone && !target.IsNone) Events.Enqueue(new SupportActionEvent(SupportAction.SpellHeal, caster, target, Heal: heal));
+        return true;
+    }
+
+    /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); the caster's Intelligence and healing
+    /// bonuses are added on the tick thread, where the attributes can be read.</summary>
     [ImpactNative("GroveHeal")]
     public static bool GroveHealTick(EntityId caster, EntityId target)
     {
@@ -283,6 +323,7 @@ public static class SupportSpells
                 case SupportAction.Marked: Remember(e.Who, e.Other); break;
                 case SupportAction.Cast: Cast(e.Who, e.Item, e.Signature); break;
                 case SupportAction.GroveHeal: GroveBonusHeal(e.Who, e.Other); break;
+                case SupportAction.SpellHeal: AddHeal(e.Other, HealingBonus(HealingOf(e.Who), e.Heal)); break;
             }
         }
         catch (Exception ex)
@@ -291,12 +332,20 @@ public static class SupportSpells
         }
     }
 
-    // Healing Grove's Intelligence bonus: the caster's Intelligence now (null when the caster is gone or the attributes can't be read here:
-    // no bonus), and never on someone who died since the tick (a heal would raise them).
+    // Healing Grove's bonuses: the caster's Intelligence now, and their healing bonus on the tick's whole heal.
     private static void GroveBonusHeal(EntityId caster, EntityId target)
     {
         var bonus = GroveBonus(AttributeValues.Read(caster, GameAttributes.Intelligence)?.Value ?? 0);
-        if (bonus > 0 && Combat.GetHealth(target) is { Dead: false }) Combat.Heal(target, bonus);
+        AddHeal(target, bonus + HealingBonus(HealingOf(caster), GroveHealBase + bonus));
+    }
+
+    // The caster's healing multiplier now: 1 (no bonus) when they are gone or the attributes can't be read here.
+    private static double HealingOf(EntityId caster) => AttributeValues.Read(caster, GameAttributes.HealingMod)?.Value ?? 1;
+
+    // Never on someone who died since the spell's own heal: a heal would raise them.
+    private static void AddHeal(EntityId target, int health)
+    {
+        if (health > 0 && Combat.GetHealth(target) is { Dead: false }) Combat.Heal(target, health);
     }
 
     // Greater Invisibility: the hold on enemy aim is Combat.Shelter. One per player: a status applied again takes the new hold first and

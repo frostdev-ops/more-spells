@@ -1,7 +1,8 @@
 {
   // Healing: instant heals, a healing zone, Resurrection and Bless. See docs/BALANCE.md.
   // The game's heals to measure against: Heal Chain T2 (38 mana) heals about 70 a target and T5 (58 mana) about 155; Heal Channel T1 (8 mana)
-  // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power.
+  // about 9 a tick; Heal Beam T4 (22 mana) about 23 a tick. A "heal" in a block is a flat number, with no share of the staff's power
+  // and nothing of the caster's: the natives named with "run" add the caster's healing bonus (the Healer skill, gear; SupportSpells.cs).
   //
   // Every spell here has an Eternal twin (<spell>-eternal): Legendary, one item, never used up, five enhancements: four of the game's own stat
   // perks and a signature perk (the "perks" section) that makes the spell do one more thing. SupportSpells.cs uses the perk code
@@ -166,7 +167,7 @@
       },
       "cast": { "manaCost": 30, "vfx": { "name": "kit-cast-leaf", "tint": "#7df0b4" } },
       "delivery": { "type": "chain", "targets": "allyOrSelf", "range": 25, "angle": 100, "jumps": 0,
-        "effects": [ { "heal": 60, "vfx": { "name": "kit-heal-bloom", "tint": "#7df0b4", "size": 1.9, "slot": "chest" } } ] },
+        "effects": [ { "run": "more-spells.WordHeal", "heal": 60, "vfx": { "name": "kit-heal-bloom", "tint": "#7df0b4", "size": 1.9, "slot": "chest" } } ] },
       "level": 13,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Bonemeal": 3, "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 1 } },
@@ -194,7 +195,7 @@
       },
       "cast": { "manaCost": 68, "vfx": { "name": "kit-cast-dawn", "tint": "#6fc3ff", "size": 0.8 } },
       "delivery": { "type": "around", "radius": 15, "affects": "friends", "vfx": { "name": "kit-wave-light", "tint": "#6fc3ff", "size": 2, "parameters": { "speed": 1.2, "brightness": 0.4 } },
-        "effects": [ { "heal": 90 } ] },
+        "effects": [ { "run": "more-spells.MassWordHeal", "heal": 90 } ] },
       "level": 29,
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T5_Amethyst": 2, "Material_T5_ChitinPowder": 2, "Material_T3_ShroudAdhesive": 6 } },
@@ -222,7 +223,7 @@
       },
       "cast": { "manaCost": 95, "vfx": { "name": "kit-cast-dawn", "tint": "#ffd27a" } },
       "delivery": { "type": "around", "radius": 10, "affects": "friends",
-        "effects": [ { "heal": 180, "cleanses": [ "bleed" ],
+        "effects": [ { "run": "more-spells.MassCureHeal", "heal": 180, "cleanses": [ "bleed" ],
           "vfx": { "name": "kit-heal-bloom", "tint": "#ffd27a", "size": 1.8, "parameters": { "brightness": 0.85 }, "slot": "chest" } } ] },
       "level": 37,
       "recipe": { "station": "0xc86873f9", "makes": 20,

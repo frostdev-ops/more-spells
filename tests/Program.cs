@@ -29,6 +29,7 @@ Action[] tests =
     AuraSpells.Strikes,
     GroveVisuals.RestorationVolumes,
     GroveVisuals.IntelligenceHeal,
+    GroveVisuals.HealingBonus,
     MissileVisuals.RapidFireAndGroundEffects,
     MeteorVisuals.NativeMeteor,
     MeteorVisuals.TheSwarmsBlast,
