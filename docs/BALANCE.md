@@ -114,7 +114,8 @@ rarer ones for the other three, as their schools' other Eternals.
   shield with a fresh 80. 40 damage a second per ally is the ceiling, at most 640 each over the 16 s. That is T5 money: Spirit
   Guardians costs 145 and Mass Healing Word 68 for 90 health once; the game's Protective Barrier costs 260 at level 38 for a much
   larger pool. Shields from several spells drain in the order they started, so it stacks with Mage Armor's Bulwark or False Life.
-- **Resurrection** is worth a slot although any heal now stands a downed player up (Kiln 33.23):
+- **Resurrection** is the only spell of the mod that raises a downed player: the four healing spells skip targets at 0 health (measured on
+  a server with lab bots for 0.3.4; a heal a mod gives directly does stand a player up since Kiln 33.23). Where it also differs from them:
   - Reach: 30 m from you, in any direction. Healing Word reaches 25 m but only the ally in front of you; Mass Healing Word 15 m;
     Mass Cure Wounds 10 m; Healing Grove only those standing in it.
   - Health: half the ally's maximum, which grows with their gear. A heal gives a flat number (60, 90, 180).

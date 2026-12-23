@@ -31,7 +31,7 @@ only the game can show.
    - A healing bonus (the Healer skill, gear) comes on top of both: 15% for each level of Healer.
    - The extra heal may show no number of its own: it is a silent heal.
    - The plants should spread to the edge.
-   - With a downed ally inside the grove, note whether its heal stands them up (since Kiln 0.2.0-dev.33.23 any heal does).
+   - With a downed ally inside the grove, note whether its heal stands them up. On a server with lab bots it does not: a zone skips players at 0 health.
 5. **Bless and Spirit Guardians.**
    - Take the same hit with and without Bless: about 20% less with it.
    - Cast Spirit Guardians next to an ally. Spirit Ward should show on you both while you are within 6.5 m, and the same hit should do
