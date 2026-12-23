@@ -14,6 +14,12 @@ More Spells uses its own particle shaders, so Kiln marks the mod **advanced**. I
 the server and each player’s client. Launch through Kiln so it prepares the mod's own sounds and effects on
 each client before play. Orbital Strike has its own recordings; the other spells use sounds the game already has.
 
+## What changed in 0.3.2
+
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.27 or later is still all it needs.
+
+- **Smaller effect pictures.** Those of 0.3.1 took so much of the memory the game has for effects that other effects could turn invisible.
+
 ## What changed in 0.3.1
 
 Update Kiln to 0.2.0-dev.33.27 or later first, then replace More Spells on the host and every player's game. No spell's damage,
