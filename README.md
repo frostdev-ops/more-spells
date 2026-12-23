@@ -19,8 +19,8 @@ each client before play. Orbital Strike has its own recordings; the other spells
 Update Kiln to 0.2.0-dev.33.28 or later first, then replace More Spells on the host and every player's game. No spell, look, sound,
 cost or recipe changed, and the spells you have keep their item IDs.
 
-- **Made for Kiln 0.2.0-dev.33.28**, which gives mods' effects more room and no longer keeps every one of them loaded all the time. With
-  0.3.1 and 0.3.2 some players lost effects, the game's own included.
+- **Made for Kiln 0.2.0-dev.33.28**, which makes the game's room for effects bigger by what your mods bring. With 0.3.1 and 0.3.2 some
+  players lost effects, the game's own included.
 
 ## What changed in 0.3.2
 
