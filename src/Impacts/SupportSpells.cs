@@ -116,7 +116,8 @@ public static class SupportSpells
     public const int GroveHealBase = 16;
     /// <summary>Healing Grove gives 1 more health a second for every this many points of its caster's Intelligence...</summary>
     public const int GrovePointsPerHealth = 5;
-    /// <summary>...and at most this many more (from 120 Intelligence: 40 a second in all). The spell's texts say both.</summary>
+    /// <summary>...and at most this many more (from 120 Intelligence: 40 a second in all, before the caster's
+    /// healing bonus). The spell's texts say both.</summary>
     public const int GroveBonusMost = 24;
 
     /// <summary>The health a Healing Grove tick adds to its own heal for a caster with <paramref name="intelligence"/> points: 1 for every

@@ -245,8 +245,8 @@
 
     // T4, Healing Grove: a zone of radius 8 m at the ground cursor for 12 s: 16 health a second to your side inside it (192 in all),
     // plus 1 a second for every 5 points of the caster's Intelligence, at most 24 more (GroveHeal, src/Impacts/SupportSpells.cs): 40 a
-    // second, 480 in all, from 120 Intelligence. Balm uses the same friends and ticks as the heal. A second cast would read the cursor
-    // again after the player moved.
+    // second, 480 in all, from 120 Intelligence, before the caster's healing bonus. Balm uses the same friends and ticks as the heal. A
+    // second cast would read the cursor again after the player moved.
     "healing-grove": {
       "name": "Healing Grove",
       "description": "Grow a wide healing grove on the chosen ground for 12 seconds. You and your allies recover 16 health each second inside it, plus 1 for every 5 points of your Intelligence (at most 40 a second).",
