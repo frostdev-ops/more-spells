@@ -37,7 +37,10 @@ charge. **Old → new**; pairs are charge / Eternal.
   `GroveHeal` native adds a `Combat.Heal` on the tick thread. Kiln's block `heal` is a flat number.
 - **The caster's healing bonus:** the game multiplies its own spells' heals by the caster's HealingMod (the Healer skill, gear). A block's
   `heal` reads nothing of the caster, so Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove add the difference the same
-  way. Small heals that aren't healing spells (Grace, Healing Light, Siphon, Guardian Spirit, Goodberry, Drain Life) stay flat.
+  way.
+  - It is read just after each heal, for the grove every second. An Eternal's own Healer enhancement counts while that spell is selected.
+  - Healing Grove's comes on top of its Intelligence share: 40 a second is the most without a healing bonus, 58 with three levels of Healer.
+  - Small heals that aren't healing spells (Grace, Healing Light, Siphon, Guardian Spirit, Life Taken, Goodberry, Drain Life) stay flat.
 - **Call Lightning's stun:**
   - 1 s, within 2.5 m of each struck foe, the struck foe included.
   - Bosses are immune.

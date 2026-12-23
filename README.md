@@ -19,9 +19,10 @@ each client before play. Orbital Strike has its own recordings; the other spells
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.3, is all it needs. The spells you have
 keep their item IDs.
 
-- **Fixed: your healing bonus counts.** The Healer skill, and anything else that makes the game's own healing spells stronger, did
-  nothing for Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove. Each level of Healer now adds 15% to what they heal:
-  with one level, Healing Word heals 69 instead of 60. Without a bonus they heal as before.
+- **Fixed: your healing bonus counts.** The Healer skill, and gear that raises your healing, did nothing for Healing Word, Mass Healing
+  Word, Mass Cure Wounds and Healing Grove. Each level of Healer now adds 15% to what they heal: with one level, Healing Word heals 69
+  instead of 60. The numbers in the spells' descriptions, Healing Grove's "at most 40 a second" too, are before this bonus. Without a
+  bonus they heal as before.
 
 ## What changed in 0.3.3
 

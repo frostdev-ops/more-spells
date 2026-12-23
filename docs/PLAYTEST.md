@@ -28,6 +28,7 @@ only the game can show.
 4. **Healing Grove.**
    - Cast it with low Intelligence, then with high Intelligence (gear or the skill tree), on a hurt ally standing near the 8 m edge.
    - Both casts should heal 16 a second. The high-Intelligence cast should add more on top, up to 40 a second in all.
+   - A healing bonus (the Healer skill, gear) comes on top of both: 15% for each level of Healer.
    - The extra heal may show no number of its own: it is a silent heal.
    - The plants should spread to the edge.
    - With a downed ally inside the grove, note whether its heal stands them up (since Kiln 0.2.0-dev.33.23 any heal does).
