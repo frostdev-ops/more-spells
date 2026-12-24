@@ -134,12 +134,14 @@ one hurts creatures.
 
 ### Only foes pay (0.3.6)
 
-To the game a chair is an enemy: `onHit` and `onKill` run for whatever isn't on the player's side, and a thing has no side at all. So a reward
-asks first whether it was a foe:
+To the game a chair is an enemy: `onHit` and `onKill` run for whatever isn't on the player's side, and most things have no side at all. Traps,
+mines, nests and training dummies do have one, and an area for enemies finds some of those as well. So a reward asks first whether it was a
+foe, which is whatever has the game's `Movement` component (every creature and player, no thing you can break):
 
 - **A second effect at the place** (a burst, a spreading fire): `"run": "more-spells.AFoe"` on that effect.
 - **Something for the caster** (health, mana, a buff): `{ "run": "more-spells.AFoe", "then": [ { "on": "caster", ... } ] }`. Never both on one
   effect: with `"on": "caster"` the question would be about the caster.
+- **Something for the caster from each enemy in an area** (Healing Light): the same, on the effect inside the area.
 - **In C#:** `Foes.IsFoe` on the tick thread, `Foes.AFoe` inside an `[ImpactNative]` (`src/Impacts/Foes.cs`).
 
 An offline check (`OnlyFoesPay`) finds a reward that doesn't ask. What a spell only does to its target (a chill, a stun) needs none of it.

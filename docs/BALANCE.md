@@ -6,8 +6,9 @@ This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their 
 
 Since the spells break things, a chest paid like a foe. Measured on a server with 0.3.5: 16 bolts on a chest gave 50 mana through Static Charge,
 and a chest that broke set off Shatter, Wildfire and Last Breath on the creature beside it. Drain Life healed its caster off furniture (a player
-found it), as it always had: the game's spell under it could hurt things before 0.3.5 too. Now only what has a side pays: creatures and players.
-No number changed.
+found it), as it always had: the game's spell under it could hurt things before 0.3.5 too. Now only creatures and players pay, for Healing
+Light too, whose area could count a mine or a trap as an enemy. No number changed. A training dummy is a thing: it still shows the damage, but
+measure a reward on a creature.
 
 ## 0.3.5: damage to things
 

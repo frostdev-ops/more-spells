@@ -11,7 +11,7 @@ Keep the health bar, status icons and the target in frame. A second before relea
 ## 0.3.6 checks
 
 With missing health, hold Drain Life on a bookshelf or an empty chest: it should lose health and you should gain none. Then on a creature: you
-should heal a quarter of the harm, also from the hit that kills it.
+should heal a quarter of the harm, also from the hit that kills it. A training dummy is a thing and heals nothing.
 
 ## 0.3.5 checks
 

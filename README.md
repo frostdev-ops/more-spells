@@ -22,9 +22,10 @@ once a character or world loads without the mod, even if you switch it back on l
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.5, is all it needs. The spells you have
 keep their item IDs.
 
-- **Only living targets pay.** Drain Life healed you off furniture, and some Eternals gave their reward for a broken chest: mana from Soul Harvest,
-  Static Charge, Feast and Reclaimed, health from Life Taken, and the second bursts such as Shatter and Wildfire. Now only creatures and players count.
-  Hunter's Mark no longer sticks to things either. Your spells still break them.
+- **Only creatures and players pay.** Drain Life healed you off furniture, and some Eternals gave their reward for hitting or breaking a chest:
+  mana from Soul Harvest, Static Charge, Feast and Reclaimed, health from Life Taken, and the bursts that follow a kill, such as Shatter and
+  Wildfire. Things no longer count for any of these, and a training dummy is a thing too. Hunter's Mark no longer sticks to things either. Your
+  spells still break them.
 
 ## What changed in 0.3.5
 
