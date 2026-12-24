@@ -1,6 +1,13 @@
-# Mana and damage in 0.2.1 to 0.3.5
+# Mana and damage in 0.2.1 to 0.3.6
 
 This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
+
+## 0.3.6: only foes pay
+
+Since the spells break things, a chest paid like a foe. Measured on a server with 0.3.5: 16 bolts on a chest gave 50 mana through Static Charge,
+and a chest that broke set off Shatter, Wildfire and Last Breath on the creature beside it. Drain Life healed its caster off furniture (a player
+found it), as it always had: the game's spell under it could hurt things before 0.3.5 too. Now only what has a side pays: creatures and players.
+No number changed.
 
 ## 0.3.5: damage to things
 

@@ -132,6 +132,18 @@ one hurts creatures.
   `impact.py --natives tools/programs/natives.json asm prop_feel.kimp -o prop_feel.bin`. `tools/programs/prop-hits.py --write` writes the
   source of the second.
 
+### Only foes pay (0.3.6)
+
+To the game a chair is an enemy: `onHit` and `onKill` run for whatever isn't on the player's side, and a thing has no side at all. So a reward
+asks first whether it was a foe:
+
+- **A second effect at the place** (a burst, a spreading fire): `"run": "more-spells.AFoe"` on that effect.
+- **Something for the caster** (health, mana, a buff): `{ "run": "more-spells.AFoe", "then": [ { "on": "caster", ... } ] }`. Never both on one
+  effect: with `"on": "caster"` the question would be about the caster.
+- **In C#:** `Foes.IsFoe` on the tick thread, `Foes.AFoe` inside an `[ImpactNative]` (`src/Impacts/Foes.cs`).
+
+An offline check (`OnlyFoesPay`) finds a reward that doesn't ask. What a spell only does to its target (a chill, a stun) needs none of it.
+
 ## Looks
 Prefer the game's own VFX by name (`"game:<template|sequence>"`; list them with `./kiln-sdk/kiln catalog search --section vfx <word>`).
 The hook sources in `shaders/` are built with `kiln-vfxcook shader build --mod . --linked` on the shared runner.

@@ -8,6 +8,11 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.3.6 checks
+
+With missing health, hold Drain Life on a bookshelf or an empty chest: it should lose health and you should gain none. Then on a creature: you
+should heal a quarter of the harm, also from the hit that kills it.
+
 ## 0.3.5 checks
 
 The numbers are measured on a server with lab bots. These need a person in the game. Use a world you can lose: furniture breaks.
