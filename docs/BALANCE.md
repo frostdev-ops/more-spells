@@ -1,6 +1,58 @@
-# Mana and damage in 0.2.1 and 0.3.0
+# Mana and damage in 0.2.1 to 0.3.5
 
 This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
+
+## 0.3.5: damage to things
+
+Crates, doors and furniture have health like creatures, but only wood, stone and metal damage takes it from them. No spell of the mod had any,
+and the areas (circles, cones, zones, walls) never touched things at all. Creatures take 0 from these three, so nothing changed for them.
+
+- **How much:** each spell's main hit does about a fifth of its damage in the kind its element is good at and less in the others. Fire: wood.
+  Frost, water and quakes: stone. Lightning and thunder: metal. Acid and poison: wood and metal. Force and shadow: all three alike.
+- **What a thing takes** is the game's own rule: a wooden chest feels wood, an iron one metal. Its health is the game's too: a vase, a basket or
+  a banner 8 or less, a cupboard 20, a lantern 50, a flower pot 100, a chest 250, a window 10,000.
+- **What is spared:** the Flame Altar and everything the game shields itself (95 of the 1,393 pieces of furniture that could break); trees, ore
+  and plants, so no area harvests; and whatever stands around you under Spirit Guardians and Sunburst, which walk with you through your home.
+
+Wood / stone / metal, the spell and its Eternal:
+
+| Spell | Each hit | Eternal |
+|---|---|---|
+| Ray of Frost | 1/5/1 | 2/8/2 |
+| Chill Touch | 2/2/2 | 4/4/4 |
+| Thorn Lash | 5/1/1 | 5/1/1 |
+| Heat Metal | 6/3/3 | 8/4/4 |
+| Scorching Ray, each ray | 6/3/3 | 10/5/5 |
+| Lightning Bolt | 4/4/14 | 5/5/17 |
+| Disintegrate | 11/11/11 | 12/12/12 |
+| Magic Missile, each dart | 2/2/2 | 4/4/4 |
+| Fire Darts, each | 4/2/2 | 8/4/4 |
+| Frost Darts, each | 2/4/2 | 4/8/4 |
+| Shocking Darts, each | 3/3/6 | 5/5/10 |
+| Venom Darts, each | 6/1/6 | 10/1/10 |
+| Eldritch Blast, each beam | 4/4/4 | 9/9/9 |
+| Frost Shard, Drenching Orb | 2/8/2 | 3/11/3 |
+| Burning Hands | 8/2/2 | 11/3/3 |
+| Thunderclap, Thunderwave | 2/2/8 | 3/3/11 |
+| Shatter | 3/3/11 | 4/4/14 |
+| Cone of Cold | 5/17/5 | 6/20/6 |
+| Prismatic Spray | 20/6/6 | 23/7/7 |
+| Circle of Death | 12/12/12 | 12/12/12 |
+| Meteor Swarm, each meteor | 23/7/7 | 23/7/7 |
+| Ice Storm | 4/14/4 as it falls, then 2/4/2 a tick | 5/17/5, then 2/4/2 |
+| Earthquake | 7/23/7 as it starts, then 7/14/7 a tick | the same |
+| Spike Growth | 6/3/3 a tick | the same |
+| Stinking Cloud | 8/1/8 a tick | the same |
+| Cloudkill | 10/1/10 a tick | the same |
+| Blade Barrier | 6/3/3 a tick | the same |
+| Void Hunger | 5/5/5 a tick | the same |
+| Moonbeam | 6/3/3 a tick | 9/4/4 |
+| Flaming Sphere | 2/1/1 a tick | 3/2/2 |
+| Call Lightning, one thing a bolt | 5/5/10 | 8/8/15 |
+| Wall of Fire | 10/5/5 a tick | 15/8/8 |
+| Orbital Strike | 100 each within 6 m, then 500 each within 35 m | — |
+
+Fire Breath, Ice Beam, Drain Life and Meteor are the game's own hits and keep what they did to things.
 
 ## 0.3.0
 
@@ -35,11 +87,18 @@ charge. **Old → new**; pairs are charge / Eternal.
   A target whose rank is unknown (a dummy, a prop) gets the smallest cap, which is Kiln's rule.
 - **Healing Grove's Intelligence scale:** 1 health a second for every 5 points, at most +24. The bonus comes from C#: the
   `GroveHeal` native adds a `Combat.Heal` on the tick thread. Kiln's block `heal` is a flat number.
-- **The caster's healing bonus:** the game multiplies its own spells' heals by the caster's HealingMod (the Healer skill, gear). A block's
-  `heal` reads nothing of the caster, so Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove add the difference the same
-  way.
+- **The caster's staff and healing bonus:** the game multiplies its own spells' heals by the caster's HealingMod (the Healer skill, gear). A
+  block's `heal` reads nothing of the caster, so Healing Word, Mass Healing Word, Mass Cure Wounds and Healing Grove add the difference the
+  same way.
+  - Since 0.3.5 the staff's power (the damage its tooltip shows: 5 at level 1, 14 at 12, 23 at 25, 38 at 45, 42 at 50 for a plain staff) is
+    added first, once for each heal, as it is once in a damage spell's hit. Healing Grove heals twelve times, so each second takes a quarter
+    of it, rounded down. The healing bonus counts on the whole.
+  - With a level 25 staff: Healing Word 60 → 83, Mass Healing Word 90 → 113, Mass Cure Wounds 180 → 203, Healing Grove 16 → 21 a second. At
+    level 50: 102, 132, 222 and 26.
+  - A grove whose caster takes up another weapon keeps the staff's share for 15 s, longer than it stands.
   - It is read just after each heal, for the grove every second. An Eternal's own Healer enhancement counts while that spell is selected.
-  - Healing Grove's comes on top of its Intelligence share: 40 a second is the most without a healing bonus, 58 with three levels of Healer.
+  - Healing Grove's comes on top of its Intelligence share: without a staff's, 40 a second is the most without a healing bonus, 58 with three
+    levels of Healer. A level 50 staff makes that 50 and 73 (rounded).
   - Small heals that aren't healing spells (Grace, Healing Light, Siphon, Guardian Spirit, Life Taken, Goodberry, Drain Life) stay flat.
 - **Call Lightning's stun:**
   - 1 s, within 2.5 m of each struck foe, the struck foe included.
@@ -265,10 +324,10 @@ For utility, compare Entangle at 13, 22 and 39 mana with the Eternal at 58. Chai
 
 | Spell | Level | Mana | Power | What the cast buys |
 |---|---:|---:|---:|---|
-| Healing Word | 13/15 | 30/24 → 30/36 | — | 60 health for one target. A small emergency heal fits the starter pool. |
-| Mass Healing Word | 29/30 | 75/60 → 68/78 | — | 90 health per ally in 15 m. Kept below the stronger close heal. |
-| Mass Cure Wounds | 37/38 | 95/76 → 95/110 | — | 180 health in 10 m plus bleed removal. Purge adds two cleanses. |
-| Healing Grove | 23/27 | 55/44 → 60/72 | — | 0.3.0: 192–480 health per ally over 12 s in 8 m (16 a second plus Intelligence), for staying in the field. |
+| Healing Word | 13/15 | 30/24 → 30/36 | — | 60 health plus the staff's power (0.3.5) for one target. A small emergency heal fits the starter pool. |
+| Mass Healing Word | 29/30 | 75/60 → 68/78 | — | 90 health plus the staff's power (0.3.5) per ally in 15 m. Kept below the stronger close heal. |
+| Mass Cure Wounds | 37/38 | 95/76 → 95/110 | — | 180 health plus the staff's power (0.3.5) in 10 m plus bleed removal. Purge adds two cleanses. |
+| Healing Grove | 23/27 | 55/44 → 60/72 | — | 0.3.0: 192–480 health per ally over 12 s in 8 m (16 a second plus Intelligence; since 0.3.5 a quarter of the staff's power too), for staying in the field. |
 | Goodberry | 5/15 | 8/6 → 20/22 | — | Ten berries per cast. Food slots and time limit the value of stored healing. |
 | Lesser Restoration | 16/17 | 35/28 → 35/50 | — | Nearby cleanse. The signature adds a short party ward. |
 | Bless | 14/15 | 35/28 → 44/52 | — | A full minute of party offense and defense (20% less damage taken since 0.3.0). Fortune adds critical chance. |

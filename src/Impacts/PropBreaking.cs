@@ -276,7 +276,8 @@ public static class PropBreaking
             if (!work.Feels && work.Things != null && work.At.DistanceTo(work.FeltAt) > area.Room) Feel(work, now);
         }
         if (work.Things is not { } things) return work.Feels;
-        while (work.Hits < area.Hits && now >= work.Began + (long)(work.Hits * area.TickEvery * 1000))
+        // one hit a step, a late one in the next: the game counts only one hit on a thing in each step
+        if (work.Hits < area.Hits && now >= work.Began + (long)(work.Hits * area.TickEvery * 1000))
         {
             // the opening hit is due from its cast on, however long the feeler took; the later ones only while the zone is there
             if (work.Hits > 0 && !work.Zone.IsNone && !World.Exists(work.Zone)) return false;

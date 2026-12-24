@@ -8,6 +8,20 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.3.5 checks
+
+The numbers are measured on a server with lab bots. These need a person in the game. Use a world you can lose: furniture breaks.
+
+1. **Single hits.** Cast Magic Missile, Fire Darts, Ray of Frost and Scorching Ray at a crate and at a chest. The numbers should no longer say
+   "ineffective", and the crate should break.
+2. **Areas.** Put a chest just inside and one just outside the ring of Cloudkill, Wall of Fire and Moonbeam. Only the inner one should lose
+   health, with every tick. Do the same with Burning Hands and Cone of Cold to the side of the cone.
+3. **At home.** Let Cloudkill roll through a room with a flower pot, a banner and a chest. The pot and the banner should break, the chest and
+   the Flame Altar stand. Walk through the same room with Spirit Guardians: nothing should break.
+4. **Smoothness.** Cast Circle of Death in a room full of furniture. The game should not hitch.
+5. **Healing.** With missing health, cast Healing Word with a weak staff and with a strong one. The difference should be the difference of the
+   two staffs' damage numbers.
+
 ## 0.3.0 checks
 
 These need Kiln 0.2.0-dev.33.23 or later on the host and on every client. The offline tests cover the numbers; these checks cover what

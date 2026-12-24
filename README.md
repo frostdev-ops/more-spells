@@ -17,6 +17,23 @@ each client before play. Orbital Strike has its own recordings; the other spells
 **Before you switch More Spells off or remove it, make a backup of your characters and worlds.** Spells and Eternals can be gone for good
 once a character or world loads without the mod, even if you switch it back on later. Spells stored in chests are at the most risk.
 
+## What changed in 0.3.5
+
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.4, is all it needs. The spells you have
+keep their item IDs.
+
+- **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from the mod's
+  spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and acid eat
+  metal, thunder shakes all three. Creatures take exactly what they took before.
+  - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
+    furniture can break. A vase, a basket or a banner is gone in one or two hits; a chest stands a good part of a Cloudkill. The Flame
+    Altar and the few pieces the game itself protects take nothing.
+  - Trees, ore and plants take nothing from the areas. Neither do things near you from the spells that surround you as you walk, Spirit
+    Guardians and Sunburst.
+- **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,
+  as your damage spells do with their hit. With a level 25 staff, Healing Word heals 83 instead of 60. Healing Grove adds a quarter of it to
+  every second. The Healer skill counts on top of both.
+
 ## What changed in 0.3.4
 
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.3, is all it needs. The spells you have
@@ -380,6 +397,8 @@ the spell even if you still have the item.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.
 - **Shape Earth only digs.** It can't raise ground.
+- **Things break in one place at a time.** One hit reaches at most 64 things, the nearest first, and Call Lightning strikes one of them
+  with each bolt. A chest that breaks does what it does under the game's own Fireball.
 
 ## Credits
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at
