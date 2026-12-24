@@ -144,7 +144,8 @@ foe, which is whatever has the game's `Movement` component (every creature and p
 - **Something for the caster** (health, mana, a buff): `{ "run": "more-spells.AFoe", "then": [ { "on": "caster", ... } ] }`. Never both on one
   effect: with `"on": "caster"` the question would be about the caster.
 - **Something for the caster from each enemy in an area** (Healing Light): the same, on the effect inside the area.
-- **In C#:** `Foes.IsFoe` on the tick thread, `Foes.AFoe` inside an `[ImpactNative]` (`src/Impacts/Foes.cs`).
+- **In C#:** `Foes.IsFoe` on the tick thread, `Foes.AFoe` inside an `[ImpactNative]` (`src/Impacts/Foes.cs`). A look or a sound that says
+  something came back asks `Foes.HasLife` (0.3.7: Drain Life's puff in the hand and its health orb).
 
 An offline check (`OnlyFoesPay`) finds a reward that doesn't ask. What a spell only does to its target (a chill, a stun) needs none of it.
 

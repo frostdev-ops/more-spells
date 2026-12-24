@@ -4,8 +4,8 @@ This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their 
 
 ## 0.3.7: three spells leave things alone
 
-Drain Life, Venom Darts and Cloudkill take nothing from crates, doors, furniture and the rest: they poison or drain what lives. Venom Darts had
-6/1/6 (Eternal 10/1/10) and Cloudkill 10/1/10 a tick since 0.3.5, Drain Life 5/5/5 (Eternal 7/7/7) from the game's beam it is a copy of. All are 0
+Drain Life, Venom Darts and Cloudkill take nothing from crates, doors, furniture and the rest. In wood/stone/metal, Venom Darts had 6/1/6
+(Eternal 10/1/10) and Cloudkill 10/1/10 a tick since 0.3.5, Drain Life 5/5/5 (Eternal 7/7/7) from the game's beam it is a copy of. All are 0
 now. A hit adds the staff's own wood, stone and metal damage, and the game's 36 staffs have none. Damage to creatures, mana and times are as before.
 
 ## 0.3.6: only foes pay

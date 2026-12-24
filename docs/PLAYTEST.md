@@ -10,13 +10,14 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 ## 0.3.7 checks
 
-Hold Drain Life and Venom Darts on an empty chest, then let Cloudkill roll over it. The chest should lose nothing, and no red puff should show in
-your hand. Then on a creature: the same damage as before, and Drain Life's puff and heal are back.
+Hold Drain Life and Venom Darts on an empty chest, then let Cloudkill roll over it. The chest should lose nothing. Drain Life should show no red
+puff in your hand and play no health orb sound there. Then on a creature: the same damage as before, and Drain Life's puff, sound and heal are
+back. The log of the server (or of your own game, when you host) names the first five heals.
 
 ## 0.3.6 checks
 
-With missing health, hold Drain Life on a bookshelf or an empty chest: you should gain none (since 0.3.7 the chest loses none either). Then on a creature: you
-should heal a quarter of the harm, also from the hit that kills it. A training dummy is a thing and heals nothing.
+With missing health, hold Drain Life on a bookshelf or an empty chest: you should gain none (since 0.3.7 the chest loses none either). Then on
+a creature: you should heal a quarter of the harm, also from the hit that kills it. A training dummy is a thing and heals nothing.
 
 ## 0.3.5 checks
 
