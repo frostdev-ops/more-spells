@@ -40,7 +40,7 @@ internal static class AuraSpells
         var light = statuses.GetProperty("sunburst-healing-light-aura");
         var heal = light.GetProperty("onTick")[0].GetProperty("area");
         Check(light.GetProperty("seconds").GetDouble() == 15 && heal.GetProperty("radius").GetDouble() == 8 &&
-              heal.GetProperty("effects")[0].GetProperty("heal").GetInt32() == 3, "Healing Light: 3 a second per foe in the same 8 m, 15 s");
+              heal.GetProperty("effects")[0].GetProperty("then")[0].GetProperty("heal").GetInt32() == 3, "Healing Light: 3 a second per foe in the same 8 m, 15 s");
 
         var said = "for 15 seconds: every enemy within 8 metres burns for 35 fire damage a second";
         Check(spell.GetProperty("description").GetString()!.Contains(said) &&

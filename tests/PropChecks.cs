@@ -40,14 +40,18 @@ internal static class PropChecks
         Check(found.SetEquals(PropBreaking.Spells), $"PropBreaking.Spells lists others than the blocks: {string.Join(", ", found.Except(PropBreaking.Spells).Concat(PropBreaking.Spells.Except(found)))}");
     }
 
-    /// <summary>What a kill gives, and what a hit gives its caster, asks first whether it was a foe: the game takes a chair for one
-    /// (src/Impacts/Foes.cs). The question is asked of what was hit, so it never stands on an effect that is on the caster.</summary>
+    /// <summary>What a kill gives, and what a hit or an enemy in an area gives the caster, asks first whether it was a foe: the game takes a
+    /// chair for one (src/Impacts/Foes.cs). The question is asked of what was hit, so it never stands on an effect that is on the caster.</summary>
     public static void OnlyFoesPay()
     {
         var asked = 0;
         foreach (var file in Directory.GetFiles("blocks", "*.json"))
         {
-            if (!Read(file).TryGetProperty("perks", out var perks)) continue;
+            var blocks = Read(file);
+            foreach (var area in Areas(blocks))
+                foreach (var e in area.GetProperty("effects").EnumerateArray())
+                    Check(!OnCaster(e), $"{file}: an area pays its caster for things too: {e.GetRawText()}");
+            if (!blocks.TryGetProperty("perks", out var perks)) continue;
             foreach (var perk in perks.EnumerateObject())
                 foreach (var trigger in new[] { "onHit", "onKill" })
                 {
@@ -65,6 +69,16 @@ internal static class PropChecks
         Check(asked == 11, $"{asked} rewards ask, not 11");
 
         static bool OnCaster(JsonElement e) => e.TryGetProperty("on", out var on) && on.GetString() == "caster";
+
+        // every area for enemies (what an area is for when it doesn't say), at any depth
+        static IEnumerable<JsonElement> Areas(JsonElement e) => e.ValueKind switch
+        {
+            JsonValueKind.Array => e.EnumerateArray().SelectMany(Areas),
+            JsonValueKind.Object => e.EnumerateObject().SelectMany(p =>
+                p.Name == "area" && p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("effects", out _) &&
+                !(p.Value.TryGetProperty("affects", out var who) && who.GetString() == "friends") ? Areas(p.Value).Prepend(p.Value) : Areas(p.Value)),
+            _ => [],
+        };
     }
 
     public static void TheFeelersAreAsTheCodeHasThem()

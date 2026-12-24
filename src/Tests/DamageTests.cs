@@ -387,7 +387,8 @@ public sealed class DamageTests
         Assert.True(light.Seconds == aura.Seconds && light.TickEvery == aura.TickEvery, "it lasts and pulses as the sunlight does");
         var heal = Assert.NotNull(light.OnTick?.Single().Inline?.Area, "an area");
         Assert.True(heal.Radius == area.Radius && heal.Affects == AreaAffects.Enemies, "one heal for each enemy in the sunlight");
-        var each = Assert.NotNull(heal.Effects.Single().Inline, "the heal");
+        var each = Paid(heal.Effects).Single();
+        Assert.True(!ReferenceEquals(each, heal.Effects.Single().Inline), "only a foe heals: a mine or a trap in the light does not");
         Assert.True(each.On == EffectOn.Caster && each.Heal == 3, "3 health to the caster");
         Assert.True(Typed<PerkBlock>("sunburst-healing-light").OnHit is null or { Count: 0 }, "nothing left on the perk's own hit");
     }

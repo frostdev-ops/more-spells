@@ -163,7 +163,7 @@
       },
       "kind": "buff", "seconds": 15, "tickEvery": 1, "refreshes": true,
       "onTick": [
-        { "area": { "radius": 8, "affects": "enemies", "effects": [ { "on": "caster", "heal": 3 } ] } }
+        { "area": { "radius": 8, "affects": "enemies", "effects": [ { "run": "more-spells.AFoe", "then": [ { "on": "caster", "heal": 3 } ] } ] } }
       ]
     },
 
