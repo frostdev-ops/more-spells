@@ -4,8 +4,8 @@ This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their 
 
 ## 0.3.8: Stinking Cloud leaves things alone
 
-The other poison cloud does as Cloudkill since 0.3.7. It had 8/1/8 in wood/stone/metal a tick since 0.3.5, its Eternal too, and has 0 now. Damage to
-creatures, mana and times are as before.
+The other poison cloud now spares things too, as Cloudkill has since 0.3.7. From 0.3.5 on it had 8/1/8 in wood/stone/metal a tick, its Eternal
+too; now it has 0. No poison spell breaks things any more. Damage to creatures, mana and times are as before.
 
 ## 0.3.7: three spells leave things alone
 
@@ -29,8 +29,8 @@ and the areas (circles, cones, zones, walls) never touched things at all. Creatu
 - **How much:** a single hit goes by the spell's tier, as the game's own spells do: 2 plus 3 for each tier in the kind its element is good
   at, and the tier's number in the other two. That is 5/1/1 at tier 1 and 23/7/7 at tier 7. Rays, darts and the ticks of a lasting area come
   often, so they have smaller numbers of their own.
-- **Which kind:** fire, thorns and blades: wood. Frost, water and quakes: stone. Lightning and thunder: metal. Poison: wood and metal. Shroud:
-  the same sum, all three alike.
+- **Which kind:** fire, thorns and blades: wood. Frost, water and quakes: stone. Lightning and thunder: metal. Poison: wood and metal
+  (no spell since 0.3.8). Shroud: the same sum, all three alike.
 - **What a thing takes** is the game's own rule: a wooden chest feels wood, an iron one metal. Its health is the game's too: a vase, a basket or
   a banner 8 or less, a cupboard 20, a lantern 50, a flower pot 100, a chest 250, a window 10,000.
 - **A chest with something in it takes nothing.** The game protects it: 24 Circles of Death and the blast of Orbital Strike left one with 23
