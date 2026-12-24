@@ -105,7 +105,7 @@ public sealed class PropTests
             var eternal = Assert.NotNull(PropBreaking.AreaOf(spell, true), $"{spell}: its Eternal's");
             Assert.True(eternal.At(0).Wood + eternal.At(0).Stone + eternal.At(0).Metal >= plain.At(0).Wood + plain.At(0).Stone + plain.At(0).Metal, $"{spell}: an Eternal is no weaker");
             Assert.True(plain.Feeler >= plain.Around, $"{spell}: {plain.Around} m fit no feeler");
-            Assert.True(programs.Contains((spell, false)), $"{spell}: its delivery's program");
+            Assert.True(programs.Contains((spell, false)), $"{spell}: its program");
             var runs = handle.Block.Delivery is ProjectileBlock p ? p.OnImpact! : handle.Block.OnCast;
             var native = handle.Block.Delivery is ProjectileBlock ? "PropBurst" : "PropArea";
             Assert.True(runs != null && runs.Any(e => e.Inline?.Run?.ToString()?.EndsWith(native, StringComparison.Ordinal) == true), $"{spell}: runs {native}");
@@ -120,7 +120,7 @@ public sealed class PropTests
         {
             var feeler = Assert.NotNull(Content.Templates.Get($"{Mod}.feeler-{size}"), $"the feeler of {size} m");
             Assert.Equal(PropBreaking.FeelProgram, feeler.Get("Impact.program").Guid, $"{size} m: its program");
-            Assert.Equal((double)size, (double)feeler.GetJson("ColliderResourceComponent.colliders[0].dataArray[0].shape.radius")!, $"{size} m: its size");
+            Assert.Equal((double)size, feeler.GetNumber("ColliderResourceComponent.colliders[0].dataArray[0].shape.radius"), $"{size} m: its size");
             Assert.True(hashes.Add(feeler.GetJson("ColliderResourceComponent.colliders[0].joltObjects[0].hash")!.ToString()), $"{size} m: a body of its own");
             Assert.Equal(Guid.Empty, feeler.Get("VfxComponentResource.vfx").Guid, "nothing to see");
             Assert.Equal(Guid.Empty, feeler.Get("OnDestroy.sfx").Guid, "nothing to hear");

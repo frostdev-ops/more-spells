@@ -347,14 +347,16 @@ public static class PropBreaking
     internal static PropArea? AreaOf(string spell, bool eternal) =>
         Blocks.Find(spell, ModId) is SpellHandle { Block: { } block } ? MoreSpells.PropArea.Of(spell, block.Delivery, eternal ? block.Eternal : null) : null;
 
-    /// <summary>The programs of the spells' deliveries. An Eternal version that changes its delivery has one of its own.</summary>
+    /// <summary>The programs of the spells' deliveries, and for a bolt that bursts the one of its burst. An Eternal version that changes its
+    /// delivery has one of its own.</summary>
     internal static Dictionary<uint, (string Spell, bool Eternal)> Programs()
     {
         var programs = new Dictionary<uint, (string, bool)>();
         foreach (var spell in Spells)
             foreach (var eternal in new[] { false, true })
-                if (Content.Templates.Get($"{ModId}.{spell}{(eternal ? "-eternal" : "")}.delivery") is { } delivery)
-                    programs[BlockIds.Fnv(delivery.Get("Impact.program").Guid)] = (spell, eternal);
+                foreach (var part in new[] { "delivery", "impact" })
+                    if (Content.Templates.Get($"{ModId}.{spell}{(eternal ? "-eternal" : "")}.{part}") is { } template)
+                        programs[BlockIds.Fnv(template.Get("Impact.program").Guid)] = (spell, eternal);
         return programs;
     }
 
