@@ -23,6 +23,8 @@ internal interface ILookWorld
     WorldPosition? Feet(EntityId who);
     /// <summary>The caster is still here and alive.</summary>
     bool Here(EntityId caster);
+    /// <summary>There is life in it to draw out: a creature or a player, not furniture.</summary>
+    bool Alive(EntityId who);
     /// <summary>Which way somebody faces, radians about +y (0 = +z), when the game can tell.</summary>
     float? Facing(EntityId who);
     /// <summary>The place the caster aims at within <paramref name="range"/> metres; <paramref name="through"/>: past anybody who stands in
@@ -135,6 +137,8 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
         /// <summary>Its cast was seen: it is there until it is let go, whether it strikes or not.</summary>
         internal bool Cast;
         internal long Ends, Struck, Asked;
+        /// <summary>When it last struck something with life in it: only that gives anything back.</summary>
+        internal long Fed = long.MinValue / 2;
         internal EntityId Target;
         internal WorldPosition End;
         internal Vector3 Way;
@@ -661,6 +665,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
             if (_beams.TryGetValue((spell.Name, caster), out var gone) && gone.Cast && Over(caster, gone) && Now - gone.Ends < BeamSilenceMs) return;
             var beam = Take(spell, caster, null, cast: false);
             (beam.Target, beam.End, beam.Struck) = (target, end, Now);
+            if (world.Alive(target)) beam.Fed = Now;
             return;
         }
         for (var i = 0; i < spell.Trace.Count; i++)
@@ -856,8 +861,9 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
             Follow = stays =>
             {
                 if (Over(caster, beam) || Aimed(caster, part, End(caster, beam)) is not var (from, turn, now)) return false;
-                // what the beam draws back arrives in the hand, again and again, the first after it has had the way there
-                if (Now - beam.Struck >= BeamOffMs) given = Now;
+                // what the beam draws out of a foe arrives in the hand, again and again, the first after it has had the way there. Off a
+                // bookshelf nothing does: it heals nobody (CoreSpells), and must not look as if it did
+                if (Now - beam.Fed >= BeamOffMs) given = Now;
                 else if (drawsBack && Now - given >= GiftMs && world.Feet(caster) is { } feet)
                 {
                     given = Now;

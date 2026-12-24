@@ -194,6 +194,7 @@ public static class CoreSpells
             JumpStarts.Clear();
         }
         _doorsOffSaid = _castsOffSaid = false;
+        _drainsSaid = default;
         _blocksMissingSaid = 0;
         _blocks = CoreBlocks.None;
         _spells = new Dictionary<ItemId, Spell>
@@ -717,7 +718,15 @@ public static class CoreSpells
             if (struck == Spell.None) return;
             // these spells break furniture too; it has no life to drain, and nothing in it burns, slows or freezes. Where not even the
             // caster reads as a foe, a game update moved what tells them apart: then everything counts, as in Foes.AFoe
-            if (!Foes.IsFoe(e.Target) && Foes.IsFoe(e.OwnerPlayer)) return;
+            if (!Foes.IsFoe(e.Target) && Foes.IsFoe(e.OwnerPlayer))
+            {
+                if (struck == Spell.DrainLife && _drainsSaid.Things < DrainsSaid)
+                {
+                    _drainsSaid.Things++;
+                    _log?.Info($"more-spells: Drain Life took {e.Amount} from {e.Target}, which is no creature: no heal");
+                }
+                return;
+            }
             switch (struck)
             {
                 case Spell.DrainLife:
@@ -727,6 +736,11 @@ public static class CoreSpells
                     if (heal > 0)
                     {
                         Combat.Heal(caster, heal);
+                        if (_drainsSaid.Foes < DrainsSaid)
+                        {
+                            _drainsSaid.Foes++;
+                            _log?.Info($"more-spells: Drain Life took {e.Amount} from {e.Target}, {(Foes.IsFoe(e.Target) ? "a creature" : "and nothing here reads as a creature")}: {caster} is healed by {heal}");
+                        }
                         ShowDrain(caster, Environment.TickCount64);
                     }
                     return;
@@ -771,6 +785,9 @@ public static class CoreSpells
     internal const string DrainGlow = "VFX_Resource_Increase_Health_NoSound";
     /// <summary>At most one glow a caster this often (the beam hits several times a second).</summary>
     internal const long DrainGlowMs = 600;
+    // The first few hits of a session in the log, so a player's report shows what healed them and what did not. Tick thread.
+    private const int DrainsSaid = 5;
+    private static (int Things, int Foes) _drainsSaid;
     // When each caster's last glow played. Under Gate.
     private static readonly Dictionary<EntityId, long> DrainGlows = new();
 

@@ -18,6 +18,10 @@ internal static class Foes
     /// <summary>Tick thread. Whether something is a creature or a player. A thing is not, and neither is what is already gone.</summary>
     internal static bool IsFoe(EntityId target) => World.TryRead<byte>(target, "Movement", out _);
 
+    /// <summary>Tick thread. The same for what a spell struck, which can be a creature's weak spot.</summary>
+    internal static bool OfFoe(EntityId struck) =>
+        IsFoe(struck) || World.TryRead<Tree>(struck, "ImpactHierarchy", out var tree) && tree.Root != 0 && IsFoe(new EntityId(tree.Root));
+
     /// <summary>The same inside a program, where a weak spot counts as the creature it belongs to. Where not even the caster reads as one
     /// (the reads are off, or a game update renamed the component) it says yes, so no reward is lost to that.</summary>
     [ImpactNative("AFoe")]

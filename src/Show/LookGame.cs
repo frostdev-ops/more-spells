@@ -34,6 +34,12 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { return false; }
     }
 
+    public bool Alive(EntityId who)
+    {
+        try { return !who.IsNone && Foes.OfFoe(who); }
+        catch (Exception ex) when (Expected(ex)) { return false; }
+    }
+
     public float? Facing(EntityId who)
     {
         try { return World.Transform(who) is { } t ? LookShow.Heading(Vector3.Transform(Vector3.UnitZ, t.Rotation)) : null; }

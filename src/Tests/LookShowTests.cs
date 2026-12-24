@@ -27,6 +27,8 @@ internal sealed class RecordingWorld : ILookWorld
 
     public WorldPosition? Feet(EntityId who) => Bodies.TryGetValue(who, out var at) ? at : null;
     public bool Here(EntityId caster) => Bodies.ContainsKey(caster) && !Dead.Contains(caster);
+    internal readonly HashSet<EntityId> Things = [];
+    public bool Alive(EntityId who) => Bodies.ContainsKey(who) && !Things.Contains(who);
     public float? Facing(EntityId who) => 0;
     public WorldPosition? Aim(EntityId caster, float range, bool through) => AimAt;
     public (WorldPosition From, Vector3 Way)? View(EntityId caster) => ViewAt;
@@ -740,6 +742,28 @@ internal sealed class LookShowTests
         world.Action = (9, 5000);
         Run(show, world, 2000);
         Assert.Equal(3, world.Plays.Count(p => p.Piece == "cast-gift"), "none once it is let go");
+    }
+
+    [KilnTest]
+    public void A_held_beam_draws_nothing_out_of_furniture()
+    {
+        var (show, world) = Stage();
+        world.Action = (7, 1000);
+        world.Things.Add(Foe);
+        for (var i = 0; i < 8; i++)
+        {
+            show.Impact(Words.Spells["drain-life"], LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 250);
+        }
+        Assert.Equal(0, world.Plays.Count(p => p.Piece == "cast-gift"), "a bookshelf has nothing to give");
+        Assert.True(world.Plays.Any(p => p.Piece == "beam-siphon"), "the beam itself still shows");
+        world.Things.Clear();   // and on to a creature with the same beam
+        for (var i = 0; i < 8; i++)
+        {
+            show.Impact(Words.Spells["drain-life"], LookImpact.Hit, Caster, Bolt, Foe, default);
+            Run(show, world, 250);
+        }
+        Assert.Equal(3, world.Plays.Count(p => p.Piece == "cast-gift"), "from a creature it arrives as before");
     }
 
     [KilnTest]

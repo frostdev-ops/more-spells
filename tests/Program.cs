@@ -123,6 +123,7 @@ Action[] tests =
     looks.What_a_moving_zone_carries_rolls_with_it_and_never_drifts_off,
     looks.Pieces_on_struck_foes_have_a_ceiling_and_room_again_after,
     looks.What_a_held_beam_draws_back_arrives_in_the_hand,
+    looks.A_held_beam_draws_nothing_out_of_furniture,
     looks.A_long_piece_on_a_foe_is_not_piled_up_by_a_ticking_zone,
     looks.The_show_leaves_questions_about_the_ground_to_the_spells,
     looks.A_bolt_that_is_there_at_once_has_its_line_at_the_cast_whatever_it_strikes,
