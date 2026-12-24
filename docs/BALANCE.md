@@ -14,10 +14,10 @@ and the areas (circles, cones, zones, walls) never touched things at all. Creatu
   the same sum, all three alike.
 - **What a thing takes** is the game's own rule: a wooden chest feels wood, an iron one metal. Its health is the game's too: a vase, a basket or
   a banner 8 or less, a cupboard 20, a lantern 50, a flower pot 100, a chest 250, a window 10,000.
-- **What is spared:** the Flame Altar and everything the game shields itself (95 of the 1,393 things you can place that could break); trees,
-  ore and plants, so no area harvests; and whatever stands around you under Spirit Guardians and Sunburst, which walk with you through your
-  home. Blade Barrier walks with you too and does hurt things. Bolts and the blasts of Meteor Swarm are the game's own hits: there the game
-  decides what is spared.
+- **What is spared:** the Flame Altar and everything the game shields itself (95 of the 1,393 things you can place that could break);
+  crops, plants, trees and ore, so no area harvests (six wild bushes, most of them hiding places, do break); and whatever stands around you
+  under Spirit Guardians and Sunburst, which walk with you through your home. Blade Barrier walks with you too and does hurt things. Bolts and
+  the blasts of Meteor Swarm are the game's own hits: there the game decides what is spared.
 
 Wood / stone / metal, the spell and its Eternal:
 

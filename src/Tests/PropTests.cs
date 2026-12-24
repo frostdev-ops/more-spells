@@ -106,10 +106,40 @@ public sealed class PropTests
             Assert.True(eternal.At(0).Wood + eternal.At(0).Stone + eternal.At(0).Metal >= plain.At(0).Wood + plain.At(0).Stone + plain.At(0).Metal, $"{spell}: an Eternal is no weaker");
             Assert.True(plain.Feeler >= plain.Around, $"{spell}: {plain.Around} m fit no feeler");
             Assert.True(programs.Contains((spell, false)), $"{spell}: its program");
+            // the cast names the item, and so which of the two it was
+            Assert.Equal((handle.Id, Assert.NotNull(handle.Eternal, $"{spell}: an Eternal").Id),
+                (GreaterEvocation.ItemOf(spell).Value, GreaterEvocation.ItemOf(spell + "-eternal").Value), $"{spell}: the items' ids");
             var runs = handle.Block.Delivery is ProjectileBlock p ? p.OnImpact! : handle.Block.OnCast;
             var native = handle.Block.Delivery is ProjectileBlock ? "PropBurst" : "PropArea";
             Assert.True(runs != null && runs.Any(e => e.Inline?.Run?.ToString()?.EndsWith(native, StringComparison.Ordinal) == true), $"{spell}: runs {native}");
         }
+    }
+
+    /// <summary>What the areas leave alone and what not, on the game's own things. A name this build of the game does not have is passed over.</summary>
+    [KilnTest]
+    public void An_area_spares_crops_and_plants_and_breaks_furniture()
+    {
+        if (!Content.Available || !Content.Ready) { Assert.Skip("no content registry here"); return; }
+        var seen = 0;
+        foreach (var (name, breaks) in new[]
+                 {
+                     ("T1_Plant_Growth_Tomato_Seedling_1", false), ("T3_Plant_Growth_Flax_Seedling_2_harvest", false),
+                     ("Scatter_Loot_Grassland_Above_Bush_04_c", false), ("Scatter_Loot_Wetland_Bush_Monstera_c", false),
+                     ("Base_Furniture_Barrel", false),   // the game's own shield
+                     ("Prop_Decoration_T1_Storage_24", true), ("Prop_Destructible_Furniture_Crate01_B_Wood", true),
+                 })
+        {
+            if (Content.Templates.Get(name) is not { } template) continue;
+            seen++;
+            Assert.Equal(breaks, PropBreaking.Breaks(template), name);
+        }
+        // every stage of every crop, those of a later game too
+        foreach (var crop in Content.Templates.Where(t => t.Name.Contains("_Plant_Growth_", StringComparison.Ordinal)))
+        {
+            seen++;
+            Assert.True(!PropBreaking.Breaks(crop), $"{crop.Name}: a spell over a garden would destroy it");
+        }
+        if (seen == 0) Assert.Skip("none of these things is in this build of the game");
     }
 
     [KilnTest]

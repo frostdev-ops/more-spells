@@ -28,7 +28,7 @@ keep their item IDs.
   - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
     furniture can break. A vase, a basket or a banner is gone within a few hits. A chest outlasts a Cloudkill, but can lose most of its
     health to it. The Flame Altar and the few pieces the game itself protects take nothing.
-  - Trees, ore and plants take nothing from these areas.
+  - Crops, plants, trees and ore take nothing from these areas.
   - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.
 - **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,
   as your damage spells do with their hit. With a level 25 staff, Healing Word heals 83 instead of 60. Healing Grove adds a quarter of it to

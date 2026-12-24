@@ -126,6 +126,8 @@ one hurts creatures.
   `delivery` of its own. The offline checks say when something is missing or can't be read.
 - **How it finds them:** an unseen ball of the area's size (`feeler-4` to `feeler-36` in `content/core.json`) is there for a moment, and the
   game's physics lists what it touches. Then one small program deals the hits, 16 things at a time.
+- **What it spares:** crops, plants, trees and ore, the Flame Altar and what the game shields, by the components of the thing's template
+  (`PropBreaking.Shields`).
 - **The two programs** are in `src/Impacts/programs/`, as source (`.kimp`) and assembled (`.bin`), with Kiln's `tools/impact/impact.py`:
   `impact.py --natives tools/programs/natives.json asm prop_feel.kimp -o prop_feel.bin`. `tools/programs/prop-hits.py --write` writes the
   source of the second.

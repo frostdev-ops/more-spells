@@ -8,8 +8,8 @@
 //      stone and metal damage of its block, through the game's own applyDamage from the caster (programs/prop_hits.kimp). The game gives a
 //      thing its health at its first hit, breaks it and drops what it holds as it does for a hit of its own.
 //
-// Not hit: what the game itself shields (things with their own damage susceptibility, the flame altar), and trees, ore and plants, so that no
-// area fells a wood or a garden. What a bolt or a meteor strikes is the game's own hit and not decided here.
+// Not hit: what the game itself shields (things with their own damage susceptibility, the flame altar), and crops, plants, trees and ore, so
+// that no area fells a wood or a garden. What a bolt or a meteor strikes is the game's own hit and not decided here.
 //
 // The game gives the entity number of a thing that is gone to whatever comes next, anywhere in the world. So a number is used only while its
 // thing stands where it was found (Stands), and a zone's only while the zone's program runs there (Lasts).
@@ -102,7 +102,7 @@ public static class PropBreaking
         // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
         mod.Context.Scheduler.Post(() =>
         {
-            try { SpellEvents.OnCast(OnCast); }
+            try { SpellEvents.OnCast(OnCast, int.MinValue); }   // last: after a mod that cancels the cast
             catch (Exception ex) when (ex is KilnUnavailableException or InvalidOperationException) { Warn("an Eternal's areas hit things as the plain spell's do", ex); }
         });
         Events.On<PlayerLeftEvent>(e =>
@@ -347,18 +347,24 @@ public static class PropBreaking
 
     // ----------------------------------------------------------------------------------------------------------- what and which -----
 
-    /// <summary>Whether a spell's area may hurt it: a thing the game lets break that is no creature, no tree, ore or plant, and not shielded
-    /// by the game.</summary>
+    /// <summary>Whether a spell's area may hurt it: a thing the game lets break that is no creature, no crop, plant, tree or ore, and not
+    /// shielded by the game.</summary>
     private static bool Breaks(EntityId thing)
     {
         if (World.Has(thing, "Faction") || Spawn.Inspect(thing)?.Template is not { } guid) return false;
         if (Breakable.TryGetValue(guid, out var known)) return known;
-        var template = Content.Templates.Get(guid);
-        return Breakable[guid] = template != null && Has(template, "Destructible") && !Shields.Any(part => Has(template, part));
+        return Breakable[guid] = Content.Templates.Get(guid) is { } template && Breaks(template);
     }
 
-    /// <summary>A template with one of these is left alone: its own susceptibility (the game's shield), creatures' sides, resources, crops.</summary>
-    internal static readonly string[] Shields = ["DamageSusceptibility", "Faction", "MiningNode", "DynamicUpgrade", "BaseIdComponent"];
+    /// <summary>The same for all things of a template.</summary>
+    internal static bool Breaks(GameDataEntry template) => Has(template, "Destructible") && !Shields.Any(part => Has(template, part));
+
+    /// <summary>A template with one of these is left alone: its own susceptibility (the game's shield), a creature's side, a tree or ore that is
+    /// mined, the root of a crop, the flame altar, and with SpawnTime all that grows: each stage of a crop and the wild plants and bushes. Of
+    /// the things that can break and have none of the others, 381 have SpawnTime; 357 of them are plants, the rest old farm beds, the charcoal
+    /// kiln, moss, magic shields and the like. Six wild bushes (Base_Bush and the hiding plants of the first zone) have none of these, and
+    /// break.</summary>
+    internal static readonly string[] Shields = ["DamageSusceptibility", "Faction", "MiningNode", "DynamicUpgrade", "BaseIdComponent", "SpawnTime"];
 
     private static bool Has(GameDataEntry template, string part)
     {
