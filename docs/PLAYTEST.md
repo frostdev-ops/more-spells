@@ -12,11 +12,11 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 The numbers are measured on a server with lab bots. These need a person in the game. Use a world you can lose: furniture breaks.
 
-1. **Single hits.** Cast Magic Missile, Fire Darts, Ray of Frost and Scorching Ray at a crate and at a chest. The numbers should no longer say
+1. **Single hits.** Cast Magic Missile, Fire Darts, Ray of Frost and Scorching Ray at a crate and at an empty chest. The numbers should no longer say
    "ineffective", and the crate should break.
-2. **Areas.** Put a chest just inside and one just outside the ring of Cloudkill, Wall of Fire and Moonbeam. Only the inner one should lose
+2. **Areas.** Put an empty chest just inside and one just outside the ring of Cloudkill, Wall of Fire and Moonbeam. Only the inner one should lose
    health, with every tick. Do the same with Burning Hands and Cone of Cold to the side of the cone.
-3. **At home.** Let Cloudkill roll through a room with a basket, a banner and a chest. The basket and the banner should break, the chest and
+3. **At home.** Let Cloudkill roll through a room with a basket, a banner and a filled chest. The basket and the banner should break, the chest and
    the Flame Altar stand. Try a door too. Walk through the same room with Spirit Guardians: nothing should break.
 4. **Smoothness.** Cast Circle of Death in a room full of furniture. The game should not hitch.
 5. **Healing.** With missing health, cast Healing Word with a weak staff and with a strong one. The difference should be the difference of the

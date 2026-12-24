@@ -26,8 +26,8 @@ keep their item IDs.
   mod's spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
   shake metal, poison eats wood and metal, and shroud wears down all three alike. Creatures take exactly what they took before.
   - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
-    furniture can break. A vase, a basket or a banner is gone within a few hits. A chest outlasts a Cloudkill, but can lose most of its
-    health to it. The Flame Altar and the few pieces the game itself protects take nothing.
+    furniture can break. A vase, a basket or a banner is gone within a few hits, and a simple wooden door can fall to one Cloudkill. A
+    storage chest with something in it takes nothing, an empty one can break. The Flame Altar and the few pieces the game itself protects take nothing either.
   - Crops, plants, trees and ore take nothing from these areas.
   - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.
 - **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,
@@ -398,8 +398,7 @@ the spell even if you still have the item.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.
 - **Shape Earth only digs.** It can't raise ground.
 - **An area hurts a limited number of things.** One hit reaches the 64 nearest (Orbital Strike's blast 160), and each bolt of Call Lightning
-  strikes one. What you put into an area while it stands stays whole. If a chest breaks, the game treats what is in it as it does when its own
-  Fireball breaks one.
+  strikes one. What you put into an area while it stands stays whole.
 
 ## Credits
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at
