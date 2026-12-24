@@ -22,8 +22,8 @@ once a character or world loads without the mod, even if you switch it back on l
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.4, is all it needs. The spells you have
 keep their item IDs.
 
-- **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from the mod's
-  spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
+- **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from most of the
+  mod's spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
   shake metal, poison eats wood and metal, and shroud wears down all three alike. Creatures take exactly what they took before.
   - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
     furniture can break. A vase, a basket or a banner is gone within a few hits. A chest outlasts a Cloudkill, but can lose most of its
@@ -31,7 +31,7 @@ keep their item IDs.
   - Crops, plants, trees and ore take nothing from these areas.
   - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.
 - **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,
-  as your damage spells do with their hit. With a level 25 staff, Healing Word heals 83 instead of 60. Healing Grove adds a quarter of it to
+  as your damage spells do with their hit. With a staff that shows 23 damage, Healing Word heals 83 instead of 60. Healing Grove adds a quarter of it to
   every second. The Healer skill counts on top of both.
 
 ## What changed in 0.3.4
