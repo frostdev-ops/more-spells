@@ -23,8 +23,8 @@ internal interface ILookWorld
     WorldPosition? Feet(EntityId who);
     /// <summary>The caster is still here and alive.</summary>
     bool Here(EntityId caster);
-    /// <summary>There is life in it to draw out: a creature or a player, not furniture.</summary>
-    bool Alive(EntityId who);
+    /// <summary>There is life to draw out of what <paramref name="caster"/> struck: a creature or a player, not furniture.</summary>
+    bool HasLife(EntityId caster, EntityId struck);
     /// <summary>Which way somebody faces, radians about +y (0 = +z), when the game can tell.</summary>
     float? Facing(EntityId who);
     /// <summary>The place the caster aims at within <paramref name="range"/> metres; <paramref name="through"/>: past anybody who stands in
@@ -665,7 +665,7 @@ internal sealed class LookShow(ILookWorld world, Timeline? timeline = null, Func
             if (_beams.TryGetValue((spell.Name, caster), out var gone) && gone.Cast && Over(caster, gone) && Now - gone.Ends < BeamSilenceMs) return;
             var beam = Take(spell, caster, null, cast: false);
             (beam.Target, beam.End, beam.Struck) = (target, end, Now);
-            if (world.Alive(target)) beam.Fed = Now;
+            if (world.HasLife(caster, target)) beam.Fed = Now;
             return;
         }
         for (var i = 0; i < spell.Trace.Count; i++)

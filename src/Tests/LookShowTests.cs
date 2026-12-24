@@ -28,7 +28,7 @@ internal sealed class RecordingWorld : ILookWorld
     public WorldPosition? Feet(EntityId who) => Bodies.TryGetValue(who, out var at) ? at : null;
     public bool Here(EntityId caster) => Bodies.ContainsKey(caster) && !Dead.Contains(caster);
     internal readonly HashSet<EntityId> Things = [];
-    public bool Alive(EntityId who) => Bodies.ContainsKey(who) && !Things.Contains(who);
+    public bool HasLife(EntityId caster, EntityId struck) => Bodies.ContainsKey(struck) && !Things.Contains(struck);
     public float? Facing(EntityId who) => 0;
     public WorldPosition? Aim(EntityId caster, float range, bool through) => AimAt;
     public (WorldPosition From, Vector3 Way)? View(EntityId caster) => ViewAt;

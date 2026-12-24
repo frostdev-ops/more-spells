@@ -34,9 +34,9 @@ internal sealed class GameLookWorld(Logger log, LookData data, NetChannel? chann
         catch (Exception ex) when (Expected(ex)) { return false; }
     }
 
-    public bool Alive(EntityId who)
+    public bool HasLife(EntityId caster, EntityId struck)
     {
-        try { return !who.IsNone && Foes.OfFoe(who); }
+        try { return Foes.HasLife(caster, struck); }
         catch (Exception ex) when (Expected(ex)) { return false; }
     }
 

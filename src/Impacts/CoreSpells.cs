@@ -716,8 +716,8 @@ public static class CoreSpells
             if (cause.Kind != HitCauseKind.Direct) return;
             var struck = SpellOf(cause.Item);
             if (struck == Spell.None) return;
-            // these spells break furniture too; it has no life to drain, and nothing in it burns, slows or freezes. Where not even the
-            // caster reads as a foe, a game update moved what tells them apart: then everything counts, as in Foes.AFoe
+            // a thing has no life to drain, and nothing in it burns, slows or freezes. Where not even the caster reads as a foe, a game update
+            // moved what tells them apart: then everything counts, as in Foes.AFoe
             if (!Foes.IsFoe(e.Target) && Foes.IsFoe(e.OwnerPlayer))
             {
                 if (struck == Spell.DrainLife && _drainsSaid.Things < DrainsSaid)
@@ -785,7 +785,8 @@ public static class CoreSpells
     internal const string DrainGlow = "VFX_Resource_Increase_Health_NoSound";
     /// <summary>At most one glow a caster this often (the beam hits several times a second).</summary>
     internal const long DrainGlowMs = 600;
-    // The first few hits of a session in the log, so a player's report shows what healed them and what did not. Tick thread.
+    // The first few hits of a session in the log, so a player's report shows what healed them and what did not. Only what lost health is
+    // named: since 0.3.7 that is no furniture. Tick thread.
     private const int DrainsSaid = 5;
     private static (int Things, int Foes) _drainsSaid;
     // When each caster's last glow played. Under Gate.
