@@ -17,6 +17,14 @@ each client before play. Orbital Strike has its own recordings; the other spells
 **Before you switch More Spells off or remove it, make a backup of your characters and worlds.** Spells and Eternals can be gone for good
 once a character or world loads without the mod, even if you switch it back on later. Spells stored in chests are at the most risk.
 
+## What changed in 0.3.8
+
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.7, is all it needs. The spells you have
+keep their item IDs.
+
+- **Stinking Cloud leaves things alone,** as Cloudkill does since 0.3.7. Crates, doors, furniture and the rest take nothing from it any more.
+  Creatures take what they took before.
+
 ## What changed in 0.3.7
 
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.6, is all it needs. The spells you have
@@ -46,9 +54,9 @@ keep their item IDs.
 - **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from most of the
   mod's spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
   shake metal, poison eats wood and metal, and shroud wears down all three alike. Creatures take exactly what they took before.
-  - **Mind your base.** The areas that last count as well, such as Wall of Fire, Moonbeam, Blade Barrier, Earthquake and (until 0.3.7)
-    Cloudkill, and most furniture can break. A vase, a basket or a banner is gone within a few hits. A storage chest with something in it
-    takes nothing, an empty one can break. The Flame Altar and the few pieces the game itself protects take nothing either.
+  - **Mind your base.** The areas that last count as well, such as Wall of Fire, Moonbeam, Blade Barrier and Earthquake (Cloudkill too until
+    0.3.7, Stinking Cloud until 0.3.8), and most furniture can break. A vase, a basket or a banner is gone within a few hits. A storage chest
+    with something in it takes nothing, an empty one can break. The Flame Altar and the few pieces the game itself protects take nothing either.
   - Crops, plants, trees and ore take nothing from these areas.
   - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.
 - **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,

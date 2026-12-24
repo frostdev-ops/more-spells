@@ -8,6 +8,10 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.3.8 checks
+
+Cast Stinking Cloud over an empty chest and a creature. The chest should lose nothing, the creature as much as before.
+
 ## 0.3.7 checks
 
 Hold Drain Life and Venom Darts on an empty chest, then let Cloudkill roll over it. The chest should lose nothing. Drain Life should show no red
@@ -25,9 +29,9 @@ The numbers are measured on a server with lab bots. These need a person in the g
 
 1. **Single hits.** Cast Magic Missile, Fire Darts, Ray of Frost and Scorching Ray at a crate and at an empty chest. The numbers should no longer say
    "ineffective", and the crate should break.
-2. **Areas.** Put an empty chest just inside and one just outside the ring of Stinking Cloud, Wall of Fire and Moonbeam. Only the inner one should lose
+2. **Areas.** Put an empty chest just inside and one just outside the ring of Spike Growth, Wall of Fire and Moonbeam. Only the inner one should lose
    health, with every tick. Do the same with Burning Hands and Cone of Cold to the side of the cone.
-3. **At home.** Cast Stinking Cloud in a room with a basket, a banner and a filled chest. The basket and the banner should break, the chest and
+3. **At home.** Cast Spike Growth in a room with a basket, a banner and a filled chest. The basket and the banner should break, the chest and
    the Flame Altar stand. Try a door too. Walk through the same room with Spirit Guardians: nothing should break.
 4. **Smoothness.** Cast Circle of Death in a room full of furniture. The game should not hitch.
 5. **Healing.** With missing health, cast Healing Word with a weak staff and with a strong one. The difference should be the difference of the

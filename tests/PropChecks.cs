@@ -42,15 +42,15 @@ internal static class PropChecks
         Check(found.SetEquals(PropBreaking.Spells), $"PropBreaking.Spells lists others than the blocks: {string.Join(", ", found.Except(PropBreaking.Spells).Concat(PropBreaking.Spells.Except(found)))}");
     }
 
-    /// <summary>Drain Life, Venom Darts and Cloudkill leave things alone (0.3.7). The game's beam under Drain Life has 5 (its Eternal 7) of each
-    /// kind, so its items must say 0; the others must not name any.</summary>
-    public static void ThreeSpellsSpareThings()
+    /// <summary>Drain Life, Venom Darts, Cloudkill (0.3.7) and Stinking Cloud (0.3.8) leave things alone. The game's beam under Drain Life has 5
+    /// (its Eternal 7) of each kind, so its items must say 0; the others must not name any.</summary>
+    public static void FourSpellsSpareThings()
     {
         var gear = Read("content/core.json").GetProperty("gear");
         foreach (var item in new[] { "more-spells.drain-life", "more-spells.drain-life-eternal" })
             foreach (var kind in Kinds)
                 Check(gear.GetProperty(item).TryGetProperty("damage", out var damage) && damage.TryGetProperty(kind, out var n) && n.GetInt32() == 0, $"{item}: {kind} 0");
-        foreach (var (file, spell) in new[] { ("greater-evocation", "venom-darts"), ("greater-conjuration", "cloudkill") })
+        foreach (var (file, spell) in new[] { ("greater-evocation", "venom-darts"), ("greater-conjuration", "cloudkill"), ("conjuration", "stinking-cloud") })
             Check(!Names(Read($"blocks/{file}.json").GetProperty("spells").GetProperty(spell)), $"{spell}: no wood, stone or metal damage");
 
         static bool Names(JsonElement e) => e.ValueKind switch

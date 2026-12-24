@@ -126,8 +126,8 @@ one hurts creatures.
   `delivery` of its own. The offline checks say when something is missing or can't be read.
 - **How it finds them:** an unseen ball of the area's size (`feeler-4` to `feeler-36` in `content/core.json`) is there for a moment, and the
   game's physics lists what it touches. Then one small program deals the hits, 16 things at a time.
-- **Three spells do nothing to things** (0.3.7): Drain Life, Venom Darts and Cloudkill. A copy of a game spell keeps what that one did to things
-  until its `gear` damage says `"wood": 0, "stone": 0, "metal": 0`.
+- **Four spells do nothing to things:** Drain Life, Venom Darts and Cloudkill (0.3.7) and Stinking Cloud (0.3.8). A copy of a game spell keeps
+  what that one did to things until its `gear` damage says `"wood": 0, "stone": 0, "metal": 0`.
 - **What it spares:** crops, plants, trees and ore, the Flame Altar and what the game shields, by the components of the thing's template
   (`PropBreaking.Shields`).
 - **The two programs** are in `src/Impacts/programs/`, as source (`.kimp`) and assembled (`.bin`), with Kiln's `tools/impact/impact.py`:

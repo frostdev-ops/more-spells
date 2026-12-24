@@ -1,6 +1,11 @@
-# Mana and damage in 0.2.1 to 0.3.7
+# Mana and damage in 0.2.1 to 0.3.8
 
 This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
+
+## 0.3.8: Stinking Cloud leaves things alone
+
+The other poison cloud does as Cloudkill since 0.3.7. It had 8/1/8 in wood/stone/metal a tick since 0.3.5, its Eternal too, and has 0 now. Damage to
+creatures, mana and times are as before.
 
 ## 0.3.7: three spells leave things alone
 
@@ -63,7 +68,7 @@ Wood / stone / metal, the spell and its Eternal:
 | Ice Storm | 4/14/4 as it falls, then 2/4/2 a tick | 5/17/5, then 2/4/2 |
 | Earthquake | 7/23/7 as it starts, then 7/14/7 a tick | the same |
 | Spike Growth | 6/3/3 a tick | the same |
-| Stinking Cloud | 8/1/8 a tick | the same |
+| Stinking Cloud | 0 since 0.3.8 (8/1/8 a tick) | the same |
 | Cloudkill | 0 since 0.3.7 (10/1/10 a tick) | the same |
 | Blade Barrier | 6/3/3 a tick | the same |
 | Void Hunger | 5/5/5 a tick | the same |

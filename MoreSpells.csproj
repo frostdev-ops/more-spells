@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>more-spells</KilnModId>
     <KilnModName>More Spells</KilnModName>
-    <Version>0.3.7</Version>
+    <Version>0.3.8</Version>
     <Description>Discover 73 staff spells in treasure chests and caster loot across Embervale. Craft charges at the Alchemist and turn 20 charges plus rare materials into an Eternal spell. Type /spells for recipes and locations.</Description>
     <Authors>Frostdev</Authors>
     <AssemblyName>MoreSpells</AssemblyName>

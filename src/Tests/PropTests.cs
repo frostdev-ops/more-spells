@@ -115,12 +115,12 @@ public sealed class PropTests
         }
     }
 
-    /// <summary>Drain Life, Venom Darts and Cloudkill leave things alone (0.3.7), as the running game has them: a copy keeps what its game spell
-    /// did to things unless it says 0.</summary>
+    /// <summary>Drain Life, Venom Darts, Cloudkill (0.3.7) and Stinking Cloud (0.3.8) leave things alone, as the running game has them: a copy keeps
+    /// what its game spell did to things unless it says 0.</summary>
     [KilnTest]
-    public void Three_spells_leave_things_alone()
+    public void Four_spells_leave_things_alone()
     {
-        foreach (var spell in new[] { "drain-life", "venom-darts", "cloudkill" })
+        foreach (var spell in new[] { "drain-life", "venom-darts", "cloudkill", "stinking-cloud" })
         {
             foreach (var name in new[] { spell, spell + "-eternal" })
             {
