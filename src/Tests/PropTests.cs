@@ -115,6 +115,23 @@ public sealed class PropTests
         }
     }
 
+    /// <summary>Drain Life, Venom Darts and Cloudkill leave things alone (0.3.7), as the running game has them: a copy keeps what its game spell
+    /// did to things unless it says 0.</summary>
+    [KilnTest]
+    public void Three_spells_leave_things_alone()
+    {
+        foreach (var spell in new[] { "drain-life", "venom-darts", "cloudkill" })
+        {
+            foreach (var name in new[] { spell, spell + "-eternal" })
+            {
+                var data = Assert.NotNull(Content.ItemData.Get($"{Mod}.{name}"), $"{name}: the item's data");
+                foreach (var kind in new[] { "woodDamage", "stoneDamage", "metalDamage" })
+                    Assert.Equal(0.0, data.Get("damageSetup.distribution." + kind).Number, $"{name}: {kind}");
+            }
+            if (spell != "drain-life") Assert.True(PropBreaking.AreaOf(spell, false) == null && PropBreaking.AreaOf(spell, true) == null, $"{spell}: no area that hurts things");
+        }
+    }
+
     /// <summary>What the areas leave alone and what not, on the game's own things. A name this build of the game does not have is passed over.</summary>
     [KilnTest]
     public void An_area_spares_crops_and_plants_and_breaks_furniture()

@@ -17,6 +17,17 @@ each client before play. Orbital Strike has its own recordings; the other spells
 **Before you switch More Spells off or remove it, make a backup of your characters and worlds.** Spells and Eternals can be gone for good
 once a character or world loads without the mod, even if you switch it back on later. Spells stored in chests are at the most risk.
 
+## What changed in 0.3.7
+
+Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.6, is all it needs. The spells you have
+keep their item IDs.
+
+- **Drain Life, Venom Darts and Cloudkill leave things alone.** Crates, doors, furniture and the rest take nothing from these three any more:
+  they poison or drain what lives. All your other damage spells still break things, Wall of Fire and Moonbeam too. Creatures take what they took before.
+- **Drain Life shows no life coming back from things.** A red puff showed in your hand while the beam was on a bookshelf, though 0.3.6 healed
+  you nothing for it.
+- The page and this file say where the recipes are: in the Alchemist's own Spells tab, not under Ammo.
+
 ## What changed in 0.3.6
 
 Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or later, as for 0.3.5, is all it needs. The spells you have
@@ -35,8 +46,8 @@ keep their item IDs.
 - **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from most of the
   mod's spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
   shake metal, poison eats wood and metal, and shroud wears down all three alike. Creatures take exactly what they took before.
-  - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
-    furniture can break. A vase, a basket or a banner is gone within a few hits, and a simple wooden door can fall to one Cloudkill. A
+  - **Mind your base.** The areas that last count as well, such as Cloudkill (until 0.3.7), Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
+    furniture can break. A vase, a basket or a banner is gone within a few hits. A
     storage chest with something in it takes nothing, an empty one can break. The Flame Altar and the few pieces the game itself protects take nothing either.
   - Crops, plants, trees and ore take nothing from these areas.
   - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.

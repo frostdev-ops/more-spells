@@ -1,6 +1,12 @@
-# Mana and damage in 0.2.1 to 0.3.6
+# Mana and damage in 0.2.1 to 0.3.7
 
 This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their Eternal versions. It keeps the recipes, drops, item levels, cast times and signature unlocks of 0.2.0. Orbital Strike remains a free Creative experiment outside progression.
+
+## 0.3.7: three spells leave things alone
+
+Drain Life, Venom Darts and Cloudkill take nothing from crates, doors, furniture and the rest: they poison or drain what lives. Venom Darts had
+6/1/6 (Eternal 10/1/10) and Cloudkill 10/1/10 a tick since 0.3.5, Drain Life 5/5/5 (Eternal 7/7/7) from the game's beam it is a copy of. All are 0
+now. A hit adds the staff's own wood, stone and metal damage, and the game's 36 staffs have none. Damage to creatures, mana and times are as before.
 
 ## 0.3.6: only foes pay
 
@@ -44,7 +50,7 @@ Wood / stone / metal, the spell and its Eternal:
 | Fire Darts, each | 4/2/2 | 8/4/4 |
 | Frost Darts, each | 2/4/2 | 4/8/4 |
 | Shocking Darts, each | 3/3/6 | 5/5/10 |
-| Venom Darts, each | 6/1/6 | 10/1/10 |
+| Venom Darts, each | 0 since 0.3.7 (6/1/6) | 0 since 0.3.7 (10/1/10) |
 | Eldritch Blast, each beam | 4/4/4 | 9/9/9 |
 | Frost Shard, Drenching Orb | 2/8/2 | 3/11/3 |
 | Burning Hands | 8/2/2 | 11/3/3 |
@@ -58,7 +64,7 @@ Wood / stone / metal, the spell and its Eternal:
 | Earthquake | 7/23/7 as it starts, then 7/14/7 a tick | the same |
 | Spike Growth | 6/3/3 a tick | the same |
 | Stinking Cloud | 8/1/8 a tick | the same |
-| Cloudkill | 10/1/10 a tick | the same |
+| Cloudkill | 0 since 0.3.7 (10/1/10 a tick) | the same |
 | Blade Barrier | 6/3/3 a tick | the same |
 | Void Hunger | 5/5/5 a tick | the same |
 | Moonbeam | 6/3/3 a tick | 9/4/4 |
@@ -67,7 +73,7 @@ Wood / stone / metal, the spell and its Eternal:
 | Wall of Fire | 10/5/5 a tick | 15/8/8 |
 | Orbital Strike | 100 each within 6 m, then 500 each within 35 m | — |
 
-Fire Breath, Ice Beam, Drain Life and Meteor are the game's own hits and keep what they did to things.
+Fire Breath, Ice Beam and Meteor are the game's own hits and keep what they did to things. Drain Life did too until 0.3.7.
 
 ## 0.3.0
 

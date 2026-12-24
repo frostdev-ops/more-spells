@@ -624,7 +624,12 @@
         24,
         24
       ],
-      "power": 42
+      "power": 42,
+      "damage": {
+        "wood": 0,
+        "stone": 0,
+        "metal": 0
+      }
     },
     "more-spells.drain-life-eternal": {
       "levels": [
@@ -632,6 +637,11 @@
         38
       ],
       "power": 63,
+      "damage": {
+        "wood": 0,
+        "stone": 0,
+        "metal": 0
+      },
       "rarity": "legendary"
     }
   }

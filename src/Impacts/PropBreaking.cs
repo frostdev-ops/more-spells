@@ -11,6 +11,8 @@
 // Not hit: what the game itself shields (things with their own damage susceptibility, the flame altar), and crops, plants, trees and ore, so
 // that no area fells a wood or a garden. What a bolt or a meteor strikes is the game's own hit and not decided here.
 //
+// Drain Life, Venom Darts and Cloudkill leave things alone (0.3.7): they have no wood, stone or metal damage at all.
+//
 // The game gives the entity number of a thing that is gone to whatever comes next, anywhere in the world. So a number is used only while its
 // thing stands where it was found (Stands), and a zone's only while the zone's program runs there (Lasts).
 //
@@ -45,7 +47,7 @@ public static class PropBreaking
     internal static readonly string[] Spells =
     [
         "thunderclap", "burning-hands", "thunderwave", "frost-shard", "drenching-orb", "shatter", "ice-storm", "cone-of-cold", "prismatic-spray",
-        "spike-growth", "stinking-cloud", "cloudkill", "blade-barrier", "earthquake", "moonbeam", "flaming-sphere", "call-lightning", "wall-of-fire",
+        "spike-growth", "stinking-cloud", "blade-barrier", "earthquake", "moonbeam", "flaming-sphere", "call-lightning", "wall-of-fire",
         "void-hunger", "circle-of-death",
     ];
 

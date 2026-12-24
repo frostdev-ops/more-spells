@@ -8,9 +8,14 @@ Keep the health bar, status icons and the target in frame. A second before relea
 
 **Use a disposable world for terrain spells.** Shape Earth, Disintegrate, Earthquake and Orbital Strike can remove ground. Try heals with missing health and bring an ally if available. If a target is missing, move on. A skipped cast is easy to revisit.
 
+## 0.3.7 checks
+
+Hold Drain Life and Venom Darts on an empty chest, then let Cloudkill roll over it. The chest should lose nothing, and no red puff should show in
+your hand. Then on a creature: the same damage as before, and Drain Life's puff and heal are back.
+
 ## 0.3.6 checks
 
-With missing health, hold Drain Life on a bookshelf or an empty chest: it should lose health and you should gain none. Then on a creature: you
+With missing health, hold Drain Life on a bookshelf or an empty chest: you should gain none (since 0.3.7 the chest loses none either). Then on a creature: you
 should heal a quarter of the harm, also from the hit that kills it. A training dummy is a thing and heals nothing.
 
 ## 0.3.5 checks
@@ -19,9 +24,9 @@ The numbers are measured on a server with lab bots. These need a person in the g
 
 1. **Single hits.** Cast Magic Missile, Fire Darts, Ray of Frost and Scorching Ray at a crate and at an empty chest. The numbers should no longer say
    "ineffective", and the crate should break.
-2. **Areas.** Put an empty chest just inside and one just outside the ring of Cloudkill, Wall of Fire and Moonbeam. Only the inner one should lose
+2. **Areas.** Put an empty chest just inside and one just outside the ring of Stinking Cloud, Wall of Fire and Moonbeam. Only the inner one should lose
    health, with every tick. Do the same with Burning Hands and Cone of Cold to the side of the cone.
-3. **At home.** Let Cloudkill roll through a room with a basket, a banner and a filled chest. The basket and the banner should break, the chest and
+3. **At home.** Cast Stinking Cloud in a room with a basket, a banner and a filled chest. The basket and the banner should break, the chest and
    the Flame Altar stand. Try a door too. Walk through the same room with Spirit Guardians: nothing should break.
 4. **Smoothness.** Cast Circle of Death in a room full of furniture. The game should not hitch.
 5. **Healing.** With missing health, cast Healing Word with a weak staff and with a strong one. The difference should be the difference of the

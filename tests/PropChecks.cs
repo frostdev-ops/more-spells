@@ -9,6 +9,8 @@ internal static class PropChecks
     private static JsonElement Read(string path) => JsonSerializer.Deserialize<JsonElement>(File.ReadAllText(path), Options);
     private static void Check(bool ok, string message) { if (!ok) throw new InvalidDataException(message); }
 
+    private static readonly string[] Kinds = ["wood", "stone", "metal"];
+
     private static bool Breaks(JsonElement effects) => effects.ValueKind == JsonValueKind.Array && effects.EnumerateArray().Any(e =>
         e.TryGetProperty("damage", out var d) && (d.TryGetProperty("wood", out _) || d.TryGetProperty("stone", out _) || d.TryGetProperty("metal", out _)));
 
@@ -38,6 +40,25 @@ internal static class PropChecks
             }
         }
         Check(found.SetEquals(PropBreaking.Spells), $"PropBreaking.Spells lists others than the blocks: {string.Join(", ", found.Except(PropBreaking.Spells).Concat(PropBreaking.Spells.Except(found)))}");
+    }
+
+    /// <summary>Drain Life, Venom Darts and Cloudkill leave things alone (0.3.7). The game's beam under Drain Life has 5 (its Eternal 7) of each
+    /// kind, so its items must say 0; the others must not name any.</summary>
+    public static void ThreeSpellsSpareThings()
+    {
+        var gear = Read("content/core.json").GetProperty("gear");
+        foreach (var item in new[] { "more-spells.drain-life", "more-spells.drain-life-eternal" })
+            foreach (var kind in Kinds)
+                Check(gear.GetProperty(item).TryGetProperty("damage", out var damage) && damage.TryGetProperty(kind, out var n) && n.GetInt32() == 0, $"{item}: {kind} 0");
+        foreach (var (file, spell) in new[] { ("greater-evocation", "venom-darts"), ("greater-conjuration", "cloudkill") })
+            Check(!Names(Read($"blocks/{file}.json").GetProperty("spells").GetProperty(spell)), $"{spell}: no wood, stone or metal damage");
+
+        static bool Names(JsonElement e) => e.ValueKind switch
+        {
+            JsonValueKind.Array => e.EnumerateArray().Any(Names),
+            JsonValueKind.Object => e.EnumerateObject().Any(p => Kinds.Contains(p.Name) || Names(p.Value)),
+            _ => false,
+        };
     }
 
     /// <summary>What a kill gives, and what a hit or an enemy in an area gives the caster, asks first whether it was a foe: the game takes a
