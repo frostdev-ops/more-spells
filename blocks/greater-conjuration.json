@@ -217,7 +217,7 @@
         "de": { "name": "Erschütterung", "description": "Ein vom ersten Stoß getöteter Gegner löst ein Beben aus, das alle im Umkreis von 5 m verletzt und umwirft." }
       },
       "icon": "Perk_DamageMod_Blunt_All_Physical_10",
-      "onKill": [ { "area": { "radius": 5, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 5 } },
+      "onKill": [ { "run": "more-spells.AFoe", "area": { "radius": 5, "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "tint": "#a9895a", "parameters": { "radius": 5 } },
                               "effects": [ { "damage": { "blunt": 40, "flat": true }, "knockback": "small", "flinch": "heavy" } ] } } ]
     },
     // Eternal Shape Earth, signature: the earth hardens you.

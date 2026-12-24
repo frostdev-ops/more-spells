@@ -251,7 +251,7 @@
       "value": "4",
       "icon": "Perk_Increase_Crit_Damage_T3",
       "onKill": [
-        { "area": { "radius": 4, "affects": "enemies", "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80",
+        { "run": "more-spells.AFoe", "area": { "radius": 4, "affects": "enemies", "vfx": "game:7d3c2e75-4e22-441c-b9d9-372d15fc2c80",
             "effects": [ { "applies": "venom-darts-venom" } ] } }
       ]
     }

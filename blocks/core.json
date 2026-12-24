@@ -41,7 +41,7 @@
         "de": { "name": "Lauffeuer", "description": "Ein Gegner, den du tötest, geht in Flammen auf und setzt die in seiner Nähe in Brand." }
       },
       "icon": "Perk_DamageMod_Fire_All_Magical_10",
-      "onKill": [ { "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_Fireball_1",
+      "onKill": [ { "run": "more-spells.AFoe", "area": { "radius": 4, "vfx": "game:Explosion_Player_Spell_Fireball_1",
                               "effects": [ { "applies": { "status": "0x25e2886a", "seconds": 6 } } ] } } ]
     },
     // Eternal Ice Beam: a foe it kills shatters, hurting and slowing those close to it.
@@ -53,7 +53,7 @@
         "de": { "name": "Zerbersten", "description": "Ein Gegner, den du tötest, zerspringt in Eis, das die in seiner Nähe verletzt und verlangsamt." }
       },
       "icon": "Perk_DamageMod_Ice_All_Magical_10",
-      "onKill": [ { "area": { "radius": 4, "vfx": { "name": "impact-fracture", "size": 1.33 },
+      "onKill": [ { "run": "more-spells.AFoe", "area": { "radius": 4, "vfx": { "name": "impact-fracture", "size": 1.33 },
                               "effects": [ { "damage": { "ice": 40 }, "flinch": "light", "applies": { "status": "0xa738df45", "seconds": 4 } } ] } } ]
     },
     // Eternal Meteor: one hit in five stuns.
@@ -78,7 +78,7 @@
       },
       "value": "30",
       "icon": "Perk_Mana_Cost_Mod_10",
-      "onKill": [ { "on": "caster", "restores": { "mana": 30 }, "vfx": "game:VFX_Skill_BloodMagic_Trigger" } ]
+      "onKill": [ { "run": "more-spells.AFoe", "then": [ { "on": "caster", "restores": { "mana": 30 }, "vfx": "game:VFX_Skill_BloodMagic_Trigger" } ] } ]
     },
     // Eternal Blink: when hit, a chance of a burst of speed to get away.
     "blink-eternal-slipstream": {

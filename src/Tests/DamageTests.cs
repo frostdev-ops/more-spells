@@ -553,6 +553,10 @@ public sealed class DamageTests
         Assert.True(m >= 1 + 2, $"the margin ({m} m) is the 1 m blast and more");
     }
 
+    /// <summary>What a perk pays its caster: the effects under the question whether it was a foe (src/Impacts/Foes.cs).</summary>
+    private static IEnumerable<EffectBlock> Paid(IEnumerable<EffectRef>? effects) =>
+        (effects ?? []).Select(r => r.Inline).OfType<EffectBlock>().SelectMany(x => x.Run?.Name == "more-spells.AFoe" && x.Then is { } then ? then.Select(t => t.Inline).OfType<EffectBlock>() : [x]);
+
     /// <summary>Mana a perk gives back never adds up past the spell's cost in one cast: Static Charge and Feast give it through a buff on the
     /// caster whose start pays (a refresh is no new start), and Disintegrate's Reclaimed pays at its one possible kill.</summary>
     [KilnTest]
@@ -565,7 +569,7 @@ public sealed class DamageTests
                  })
         {
             var p = Typed<PerkBlock>(perk);
-            var effects = (trigger == "onHit" ? p.OnHit : p.OnKill)?.Select(r => r.Inline).ToList() ?? [];
+            var effects = Paid(trigger == "onHit" ? p.OnHit : p.OnKill).ToList();
             Assert.Equal(1, effects.Count, $"{perk}: one effect");
             var e = effects[0]!;
             Assert.Equal(EffectOn.Caster, e.On, $"{perk}: on the caster");
@@ -578,7 +582,7 @@ public sealed class DamageTests
             Assert.True(mana > 0 && mana < cost, $"{status}: gives {mana} mana once, under {spell}'s {cost}");
             Assert.True(s.OnTick == null && s.OnExpire == null, $"{status}: gives nothing more while it lasts or as it ends");
         }
-        var reclaimed = Typed<PerkBlock>("disintegrate-reclaimed").OnKill?.Select(r => r.Inline?.Restores?.Mana ?? 0).Sum() ?? 0;
+        var reclaimed = Paid(Typed<PerkBlock>("disintegrate-reclaimed").OnKill).Sum(x => x.Restores?.Mana ?? 0);
         Assert.True(reclaimed > 0 && reclaimed < Spells.Single(x => x.Name == "disintegrate").Mana, $"Reclaimed gives {reclaimed}, under Disintegrate's cost (one kill a cast)");
     }
 

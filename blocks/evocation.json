@@ -829,7 +829,7 @@
       },
       "value": "25%",
       "icon": "Perk_DamageMod_Lightning_All_Magical_5",
-      "onHit": [ { "chance": 0.25, "on": "caster", "applies": "thunderclap-static" } ]
+      "onHit": [ { "run": "more-spells.AFoe", "then": [ { "chance": 0.25, "on": "caster", "applies": "thunderclap-static" } ] } ]
     },
     "burning-hands-spreading-fire": {
       "name": "Spreading Fire",
@@ -842,6 +842,7 @@
       "icon": "Perk_DamageMod_Fire_All_Magical_5",
       "onKill": [
         {
+          "run": "more-spells.AFoe",
           "area": {
             "radius": 4,
             "vfx": "game:Explosion_Player_Spell_Fireball_1",

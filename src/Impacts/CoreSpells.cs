@@ -713,7 +713,10 @@ public static class CoreSpells
         {
             var cause = Abilities.CauseOf(e);
             if (cause.Kind != HitCauseKind.Direct) return;
-            switch (SpellOf(cause.Item))
+            var struck = SpellOf(cause.Item);
+            // these spells break furniture too; it has no life to drain, and nothing in it burns, slows or freezes
+            if (struck == Spell.None || !Foes.IsFoe(e.Target)) return;
+            switch (struck)
             {
                 case Spell.DrainLife:
                     if (DrainCaster(cause, e.OwnerPlayer, e.Target) is not { } caster) return;

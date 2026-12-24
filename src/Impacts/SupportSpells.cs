@@ -263,10 +263,11 @@ public static class SupportSpells
     [ImpactNative("GreaterInvisibilityOff")]
     public static bool GreaterInvisibilityOff(EntityId target) => Post(SupportAction.InvisibleOff, target, EntityId.None);
 
-    /// <summary>Hunter's Mark struck a creature. Always true: the mark goes on whether or not there is a caster to pay back.</summary>
+    /// <summary>Hunter's Mark struck something. A thing takes no mark; a creature does whether or not there is a caster to pay back.</summary>
     [ImpactNative("HuntersMarkApply")]
-    public static bool HuntersMarkApply(EntityId caster, EntityId target)
+    public static bool HuntersMarkApply(in NativeContext ctx, EntityId caster, EntityId target)
     {
+        if (!Foes.AFoe(ctx, caster, target)) return false;
         if (!target.IsNone) Post(SupportAction.Marked, caster, target);
         return true;
     }

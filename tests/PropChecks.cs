@@ -40,6 +40,33 @@ internal static class PropChecks
         Check(found.SetEquals(PropBreaking.Spells), $"PropBreaking.Spells lists others than the blocks: {string.Join(", ", found.Except(PropBreaking.Spells).Concat(PropBreaking.Spells.Except(found)))}");
     }
 
+    /// <summary>What a kill gives, and what a hit gives its caster, asks first whether it was a foe: the game takes a chair for one
+    /// (src/Impacts/Foes.cs). The question is asked of what was hit, so it never stands on an effect that is on the caster.</summary>
+    public static void OnlyFoesPay()
+    {
+        var asked = 0;
+        foreach (var file in Directory.GetFiles("blocks", "*.json"))
+        {
+            if (!Read(file).TryGetProperty("perks", out var perks)) continue;
+            foreach (var perk in perks.EnumerateObject())
+                foreach (var trigger in new[] { "onHit", "onKill" })
+                {
+                    if (!perk.Value.TryGetProperty(trigger, out var effects)) continue;
+                    foreach (var e in effects.EnumerateArray())
+                    {
+                        var asks = e.TryGetProperty("run", out var run) && run.GetString() == "more-spells.AFoe";
+                        var pays = trigger == "onKill" || OnCaster(e) || e.TryGetProperty("then", out var then) && then.EnumerateArray().Any(OnCaster);
+                        Check(asks || !pays, $"{perk.Name}: its {trigger} pays for a thing too: \"run\": \"more-spells.AFoe\"");
+                        Check(!asks || !OnCaster(e), $"{perk.Name}: its {trigger} asks whether the caster is a foe: put the payout under \"then\"");
+                        if (asks) asked++;
+                    }
+                }
+        }
+        Check(asked == 11, $"{asked} rewards ask, not 11");
+
+        static bool OnCaster(JsonElement e) => e.TryGetProperty("on", out var on) && on.GetString() == "caster";
+    }
+
     public static void TheFeelersAreAsTheCodeHasThem()
     {
         var templates = Read("content/core.json").GetProperty("templates").GetProperty("add").EnumerateArray()

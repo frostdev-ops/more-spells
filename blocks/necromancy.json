@@ -278,7 +278,7 @@
       },
       "value": "30",
       "icon": "Perk_DamageMod_Fog_All_Magical_5",
-      "onKill": [ { "on": "caster", "heal": 30 } ]
+      "onKill": [ { "run": "more-spells.AFoe", "then": [ { "on": "caster", "heal": 30 } ] } ]
     },
     "heat-metal-spreading-heat": {
       "name": "Spreading Heat",
@@ -300,7 +300,7 @@
       },
       "value": "40",
       "icon": "Perk_Mana_Cost_Mod_5",
-      "onKill": [ { "on": "caster", "applies": "void-hunger-fed" } ]
+      "onKill": [ { "run": "more-spells.AFoe", "then": [ { "on": "caster", "applies": "void-hunger-fed" } ] } ]
     },
     "disintegrate-reclaimed": {
       "name": "Reclaimed",
@@ -311,7 +311,7 @@
       },
       "value": "108",
       "icon": "Perk_Mana_Cost_Mod_6",
-      "onKill": [ { "on": "caster", "restores": { "mana": 108 } } ]
+      "onKill": [ { "run": "more-spells.AFoe", "then": [ { "on": "caster", "restores": { "mana": 108 } } ] } ]
     },
     "circle-of-death-last-breath": {
       "name": "Last Breath",
@@ -324,6 +324,7 @@
       "icon": "Perk_DamageMod_Fog_All_Magical_10",
       "onKill": [
         {
+          "run": "more-spells.AFoe",
           "area": {
             "radius": 5,
             "vfx": { "name": "game:Explosion_Player_Skill_Shockwave", "parameters": { "radius": 5, "color": "#7a3cffff" } },
