@@ -4,6 +4,7 @@
 // (docs/re/admin-protect.md of Kiln, isEnemyFaction). Since 0.3.5 every spell breaks things, so without this a smashed crate paid like a
 // kill. In blocks: "run": "more-spells.AFoe" on the effect; a payout on the caster goes under its "then" (with "on": "caster" the function
 // would be asked about the caster).
+using System.Runtime.InteropServices;
 using Kiln;
 
 namespace MoreSpells;
@@ -23,9 +24,34 @@ internal static class Foes
     private static byte? Side(in NativeContext ctx, EntityId who)
     {
         if (who.IsNone) return null;
-        if (ctx.TryRead<Ecs.Faction>(who, out var own)) return (byte)own.faction;
-        if (!ctx.TryRead<Ecs.ImpactHierarchy>(who, out var tree)) return null;
-        var root = new EntityId((uint)tree.rootImpactId);
-        return !root.IsNone && root != who && ctx.TryRead<Ecs.Faction>(root, out var roots) ? (byte)roots.faction : null;
+        if (ctx.TryRead<FactionByte>(who, out var own)) return own.Side;
+        if (!ctx.TryRead<Tree>(who, out var tree)) return null;
+        var root = new EntityId(tree.Root);
+        return !root.IsNone && root != who && ctx.TryRead<FactionByte>(root, out var roots) ? roots.Side : null;
+    }
+
+    // Written by hand, not Kiln's generated Ecs.Faction: a mod with those carries a stamp of their layout, and Kiln refuses it at load once a game
+    // update changes one, a new faction included. These are checked for their size, and a read that no longer fits answers "no".
+    [StructLayout(LayoutKind.Sequential, Pack = 1, Size = 1)]
+    private struct FactionByte : IGameComponent<FactionByte>
+    {
+        public static uint Hash => 0xA1F30F21u;
+        public static string Name => "Faction";
+        public static string QualifiedName => "keen::ecs::Faction";
+        public static int Size => 1;
+        public static ulong Layout => 0;
+        public byte Side;
+    }
+
+    /// <summary>ImpactHierarchy: what something belongs to.</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 16)]
+    private struct Tree : IGameComponent<Tree>
+    {
+        public static uint Hash => 0xCD3947E0u;
+        public static string Name => "ImpactHierarchy";
+        public static string QualifiedName => "keen::ecs::ImpactHierarchy";
+        public static int Size => 16;
+        public static ulong Layout => 0;
+        [FieldOffset(4)] public uint Root;
     }
 }
