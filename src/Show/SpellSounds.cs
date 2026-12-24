@@ -181,8 +181,11 @@ public static class SpellSounds
         EntityId caster = impact.Caster, delivery = impact.Delivery, target = impact.Target;
         var kind = impact.Kind;
         var at = impact.Position;
+        var drains = CoreSpells.IsDrainLife(impact.Spell);
         Later((d, now) =>
         {
+            // Drain Life's hit is the sound of a health orb: a thing gives none back, and heals nobody (CoreSpells).
+            if (drains && !Foes.HasLife(caster, target)) return;
             // A status put on a foe has no place of its own.
             var where = at != default ? at : World.Position(target.IsNone ? delivery : target);
             if (where is { } place) d.Impact(now, spell, caster, delivery, target, kind, place);
