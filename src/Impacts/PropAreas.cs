@@ -41,7 +41,7 @@ internal sealed record PropArea
     internal float Inner { get; init; }
     /// <summary>A cone's whole angle in degrees.</summary>
     internal float Angle { get; init; }
-    /// <summary>A wall's from side to side, and through it.</summary>
+    /// <summary>A wall's from side to side, and through it. It is a line that runs <c>across</c>; the area spells have no other line.</summary>
     internal float Length { get; init; }
     internal float Width { get; init; }
     /// <summary>It moves: with its caster, or by itself.</summary>

@@ -29,7 +29,12 @@ internal static class PropChecks
                     (Breaks(delivery.GetProperty("effects")) || delivery.TryGetProperty("onStart", out var start) && Breaks(start));
                 Check(text.Contains("more-spells.PropBurst") == burst, $"{spell.Name}: a burst that hurts things runs PropBurst, and nothing else does");
                 Check(text.Contains("more-spells.PropArea") == area, $"{spell.Name}: an area that hurts things runs PropArea, and nothing else does");
-                if (area || burst) found.Add(spell.Name);
+                if (!area && !burst) continue;
+                found.Add(spell.Name);
+                // PropArea.Of reads the spell's own delivery, and a line as a wall
+                Check(!spell.Value.TryGetProperty("eternal", out var eternal) || !eternal.TryGetProperty("delivery", out _), $"{spell.Name}: PropArea.Of doesn't know an Eternal's own shape or time");
+                Check(!delivery.TryGetProperty("shape", out var shape) || shape.GetString() != "line" || delivery.TryGetProperty("across", out var across) && across.GetBoolean(),
+                    $"{spell.Name}: PropArea.Of takes a line for a wall, which runs across");
             }
         }
         Check(found.SetEquals(PropBreaking.Spells), $"PropBreaking.Spells lists others than the blocks: {string.Join(", ", found.Except(PropBreaking.Spells).Concat(PropBreaking.Spells.Except(found)))}");

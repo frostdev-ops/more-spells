@@ -356,14 +356,14 @@ public static class SupportSpells
     private static void GroveBonusHeal(EntityId caster, EntityId target) => AddHeal(target,
         GroveExtra(AttributeValues.Read(caster, GameAttributes.Intelligence)?.Value ?? 0, StaffPowerOf(caster), HealingOf(caster)));
 
-    // The power a caster's staff had when it was last seen in hand, and when: a grove goes on for 12 s, and its caster may take a sword in
+    // The power a caster's staff had when it was last seen, and when: a grove goes on for 12 s, and its caster may take a sword in
     // that time. Gone with the player (Forget).
     private static readonly Dictionary<EntityId, (int Power, long At)> Staffs = new();
     private const long StaffMemoryMs = 15_000;
     private static bool _staffSaid;
 
-    /// <summary>Tick thread. The power of the caster's staff, the damage its tooltip shows at its level: the staff in hand, else the one
-    /// they had up to 15 s ago, else 0 (no staff, no player, or it can't be read here).</summary>
+    /// <summary>Tick thread. The power of the caster's staff, the damage its tooltip shows at its level: the staff in hand, else the one in
+    /// their ranged slot, else the one seen up to 15 s ago, else 0 (no staff, no player, or it can't be read here).</summary>
     internal static int StaffPowerOf(EntityId caster)
     {
         if (!caster.IsPlayer) return 0;

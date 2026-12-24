@@ -9,7 +9,10 @@
 //      thing its health at its first hit, breaks it and drops what it holds as it does for a hit of its own.
 //
 // Not hit: what the game itself shields (things with their own damage susceptibility, the flame altar), and trees, ore and plants, so that no
-// spell fells a wood or a garden. A bolt that strikes one of those hits it as before.
+// area fells a wood or a garden. What a bolt or a meteor strikes is the game's own hit and not decided here.
+//
+// The game gives the entity number of a thing that is gone to whatever comes next, anywhere in the world. So a number is used only while its
+// thing stands where it was found (Stands), and a zone's only while the zone's program runs there (Lasts).
 //
 // All of it runs where the world is simulated. Natives and the cast handler run on job threads: they only queue. The tick does the work, a
 // bounded part of it in one step.
@@ -29,6 +32,8 @@ public static class PropBreaking
     private const int ProgramsPerStep = 4;
     /// <summary>The most areas at once: a cast past it hurts creatures only.</summary>
     private const int MostAreas = 64;
+    /// <summary>With this many programs waiting for their step, no area hits again before some of them have run.</summary>
+    private const int MostWaiting = 80;
     /// <summary>A feeler that has said nothing by then is not waited for.</summary>
     private const int FeelMs = 1500;
 
@@ -52,6 +57,7 @@ public static class PropBreaking
     {
         public readonly PropArea Area = area;
         public readonly EntityId Caster = caster, Zone = zone;
+        public readonly uint ZoneProgram = zone.IsNone ? 0 : Abilities.ProgramOf(zone);
         public readonly long Began = now;
         public WorldPosition At = at, FeltAt = at;
         public Vector3 Way = way;
@@ -62,13 +68,14 @@ public static class PropBreaking
 
     private readonly record struct Thing(EntityId Id, WorldPosition At);
     private sealed class Feeler(Work work, long until) { public readonly Work Work = work; public readonly long Until = until; public readonly HashSet<EntityId> Touched = []; }
-    private readonly record struct Hit(EntityId Caster, EntityId[] Things, PropDamage Damage);
+    private readonly record struct Hit(EntityId Caster, Thing[] Things, PropDamage Damage);
 
     private static readonly ConcurrentQueue<Said> Inbox = new();
     private static readonly ConcurrentDictionary<(EntityId Caster, string Spell), bool> Eternals = new();
     private static readonly List<Work> Works = [];
     private static readonly Dictionary<EntityId, Feeler> Feeling = [];
     private static readonly Queue<Hit> Hits = [];
+    private static readonly HashSet<EntityId> Struck = [];
     private static readonly Dictionary<Guid, bool> Breakable = [];
     private static readonly HashSet<string> Warned = [];
     private static Dictionary<ItemId, (string Spell, bool Eternal)> _items = [];
@@ -79,8 +86,17 @@ public static class PropBreaking
     {
         _log = mod.Context.Log;
         Reset();
-        Assets.Register(new AssetKey(HitProgram, ProgramType), Read("prop_hits.bin"));
-        Assets.Register(new AssetKey(FeelProgram, ProgramType), Read("prop_feel.bin"));
+        try
+        {
+            Assets.Register(new AssetKey(HitProgram, ProgramType), Read("prop_hits.bin"));
+            Assets.Register(new AssetKey(FeelProgram, ProgramType), Read("prop_feel.bin"));
+        }
+        catch (KilnUnavailableException ex)
+        {
+            // the spells themselves still work
+            Warn("the spells' areas don't hurt things here", ex);
+            return;
+        }
         _items = Spells.SelectMany(s => new[] { (Item: GreaterEvocation.ItemOf(s), Spell: s, Eternal: false), (Item: GreaterEvocation.ItemOf(s + "-eternal"), Spell: s, Eternal: true) })
             .ToDictionary(i => i.Item, i => (i.Spell, i.Eternal));
         // SpellEvents takes subscriptions on the tick thread only; OnLoad runs there on a dedicated server, not in a client
@@ -92,6 +108,7 @@ public static class PropBreaking
         Events.On<PlayerLeftEvent>(e =>
         {
             foreach (var spell in Spells) Eternals.TryRemove((e.Player.Entity, spell), out _);
+            Works.RemoveAll(w => w.Caster == e.Player.Entity);
         });
         Events.On<ServerStoppingEvent>(_ => Reset());
         mod.Context.Tick.Pre += Update;
@@ -176,7 +193,11 @@ public static class PropBreaking
             catch (Exception ex) { Warn("a spell's area does not reach things", ex); }
         }
         if (Feeling.Count > 0)
-            foreach (var (id, feeler) in Feeling.Where(f => now > f.Value.Until).ToArray()) Done(id, feeler);
+            foreach (var (id, feeler) in Feeling.Where(f => now > f.Value.Until).ToArray())
+            {
+                try { Done(id, feeler); }
+                catch (Exception ex) { Warn("a spell's area does not reach things", ex); }
+            }
         for (var i = Works.Count - 1; i >= 0; i--)
         {
             var over = true;
@@ -184,7 +205,14 @@ public static class PropBreaking
             catch (Exception ex) { Warn("a spell's area stops hitting things", ex); }
             if (over) Works.RemoveAt(i);
         }
-        for (var n = 0; n < ProgramsPerStep && Hits.TryDequeue(out var hit); n++) Strike(hit);
+        // the game counts only one hit on a thing in each step: where two areas meet, the second hit waits for the next
+        Struck.Clear();
+        for (var n = 0; n < ProgramsPerStep && Hits.TryPeek(out var hit) && !hit.Things.Any(t => Struck.Contains(t.Id)); n++)
+        {
+            Hits.Dequeue();
+            foreach (var thing in hit.Things) Struck.Add(thing.Id);
+            Strike(hit);
+        }
     }
 
     private static void Hear(Said said, long now)
@@ -257,12 +285,17 @@ public static class PropBreaking
     {
         Feeling.Remove(id);
         var work = feeler.Work;
-        var things = new List<Thing>();
+        work.Feels = false;   // first: an area that waits for a feeler that is gone would never end
+        var things = work.Things = [];
         foreach (var touched in feeler.Touched)
-            if (World.Position(touched) is { } at && Breaks(touched)) things.Add(new(touched, at));
-        work.Things = things;
-        work.Feels = false;
+            if (World.Position(touched) is { } at && (work.Area.Walks || work.Area.Reaches(work.At, work.Way, at)) && Breaks(touched)) things.Add(new(touched, at));
     }
+
+    /// <summary>Whether a thing is still there, and its number not something else's by now.</summary>
+    private static bool Stands(Thing thing) => World.Position(thing.Id) is { } at && at.DistanceTo(thing.At) < 0.5;
+
+    /// <summary>Whether a zone is still there, and its number not something else's by now.</summary>
+    private static bool Lasts(Work work) => World.Exists(work.Zone) && Abilities.ProgramOf(work.Zone) == work.ZoneProgram;
 
     /// <summary>One step of an area. False: it is over.</summary>
     private static bool Goes(Work work, long now)
@@ -271,16 +304,16 @@ public static class PropBreaking
         if (!World.Exists(work.Caster)) return false;
         if (area.Walks)
         {
-            if (World.Transform(work.Zone) is not { } zone) return false;
+            if (!Lasts(work) || World.Transform(work.Zone) is not { } zone) return false;
             work.At = zone.Position;
             if (!work.Feels && work.Things != null && work.At.DistanceTo(work.FeltAt) > area.Room) Feel(work, now);
         }
         if (work.Things is not { } things) return work.Feels;
         // one hit a step, a late one in the next: the game counts only one hit on a thing in each step
-        if (work.Hits < area.Hits && now >= work.Began + (long)(work.Hits * area.TickEvery * 1000))
+        if (work.Hits < area.Hits && Hits.Count < MostWaiting && now >= work.Began + (long)(work.Hits * area.TickEvery * 1000))
         {
             // the opening hit is due from its cast on, however long the feeler took; the later ones only while the zone is there
-            if (work.Hits > 0 && !work.Zone.IsNone && !World.Exists(work.Zone)) return false;
+            if (work.Hits > 0 && !work.Zone.IsNone && !Lasts(work)) return false;
             Reach(work, things, area.At(work.Hits++));
         }
         return work.Hits < area.Hits && (area.Walks || things.Count > 0);
@@ -289,23 +322,24 @@ public static class PropBreaking
     private static void Reach(Work work, List<Thing> things, PropDamage damage)
     {
         if (damage.None) return;
-        things.RemoveAll(t => !World.Exists(t.Id));
+        things.RemoveAll(t => !Stands(t));
         var there = things.Where(t => work.Area.Reaches(work.At, work.Way, t.At)).ToList();
         if (there.Count == 0) return;
         if (work.Area.Strikes) there = [there[Random.Shared.Next(there.Count)]];
         else if (there.Count > work.Area.Most) there = [.. there.OrderBy(t => t.At.DistanceTo(work.At)).Take(work.Area.Most)];
-        foreach (var some in there.Chunk(Slots)) Hits.Enqueue(new(work.Caster, [.. some.Select(t => t.Id)], damage));
+        foreach (var some in there.Chunk(Slots)) Hits.Enqueue(new(work.Caster, some, damage));
     }
 
     private static void Strike(Hit hit)
     {
         try
         {
-            if (!World.Exists(hit.Caster) || World.Position(hit.Things[0]) is not { } at) return;
+            if (!World.Exists(hit.Caster)) return;
             var configs = new ImpactConfigs { ["Hit::damage"] = hit.Damage.Setup };
             for (var i = 0; i < hit.Things.Length; i++)
-                if (World.Exists(hit.Things[i])) configs[$"Target{i}::value"] = hit.Things[i];
-            var made = Abilities.RunProgram(HitProgram, at, new ImpactOptions { Root = hit.Caster, Tag = ModId, Configs = configs });
+                if (Stands(hit.Things[i])) configs[$"Target{i}::value"] = hit.Things[i].Id;
+            if (configs.Count == 1) return;   // all gone since
+            var made = Abilities.RunProgram(HitProgram, hit.Things[0].At, new ImpactOptions { Root = hit.Caster, Tag = ModId, Configs = configs });
             if (made.IsFaulted) Warn("a hit on things did not start", made.Exception?.InnerException);
         }
         catch (Exception ex) { Warn("a hit on things did not start", ex); }
