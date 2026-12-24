@@ -1,0 +1,42 @@
+.kimp 1
+; More Spells: the feeler of an area (src/Impacts/PropBreaking.cs). It runs on the mod's own copies of an explosion of the game
+; (content/core.json, "more-spells.feeler-4" and the others: no look, no sound, no hit), whose body touches what is around it as an explosion's does.
+; It says what it touched to the mod for the first steps of its life, says that it is done, and is gone. It hurts nothing.
+; The mod's functions are declared for the assembler in tools/programs/natives.json. Its GUID never changes.
+program 6d6f7265-7370-656c-8c73-000000000002
+stack 256
+streams OnCollision
+
+var $Feel::value            Time = 100ms
+var $stream                 impact.EventStream
+var $type                   impact.EventStreamType    ; its first value: OnCollision
+var $index                  uint32
+var $other                  ecs.EntityId
+var $otherRoot              ecs.EntityId
+var $at                     float3
+var $normal                 float3
+
+code:
+        gload $Feel::value
+        ltime
+        iadd
+look:   ecall onEvent($stream, $type)
+        pop
+        iconst0
+        gstore $index
+next:   ecall forEachCollisionInStream($other, $otherRoot, $at, $normal, _, _, _, _, _, $index, $stream)
+        brf step
+        ecall more-spells.PropTouched($other)
+        pop
+        br next
+step:   dup
+        ltime
+        ileq
+        brt end
+        rvm
+        br look
+end:    pop
+        ecall more-spells.PropsFelt()
+        pop
+        dself
+        halt

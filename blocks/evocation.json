@@ -298,7 +298,7 @@
         "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 0.75 },
         "onHit": [
           {
-            "damage": { "ice": 30 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.25, "slot": "chest" },
+            "damage": { "ice": 30, "wood": 1, "stone": 5, "metal": 1 }, "flinch": "veryLight", "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.25, "slot": "chest" },
             "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
           }
         ],
@@ -316,7 +316,7 @@
           "fr": { "description": "Un rayon de froid fin et rapide, plus puissant que le sort ordinaire. Il blesse et refroidit ce qu'il frappe, et une cible refroidie devient fragile et subit plus de dégâts de glace. Il ne s'épuise jamais.", "name": "Rayon de givre éternel" },
           "de": { "description": "Ein dünner, schneller Kältestrahl, stärker als der gewöhnliche Zauber. Er verletzt und unterkühlt, was er trifft, und ein unterkühltes Ziel wird spröde und erleidet mehr Eisschaden. Er verbraucht sich nie.", "name": "Ewiger Froststrahl" }
         },
-        "damage": { "ice": 36 },
+        "damage": { "ice": 36, "wood": 2, "stone": 8, "metal": 2 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "ray-of-frost-deep-freeze" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ray-of-frost": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
@@ -332,9 +332,10 @@
       },
       "level": 12,
       "cast": { "manaCost": 48, "vfx": { "name": "kit-cast-press", "tint": "#b9b2ff" } },
+      "onCast": [ { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "around", "radius": 3,
-        "effects": [ { "damage": { "lightning": 45 }, "knockback": "small", "flinch": "light" } ],
+        "effects": [ { "damage": { "lightning": 45, "wood": 2, "stone": 2, "metal": 8 }, "knockback": "small", "flinch": "light" } ],
         "vfx": { "name": "kit-blast-clap", "tint": "#b9b2ff", "size": 1.1 }
       },
       "recipe": {
@@ -348,7 +349,7 @@
           "fr": { "description": "Un claquement de tonnerre sec autour de vous, plus puissant que le sort ordinaire. Il frappe tout ce qui est proche et le repousse un peu, et un coup peut vous rendre du mana. Il ne s'épuise jamais.", "name": "Coup de tonnerre éternel" },
           "de": { "description": "Ein scharfes Donnerkrachen um dich herum, stärker als der gewöhnliche Zauber. Es trifft alles in der Nähe und stößt es ein wenig zurück, und ein Treffer kann dir Mana zurückgeben. Er verbraucht sich nie.", "name": "Ewiger Donnerschlag" }
         },
-        "damage": { "lightning": 54 },
+        "damage": { "lightning": 54, "wood": 3, "stone": 3, "metal": 11 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderclap-static-charge" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderclap": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
@@ -368,7 +369,7 @@
       "delivery": {
         "type": "cone", "range": 6, "angle": 60, 
         "effects": [
-          { "damage": { "fire": 52 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
+          { "damage": { "fire": 52, "wood": 8, "stone": 2, "metal": 2 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 5 },
             "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 0.8, "slot": "chest" } }
         ]
       },
@@ -383,10 +384,11 @@
           "fr": { "description": "Un éventail de flammes jaillit de vos mains ouvertes, plus chaud que le sort ordinaire. Il brûle ce qu'il touche et l'embrase, et une mise à mort propage le feu aux ennemis proches. Il ne s'épuise jamais.", "name": "Mains brûlantes éternelles" },
           "de": { "description": "Ein Fächer aus Flammen aus deinen offenen Händen, heißer als der gewöhnliche Zauber. Er verbrennt, was er trifft, und setzt es in Brand, und ein Todesstoß überträgt das Feuer auf Gegner in der Nähe. Er verbraucht sich nie.", "name": "Ewige Brennende Hände" }
         },
-        "damage": { "fire": 62 },
+        "damage": { "fire": 62, "wood": 11, "stone": 3, "metal": 3 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "burning-hands-spreading-fire" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.burning-hands": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
-      }
+      },
+      "onCast": [ { "run": "more-spells.PropArea" } ]
     },
 
     // T2: a wide wave of thunder that throws everything back.
@@ -399,9 +401,10 @@
       },
       "level": 14,
       "cast": { "manaCost": 65, "vfx": { "name": "kit-cast-press", "tint": "#b9b2ff", "size": 1.3 } },
+      "onCast": [ { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "around", "radius": 5,
-        "effects": [ { "damage": { "lightning": 56 }, "knockback": "big", "flinch": "medium" } ],
+        "effects": [ { "damage": { "lightning": 56, "wood": 2, "stone": 2, "metal": 8 }, "knockback": "big", "flinch": "medium" } ],
         "vfx": { "name": "kit-wave-air", "tint": "#b9b2ff" }
       },
       "recipe": {
@@ -415,7 +418,7 @@
           "fr": { "description": "Une vague de tonnerre déferle depuis vous, plus puissante que le sort ordinaire, et repousse tout ce qui vous entoure. Ce qu'elle frappe est paralysé pendant une seconde. Il ne s'épuise jamais.", "name": "Vague tonnante éternelle" },
           "de": { "description": "Eine Donnerwoge rollt von dir aus, stärker als der gewöhnliche Zauber, und schleudert alles in deiner Nähe zurück. Was sie trifft, ist eine Sekunde lang betäubt. Er verbraucht sich nie.", "name": "Ewige Donnerwoge" }
         },
-        "damage": { "lightning": 66 },
+        "damage": { "lightning": 66, "wood": 3, "stone": 3, "metal": 11 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "thunderwave-ringing-ears" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.thunderwave": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
@@ -440,11 +443,12 @@
               "radius": 3,
               "effects": [
                 {
-                  "damage": { "ice": 48 }, "flinch": "light",
+                  "damage": { "ice": 48, "wood": 2, "stone": 8, "metal": 2 }, "flinch": "light",
                   "applies": { "status": "0x5f5d2f5c", "seconds": 4 }
                 }
               ]
-            }
+            },
+            "run": "more-spells.PropBurst"
           }
         ]
       },
@@ -461,7 +465,7 @@
           "fr": { "description": "Un éclat de glace qui explose là où il tombe, plus puissant que le sort ordinaire, blessant et refroidissant tout ce qui est proche. Un coup peut projeter des esquilles de glace. Il ne s'épuise jamais.", "name": "Éclat de givre éternel" },
           "de": { "description": "Ein Eissplitter, der beim Aufschlag zerbirst, stärker als der gewöhnliche Zauber, und alles in der Nähe verletzt und unterkühlt. Ein Treffer kann Eissplitter verstreuen. Er verbraucht sich nie.", "name": "Ewiger Frostsplitter" }
         },
-        "damage": { "ice": 57 },
+        "damage": { "ice": 57, "wood": 3, "stone": 11, "metal": 3 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "frost-shard-splinters" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.frost-shard": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
@@ -483,8 +487,8 @@
         "type": "projectile", "speed": 34, "gravity": 0.05, "range": 40,
         "vfx": { "name": "kit-bolt-wave", "tint": "#6fc3ff", "size": 2.8 },
         "onImpact": [
-          { "area": { "radius": 4, "affects": "enemies",
-              "effects": [ { "damage": { "ice": 30 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
+          { "run": "more-spells.PropBurst", "area": { "radius": 4, "affects": "enemies",
+              "effects": [ { "damage": { "ice": 30, "wood": 2, "stone": 8, "metal": 2 }, "flinch": "light", "applies": "drenching-orb-soaked" } ] } },
           { "area": { "radius": 4, "affects": "friends", "effects": [ { "cleanses": [ "fire" ] } ] } }
         ]
       },
@@ -499,7 +503,7 @@
           "fr": { "description": "Un orbe d'eau qui éclate là où il tombe, plus puissant que le sort ordinaire. Les ennemis éclaboussés sont trempés : pendant 10 secondes, leur résistance à la foudre baisse de 25 %, si bien que la foudre les blesse davantage. L'éclaboussure éteint aussi les flammes sur vous et vos alliés. Il ne s'épuise jamais. Sa dernière amélioration, Trempage profond, la baisse de 15 % de plus.", "name": "Orbe détrempant éternel" },
           "de": { "description": "Eine Wasserkugel, die beim Aufschlag platzt, stärker als der gewöhnliche Zauber. Gegner im Spritzbereich werden durchnässt: 10 Sekunden lang sinkt ihre Blitzresistenz um 25 %, sodass Blitze ihnen mehr schaden. Das Wasser löscht auch die Flammen an dir und deinen Verbündeten. Er verbraucht sich nie. Seine letzte Aufwertung, Tiefe Nässe, senkt sie um weitere 15 %.", "name": "Ewige Durchnässende Kugel" }
         },
-        "damage": { "ice": 36 },
+        "damage": { "ice": 36, "wood": 3, "stone": 11, "metal": 3 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_3", "Perk_Increase_Crit_Damage_T2", "drenching-orb-deep-soak" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.drenching-orb": 20, "Material_T2_Copper_Bar": 3, "Material_T2_GiantCritterScales": 2 } }
       }
@@ -551,11 +555,11 @@
       },
       "level": 16,
       "cast": { "aim": "ground", "manaCost": 80, "vfx": { "name": "kit-cast-press", "tint": "#b9b2ff" } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "zone", "radius": 3, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 0.5, "tickEvery": 0.5,
         "vfx": { "name": "kit-blast-glass", "tint": "#b9b2ff", "size": 1.15, "seconds": 2.21 },
-        "effects": [ { "damage": { "lightning": 80 }, "knockback": "small", "flinch": "heavy" } ]
+        "effects": [ { "damage": { "lightning": 80, "wood": 3, "stone": 3, "metal": 11 }, "knockback": "small", "flinch": "heavy" } ]
       },
       "recipe": {
         "station": "0xc86873f9", "makes": 20,
@@ -568,7 +572,7 @@
           "fr": { "description": "Une explosion sonore plus forte frappe et fait chanceler les ennemis sur le sol que vous visez. Ils subissent plus de dégâts physiques pendant un moment. Il ne s'épuise jamais.", "name": "Fracassement éternel" },
           "de": { "description": "Ein stärkerer Schallstoß trifft Gegner auf dem Boden, auf den du zielst, und lässt sie taumeln. Eine Weile erleiden sie mehr physischen Schaden. Er verbraucht sich nie.", "name": "Ewiges Zersplittern" }
         },
-        "damage": { "lightning": 94 },
+        "damage": { "lightning": 94, "wood": 4, "stone": 4, "metal": 14 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "shatter-crack" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.shatter": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
@@ -587,7 +591,7 @@
       "delivery": {
         "type": "projectile", "speed": 90, "gravity": 0, "range": 30, "pierce": 8,
         "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff" },
-        "onHit": [ { "damage": { "lightning": 95 }, "flinch": "light", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "slot": "chest" } } ],
+        "onHit": [ { "damage": { "lightning": 95, "wood": 4, "stone": 4, "metal": 14 }, "flinch": "light", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "slot": "chest" } } ],
         "onImpact": [ { "run": "more-spells.LightningTrace" } ]
       },
       "recipe": {
@@ -603,7 +607,7 @@
           "fr": { "description": "Un éclair le long d'une ligne, plus puissant que le sort ordinaire. Il traverse jusqu'à huit ennemis et frappe chacun d'eux, et un coup peut se ramifier vers les ennemis proches. Il ne s'épuise jamais.", "name": "Éclair éternel" },
           "de": { "description": "Ein Blitz entlang einer Linie, stärker als der gewöhnliche Zauber. Er durchdringt bis zu acht Gegner und trifft jeden von ihnen, und ein Treffer kann auf Gegner in der Nähe überspringen. Er verbraucht sich nie.", "name": "Ewiger Blitz" }
         },
-        "damage": { "lightning": 112 },
+        "damage": { "lightning": 112, "wood": 5, "stone": 5, "metal": 17 },
         "perks": [ "Perk_DamageMod_Lightning_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "lightning-bolt-fork" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.lightning-bolt": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
@@ -622,14 +626,14 @@
       },
       "level": 24,
       "cast": { "aim": "ground", "manaCost": 135, "animation": "lob", "releaseAt": 0.65, "vfx": { "name": "kit-cast-frost", "tint": "#8fd9ff", "size": 1.3 } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "zone", "radius": 5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 4, "tickEvery": 0.5,
         "vfx": { "name": "kit-blast-frost", "tint": "#8fd9ff", "size": 1.3 },
-        "onStart": [ { "damage": { "ice": 60 }, "flinch": "light" } ],
+        "onStart": [ { "damage": { "ice": 60, "wood": 4, "stone": 14, "metal": 4 }, "flinch": "light" } ],
         "effects": [
           {
-            "damage": { "ice": 18, "flat": true }, "flinch": "none",
+            "damage": { "ice": 18, "flat": true, "wood": 2, "stone": 4, "metal": 2 }, "flinch": "none",
             "applies": { "status": "0x5f5d2f5c", "seconds": 2 },
             "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 0.7, "parameters": { "count": 0.5 }, "slot": "chest" }
           }
@@ -648,7 +652,7 @@
           "fr": { "description": "La glace jaillit du sol là où vous visez et gèle brièvement les ennemis. La grêle tombe pendant quatre secondes, blessant et ralentissant les ennemis pris dans la tempête. Il ne s'épuise jamais.", "name": "Tempête de grêle éternelle" },
           "de": { "description": "Eis bricht aus dem Boden, wo du hinzielst, und friert Gegner kurz ein. Vier Sekunden lang fällt Hagel und verletzt und verlangsamt Gegner im Sturm. Er verbraucht sich nie.", "name": "Ewiger Eissturm" }
         },
-        "damage": { "ice": 72 },
+        "damage": { "ice": 72, "wood": 5, "stone": 17, "metal": 5 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T4", "ice-storm-flash-freeze" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.ice-storm": 20, "Material_T4_ShroudHeart": 1, "Material_T4_Iron_Bar": 3 } }
       }
@@ -672,7 +676,7 @@
         "effects": [
           {
             "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.3, "parameters": { "brightness": 0.8 }, "slot": "chest" },
-            "damage": { "ice": 110 }, "flinch": "medium",
+            "damage": { "ice": 110, "wood": 5, "stone": 17, "metal": 5 }, "flinch": "medium",
             "applies": { "status": "0xa738df45", "seconds": 5 },
             "then": [ { "chance": 0.25, "applies": "cone-of-cold-freeze" } ]
           }
@@ -689,10 +693,11 @@
           "fr": { "description": "Un large souffle de froid mortel, plus puissant que le sort ordinaire. Il blesse et ralentit tout ce qui se trouve devant vous et peut le geler sur place. Un coup peut aussi geler complètement une créature, et la glace vole en éclats autour d'elle quand elle dégèle. Il ne s'épuise jamais.", "name": "Cône de froid éternel" },
           "de": { "description": "Ein weiter Stoß tödlicher Kälte, stärker als der gewöhnliche Zauber. Er verletzt und verlangsamt alles vor dir und kann es an Ort und Stelle einfrieren. Ein Treffer kann eine Kreatur auch zu festem Eis erstarren lassen, und das Eis zerspringt um sie herum, wenn es taut. Er verbraucht sich nie.", "name": "Ewiger Kältekegel" }
         },
-        "damage": { "ice": 130 },
+        "damage": { "ice": 130, "wood": 6, "stone": 20, "metal": 6 },
         "perks": [ "Perk_DamageMod_Ice_All_Magical_10", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T5", "cone-of-cold-shatter" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.cone-of-cold": 20, "Material_T5_Silver_Bar": 3, "Material_T5_Steel_Bar": 2 } }
-      }
+      },
+      "onCast": [ { "run": "more-spells.PropArea" } ]
     },
 
     // T6: a fan of colours. Every enemy in it takes one random element, and its status.
@@ -715,7 +720,7 @@
         "effects": [
           {
             "run": "more-spells.PrismaticRoll",
-            "damage": { "fire": 160 }, "flinch": "medium",
+            "damage": { "fire": 160, "wood": 20, "stone": 6, "metal": 6 }, "flinch": "medium",
             "then": [
               { "run": "more-spells.PrismaticIsFire", "applies": { "status": "0x25e2886a", "seconds": 5 },
                 "vfx": { "name": "kit-hit-star", "tint": "#ff7a2e", "size": 0.9, "slot": "chest" } },
@@ -741,10 +746,11 @@
           "fr": { "description": "Un éventail de couleurs changeantes, plus puissant que le sort ordinaire. Chaque ennemi qu'il touche est frappé par un élément choisi au hasard, puis aussi par la foudre. Il ne s'épuise jamais.", "name": "Embruns prismatiques éternels" },
           "de": { "description": "Ein Fächer wechselnder Farben, stärker als der gewöhnliche Zauber. Jeder Gegner darin wird von einem zufällig gewählten Element getroffen und danach auch noch vom Blitz. Er verbraucht sich nie.", "name": "Ewiger Prismatischer Sprühregen" }
         },
-        "damage": { "fire": 188 },
+        "damage": { "fire": 188, "wood": 23, "stone": 7, "metal": 7 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_10", "Perk_DamageMod_Ice_All_Magical_10", "Perk_DamageMod_Lightning_All_Magical_10", "Perk_DamageMod_Fog_All_Magical_10", "prismatic-spray-second-colour" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.prismatic-spray": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
-      }
+      },
+      "onCast": [ { "run": "more-spells.PropArea" } ]
     },
 
     // T7: [radiant: fire damage, gold-white light] since 0.3.0 a 15 s aura of sunlight on the caster (the "sunburst-aura" status, built as

@@ -11,3 +11,4 @@ TestResults/
 shaders/build/*.linked.spv
 
 assets/cooked/
+__pycache__/

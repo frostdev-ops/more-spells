@@ -309,6 +309,10 @@ public sealed class OrbitalStrike
         Cue("lance", Above(s.Center, SkySound), s);
     }
 
+    // What its two hits (blocks/orbital-strike.json) do to crates, doors and furniture: hardly anything is left standing.
+    internal static readonly PropArea IgnitionOnThings = new() { Spell = Name, Radius = 6, Each = new(100, 100, 100) };
+    internal static readonly PropArea BlastOnThings = new() { Spell = Name, Radius = 35, Each = new(500, 500, 500), Most = 160 };
+
     private async Task Contact(Strike s, bool final)
     {
         try
@@ -318,6 +322,7 @@ public sealed class OrbitalStrike
             // Use the original surface before excavation. The zone does its own enemy filter.
             var hit = await Abilities.RunImpact(template, at, new ImpactOptions { Root = s.Caster, Tag = "more-spells" });
             if (hit.IsNone) _log.Warn($"Orbital Strike could not start {template}");
+            PropBreaking.Blast(final ? BlastOnThings : IgnitionOnThings, s.Caster, at);
         }
         catch (Exception e) { _log.Warn($"Orbital Strike contact failed: {e.Message}"); }
     }

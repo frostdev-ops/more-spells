@@ -464,7 +464,8 @@ public sealed class GreaterConjurationTests
         Assert.InRange((double)dig.Radius, 1.999, 2.001, "a 2 m crater");
         Assert.True(!dig.Along, "no tunnel");
         Assert.True(!dig.Keep, "it fills back in at a restart outside a base, as the game's bomb craters do");
-        Assert.Equal(0, shock.Stone + tick.Damage.Stone, "no stone damage: it hurts no creature");
+        // things take it (0.3.5), creatures have no weakness to wood, stone or metal damage
+        Assert.True(shock is { Wood: 7, Stone: 23, Metal: 7 } && tick.Damage is { Wood: 7, Stone: 14, Metal: 7 }, "stone breaks the most");
     }
 
     [KilnTest]

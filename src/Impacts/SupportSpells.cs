@@ -28,10 +28,10 @@ public enum SupportAction
     Marked,
     /// <summary>An Eternal of this mod was released: its signature is due if the attribute read its number.</summary>
     Cast,
-    /// <summary>A Healing Grove tick healed someone: add the caster's Intelligence bonus (<see cref="SupportSpells.GroveBonus"/>) and their
-    /// healing bonus on both.</summary>
+    /// <summary>A Healing Grove tick healed someone: add what the caster's Intelligence, staff and healing bonus give
+    /// (<see cref="SupportSpells.GroveExtra"/>).</summary>
     GroveHeal,
-    /// <summary>A healing spell healed someone: add the caster's healing bonus (<see cref="SupportSpells.HealingBonus"/>).</summary>
+    /// <summary>A healing spell healed someone: add what the caster's staff and healing bonus give (<see cref="SupportSpells.SpellExtra"/>).</summary>
     SpellHeal,
 }
 
@@ -116,7 +116,7 @@ public static class SupportSpells
     public const int GroveHealBase = 16;
     /// <summary>Healing Grove gives 1 more health a second for every this many points of its caster's Intelligence...</summary>
     public const int GrovePointsPerHealth = 5;
-    /// <summary>...and at most this many more (from 120 Intelligence: 40 a second in all, before the caster's
+    /// <summary>...and at most this many more (from 120 Intelligence: 40 a second in all, before the caster's staff and
     /// healing bonus). The spell's texts say both.</summary>
     public const int GroveBonusMost = 24;
 
@@ -139,6 +139,24 @@ public static class SupportSpells
     /// can't be read).</summary>
     public static int HealingBonus(double healing, int heal) =>
         healing > 1 && heal > 0 ? (int)Math.Min(HealingBonusMost, Math.Round(heal * (healing - 1), MidpointRounding.AwayFromZero)) : 0;
+
+    /// <summary>Healing Grove ticks twelve times, so each tick takes this part of the staff's power: a quarter. The texts say so.</summary>
+    public const int GroveStaffPart = 4;
+
+    /// <summary>What the caster adds to a healing spell's own heal. The staff's power counts once, as it does in the hit of a damage spell
+    /// (since 0.3.5); the healing bonus counts on both.</summary>
+    /// <param name="heal">The block's "heal", which is already given.</param>
+    /// <param name="staff">The power of the caster's staff (<see cref="StaffPowerOf"/>).</param>
+    /// <param name="healing">The caster's HealingMod.</param>
+    public static int SpellExtra(int heal, int staff, double healing) => staff + HealingBonus(healing, heal + staff);
+
+    /// <summary>What the caster adds to a second of Healing Grove: <see cref="GroveBonus"/>, a quarter of the staff's power (rounded down) and
+    /// the healing bonus on all of it.</summary>
+    public static int GroveExtra(double intelligence, int staff, double healing)
+    {
+        var bonus = GroveBonus(intelligence) + staff / GroveStaffPart;
+        return bonus + HealingBonus(healing, GroveHealBase + bonus);
+    }
 
     private static Logger? _log;
     private static readonly List<IDisposable> Subscriptions = [];
@@ -182,6 +200,7 @@ public static class SupportSpells
         Marks.Clear();
         Quarry.Clear();
         Unsigned.Clear();
+        Staffs.Clear();
         Handles.Clear();
         _eternals = null;
         _retryAt = 0;
@@ -208,8 +227,8 @@ public static class SupportSpells
     /// <summary>The caster's signature attribute now: 0 for none, when it can't be read, or with the attribute undefined. Any thread.</summary>
     internal static double SignatureOf(EntityId caster) => caster.IsNone ? 0 : _signature?.Get(caster) ?? 0;
 
-    /// <summary>Healing Word on <paramref name="target"/>: its own heal always goes on (true); the caster's healing bonus is added on the
-    /// tick thread, where the attribute can be read.</summary>
+    /// <summary>Healing Word on <paramref name="target"/>: its own heal always goes on (true); what the caster's staff and healing bonus give is
+    /// added on the tick thread, where they can be read.</summary>
     [ImpactNative("WordHeal")]
     public static bool WordHealed(EntityId caster, EntityId target) => Healed(caster, target, WordHeal);
 
@@ -227,8 +246,8 @@ public static class SupportSpells
         return true;
     }
 
-    /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); the caster's Intelligence and healing
-    /// bonuses are added on the tick thread, where the attributes can be read.</summary>
+    /// <summary>A Healing Grove tick on <paramref name="target"/>: its own heal always goes on (true); what the caster's Intelligence, staff and
+    /// healing bonus give is added on the tick thread, where they can be read.</summary>
     [ImpactNative("GroveHeal")]
     public static bool GroveHealTick(EntityId caster, EntityId target)
     {
@@ -324,7 +343,7 @@ public static class SupportSpells
                 case SupportAction.Marked: Remember(e.Who, e.Other); break;
                 case SupportAction.Cast: Cast(e.Who, e.Item, e.Signature); break;
                 case SupportAction.GroveHeal: GroveBonusHeal(e.Who, e.Other); break;
-                case SupportAction.SpellHeal: AddHeal(e.Other, HealingBonus(HealingOf(e.Who), e.Heal)); break;
+                case SupportAction.SpellHeal: AddHeal(e.Other, SpellExtra(e.Heal, StaffPowerOf(e.Who), HealingOf(e.Who))); break;
             }
         }
         catch (Exception ex)
@@ -333,11 +352,45 @@ public static class SupportSpells
         }
     }
 
-    // Healing Grove's bonuses: the caster's Intelligence now, and their healing bonus on the tick's whole heal.
-    private static void GroveBonusHeal(EntityId caster, EntityId target)
+    // Healing Grove's bonuses: the caster's Intelligence and staff now, and their healing bonus on the tick's whole heal.
+    private static void GroveBonusHeal(EntityId caster, EntityId target) => AddHeal(target,
+        GroveExtra(AttributeValues.Read(caster, GameAttributes.Intelligence)?.Value ?? 0, StaffPowerOf(caster), HealingOf(caster)));
+
+    // The power a caster's staff had when it was last seen in hand, and when: a grove goes on for 12 s, and its caster may take a sword in
+    // that time. Gone with the player (Forget).
+    private static readonly Dictionary<EntityId, (int Power, long At)> Staffs = new();
+    private const long StaffMemoryMs = 15_000;
+    private static bool _staffSaid;
+
+    /// <summary>Tick thread. The power of the caster's staff, the damage its tooltip shows at its level: the staff in hand, else the one
+    /// they had up to 15 s ago, else 0 (no staff, no player, or it can't be read here).</summary>
+    internal static int StaffPowerOf(EntityId caster)
     {
-        var bonus = GroveBonus(AttributeValues.Read(caster, GameAttributes.Intelligence)?.Value ?? 0);
-        AddHeal(target, bonus + HealingBonus(HealingOf(caster), GroveHealBase + bonus));
+        if (!caster.IsPlayer) return 0;
+        var now = Now;
+        try
+        {
+            if ((PowerOf(Items.Held(caster)) ?? PowerOf(Items.Equipped(caster, EquipmentSlot.RangedWeapon))) is { } power)
+            {
+                Staffs[caster] = (power, now);
+                return power;
+            }
+        }
+        catch (KilnUnavailableException ex)
+        {
+            if (!_staffSaid) _log?.Warn($"more-spells: heals don't grow with the staff, it can't be read here: {ex.Message}");
+            _staffSaid = true;
+        }
+        return Staffs.TryGetValue(caster, out var last) && now - last.At <= StaffMemoryMs ? last.Power : 0;
+    }
+
+    // The power of a staff at its own level; null: not a staff.
+    private static int? PowerOf(ItemInstanceRef item)
+    {
+        if (item.IsNone || Content.Items.Get(item.Item) is not { } entry) return null;
+        if (entry.Get("equipment.primaryAnimationSet").Name is not { } set || !set.Equals("Staff", StringComparison.OrdinalIgnoreCase)) return null;
+        if (Content.Gear(entry) is not { HasDamage: true } gear) return null;
+        return gear.PowerAt(Math.Max(1, Items.GearOf(item)?.Level ?? gear.Level));
     }
 
     // The caster's healing multiplier now: 1 (no bonus) when they are gone or the attributes can't be read here.
@@ -429,6 +482,7 @@ public static class SupportSpells
         if (player.IsNone) return;
         if (Veils.Remove(player, out var hold)) hold.Dispose();
         Quarry.Remove(player);
+        Staffs.Remove(player);
         Unsigned.RemoveWhere(k => k.Player == player);
         if (leaving)
             foreach (var key in Marks.Where(m => m.Value.Caster == player).Select(m => m.Key).ToList()) Marks.Remove(key);

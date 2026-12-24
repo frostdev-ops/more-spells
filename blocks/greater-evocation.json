@@ -542,12 +542,12 @@
         // onImpact replaces the starter's burst, including on terrain. onHit only deals damage.
         "vfx": { "name": "kit-bolt-comet", "tint": "#8f68ff" },
         "onImpact": [ { "vfx": { "name": "kit-hit-star", "tint": "#8f68ff", "size": 0.7, "parameters": { "brightness": 0.4, "count": 0.7 } } } ],
-        "onHit": [ { "damage": { "shroud": 11 }, "flinch": "veryLight" } ]
+        "onHit": [ { "damage": { "shroud": 11, "wood": 2, "stone": 2, "metal": 2 }, "flinch": "veryLight" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_MushroomDrop_ShroudLiquid": 2, "Material_T1_Resin": 2, "Material_T1_Bonemeal": 1 } },
       "eternal": {
-        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 26, "damage": { "shroud": 16 },
+        "name": "Eternal Magic Missile", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 22, "manaCost": 26, "damage": { "shroud": 16, "wood": 4, "stone": 4, "metal": 4 },
         "description": "Hold to loose a stream of shroud darts. Each dart locks on to the enemy you aim at and chases it down wherever it goes. It never runs out.",
         "texts": {
           "fr": { "name": "Projectile magique éternel", "description": "Maintenez pour décocher un flot de fléchettes de Brume. Chaque fléchette se verrouille sur l'ennemi que vous visez et le poursuit où qu'il aille. Il ne s'épuise jamais." },
@@ -576,12 +576,12 @@
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         "vfx": { "name": "kit-bolt-flame", "tint": "#ff7a2e", "size": 0.8, "parameters": { "brightness": 0.5 } },
         "onImpact": [ { "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e" } } ],
-        "onHit": [ { "damage": { "fire": 12 }, "flinch": "veryLight", "applies": { "status": "0x25e2886a", "seconds": 3 } } ]
+        "onHit": [ { "damage": { "fire": 12, "wood": 4, "stone": 2, "metal": 2 }, "flinch": "veryLight", "applies": { "status": "0x25e2886a", "seconds": 3 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T1_Tar": 2, "Material_T2_Glow_Dust": 1 } },
       "eternal": {
-        "name": "Eternal Fire Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 25, "manaCost": 30, "damage": { "fire": 17 },
+        "name": "Eternal Fire Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 25, "manaCost": 30, "damage": { "fire": 17, "wood": 8, "stone": 4, "metal": 4 },
         "description": "Hold to loose a stream of fiery darts. Each dart locks on to the enemy you aim at, chases it down and sets it burning. It never runs out.",
         "texts": {
           "fr": { "name": "Fléchettes de feu éternelles", "description": "Maintenez pour décocher un flot de fléchettes ardentes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'embrase. Il ne s'épuise jamais." },
@@ -607,12 +607,12 @@
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         "vfx": { "name": "kit-bolt-shard", "tint": "#e4ebf5", "size": 0.9, "parameters": { "brightness": 0.9, "count": 0.6 } },
         "onImpact": [ { "vfx": { "name": "kit-hit-frost", "tint": "#8fd9ff", "size": 1.05, "parameters": { "brightness": 0.3, "count": 0.8 } } } ],
-        "onHit": [ { "damage": { "ice": 12 }, "flinch": "veryLight", "applies": { "status": "0x5f5d2f5c", "seconds": 2 } } ]
+        "onHit": [ { "damage": { "ice": 12, "wood": 2, "stone": 4, "metal": 2 }, "flinch": "veryLight", "applies": { "status": "0x5f5d2f5c", "seconds": 2 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Glow_Dust": 2, "Material_T1_Salt": 2, "Material_T2_Amber": 1 } },
       "eternal": {
-        "name": "Eternal Frost Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 24, "manaCost": 30, "damage": { "ice": 17 },
+        "name": "Eternal Frost Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 24, "manaCost": 30, "damage": { "ice": 17, "wood": 4, "stone": 8, "metal": 4 },
         "description": "Hold to loose a stream of frost darts. Each dart locks on to the enemy you aim at, chases it down and chills it, slowing it by half. It never runs out.",
         "texts": {
           "fr": { "name": "Fléchettes de givre éternelles", "description": "Maintenez pour décocher un flot de fléchettes de givre. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et le refroidit, ce qui le ralentit de moitié. Il ne s'épuise jamais." },
@@ -638,12 +638,12 @@
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         "vfx": { "name": "kit-bolt-spark", "tint": "#8ab8ff", "size": 1.4, "parameters": { "brightness": 0.5 } },
         "onImpact": [ { "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 0.75, "parameters": { "brightness": 0.5, "count": 0.7 } } } ],
-        "onHit": [ { "damage": { "lightning": 14 }, "flinch": "veryLight", "applies": "shocking-darts-shocked" } ]
+        "onHit": [ { "damage": { "lightning": 14, "wood": 3, "stone": 3, "metal": 6 }, "flinch": "veryLight", "applies": "shocking-darts-shocked" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Ammoniak_Gland": 1, "Material_T3_Fossilized_Bone_Dust": 1 } },
       "eternal": {
-        "name": "Eternal Shocking Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 30, "manaCost": 34, "damage": { "lightning": 20 },
+        "name": "Eternal Shocking Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 30, "manaCost": 34, "damage": { "lightning": 20, "wood": 5, "stone": 5, "metal": 10 },
         "description": "Hold to loose a stream of crackling darts. Each dart locks on to the enemy you aim at, chases it down and shocks it: it moves slower and lightning hurts it more. It never runs out.",
         "texts": {
           "fr": { "name": "Fléchettes électrisantes éternelles", "description": "Maintenez pour décocher un flot de fléchettes crépitantes. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'électrise : il se déplace plus lentement et la foudre le blesse davantage. Il ne s'épuise jamais." },
@@ -669,12 +669,12 @@
         "homing": { "turnSpeed": 540, "seekRange": 40, "delay": 0.08 },
         "vfx": { "name": "kit-bolt-gob", "tint": "#a9e34b", "size": 1.3 },
         "onImpact": [ { "vfx": { "name": "kit-hit-gob", "tint": "#a9e34b", "size": 1.1 } } ],
-        "onHit": [ { "damage": { "poison": 9 }, "flinch": "veryLight", "applies": "venom-darts-venom" } ]
+        "onHit": [ { "damage": { "poison": 9, "wood": 6, "stone": 1, "metal": 6 }, "flinch": "veryLight", "applies": "venom-darts-venom" } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_CorrosiveBlood": 1, "Material_T3_Fossilized_Bone_Dust": 2, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "name": "Eternal Venom Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 32, "manaCost": 34, "damage": { "poison": 13 },
+        "name": "Eternal Venom Darts", "like": "Ammo_T6_Spell_Bone_Channel_lvl36_Eternal", "level": 32, "manaCost": 34, "damage": { "poison": 13, "wood": 10, "stone": 1, "metal": 10 },
         "description": "Hold to loose a stream of venomous darts. Each dart locks on to the enemy you aim at, chases it down and poisons it for 6 damage a second, for 5 seconds after the last dart. It never runs out.",
         "texts": {
           "fr": { "name": "Fléchettes venimeuses éternelles", "description": "Maintenez pour décocher un flot de fléchettes venimeuses. Chaque fléchette se verrouille sur l'ennemi que vous visez, le poursuit et l'empoisonne pour 6 dégâts par seconde, pendant 5 secondes après la dernière fléchette. Il ne s'épuise jamais." },
@@ -698,13 +698,13 @@
       "delivery": {
         "type": "projectile", "speed": 50, "gravity": 0, "range": 40,
         "vfx": { "name": "kit-bolt-rift", "tint": "#9a5cff", "size": 1.2 },
-        "onHit": [ { "damage": { "shroud": 48 }, "knockback": "big", "flinch": "medium",
+        "onHit": [ { "damage": { "shroud": 48, "wood": 4, "stone": 4, "metal": 4 }, "knockback": "big", "flinch": "medium",
           "vfx": { "name": "kit-hit-rift", "tint": "#9a5cff", "size": 1.15, "slot": "chest" } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T2_Amber": 2, "Material_T2_Glow_Dust": 2, "Material_T2_CorruptedBoarTusk": 2 } },
       "eternal": {
-        "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 115, "damage": { "shroud": 64 },
+        "name": "Eternal Eldritch Blast", "level": 28, "manaCost": 115, "damage": { "shroud": 64, "wood": 9, "stone": 9, "metal": 9 },
         "description": "A bolt of crackling shroud. It hurts what it strikes and shoves it back. It never runs out.",
         "texts": {
           "fr": { "name": "Décharge occulte éternelle", "description": "Un trait de Brume crépitante. Il blesse ce qu'il frappe et le repousse. Il ne s'épuise jamais." },
@@ -727,12 +727,12 @@
       "cast": { "manaCost": 80, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.2 } },
       "delivery": {
         "type": "projectile", "speed": 70, "gravity": 0, "range": 32, "count": 3, "spread": 7,
-        "onHit": [ { "damage": { "fire": 26 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 } } ]
+        "onHit": [ { "damage": { "fire": 26, "wood": 6, "stone": 3, "metal": 3 }, "flinch": "light", "applies": { "status": "0x25e2886a", "seconds": 4 } } ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T3_Bronze_Bar": 2, "Material_T3_Fossilized_Bone_Dust": 1, "Material_T3_Ammoniak_Gland": 1 } },
       "eternal": {
-        "name": "Eternal Scorching Ray", "level": 31, "manaCost": 145, "damage": { "fire": 32 },
+        "name": "Eternal Scorching Ray", "level": 31, "manaCost": 145, "damage": { "fire": 32, "wood": 10, "stone": 5, "metal": 5 },
         "description": "Three rays of fire fan out from your staff. Each one hurts what it strikes and sets it burning. It never runs out.",
         "texts": {
           "fr": { "name": "Rayon ardent éternel", "description": "Trois rayons de feu jaillissent en éventail de votre bâton. Chacun blesse ce qu'il frappe et l'embrase. Il ne s'épuise jamais." },
@@ -753,13 +753,13 @@
         "de": { "name": "Mondstrahl", "description": "Eine Säule aus silberweißem Licht fällt, wo du hinzielst, und bleibt 10 Sekunden. Sie verbrennt die Gegner, die darin stehen." }
       },
       "cast": { "manaCost": 86, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-dawn", "tint": "#dfe4ff" } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 2.5, "seconds": 10, "tickEvery": 1,
         // Silver shafts over a five-metre-wide moon seal. The zone owns the carrier for all ten seconds.
         "vfx": { "name": "kit-column-light", "tint": "#dfe4ff", "size": 1.9, "parameters": { "speed": 0.165, "brightness": 0.18 } },
         "effects": [
-          { "damage": { "fire": 20, "flat": true }, "flinch": "none" }
+          { "damage": { "fire": 20, "flat": true, "wood": 6, "stone": 3, "metal": 3 }, "flinch": "none" }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -790,12 +790,12 @@
         "de": { "name": "Flammenkugel", "description": "Eine Feuerkugel erscheint, wo du hinzielst, und rollt 15 Sekunden lang dem nächsten Gegner hinterher. Sie verbrennt die Gegner, die sie berührt, und setzt sie in Brand." }
       },
       "cast": { "manaCost": 96, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
-      "onCast": [ { "run": "more-spells.SoundZone" }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-blast-fire", "tint": "#ff7a2e", "size": 0.4 } } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" }, { "at": "aim", "aimRange": 30, "onFail": [], "vfx": { "name": "kit-blast-fire", "tint": "#ff7a2e", "size": 0.4 } } ],
       "delivery": {
         "type": "zone", "at": "aim", "aimRange": 30, "onFail": [], "radius": 1.6, "seconds": 15, "tickEvery": 0.25,
         "moves": { "speed": 4, "toward": "nearestEnemy", "seekRange": 20 },
         "effects": [
-          { "damage": { "fire": 4, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 }, "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 1.3, "slot": "chest" } }
+          { "damage": { "fire": 4, "flat": true, "wood": 2, "stone": 1, "metal": 1 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 }, "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 1.3, "slot": "chest" } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,
@@ -826,14 +826,14 @@
         "de": { "name": "Blitzruf", "description": "Über dem Boden, auf den du zielst, braut sich ein Gewitter zusammen, das 12 Sekunden dauert. Alle 1,5 Sekunden schlägt der Blitz zufällig in einen Gegner darunter ein und betäubt die Gegner direkt um ihn für einen Moment. Ein Dach schützt Gegner." }
       },
       "cast": { "manaCost": 175, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "vfx": { "name": "kit-cast-spark", "tint": "#8ab8ff" } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         // 5 m: a storm over one fight, not a field. No standing VFX (the Pillar of Flames zone drew a 16 m fire floor in a lightning
         // spell); a bolt comes down from the sky onto the spot as it is cast, so the player sees where, and then onto each foe it strikes
         // (the "call-lightning-strike" VFX above: the game's Vukah sky lightning only flashed on the ground).
         "type": "zone", "at": "aim", "aimRange": 40, "onFail": [], "radius": 5, "seconds": 12, "tickEvery": 1.5,
         "effects": [
-          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true }, "flinch": "heavy", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 2.4 },
+          { "run": "more-spells.LightningStrike", "damage": { "lightning": 52, "flat": true, "wood": 5, "stone": 5, "metal": 10 }, "flinch": "heavy", "vfx": { "name": "kit-hit-spark", "tint": "#8ab8ff", "size": 2.4 },
             "area": { "radius": 2.5, "affects": "enemies", "effects": [ { "applies": "call-lightning-stun" } ] } }
         ]
       },
@@ -868,13 +868,13 @@
         "de": { "name": "Feuerwand", "description": "Eine Feuerwand erhebt sich quer über dem Boden, auf den du zielst, 15 Meter von Ende zu Ende, und brennt 15 Sekunden lang. Sie verbrennt die Gegner, die darin stehen." }
       },
       "cast": { "manaCost": 155, "animation": "lob", "releaseAt": 0.65, "aim": "ground", "aimRadius": 7.5, "vfx": { "name": "kit-cast-ember", "tint": "#ff7a2e", "size": 1.3 } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "zone", "at": "aim", "groundAim": true, "aimRange": 30, "onFail": [],
         "shape": "line", "length": 15, "width": 2, "across": true, "facing": "level", "followsGround": true, "maxGroundOffset": 6,
         "seconds": 15, "tickEvery": 1, "vfxSpacing": 2,
         "effects": [
-          { "damage": { "fire": 18, "flat": true }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 }, "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 0.6, "slot": "chest" } }
+          { "damage": { "fire": 18, "flat": true, "wood": 10, "stone": 5, "metal": 5 }, "flinch": "none", "applies": { "status": "0x25e2886a", "seconds": 3 }, "vfx": { "name": "kit-hit-flame", "tint": "#ff7a2e", "size": 0.6, "slot": "chest" } }
         ]
       },
       "recipe": { "station": "0xc86873f9", "makes": 20,

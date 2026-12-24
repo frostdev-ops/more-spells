@@ -34,6 +34,7 @@ public sealed class MoreSpellsMod : Mod
         SpellTrace.Register(this);
         HoldBindings.Register(this);
         SpellSounds.Register(this);
+        PropBreaking.Register(this);
     }
 
     // A loop left playing by an unloaded mod would never end.

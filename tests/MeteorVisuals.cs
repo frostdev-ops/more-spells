@@ -25,7 +25,7 @@ internal static class MeteorVisuals
             .SequenceEqual(["OnDestroy.notifier", "OnDestroy.sfx", "VfxComponentResource.vfx"]), "only its picture and its sound are gone");
         foreach (var damage in new[] { MoreSpells.GreaterEvocation.MeteorDamage, MoreSpells.GreaterEvocation.EternalMeteorDamage })
         {
-            var released = new ExplosionSpec { Damage = DamageSetup.FireOnly(damage), Debuff = MoreSpells.GreaterEvocation.Burning, DebuffDuration = TimeSpan.FromSeconds(4) };
+            var released = new ExplosionSpec { Damage = new DamageSetup { Fire = damage, Wood = 23, Stone = 7, Metal = 7 }, Debuff = MoreSpells.GreaterEvocation.Burning, DebuffDuration = TimeSpan.FromSeconds(4) };
             var now = MoreSpells.GreaterEvocation.BlastConfigs(damage);
             Check(now.Count == 6 && now["Damage1"].Equals(released.Damage) && now["NoiseRange"].Equals(released.NoiseRange)
                 && now["DebuffType"].Equals(released.Debuff) && now["DebuffDuration"].Equals(released.DebuffDuration), $"the values of a {damage} blast");

@@ -1,0 +1,149 @@
+.kimp 1
+; More Spells: one hit of the caster on each of up to 16 things, for the areas of the spells (src/Impacts/PropBreaking.cs). Kiln's areas reach
+; creatures only; a thing of the world (a crate, a door, a chest) loses health to the game's own applyDamage alone, which also gives it its
+; health at the first hit. Run with Abilities.RunProgram, Root = the caster, configs "Hit::damage" and "Target0::value" .. "Target15::value"
+; (one left out is no entity and is skipped). It stays a second, as the game's hits do, and ends.
+; Written by tools/programs/prop-hits.py. Its GUID never changes.
+program 6d6f7265-7370-656c-8c73-000000000001
+stack 256
+streams none
+
+; the game writes a used item's power into a program's first impact.DamageSetup variable: this one takes it, Hit::damage stays as set
+var $power                  impact.DamageSetup
+var $Hit::damage            impact.DamageSetup = {woodDamage: 1}
+var $HitNormal::value       float3 = (0, 1, 0)
+var $HitDirection::value    impact.MajorDirection = BackToFront
+var $HitReaction::value     impact.HitReactionType = None
+var $Pushback::value        impact.PushBackForce = None
+var $Linger::value          Time = 1s
+var $root                   ecs.EntityId
+var $none                   ecs.EntityId               ; never written: no entity
+var $at                     float3
+var $Target0::value         ecs.EntityId
+var $Target1::value         ecs.EntityId
+var $Target2::value         ecs.EntityId
+var $Target3::value         ecs.EntityId
+var $Target4::value         ecs.EntityId
+var $Target5::value         ecs.EntityId
+var $Target6::value         ecs.EntityId
+var $Target7::value         ecs.EntityId
+var $Target8::value         ecs.EntityId
+var $Target9::value         ecs.EntityId
+var $Target10::value        ecs.EntityId
+var $Target11::value        ecs.EntityId
+var $Target12::value        ecs.EntityId
+var $Target13::value        ecs.EntityId
+var $Target14::value        ecs.EntityId
+var $Target15::value        ecs.EntityId
+
+code:
+        ecall getRoot($root)
+        pop
+t0:     ecall isSameEntity($Target0::value, $none)
+        brt t1
+        ecall getTransform(_, $at, $Target0::value)
+        pop
+        ecall applyDamage(_, $root, $Target0::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t1:     ecall isSameEntity($Target1::value, $none)
+        brt t2
+        ecall getTransform(_, $at, $Target1::value)
+        pop
+        ecall applyDamage(_, $root, $Target1::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t2:     ecall isSameEntity($Target2::value, $none)
+        brt t3
+        ecall getTransform(_, $at, $Target2::value)
+        pop
+        ecall applyDamage(_, $root, $Target2::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t3:     ecall isSameEntity($Target3::value, $none)
+        brt t4
+        ecall getTransform(_, $at, $Target3::value)
+        pop
+        ecall applyDamage(_, $root, $Target3::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t4:     ecall isSameEntity($Target4::value, $none)
+        brt t5
+        ecall getTransform(_, $at, $Target4::value)
+        pop
+        ecall applyDamage(_, $root, $Target4::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t5:     ecall isSameEntity($Target5::value, $none)
+        brt t6
+        ecall getTransform(_, $at, $Target5::value)
+        pop
+        ecall applyDamage(_, $root, $Target5::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t6:     ecall isSameEntity($Target6::value, $none)
+        brt t7
+        ecall getTransform(_, $at, $Target6::value)
+        pop
+        ecall applyDamage(_, $root, $Target6::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t7:     ecall isSameEntity($Target7::value, $none)
+        brt t8
+        ecall getTransform(_, $at, $Target7::value)
+        pop
+        ecall applyDamage(_, $root, $Target7::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t8:     ecall isSameEntity($Target8::value, $none)
+        brt t9
+        ecall getTransform(_, $at, $Target8::value)
+        pop
+        ecall applyDamage(_, $root, $Target8::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t9:     ecall isSameEntity($Target9::value, $none)
+        brt t10
+        ecall getTransform(_, $at, $Target9::value)
+        pop
+        ecall applyDamage(_, $root, $Target9::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t10:     ecall isSameEntity($Target10::value, $none)
+        brt t11
+        ecall getTransform(_, $at, $Target10::value)
+        pop
+        ecall applyDamage(_, $root, $Target10::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t11:     ecall isSameEntity($Target11::value, $none)
+        brt t12
+        ecall getTransform(_, $at, $Target11::value)
+        pop
+        ecall applyDamage(_, $root, $Target11::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t12:     ecall isSameEntity($Target12::value, $none)
+        brt t13
+        ecall getTransform(_, $at, $Target12::value)
+        pop
+        ecall applyDamage(_, $root, $Target12::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t13:     ecall isSameEntity($Target13::value, $none)
+        brt t14
+        ecall getTransform(_, $at, $Target13::value)
+        pop
+        ecall applyDamage(_, $root, $Target13::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t14:     ecall isSameEntity($Target14::value, $none)
+        brt t15
+        ecall getTransform(_, $at, $Target14::value)
+        pop
+        ecall applyDamage(_, $root, $Target14::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t15:     ecall isSameEntity($Target15::value, $none)
+        brt t16
+        ecall getTransform(_, $at, $Target15::value)
+        pop
+        ecall applyDamage(_, $root, $Target15::value, $at, $HitNormal::value, $HitDirection::value, _, _, _, _, _, _, $Pushback::value, $HitReaction::value, $Hit::damage, _, _, _, _, _, _, _, _, _, _)
+        pop
+t16:    gload $Linger::value
+        ltime
+        iadd
+wait:   dup
+        ltime
+        ileq
+        brt end
+        rvm
+        br wait
+end:    pop
+        dself
+        halt

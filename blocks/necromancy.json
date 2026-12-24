@@ -88,7 +88,7 @@
         "type": "projectile", "speed": 36, "gravity": 0.02, "range": 40,
         "vfx": { "name": "kit-bolt-hand", "tint": "#8fb0e8", "size": 1.2 },
         "onHit": [
-          { "damage": { "shroud": 32 }, "flinch": "light", "applies": "chill-touch-withered",
+          { "damage": { "shroud": 32, "wood": 2, "stone": 2, "metal": 2 }, "flinch": "light", "applies": "chill-touch-withered",
             "vfx": { "name": "kit-hit-chill", "tint": "#8fb0e8", "size": 1.4, "slot": "chest" } }
         ]
       },
@@ -103,7 +103,7 @@
           "fr": { "description": "Une main spectrale de Brume frappe ce que vous visez, plus fort que le sort ordinaire, et les soins sur la cible sont deux fois moins efficaces pendant six secondes. Une mise à mort vous rend un peu de santé. Il ne s'épuise jamais.", "name": "Contact glacial éternel" },
           "de": { "description": "Eine geisterhafte Hand aus Miasma schlägt zu, wo du hinzielst, härter als der gewöhnliche Zauber, und sechs Sekunden lang wirken Heilungen am Ziel nur halb so stark. Ein Todesstoß gibt dir etwas Gesundheit zurück. Er verbraucht sich nie.", "name": "Ewige Kalte Hand" }
         },
-        "damage": { "shroud": 38 },
+        "damage": { "shroud": 38, "wood": 4, "stone": 4, "metal": 4 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_5", "Perk_Mana_Cost_Mod_4", "Perk_Increase_Crit_Chance_Magic_2", "Perk_Increase_Crit_Damage_T1", "chill-touch-life-taken" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.chill-touch": 20, "Material_T1_Fog_Core01_ShroudCore": 2, "Material_T1_KryptCrystal": 2 } }
       }
@@ -122,7 +122,7 @@
       "delivery": {
         "type": "projectile", "speed": 34, "gravity": 0.04, "range": 40, "vfx": { "name": "kit-bolt-forge", "tint": "#ff4a26", "size": 1.3 },
         "onHit": [
-          { "damage": { "fire": 25 }, "flinch": "light", "applies": "heat-metal-scorch",
+          { "damage": { "fire": 25, "wood": 6, "stone": 3, "metal": 3 }, "flinch": "light", "applies": "heat-metal-scorch",
             "vfx": { "name": "kit-hit-forge", "tint": "#ff4a26", "size": 1.1, "slot": "chest" } },
           { "chance": 0.25, "applies": "heat-metal-disarmed", "vfx": { "name": "heat-metal-clatter", "slot": "rightHand" } }
         ]
@@ -138,7 +138,7 @@
           "fr": { "description": "Un trait qui fait rougeoyer le métal de la cible. Il brûle fort pendant dix secondes, une fois sur quatre l'ennemi ne peut plus attaquer pendant 4 secondes, et la chaleur bondit sur les ennemis à moins de 5 mètres. Il ne s'épuise jamais.", "name": "Métal chauffé éternel" },
           "de": { "description": "Ein Bolzen, der das Metall des Ziels zum Glühen bringt. Es brennt zehn Sekunden lang heftig, in einem von vier Fällen kann der Gegner 4 Sekunden lang nicht angreifen, und die Hitze springt auf Gegner im Umkreis von 5 Metern über. Er verbraucht sich nie.", "name": "Ewiges Glühendes Metall" }
         },
-        "damage": { "fire": 30 },
+        "damage": { "fire": 30, "wood": 8, "stone": 4, "metal": 4 },
         "perks": [ "Perk_DamageMod_Fire_All_Magical_5", "Perk_Mana_Cost_Mod_5", "Perk_Increase_Crit_Chance_Magic_4", "Perk_Increase_Crit_Damage_T3", "heat-metal-spreading-heat" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.heat-metal": 20, "Material_T3_Fog_Core02_ShroudNexus": 2, "Material_T3_Bronze_Bar": 2 } }
       }
@@ -154,12 +154,12 @@
       },
       "level": 30,
       "cast": { "aim": "ground", "manaCost": 155, "animation": "lob", "releaseAt": 0.65, "vfx": { "name": "kit-cast-veil", "tint": "#9a5cff" } },
-      "onCast": [ { "run": "more-spells.SoundZone" } ],
+      "onCast": [ { "run": "more-spells.SoundZone" }, { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "zone", "radius": 4.5, "at": "aim", "aimRange": 30, "onFail": [], "seconds": 10, "tickEvery": 1,
         "effects": [
           {
-            "damage": { "ice": 10, "shroud": 14, "flat": true }, "flinch": "none",
+            "damage": { "ice": 10, "shroud": 14, "flat": true, "wood": 5, "stone": 5, "metal": 5 }, "flinch": "none",
             "applies": "void-hunger-drag"
           }
         ]
@@ -204,7 +204,7 @@
         // drawn back to the caster (DisintegrateRay) with a red flash
         "type": "projectile", "speed": 200, "gravity": 0, "range": 50,
         "onHit": [
-          { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 190 }, "flinch": "heavy", "vfx": { "name": "kit-hit-shroud", "tint": "#f2476a", "size": 1.8, "slot": "chest" } }
+          { "run": "more-spells.DisintegrateMark", "damage": { "shroud": 190, "wood": 11, "stone": 11, "metal": 11 }, "flinch": "heavy", "vfx": { "name": "kit-hit-shroud", "tint": "#f2476a", "size": 1.8, "slot": "chest" } }
         ],
         "onImpact": [
           { "run": "more-spells.DisintegrateRay" },
@@ -222,7 +222,7 @@
           "fr": { "description": "Un fin rayon rouge qui défait ce qu'il frappe, plus fort que le sort ordinaire. Ce qu'il tue tombe en poussière et vous rend du mana. Là où il touche un sol meuble loin des bases, il creuse un petit trou. Il ne s'épuise jamais.", "name": "Désintégration éternelle" },
           "de": { "description": "Ein dünner roter Strahl, der auflöst, was er trifft, härter als der gewöhnliche Zauber. Was er tötet, zerfällt zu Staub und gibt dir Mana zurück. Trifft er weichen Boden fern von Basen, sprengt er ein kleines Loch hinein. Er verbraucht sich nie.", "name": "Ewige Auflösung" }
         },
-        "damage": { "shroud": 225 },
+        "damage": { "shroud": 225, "wood": 12, "stone": 12, "metal": 12 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_5", "Perk_Increase_Crit_Damage_T6", "disintegrate-reclaimed" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.disintegrate": 20, "Material_T6_Aquamarine": 2, "Material_T6_Gold_Bar": 2, "Material_T6_Fog_Core03_ShroudEminence": 1 } }
       }
@@ -239,9 +239,10 @@
       },
       "level": 47,
       "cast": { "manaCost": 260, "vfx": { "name": "kit-cast-veil", "tint": "#9a5cff", "size": 1.7 } },
+      "onCast": [ { "run": "more-spells.PropArea" } ],
       "delivery": {
         "type": "around", "radius": 18, "affects": "enemies",
-        "effects": [ { "damage": { "shroud": 175 }, "flinch": "heavy", "vfx": { "name": "kit-hit-shroud", "tint": "#9a5cff", "size": 2.4, "slot": "chest" } } ],
+        "effects": [ { "damage": { "shroud": 175, "wood": 12, "stone": 12, "metal": 12 }, "flinch": "heavy", "vfx": { "name": "kit-hit-shroud", "tint": "#9a5cff", "size": 2.4, "slot": "chest" } } ],
         "vfx": { "name": "kit-wave-shroud", "tint": "#9a5cff", "size": 1.85 }
       },
       "recipe": {
@@ -255,7 +256,7 @@
           "fr": { "description": "Une vague de mort déferle en un immense cercle autour de vous. Elle lacère chaque ennemi qu'elle atteint de dégâts de Brume et épargne vos amis. Une mise à mort lance une seconde vague, plus petite, depuis le corps. Il ne s'épuise jamais.", "name": "Cercle de mort éternel" },
           "de": { "description": "Eine Welle des Todes breitet sich in einem riesigen Kreis um dich aus. Sie reißt mit Miasmaschaden an jedem Gegner darin und verschont deine Freunde. Ein Todesstoß schickt eine zweite, kleinere Welle vom Körper aus. Er verbraucht sich nie.", "name": "Ewiger Todeskreis" }
         },
-        "damage": { "shroud": 205 },
+        "damage": { "shroud": 205, "wood": 12, "stone": 12, "metal": 12 },
         "perks": [ "Perk_DamageMod_Fog_All_Magical_10", "Perk_Mana_Cost_Mod_6", "Perk_Increase_Crit_Chance_Magic_6", "Perk_Increase_Crit_Damage_T7", "circle-of-death-last-breath" ],
         "recipe": { "station": "0xc86873f9", "makes": 1, "needs": { "more-spells.circle-of-death": 20, "Material_T7_Diamond": 2, "Material_T7_Celesthium_Bar": 3, "Material_T7_Archaic_Core": 1 } }
       }

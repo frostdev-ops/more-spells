@@ -194,6 +194,71 @@
         }
       },
       {
+        "guid": "912acde6-a9d8-5437-b715-3dd9f74aba82",
+        "name": "more-spells.feeler-4",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none",
+          "Impact.program": "6d6f7265-7370-656c-8c73-000000000002",
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.radius": 4,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 214429948
+        }
+      },
+      {
+        "guid": "8d4a3521-116e-551f-8042-13dc7e91bd24",
+        "name": "more-spells.feeler-7",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none",
+          "Impact.program": "6d6f7265-7370-656c-8c73-000000000002",
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.radius": 7,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 264762805
+        }
+      },
+      {
+        "guid": "f8c4c72e-d272-55d6-a69f-782c8e9b19a6",
+        "name": "more-spells.feeler-11",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none",
+          "Impact.program": "6d6f7265-7370-656c-8c73-000000000002",
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.radius": 11,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3619239798
+        }
+      },
+      {
+        "guid": "fde0dcf4-3ec6-5267-bfa7-4675c65d1467",
+        "name": "more-spells.feeler-19",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none",
+          "Impact.program": "6d6f7265-7370-656c-8c73-000000000002",
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.radius": 19,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3753460750
+        }
+      },
+      {
+        "guid": "f7e120cf-2200-51ab-a1f8-fbde67bd65aa",
+        "name": "more-spells.feeler-36",
+        "base": "Explosion_Player_Spell_Fireball_2",
+        "fields": {
+          "VfxComponentResource.vfx": "none",
+          "OnDestroy.sfx": "none",
+          "OnDestroy.notifier": "none",
+          "Impact.program": "6d6f7265-7370-656c-8c73-000000000002",
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.radius": 36,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3938308749
+        }
+      },
+      {
         "guid": "1b9ad88d-5295-578a-bc7e-43df4887c396",
         "name": "more-spells.fire-breath.beam",
         "base": "Attack_Player_ShroudBeam_Follow"

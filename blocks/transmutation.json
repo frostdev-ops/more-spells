@@ -245,7 +245,7 @@
       },
       "cast": { "manaCost": 38, "vfx": { "name": "kit-cast-leaf", "tint": "#6f8f52", "size": 1.2, "parameters": { "brightness": 0.6 } } },
       "delivery": { "type": "projectile", "speed": 38, "gravity": 0, "range": 20,
-        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34 }, "knockback": "pullNormal", "flinch": "light" } ] },
+        "onHit": [ { "run": "more-spells.ThornTether", "damage": { "pierce": 34, "wood": 5, "stone": 1, "metal": 1 }, "knockback": "pullNormal", "flinch": "light" } ] },
       "recipe": { "station": "0xc86873f9", "makes": 20,
         "needs": { "Material_T1_Resin": 5, "Material_T1_Tar": 1, "Material_T1_Bonemeal": 2 } },
       "eternal": {

@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>more-spells</KilnModId>
     <KilnModName>More Spells</KilnModName>
-    <Version>0.3.4</Version>
+    <Version>0.3.5</Version>
     <Description>Discover 73 staff spells in treasure chests and caster loot across Embervale. Craft charges at the Alchemist and turn 20 charges plus rare materials into an Eternal spell. Type /spells for recipes and locations.</Description>
     <Authors>Frostdev</Authors>
     <AssemblyName>MoreSpells</AssemblyName>
@@ -16,7 +16,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>
-    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Build;Gameplay;Ui;Client;Creatures;Spawn;Chat;Testing;Audio;Camera;Network</KilnServices>
+    <KilnServices>Blocks;Abilities;Combat;World;Items;Players;Rules;Content;Vfx;Queries;Build;Gameplay;Ui;Client;Creatures;Spawn;Chat;Testing;Audio;Camera;Network;Assets</KilnServices>
     <!-- Particle hooks that follow moving characters require the advanced manifest flag. -->
     <KilnAdvanced>true</KilnAdvanced>
     <KilnGameIds>None</KilnGameIds>
@@ -37,6 +37,9 @@
     <None Remove="i18n/**" />
     <EmbeddedResource Include="i18n/*.json" LogicalName="i18n/%(Filename)%(Extension)" />
     <EmbeddedResource Include="looks/show.json" LogicalName="looks/show.json" />
+    <!-- The two programs of src/Impacts/PropBreaking.cs, assembled from the .kimp beside them (tools/programs/). -->
+    <EmbeddedResource Include="src/Impacts/programs/*.bin" LogicalName="programs/%(Filename)%(Extension)" />
+    <None Remove="src/Impacts/programs/**" />
     <None Update="looks/show.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="src/Show/SpellSounds.json" LogicalName="SpellSounds.json" />
     <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.28" />

@@ -590,7 +590,7 @@ public static class GreaterEvocation
             var result = await Explosions.Explode(spot, new ExplosionSpec
             {
                 Radius = MeteorRadius,
-                Damage = DamageSetup.FireOnly(damage),
+                Damage = MeteorHit(damage),
                 Owner = caster,
                 Targets = ExplosionTargets.NotFriends,
                 Look = ExplosionLook.Fireball,
@@ -611,11 +611,15 @@ public static class GreaterEvocation
         Blasts[blast] = (caster, now + BlastMs);
     }
 
+    /// <summary>A meteor's hit: fire, and what it does to things (0.3.5: a tier 7 fire hit, as the game's own). No creature takes wood, stone or
+    /// metal damage. The blast is the game's own explosion, so it reaches props by itself.</summary>
+    internal static DamageSetup MeteorHit(float fire) => DamageSetup.FireOnly(fire) with { Wood = 23, Stone = 7, Metal = 7 };
+
     /// <summary>What Explosions.Explode writes into the Fireball's explosion for the blast above; the rest is the game's own (its friend
     /// rules, no blocking, its attack kind). The two numbers are the game's PushBackForce Small and HitReactionType Medium.</summary>
     internal static ImpactConfigs BlastConfigs(float damage) => new()
     {
-        ["Damage1"] = DamageSetup.FireOnly(damage),
+        ["Damage1"] = MeteorHit(damage),
         ["NoiseRange"] = 35f,
         ["PushBackStrength"] = 1,
         ["hitReactionType"] = 3,

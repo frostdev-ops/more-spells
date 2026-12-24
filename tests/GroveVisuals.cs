@@ -65,7 +65,7 @@ internal static class GroveVisuals
                 throw new InvalidDataException($"Intelligence {intelligence} should add {bonus} a second");
         var most = MoreSpells.SupportSpells.GroveHealBase + MoreSpells.SupportSpells.GroveBonusMost;
         var said = $"recover {MoreSpells.SupportSpells.GroveHealBase} health each second inside it, plus 1 for every " +
-            $"{MoreSpells.SupportSpells.GrovePointsPerHealth} points of your Intelligence (at most {most} a second)";
+            $"{MoreSpells.SupportSpells.GrovePointsPerHealth} points of your Intelligence (at most {most} a second) and a quarter of your staff's damage.";
         foreach (var text in new[] { spell, spell.GetProperty("eternal") })
             if (!text.GetProperty("description").GetString()!.Contains(said))
                 throw new InvalidDataException($"Healing Grove's text must say '{said}'");
@@ -89,6 +89,25 @@ internal static class GroveVisuals
                      (1.15, 16, 2), (1.45, 40, 18), (1.15, 0, 0), (double.NaN, 60, 0), (double.PositiveInfinity, 60, 1_000_000) })
             if (MoreSpells.SupportSpells.HealingBonus(healing, heal) != more)
                 throw new InvalidDataException($"A heal of {heal} at {healing} should gain {more}, not {MoreSpells.SupportSpells.HealingBonus(healing, heal)}");
+    }
+
+    // What the staff gives a heal (0.3.5): its power once, as in the hit of a damage spell, a quarter of it for each second of the grove; the
+    // healing bonus counts on that too. A level 45 staff has 38, a level 1 staff 5. The texts name the staff.
+    public static void StaffHeal()
+    {
+        foreach (var (heal, staff, healing, more) in new[] { (60, 0, 1d, 0), (60, 38, 1d, 38), (60, 5, 1d, 5), (60, 38, 1.15, 53), (90, 38, 1d, 38),
+                     (180, 38, 1.45, 136), (60, 0, 1.15, 9), (60, 38, double.NaN, 38) })
+            if (MoreSpells.SupportSpells.SpellExtra(heal, staff, healing) != more)
+                throw new InvalidDataException($"A heal of {heal} with a staff of {staff} at {healing} should gain {more}, not {MoreSpells.SupportSpells.SpellExtra(heal, staff, healing)}");
+        foreach (var (intelligence, staff, healing, more) in new[] { (0d, 0, 1d, 0), (0d, 38, 1d, 9), (120d, 38, 1d, 33), (0d, 3, 1d, 0), (120d, 0, 1.45, 42),
+                     (120d, 38, 1.15, 40) })
+            if (MoreSpells.SupportSpells.GroveExtra(intelligence, staff, healing) != more)
+                throw new InvalidDataException($"The grove at {intelligence} Intelligence with a staff of {staff} at {healing} should gain {more}, not {MoreSpells.SupportSpells.GroveExtra(intelligence, staff, healing)}");
+        var spells = Read("healing").GetProperty("spells");
+        foreach (var name in new[] { "healing-word", "mass-healing-word", "mass-cure-wounds", "healing-grove" })
+            foreach (var text in new[] { spells.GetProperty(name), spells.GetProperty(name).GetProperty("eternal") })
+                if (!text.GetProperty("description").GetString()!.Contains("your staff's damage"))
+                    throw new InvalidDataException($"{name}'s text must say that the staff counts");
     }
 
     private static double[] Constants(JsonElement p)
