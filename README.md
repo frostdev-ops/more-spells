@@ -204,7 +204,8 @@ valid ground in range, the area fizzles. Movement spells and travelling clouds u
 
 1. **Look for treasure.** Open a fresh wood, silver or gold treasure chest, or loot a defeated enemy caster. Early
    finds include Magic Missile, Ray of Frost and Light. Equip a staff and select the charges to cast.
-2. **Restock at the Alchemist.** You can craft all 73 directly, even if you have never found it. If a recipe
+2. **Restock at the Alchemist.** The recipes are in the Alchemist's own **Spells** tab, not in the Ammo tab with the
+   game's spells. You can craft all 73 directly, even if you have never found it. If a recipe
    is missing, pick up one of its ingredients in this world. A batch makes 20 charges. Goodberry makes four charges
    because each cast gives ten berries.
 3. **Keep a favourite.** Bring the Alchemist 20 charges of the same spell plus the listed rare materials. Found
