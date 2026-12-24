@@ -4,6 +4,10 @@
 // (docs/re/admin-protect.md of Kiln, isEnemyFaction). Since 0.3.5 every spell breaks things, so without this a smashed crate paid like a
 // kill. In blocks: "run": "more-spells.AFoe" on the effect; a payout on the caster goes under its "then" (with "on": "caster" the function
 // would be asked about the caster).
+//
+// What tells a creature from a thing is Movement, the component with its walking speeds: all 708 templates of creatures and players have it
+// (server exe 8fbc801b), and of the 11,746 others only an ally's ice totem and the building spark. The side (Faction) does not tell them
+// apart: traps, mines, fog barrels, nests, bone piles and training dummies have that component too.
 using System.Runtime.InteropServices;
 using Kiln;
 
@@ -11,36 +15,29 @@ namespace MoreSpells;
 
 internal static class Foes
 {
-    /// <summary>Tick thread. Whether something has a side: every creature and player has one, a thing of the world has none, or the
-    /// Environment's (0). Something already gone has none either.</summary>
-    internal static bool IsFoe(EntityId target) => World.TryRead<byte>(target, "Faction", out var side) && side != 0;
+    /// <summary>Tick thread. Whether something is a creature or a player. A thing is not, and neither is what is already gone.</summary>
+    internal static bool IsFoe(EntityId target) => World.TryRead<byte>(target, "Movement", out _);
 
-    /// <summary>The same inside a program: the target's side, or that of what it belongs to (a weak spot has its creature's), as the game's
-    /// own reads go. Where sides cannot be read at all, not even the caster's, it says yes, so no reward is lost to that.</summary>
+    /// <summary>The same inside a program, where a weak spot counts as the creature it belongs to. Where not even the caster reads as one
+    /// (the reads are off, or a game update renamed the component) it says yes, so no reward is lost to that.</summary>
     [ImpactNative("AFoe")]
-    public static bool AFoe(in NativeContext ctx, EntityId caster, EntityId target) =>
-        Side(ctx, target) is > 0 || Side(ctx, caster) is null;
+    public static bool AFoe(in NativeContext ctx, EntityId caster, EntityId target) => Moves(ctx, target) || !Moves(ctx, caster);
 
-    private static byte? Side(in NativeContext ctx, EntityId who)
-    {
-        if (who.IsNone) return null;
-        if (ctx.TryRead<FactionByte>(who, out var own)) return own.Side;
-        if (!ctx.TryRead<Tree>(who, out var tree)) return null;
-        var root = new EntityId(tree.Root);
-        return !root.IsNone && root != who && ctx.TryRead<FactionByte>(root, out var roots) ? roots.Side : null;
-    }
+    private static bool Moves(in NativeContext ctx, EntityId who) =>
+        ctx.TryRead<Walk>(who, out _) || ctx.TryRead<Tree>(who, out var tree) && ctx.TryRead<Walk>(new EntityId(tree.Root), out _);
 
-    // Written by hand, not Kiln's generated Ecs.Faction: a mod with those carries a stamp of their layout, and Kiln refuses it at load once a game
-    // update changes one, a new faction included. These are checked for their size, and a read that no longer fits answers "no".
-    [StructLayout(LayoutKind.Sequential, Pack = 1, Size = 1)]
-    private struct FactionByte : IGameComponent<FactionByte>
+    // Written by hand, not Kiln's generated Ecs types: a mod with those carries a stamp of their layout, and Kiln refuses it at load once a game
+    // update changes one. Kiln reads as many bytes as these say, from the component's start, and answers "no" when it is shorter.
+
+    /// <summary>The first byte of Movement: only whether it is there matters.</summary>
+    [StructLayout(LayoutKind.Sequential, Size = 1)]
+    private struct Walk : IGameComponent<Walk>
     {
-        public static uint Hash => 0xA1F30F21u;
-        public static string Name => "Faction";
-        public static string QualifiedName => "keen::ecs::Faction";
+        public static uint Hash => 0x847982FEu;
+        public static string Name => "Movement";
+        public static string QualifiedName => "keen::ecs::Movement";
         public static int Size => 1;
         public static ulong Layout => 0;
-        public byte Side;
     }
 
     /// <summary>ImpactHierarchy: what something belongs to.</summary>

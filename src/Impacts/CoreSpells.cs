@@ -714,8 +714,10 @@ public static class CoreSpells
             var cause = Abilities.CauseOf(e);
             if (cause.Kind != HitCauseKind.Direct) return;
             var struck = SpellOf(cause.Item);
-            // these spells break furniture too; it has no life to drain, and nothing in it burns, slows or freezes
-            if (struck == Spell.None || !Foes.IsFoe(e.Target)) return;
+            if (struck == Spell.None) return;
+            // these spells break furniture too; it has no life to drain, and nothing in it burns, slows or freezes. Where not even the
+            // caster reads as a foe, a game update moved what tells them apart: then everything counts, as in Foes.AFoe
+            if (!Foes.IsFoe(e.Target) && Foes.IsFoe(e.OwnerPlayer)) return;
             switch (struck)
             {
                 case Spell.DrainLife:
