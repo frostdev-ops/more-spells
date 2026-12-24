@@ -897,7 +897,8 @@
     // T7: four meteors fall where you aim (C#: the native MeteorSwarm): one on the aim point, three on a 4.5 m ring around it, each a 3 m blast
     // of 95 fire (Eternal 140) plus Burning, from the sky onto the highest surface there. The hits are the native's, so the spell has no damage
     // of its own for a tooltip row. A foe takes one meteor, two where blasts overlap: at most 190, under the game's T7 single hits (Fireball
-    // about 300) and far under its Eternal Shroud Meteor (304 a meteor). Damage only: no crater, nothing of a base broken.
+    // about 300) and far under its Eternal Shroud Meteor (304 a meteor). No crater, no building block broken;
+    // things in the blast lose health since 0.3.5 (GreaterEvocation.MeteorHit).
     "meteor-swarm": {
       "name": "Meteor Swarm", "level": 46,
       "description": "Four meteors fall from the sky: one where you aim, up to 40 metres away, and three around it. Each one burns the foes near where it lands. A roof stops them.",

@@ -7,12 +7,17 @@ This pass covers the progression spells (66 in 0.2.1, 73 since 0.3.0) and their 
 Crates, doors and furniture have health like creatures, but only wood, stone and metal damage takes it from them. No spell of the mod had any,
 and the areas (circles, cones, zones, walls) never touched things at all. Creatures take 0 from these three, so nothing changed for them.
 
-- **How much:** each spell's main hit does about a fifth of its damage in the kind its element is good at and less in the others. Fire: wood.
-  Frost, water and quakes: stone. Lightning and thunder: metal. Acid and poison: wood and metal. Force and shadow: all three alike.
+- **How much:** a single hit goes by the spell's tier, as the game's own spells do: 2 plus 3 for each tier in the kind its element is good
+  at, and the tier's number in the other two. That is 5/1/1 at tier 1 and 23/7/7 at tier 7. Rays, darts and the ticks of a lasting area come
+  often, so they have smaller numbers of their own.
+- **Which kind:** fire, thorns and blades: wood. Frost, water and quakes: stone. Lightning and thunder: metal. Poison: wood and metal. Shroud:
+  the same sum, all three alike.
 - **What a thing takes** is the game's own rule: a wooden chest feels wood, an iron one metal. Its health is the game's too: a vase, a basket or
   a banner 8 or less, a cupboard 20, a lantern 50, a flower pot 100, a chest 250, a window 10,000.
-- **What is spared:** the Flame Altar and everything the game shields itself (95 of the 1,393 pieces of furniture that could break); trees, ore
-  and plants, so no area harvests; and whatever stands around you under Spirit Guardians and Sunburst, which walk with you through your home.
+- **What is spared:** the Flame Altar and everything the game shields itself (95 of the 1,393 things you can place that could break); trees,
+  ore and plants, so no area harvests; and whatever stands around you under Spirit Guardians and Sunburst, which walk with you through your
+  home. Blade Barrier walks with you too and does hurt things. Bolts and the blasts of Meteor Swarm are the game's own hits: there the game
+  decides what is spared.
 
 Wood / stone / metal, the spell and its Eternal:
 

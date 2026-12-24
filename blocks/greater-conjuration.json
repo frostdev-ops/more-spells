@@ -9,8 +9,8 @@
   // changes and what happens when you are hit or kill. A perk's onHit/onKill reads only the game's hits and a Kiln spell's main hit (Earthquake's first
   // shock). A zone's ticks and a wolf's bite are not the caster's hits, so no perk here waits on those.
   //
-  // Damage kinds: poison for the cloud, cut for the blades, blunt for the quake. A stone hit damages only stone (building and ore): it does not
-  // hurt a creature, so Earthquake's blows are blunt and its craters are the dig.
+  // Damage kinds: poison for the cloud, cut for the blades, blunt for the quake. Wood, stone and metal hurt only things, never a creature
+  // (docs/BALANCE.md), so Earthquake's blows are blunt too, and its craters are the dig.
   // Game buffs used by id: frost slow 50% 0x5f5d2f5c.
   "$schema": "https://raw.githubusercontent.com/frostdev-ops/kiln/main/schema/kiln-blocks.schema.json",
   "format": 1,

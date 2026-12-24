@@ -116,13 +116,14 @@ radiant→fire with gold-white VFX · piercing (thorns)→pierce.
 ### Damage to things (0.3.5)
 
 Crates, doors and furniture take only `wood`, `stone` and `metal`; creatures take none of these. So every damage spell names them in its main
-hit's `damage`, about a fifth of that hit (the table is in [BALANCE.md](BALANCE.md#035-damage-to-things)). Never use `explosion` for it: that
+hit's `damage`, by its tier (the rule and the table are in [BALANCE.md](BALANCE.md#035-damage-to-things)). Never use `explosion` for it: that
 one hurts creatures.
 
 - **A bolt or a ray** needs nothing more: the game's own hit reaches the thing.
 - **An area** does. Kiln's circles, cones, zones and walls look for creatures only, so an area spell also has `{ "run": "more-spells.PropArea" }`
   in its `onCast`, and its name in `PropBreaking.Spells`. A bolt that bursts has `"run": "more-spells.PropBurst"` in the entry with its `area`.
-  Shape, size, time and damage come from the block (`src/Impacts/PropAreas.cs`); the offline checks say when one of the two is missing.
+  Shape, size, time and damage come from the block (`src/Impacts/PropAreas.cs`): a line must be `across`, and the Eternal can't have a
+  `delivery` of its own. The offline checks say when something is missing or can't be read.
 - **How it finds them:** an unseen ball of the area's size (`feeler-4` to `feeler-36` in `content/core.json`) is there for a moment, and the
   game's physics lists what it touches. Then one small program deals the hits, 16 things at a time.
 - **The two programs** are in `src/Impacts/programs/`, as source (`.kimp`) and assembled (`.bin`), with Kiln's `tools/impact/impact.py`:

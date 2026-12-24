@@ -23,13 +23,13 @@ Replace More Spells on the host and every player's game. Kiln 0.2.0-dev.33.28 or
 keep their item IDs.
 
 - **Damage spells hurt things too.** Crates, barrels, doors, furniture and whatever else a hit can break took nothing from the mod's
-  spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and acid eat
-  metal, thunder shakes all three. Creatures take exactly what they took before.
+  spells. Now every damage spell that hits a spot hurts them, each in its own way: fire burns wood, frost cracks stone, lightning and thunder
+  shake metal, poison eats wood and metal, and shroud wears down all three alike. Creatures take exactly what they took before.
   - **Mind your base.** The areas that last count as well, such as Cloudkill, Wall of Fire, Moonbeam, Blade Barrier and Earthquake, and most
-    furniture can break. A vase, a basket or a banner is gone in one or two hits; a chest stands a good part of a Cloudkill. The Flame
-    Altar and the few pieces the game itself protects take nothing.
-  - Trees, ore and plants take nothing from the areas. Neither do things near you from the spells that surround you as you walk, Spirit
-    Guardians and Sunburst.
+    furniture can break. A vase, a basket or a banner is gone within a few hits. A chest outlasts a Cloudkill, but can lose most of its
+    health to it. The Flame Altar and the few pieces the game itself protects take nothing.
+  - Trees, ore and plants take nothing from these areas.
+  - Spirit Guardians and Sunburst spare the things around you as you walk. Blade Barrier does not.
 - **Healing grows with your staff.** Healing Word, Mass Healing Word and Mass Cure Wounds add your staff's damage number to each heal, once,
   as your damage spells do with their hit. With a level 25 staff, Healing Word heals 83 instead of 60. Healing Grove adds a quarter of it to
   every second. The Healer skill counts on top of both.
@@ -397,8 +397,9 @@ the spell even if you still have the item.
 - **No charge-up spells.** Holding a cast longer does not make it stronger, so Delayed Blast Fireball is not built.
 - **No invisibility fade.** Greater Invisibility hides you from foes, but you don't look see-through.
 - **Shape Earth only digs.** It can't raise ground.
-- **Things break in one place at a time.** One hit reaches at most 64 things, the nearest first, and Call Lightning strikes one of them
-  with each bolt. A chest that breaks does what it does under the game's own Fireball.
+- **An area hurts a limited number of things.** One hit reaches the 64 nearest (Orbital Strike's blast 160), and each bolt of Call Lightning
+  strikes one. What you put into an area while it stands stays whole. If a chest breaks, the game treats what is in it as it does when its own
+  Fireball breaks one.
 
 ## Credits
 Some spell names and ideas are adapted from the System Reference Document 5.1 by Wizards of the Coast LLC, available at
